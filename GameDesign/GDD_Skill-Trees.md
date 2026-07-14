@@ -71,6 +71,26 @@ This philosophy applies broadly:
 
 The message to the player is clear: **you are the Maou. Cheating the system is part of your lineage.** If you find a way to break the rules, that's not a bug — it's a discovery.
 
+#### Design Intent: The 2-Steps-Forward-1-Step-Back Juggling
+
+Beyond emergent exploits, the tier + skill + respec system is deliberately designed to force **strategic juggling**. Certain enemies, resources, and scenarios are locked behind specific tier + skill combinations, so the player must constantly trade off between what they invest in now and what they need next.
+
+| Scenario | Requirement | Payoff |
+|---|---|---|
+| **The Crystal Crawler** appears only while you are in **Tier 3 (上位悪魔グレーターデーモン)** and have invested in **Branch 2: Powder Amplification**. | Be at Tier 3 + allocate SP to the Powder branch. | Defeating it drops a **Catalyst Shard** — a permanent material that, once consumed, doubles ExP gain for the next two ascension cycles. |
+| **The Gear Golem** is only summoned when your **Clockwork affinity** (a hidden metric tied to specific Engineer skill nodes) exceeds 40. | Invest heavily in Bunnira's Clockwork branch. | Beating it unlocks a workshop upgrade for Bunnira that halves all future respec tax rates for the Maou. |
+| **The Phantom Knight** fleet invades only when the player has NOT ascended for 10+ maps while capped. | Stay capped and delay ascension. | Clearing this invasion grants a unique **ExP Bank booster** that increases the bank's retention rate from 100% to 150% (you gain extra ExP upon banking). |
+
+The pattern repeats:
+
+1. **Step forward:** Spec into Branch Y (e.g. Powders) at Tier 3 to spawn the Crystal Crawler.
+2. **Collect reward:** Catalyst Shard acquired.
+3. **Step back:** Respec out of Powders, pay the tax, reinvest SP into Branch Z (e.g. Clockwork affinity) to trigger the Gear Golem.
+4. **Step forward again:** Gear Golem defeated, respec tax halved permanently.
+5. **Juggle:** Now with reduced tax, the cost of future juggling is lower, encouraging even more specialization cycling.
+
+This is **2 steps forward, 1 step back** by design. The player is never meant to settle into a single build and ride it to the end. The game actively punishes stagnation by hiding rewards behind tier + skill combinations that cannot all be active simultaneously. To get everything, you must plan your respec cycles, tolerate the tax, and sequence your unlocks like a speedrunner routing a marathon.
+
 ### System Architecture: Class vs. Profession Distinction
 
 To maintain a rigid operational boundary between the player character and the AI village units, the game world enforces a strict division between an entity's **Class** and their **Profession**.
