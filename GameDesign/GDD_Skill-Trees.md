@@ -91,6 +91,22 @@ The pattern repeats:
 
 This is **2 steps forward, 1 step back** by design. The player is never meant to settle into a single build and ride it to the end. The game actively punishes stagnation by hiding rewards behind tier + skill combinations that cannot all be active simultaneously. To get everything, you must plan your respec cycles, tolerate the tax, and sequence your unlocks like a speedrunner routing a marathon.
 
+#### The Hidden Loop: Transcending Branch Restriction
+
+There is another path. One not shown in any tutorial. One the UI will never suggest.
+
+If a player holds off on ascending — stays capped, keeps fighting, keeps banking ExP — something unusual begins to happen. The skill tree is designed with the assumption that ExP will eventually force an ascension. But if it doesn't...
+
+When every node in the current branch is fully maxed and the ExP bank has swollen far past what any reasonable player would accumulate, the game quietly enables a behavior the UI never documented: **the player can spend banked ExP to unlock and invest in a sub-branch without respeccing**. The greyed-out nodes on adjacent branches flicker — not fully lit, but no longer fully locked.
+
+Continue pushing. Max that second branch too. Then a third. The system was never designed to handle someone who simply refused to tier-up. Each branch you fully saturate lowers the SP cost of the next, creating a compounding unlock cascade.
+
+And then, eventually — if the player has the patience to stay on one tier through dozens of maps, maxing branch after branch after branch — every single skill branch in that tier becomes ungreyed. The one-branch "life path" restriction collapses. The Maou, by sheer stubborn refusal to evolve, has mastered every path available at that tier simultaneously.
+
+> _There is a rumour among the village artisans. They speak of the Maou who stayed. Who looked at the open gate to the next form and simply... did not walk through. Day after day. Wave after wave. Until the skill trees themselves seemed to give up and lay every branch bare. "Maybe," Lila mutters while adjusting blueprints, "maybe you don't need to become greater. Maybe you just need to become more."_
+
+This is not documented in any help screen. No tooltip hints at it. The only clue is a single idle line from Lila that plays if the player has remained on the same tier for an abnormally long time — and only if the ExP bank exceeds a hidden threshold. The rest is left for the player to discover, share, and mythologise.
+
 ### System Architecture: Class vs. Profession Distinction
 
 To maintain a rigid operational boundary between the player character and the AI village units, the game world enforces a strict division between an entity's **Class** and their **Profession**.
