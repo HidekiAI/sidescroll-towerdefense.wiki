@@ -39,9 +39,9 @@ While support specialists develop through their distinct trade professions, the 
 
 #### Example Progression Path
 
-1. **Tier 1: Daemon** (Levels 1–10, caps configurable via `ascension.tierLevelCaps`) ──► _Hits cap, triggers Ascension._
-2. **Tier 2: Lesser daemon** (Level 1) ──► _Level drops to 1, but retains 100% of Tier 1's max-level stats._
-3. **Tier 3: Greater daemon** (Level 1) ──► _Level drops to 1 again, retaining the combined stat growth of prior tiers._
+1. **Tier 1: 悪魔族デーモン** (Levels 1–10, caps configurable via `ascension.tierLevelCaps`) ──► _Hits cap, triggers Ascension._
+2. **Tier 2: 下位悪魔レッサーデーモン** (Level 1) ──► _Level drops to 1, but retains 100% of Tier 1's max-level stats._
+3. **Tier 3: 上位悪魔グレーターデーモン** (Level 1) ──► _Level drops to 1 again, retaining the combined stat growth of prior tiers._
 
 This gives the player an incredibly satisfying loop: you clear a tough zone, reset your class, and suddenly you're tearing through waves at Level 1 like an absolute monster because your stats stayed maxed out.
 
