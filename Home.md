@@ -11,6 +11,7 @@
 | [Character Roster](GDD_Character-Roster) | Support specialists, supporting cast, character art |
 | [RPG Attribute Engine](GDD_RPG-Attribute-Engine) | Stats matrix, leveling, Inverted Global ExP Pool |
 | [Skill Trees](GDD_Skill-Trees) | SP system, respec tax, class evolution, Maou lineage + Blueprint 3 ASCII layout |
+| [Character Skill Trees](GDD_Character-Skill-Trees) | Full detailed trees for all 7 support staff and the Maou: branches, nodes, costs, prerequisites, cross-entity gates |
 | [Defense Mechanics](GDD_Defense-Mechanics) | Towers, mobile units, traps, enemies, resources + Blueprint 2 ASCII layout |
 | [Game Loop](GDD_Game-Loop) | Core structural flow, hardcore permadeath rules |
 | [Progression & Gacha](GDD_Progression-Gacha) | Reward system, difficulty scaling, dynamic escalation |

@@ -36,6 +36,16 @@ When a node is locked by any gate, it appears in a distinct visual state so the 
 
 ### Specialist Tech Tree Classifications
 
+Each support character and the Maou has a dedicated skill tree with branches, nodes, costs, and cross-entity dependency gates. The full detailed trees are documented on the [GDD_Character-Skill-Trees](GDD_Character-Skill-Trees) page. Below is a summary of each character's domain:
+
+- **The Clockwork Engineer (Bunnira):** Technical paths governing mobile locomotion physics, payload balancing matrix adjustments for heavy catapults, defensive armor layering formulas, and trebuchet tension modifications.
+- **The Human Alchemist (Nia):** Trees covering black powder amplification properties, explosion radius extensions, potion strength scales, chemical compound reactions, and defensive rejuvenation gas metrics.
+- **The Forest Architect (Lila):** Node branches detailing fort mortar reinforcements, slot allocation extension blueprints, structure assembly frame efficiency, and deployment speed modifications.
+- **The Blacksmith (Gemama):** Pathways navigating raw metallurgy tolerances, tool durability upgrades, diamond/gemstone socketing matrix systems, and weapon carbon integrity levels.
+- **The Tiny Fairy (Fheem):** A dual-pathed specialization tree. The _Angel Axis_ unlocks protective shielding, restoration pulses, and localized agility fields. The _Devil Axis_ unleashes offensive status hexes, destructive damage multipliers, and localized vulnerabilities.
+- **The Head Maid (Elara):** Nodes managing operational facility logistics, workshop cooldown reductions, and resource synthesis speeds.
+- **The Battle Maid (Serafina):** Nodes governing perimeter close-quarters combat, alarm systems, trap coordination, and guard maneuvers to protect fragile support personnel.
+
 ### Class Evolution & Reincarnation Mechanics
 
 The class system functions as a prestige loop, allowing characters to evolve their forms while retaining core power. When a character resets their class, their level reverts to 1, but base statistics like HP, MP, and INT remain unchanged. For example, a player character may start as Maoh Demon Level 1, evolve to Maoh Arch Demon Level 1, and eventually ascend to Demon Lord Level 1. This system encourages continuous growth, with each evolution tier unlocking higher potential and more specialized skill-tree branches.
@@ -47,7 +57,8 @@ The class system functions as a prestige loop, allowing characters to evolve the
 - **The Forest Architect (Lila):** Node branches detailing fort mortar reinforcements, slot allocation extension blueprints, structure assembly frame efficiency, and deployment speed modifications.
 - **The Blacksmith (Gemama):** Pathways navigating raw metallurgy tolerances, tool durability upgrades, diamond/gemstone socketing matrix systems, and weapon carbon integrity levels.
 - **The Tiny Fairy (Fheem):** A dual-pathed specialization tree. The _Angel Axis_ unlocks protective shielding, restoration pulses, and localized agility fields. The _Devil Axis_ unleashes offensive status hexes, destructive damage multipliers, and localized vulnerabilities.
-- **The Maids (Elara & Serafina):** Nodes managing operational facility logistics, workshop cooldown reductions, resource synthesis speeds, and perimeter close-quarters combat guard maneuvers to protect fragile support personnel.
+- **The Head Maid (Elara):** Nodes managing operational facility logistics, workshop cooldown reductions, and resource synthesis speeds.
+- **The Battle Maid (Serafina):** Nodes governing perimeter close-quarters combat, alarm systems, trap coordination, and guard maneuvers to protect fragile support personnel.
 
 ### Maou Class Ascension & Lineage Evolution System
 
