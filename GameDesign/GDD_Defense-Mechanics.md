@@ -85,3 +85,24 @@ SCREEN 1: THE HUB GATEWAY     SCREEN 2: THE RIDGE ASCENT     SCREEN 3: THE HIGH 
 
 - **Fixed Slots vs Open Paths:** Fixed square slots on the high bluffs handle stationary archer structures. The ground paths feature free-roaming autonomous catapult arrays rolling past the mid-screen hills to challenge spawn nodes.
 - **Vertical Strategy Layers:** Screen 3 features a dual-split topology. The upper ledge holds anti-air assets targeting oncoming flying targets, while the cave beneath routes subterranean crawling waves.
+
+---
+
+## Beast Haulers — Open Design Questions
+
+Beasts native to the Maou's world (silver wolf, fenrir, nine-tail fox, etc.) can be harnessed to wheeled siege equipment to extend its effective range within the tower's defense radius. An ogre hauler pulls slowly (+1 speed) and releases to melee; a beast pulls fast (+3 speed) and releases to use breath attacks (fire, wind blade, ice). These questions are unresolved and will be answered in a future revision.
+
+### Harness Configuration
+
+- **Multiple harness points?** — Can two beasts be chained to a single catapult for +6 speed (extreme reach extension but zero defense while hitched), or is it always 1:1?
+
+### Beast Stamina & Combat
+
+- **Stamina drain?** — Does the +3 speed drain the beast over time while hitched, or is the speed boost always-on? If drained, does the beast fight at reduced effectiveness after releasing?
+- **Breath cooldowns?** — Are wind blade, fire breath, and ice fang cooldown-based skills, or auto-attacks? When skills are on cooldown, does the beast fall back to basic melee (bite, claw) or only attack with breath?
+
+### Roster & Progression
+
+- **Persistence model?** — Are beasts permanent roster units (persistent between maps, level up, have their own skill trees) or acquired mid-map from rare encounter spawns and lost when the wave ends?
+- **Equipment integration?** — Does Gemama forge armor barding for beasts? Does Bunnira design harness/tether rigs as a skill branch? Is there a dedicated "Beastmaster" role on the roster, or does each support staff cover beast-related nodes within their existing categories?
+- **Beast ranks?** — If beasts are permanent, do they have their own rank/title milestone system (e.g. Fenrir Pup → Fenrir → Great Fenrir) similar to support staff professions?
