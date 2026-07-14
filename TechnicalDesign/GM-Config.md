@@ -112,6 +112,88 @@ All numeric, mechanical, and progression parameters in SSTD are tweakable by the
 
 ---
 
+---
+
+## Localization Database
+
+Every configurable parameter in the GM Config has a `descriptionID` that acts as a foreign key into a shared **`localization`** table. This localization table is part of the same `gm_config.db` database and serves double duty — it also powers all UI text, item names, skill descriptions, and dialogue across the entire game.
+
+### Schema
+
+```sql
+CREATE TABLE localization (
+    id TEXT PRIMARY KEY,
+    en TEXT NOT NULL,
+    jp TEXT NOT NULL,
+    fr TEXT DEFAULT NULL,
+    ko TEXT DEFAULT NULL,
+    zh TEXT DEFAULT NULL
+    -- New languages added as additional columns
+);
+```
+
+The `id` column uses dot-path naming that mirrors the config key it describes:
+
+| localization.id | Corresponds to | Purpose |
+|---|---|---|
+| `inventory.startingSlots.desc` | `inventory.startingSlots` | Config tooltip (English & Japanese) |
+| `respec.taxRate.desc` | `respec.taxRate` | Config tooltip |
+| `enemy.majin.name` | — | Enemy display name |
+| `skill.maou.fireball.label` | — | Skill tree node label |
+| `dialogue.nia.intro` | — | NPC dialogue line |
+
+### Relationship with GM Config
+
+```
+gm_config.db
+├── inventory          ─── descriptionID ───┐
+├── exp                ─── descriptionID ───┤
+├── respec             ─── descriptionID ───┤
+├── difficulty         ─── descriptionID ───┤
+├── ...                ─── descriptionID ───┤
+│                                           │
+└── localization       ◄────────────────────┘
+      (shared lookup for ALL game text)
+```
+
+Every domain table references `localization.id` via its `descriptionID` column. A `JOIN` at runtime resolves the description in the player's chosen language:
+
+```sql
+-- Get GM-facing labels in the current locale
+SELECT c.key, c.value, l.jp AS description
+FROM inventory c
+JOIN localization l ON c.descriptionID = l.id;
+```
+
+### Language Extensibility
+
+Adding a new language means adding one column to `localization`:
+
+```sql
+ALTER TABLE localization ADD COLUMN es TEXT DEFAULT NULL;  -- Spanish
+```
+
+No schema changes to any of the domain tables. The game client selects the column based on the player's locale setting at startup or via the options menu. If the column is `NULL` for a given key, the client falls back to `en`.
+
+### Beyond GM Config — Global Localization
+
+The `localization` table is not limited to config descriptions. It holds every localizable string in the game:
+
+| Category | id pattern | Example |
+|---|---|---|
+| Config tooltips | `{table}.{key}.desc` | `inventory.startingSlots.desc` |
+| UI labels | `ui.{screen}.{element}` | `ui.pause.resumeGame` |
+| Skill tree nodes | `skill.{char}.{node}.label` | `skill.nia.healingPotency.label` |
+| Character names | `char.{name}.displayName` | `char.lila.displayName` |
+| Item names | `item.{rarity}.{name}` | `item.ssr.fireballCatapult` |
+| Enemy names | `enemy.{faction}.{type}` | `enemy.human.knight` |
+| Dialogue | `dialogue.{char}.{lineId}` | `dialogue.nia.intro` |
+| Tutorial hints | `tutorial.{stage}.{hint}` | `tutorial.westEntrance.buildArcher` |
+
+This means the GM Config's localization system is not an isolated feature — it's the same pipeline that renders every string the player sees. A GM can localize a config change description in the same database where they'd add a new item name or rewrite NPC dialogue.
+
+---
+
 ## Config Storage & Access
 
 The GM Config lives in a **SQLite3** database (`gm_config.db`) in the game's data directory. Each domain gets its own table, with rows per parameter:
