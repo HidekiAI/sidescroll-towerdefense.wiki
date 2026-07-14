@@ -15,6 +15,8 @@ While base attribute points scale entirely via automated level milestones, tacti
 
 The class system functions as a prestige loop, allowing characters to evolve their forms while retaining core power. When a character resets their class, their level reverts to 1, but base statistics like HP, MP, and INT remain unchanged. For example, a player character may start as Maoh Demon Level 1, evolve to Maoh Arch Demon Level 1, and eventually ascend to Demon Lord Level 1. This system encourages continuous growth, with each evolution tier unlocking higher potential and more specialized skill-tree branches.
 
+> **Key clarification:** Level resets to 1. **HP, MP, INT, and all other stats do not reset.** Reaching Level 1 in a new tier means you carry the full weight of every prior tier's accumulated growth. You are never weaker after an ascension — only stronger from the moment you land.
+
 - **The Clockwork Engineer (Bunnira):** Technical paths governing mobile locomotion physics, payload balancing matrix adjustments for heavy catapults, defensive armor layering formulas, and trebuchet tension modifications.
 - **The Human Alchemist (Nia):** Trees covering black powder amplification properties, explosion radius extensions, potion strength scales, chemical compound reactions, and defensive rejuvenation gas metrics.
 - **The Forest Architect (Lila):** Node branches detailing fort mortar reinforcements, slot allocation extension blueprints, structure assembly frame efficiency, and deployment speed modifications.
@@ -28,22 +30,46 @@ While support specialists develop through their distinct trade professions, the 
 
 #### The Ascension Loop Mechanics
 
-- **The Evolutionary Milestone:** Upon hitting a specific level milestone within their current evolutionary tier, the Maou can initiate a **Class Ascension** at the central village hub.
+- **The Evolutionary Milestone:** Each ascension tier has a level cap (`ascension.tierLevelCaps`, configurable in GM Config). Upon hitting that cap, the Maou becomes eligible for **Class Ascension** at the central village hub.
+- **Ascension Is Optional, Not Automatic:** Reaching the tier cap does not force an ascension. The player may choose to remain at the current tier indefinitely. All existing gameplay — combat, resource gathering, defense waves — continues normally.
+- **ExP Banking While Capped:** Even if the player stays at the tier cap, ExP continues to accumulate into a bank. Nothing is wasted. The bank is applied retroactively upon ascension.
+- **Skill Progression Lock:** Certain high-tier skill tree nodes and skill level increases are gated behind ascension tiers. While the player remains in a lower tier, these nodes appear **greyed out** in the UI — visible but unpurchasable. The ExP bank may be overflowing, but that specific branch cannot be touched until the player ascends and unlocks the tier requirement.
 - **The Level-Floor Reset:** The moment the Maou evolves into a higher class tier, their current character level **resets completely back to Level 1**.
-- **The Geometric ExP Ceiling Reset:** Because the character's numerical level drops back to 1, the geometric ExP ceiling requirement resets to its baseline minimum (configurable via `exp.baseExPToLevel1`). This allows the Maou to level up rapidly during subsequent map encounters, taking full advantage of pooled group experience and ExP buffs (max multiplier configurable via `exp.buffMaxMultiplier`).
+- **The Geometric ExP Ceiling Reset:** Because the character's numerical level drops back to 1, the geometric ExP ceiling requirement resets to its baseline minimum (configurable via `exp.baseExPToLevel1`). This allows the Maou to level up rapidly during subsequent map encounters, taking full advantage of pooled group experience, the accumulated ExP bank, and ExP buffs (max multiplier configurable via `exp.buffMaxMultiplier`).
 
 #### Stat Persistence & Over-Soul Growth
 
 - **Permanent Attribute Preservation:** Unlike standard RPG level-wipes, Class Ascension does _not_ penalize the player's underlying power. All previously accumulated Health Points (HP), Mana/Magic Points (MP), Intelligence (INT), and auxiliary status modifiers **remain exactly as-is**.
-- **The Stat Stacking Engine:** A Level 1 _Maou Arch Demon_ carries the exact same massive, end-tier stats of a max-level base _Maou Demon_. When this new tier levels up from Level 1 to Level 2, the automatic growth algorithms apply stat increments on top of that massive, preserved foundation, resulting in exponential, infinite late-game power scaling.
+- **The Stat Stacking Engine:** A Level 1 上位悪魔グレーターデーモン carries the exact same massive, end-tier stats of a max-level 下位悪魔レッサーデーモン plus the full weight of 悪魔族デーモン before it. When this new tier levels up from Level 1 to Level 2, the automatic growth algorithms apply stat increments on top of that massive, preserved foundation, resulting in exponential, infinite late-game power scaling.
 
 #### Example Progression Path
 
-1. **Tier 1: 悪魔族デーモン** (Levels 1–10, caps configurable via `ascension.tierLevelCaps`) ──► _Hits cap, triggers Ascension._
-2. **Tier 2: 下位悪魔レッサーデーモン** (Level 1) ──► _Level drops to 1, but retains 100% of Tier 1's max-level stats._
-3. **Tier 3: 上位悪魔グレーターデーモン** (Level 1) ──► _Level drops to 1 again, retaining the combined stat growth of prior tiers._
+1. **Tier 1: 悪魔族デーモン** — Level 1→10. At Level 10 the player may choose to ascend. They could also stay and keep banking ExP. Greyed-out tier-2 nodes are visible but locked.
+2. **Tier 2: 下位悪魔レッサーデーモン** — Upon ascension, level drops to 1. HP/MP/INT remain unchanged. The banked ExP is applied, accelerating the climb to Level 20.
+3. **Tier 3: 上位悪魔グレーターデーモン** — Level drops to 1 again, retaining the combined stat growth of all prior tiers.
 
-This gives the player an incredibly satisfying loop: you clear a tough zone, reset your class, and suddenly you're tearing through waves at Level 1 like an absolute monster because your stats stayed maxed out.
+This gives the player an incredibly satisfying loop: you clear a tough zone, sit at the cap banking ExP, and when you finally ascend, you're tearing through waves at Level 1 like an absolute monster because your stats stayed maxed out and the bank immediately pushes you several levels.
+
+#### The Cheat Loop: Exploit as Feature
+
+The interaction between ascension tier gating and the respec system creates a natural exploit pathway. Consider:
+
+1. Player ascends to a new tier, unlocking access to high-tier skill branches.
+2. Player purchases expensive nodes in that branch, gaining their stat buffs.
+3. Player respeccs (paying the tax), reverting to a lower-tier branch.
+4. Because `respec.buffSanitization` strips stat buffs from reverted nodes, this normally prevents abuse. But some buffs — particularly tier-gated passive bonuses — may linger if the sanitization logic doesn't account for cross-tier interactions.
+
+Rather than patching every edge case, **these loopholes are declared as discovered cheats**, celebrated like the overpowered exploits in _Kumo desu ga, Nani ka?_ and similar isekai light novels. The GM Config's `respec.buffSanitization` flag exists to control the sanitizer's strictness, but by design, some combinations will slip through.
+
+This philosophy applies broadly:
+
+| Cheat Pattern | How It Manifests | In-Universe Justification |
+|---|---|---|
+| **Tier-Gated Stat Linger** | Ascend → buy high-tier passives → respec down → keep some buffs | "The body remembers a higher form. Your cells have already adapted." |
+| **ExP Bank Overflow** | Stay capped for 20 extra maps → ascend → instantly jump 15 levels | "You weren't slacking off — you were stockpiling momentum." |
+| **Cross-Tier Skill Weaving** | Unlock a skill at tier 3, respec to tier 2, skill stays but can't be re-purchased if lost | "You learned the technique. Forgetting it is a choice." |
+
+The message to the player is clear: **you are the Maou. Cheating the system is part of your lineage.** If you find a way to break the rules, that's not a bug — it's a discovery.
 
 ### System Architecture: Class vs. Profession Distinction
 
