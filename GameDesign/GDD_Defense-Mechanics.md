@@ -7,12 +7,12 @@ During active side-scrolling stages, players must harvest raw components to feed
 - **Basic Tier:** Trees (Wood) and Rocks (Stone).
 - **Intermediate Tier:** Cement (Structural mortar).
 - **Advanced Tier:** Raw Chemicals (Processed exclusively by Nia into gunpowder and elemental compounds).
-- **Special Tier — Maseki (魔石):** Magical stones harvested from ore veins and dropped by fallen mamono. Each maseki carries inherent properties (strength, color, size) determined by its source. Every support staff role uses maseki differently:
-    - _Alchemist (Nia):_ Researches new compounds and refines maseki essence.
+- **Special Tier — Maseki (魔石):** Magical stones harvested from ore veins and dropped by fallen mamono. Each maseki carries inherent properties (strength, color, size) determined by its source. Maseki is the universal power source for all autonomous entities — every self-directed machine, golem, or construct requires a maseki core to function. Each support staff role uses maseki differently:
+    - _Alchemist (Nia):_ Researches new compounds and refines raw maseki into cores.
     - _Blacksmith (Gemama):_ Strengthens weapons and armor by forging maseki into the metal.
     - _Architect (Lila):_ Infuses maseki into tower walls and fortification blueprints for shielding.
-    - _Engineer (Bunnira):_ Imbues autonomous machinery (catapults, tanks) with maseki as an intelligence core, granting limited self-direction.
-    - _Mining Reward:_ Each maseki node the player mines permanently increases the Maou's base strength and global production rate, making active harvesting a progression mechanic rather than pure chore.
+    - _Engineer (Bunnira):_ Installs refined maseki cores into autonomous machinery (catapults, tanks, trebuchets, golems, unmanned towers) as the animating intelligence — without a core, the chassis or tower is an inert shell.
+    - _Mining Reward:_ Each maseki node the player mines permanently increases the Maou's base strength and global production rate, making active harvesting a progression mechanic rather than a chore.
 
 ### Defensive Structures & Unit Roles
 
@@ -145,10 +145,12 @@ Open questions:
 
 ### Golem Crafting — Role Boundary
 
-Golems are powered by maseki — this is confirmed. The maseki core functions as the golem's animating essence and limited intelligence. Open question: **who crafts the body?**
+All autonomous units — catapults, tanks, trebuchets, golems, and unmanned towers — share a common constraint: **they are powered by maseki cores**. An Engineer-built chassis without a refined maseki core is an inert shell; a maseki core without a chassis has no vessel. This is confirmed.
 
-- **Engineer (Bunnira)** builds autonomous mechanical frames (gears, chassis, locomotion) — this is her existing Clockwork Engineering domain (catapults, tanks, trebuchets). If she builds the golem body, it is a mechanical construct with a maseki core.
-- **Alchemist (Nia)** refines the maseki core that animates it. She could also sculpt the body from alchemical materials, making it a more traditional magical golem rather than a clockwork one.
+Open question: **who crafts the body?**
+
+- **Engineer (Bunnira)** builds autonomous mechanical frames (gears, chassis, locomotion) — her existing Clockwork Engineering domain. A maseki core is installed post-build to animate it.
+- **Alchemist (Nia)** refines the maseki core and could also sculpt the body from alchemical materials, making it a more traditional magical construct rather than a clockwork one.
 - **Hybrid model:** Bunnira builds the vessel, Nia provides the soul — a two-staff collaborative craft requiring both skill trees to intersect.
 
-All three models share the same confirmed constraint: **maseki is the power source regardless of who builds the body.
+All three models share the same confirmed constraint: **maseki is the universal power source for all autonomous entities, regardless of who builds the body.**
