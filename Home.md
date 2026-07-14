@@ -14,4 +14,5 @@
 | [Progression & Gacha](Progression-Gacha) | Reward system, difficulty scaling, dynamic escalation |
 | [Story](Story) | Premise, narrative integration of mechanics |
 | [Maou Progression](Maou-Progression) | Dimensional Item Box, Kantei Appraisal system |
+| [GM Config](GM-Config) | All tunable parameters: inventory, ExP, difficulty, respec, gacha, ascension |
 | [Appendix](Appendix) | Image asset index tables |

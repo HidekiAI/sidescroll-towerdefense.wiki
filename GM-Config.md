@@ -1,0 +1,121 @@
+All numeric, mechanical, and progression parameters in SSTD are tweakable by the Game Master (GM) through an in-game config screen or a configuration file. This page documents every tunable constant and its default value.
+
+> The config system is designed so the GM can adjust pacing, difficulty, and capacity curves without touching game code. Want a quick Level-10 cap campaign with tight inventory? Change `maxLevel` and `inventory.startingSlots`. Prefer a degenerate infinite-hoarding sandbox? Crank the weight-per-slot curve. Everything below is a default — none of it is hard-coded.
+
+---
+
+## Inventory (Dimensional Item Box)
+
+| Parameter | Default | Description |
+|---|---|---|
+| `inventory.startingSlots` | `8` | Base slot count at Level 1 |
+| `inventory.slotLevelThresholds` | `[5, 10, 20, 40, 70]` | Levels at which slot count increases |
+| `inventory.slotCountPerThreshold` | `[16, 24, 32, 48, 64]` | Slots granted at each threshold (index matches above) |
+| `inventory.startingWeightPerSlot` | `10` | KG each slot can hold at Level 1 |
+| `inventory.weightPerSlotLevelScale` | `2.0` | Multiplier applied to weight-per-slot per level (e.g. Level 2 = 20kg, Level 3 = 40kg, etc.) |
+| `inventory.bagWeightWhenFull` | `1` | KG a fully occupied bag weighs (nested as a slot in the parent bag) |
+| `inventory.bagWeightWhenEmpty` | `0.1` | KG an empty bag weighs |
+| `inventory.maxNestingDepth` | `unlimited` | Maximum recursive bag depth (`unlimited` or an integer) |
+| `inventory.globalSearchEnabled` | `false` | Whether a global item search UI is available |
+
+---
+
+## Experience & Leveling
+
+| Parameter | Default | Description |
+|---|---|---|
+| `exp.baseExPToLevel1` | `100` | ExP required to reach Level 1 from Level 0 |
+| `exp.baseExPToLevel2` | `300` | ExP required to reach Level 2 from Level 1 |
+| `exp.geometricScaleFactor` | `1.5` | Each level's ExP ceiling is multiplied by this factor over the previous |
+| `exp.globalPoolSharePerKill` | `1` | ExP awarded per tower/unit kill into the global pool |
+| `exp.globalPoolSharePerClear` | `100` | ExP awarded per scenario clear into the global pool |
+| `exp.buffMaxMultiplier` | `10` | Maximum ExP buff multiplier (e.g. x10) |
+| `exp.maxLevel` | `999` | Hard level cap for all entities |
+| `exp.maxLevelMaou` | `999` | Maou-specific level cap (can differ from general cap) |
+| `exp.distributionManual` | `true` | Whether ExP distribution is manual (true) or automatic (false) |
+
+---
+
+## Skill Trees & Respec
+
+| Parameter | Default | Description |
+|---|---|---|
+| `sp.perLevel` | `3` | Skill Points awarded per level-up |
+| `respec.taxRate` | `0.25` | Fraction of SP forfeited on branch dissolution (25%) |
+| `respec.refundRate` | `0.75` | Fraction of SP refunded (1 - taxRate) |
+| `respec.buffSanitization` | `true` | Whether stat buffs from dissolved nodes are stripped on respec |
+
+---
+
+## Difficulty & Loot
+
+| Parameter | Default | Description |
+|---|---|---|
+| `difficulty.easy.dropRateR` | `0.40` | Rare item drop rate on Easy |
+| `difficulty.easy.dropRateSR` | `0.15` | Super Rare drop rate on Easy |
+| `difficulty.easy.dropRateSSR` | `0.05` | SSR drop rate on Easy |
+| `difficulty.easy.dropRateUR` | `0.01` | UR drop rate on Easy |
+| `difficulty.easy.enemyHpMult` | `1.0` | Enemy HP multiplier on Easy |
+| `difficulty.easy.enemyMpMult` | `1.0` | Enemy MP multiplier on Easy |
+| `difficulty.easy.enemySpMult` | `1.0` | Enemy SP multiplier on Easy |
+| `difficulty.easy.dynamicEscalation` | `false` | Whether enemies level up mid-path on Easy |
+| `difficulty.normal.dropRateR` | `0.30` | |
+| `difficulty.normal.dropRateSR` | `0.10` | |
+| `difficulty.normal.dropRateSSR` | `0.02` | |
+| `difficulty.normal.dropRateUR` | `0.005` | |
+| `difficulty.normal.enemyHpMult` | `1.5` | |
+| `difficulty.normal.enemyMpMult` | `1.5` | |
+| `difficulty.normal.enemySpMult` | `1.0` | |
+| `difficulty.normal.dynamicEscalation` | `false` | |
+| `difficulty.hard.dropRateR` | `0.20` | |
+| `difficulty.hard.dropRateSR` | `0.05` | |
+| `difficulty.hard.dropRateSSR` | `0.01` | |
+| `difficulty.hard.dropRateUR` | `0.002` | |
+| `difficulty.hard.enemyHpMult` | `2.5` | |
+| `difficulty.hard.enemyMpMult` | `2.5` | |
+| `difficulty.hard.enemySpMult` | `2.0` | |
+| `difficulty.hard.dynamicEscalation` | `true` | |
+| `difficulty.dynamicEscalation.expGainPerScreen` | `50` | ExP a patrolling enemy gains per screen traversed toward the village |
+
+---
+
+## Hardcore Rules
+
+| Parameter | Default | Description |
+|---|---|---|
+| `hardcore.supportPermadeath` | `true` | Whether support specialist death triggers Game Over |
+| `hardcore.playerRevives` | `true` | Whether the Maou can revive after falling in battle |
+| `hardcore.midScenarioSave` | `false` | Whether saving is allowed during active combat |
+| `hardcore.revertToCheckpoint` | `true` | Whether failure reverts to last cleared overworld checkpoint |
+
+---
+
+## Gacha
+
+| Parameter | Default | Description |
+|---|---|---|
+| `gacha.maxRarity` | `UR` | Highest rarity tier present in the pool (`R`, `SR`, `SSR`, `UR`) |
+| `gacha.pityTimer` | `50` | Number of pulls without SSR/UR before pity forces a drop |
+| `gacha.pityForcedRarity` | `SSR` | Rarity forced by pity trigger |
+| `gacha.realMoneyMonetization` | `false` | Whether real-money purchases are enabled |
+
+---
+
+## Class Ascension (Maou Lineage)
+
+| Parameter | Default | Description |
+|---|---|---|
+| `ascension.levelReset` | `true` | Whether Maou level resets to 1 on class evolution |
+| `ascension.statPreservation` | `true` | Whether HP/MP/INT carry over through ascension |
+| `ascension.tiers` | `["Maou Demon", "Maho Arch Demon", "Demon Lord"]` | Ordered list of class tier names |
+| `ascension.tierLevelCaps` | `[50, 100, 999]` | Level cap before next ascension is available (index matches tiers) |
+
+---
+
+## Config Access
+
+The GM Config can be accessed through:
+
+- **In-game Config Screen:** Available from the main menu or pause menu. Values take effect immediately or on next save load depending on the parameter.
+- **Config File:** A `gm_config.json` (or `.yaml`/`.toml`) file in the game's data directory. Read on game boot. Hand-editable with any text editor.
+- **Command Override:** In-game console commands for runtime tweaking (e.g. `/gm set inventory.startingSlots 32`).
