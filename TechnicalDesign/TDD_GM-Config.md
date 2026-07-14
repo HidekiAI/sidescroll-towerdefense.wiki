@@ -114,7 +114,7 @@ All numeric, mechanical, and progression parameters in SSTD are tweakable by the
 
 ## Localization
 
-Each config domain table references a `descriptionID` foreign key into the shared `localization` table. See the [Localization System](Localization-System) page for the full schema, language-extensibility model, and usage across UI, help screens, hover-text, and dialogue.
+Each config domain table references a `descriptionID` foreign key into the shared `localization` table. See the [Localization System](TDD_Localization-System) page for the full schema, language-extensibility model, and usage across UI, help screens, hover-text, and dialogue.
 
 ---
 
@@ -188,7 +188,7 @@ INSERT INTO ascension (key, value, descriptionID) VALUES
     ('tierLevelCaps', '50,100,999', 'ascension.tierLevelCaps.desc');
 ```
 
-Joining against the `localization` table at runtime resolves descriptions in the player's locale. See the [Localization System](Localization-System) page for the full schema, seed data examples, and locale fallback behavior.
+Joining against the `localization` table at runtime resolves descriptions in the player's locale. See the [Localization System](TDD_Localization-System) page for the full schema, seed data examples, and locale fallback behavior.
 
 ### Access Methods
 

@@ -1,4 +1,4 @@
-All user-facing text in SSTD — config tooltips, help screens, hover-text, UI labels, skill tree nodes, character names, item names, enemy names, dialogue, and tutorial hints — is served from a single shared **`localization`** table in `gm_config.db`. This is the same database that holds the [GM Config](GM-Config), making the entire game localizable from one file.
+All user-facing text in SSTD — config tooltips, help screens, hover-text, UI labels, skill tree nodes, character names, item names, enemy names, dialogue, and tutorial hints — is served from a single shared **`localization`** table in `gm_config.db`. This is the same database that holds the [GM Config](TDD_GM-Config), making the entire game localizable from one file.
 
 ## Schema
 
