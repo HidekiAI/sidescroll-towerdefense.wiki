@@ -5,9 +5,9 @@ While base attribute points scale entirely via automated level milestones, tacti
 - **Skill Points (SP):** Earned upon leveling up. SP serves as a distinct resource spent to navigate and buy nodes within character progression trees.
 - **Modification Windows:** Tree adjustment is restricted to the pre-level setup interface at the absolute start of a scenario map. Once a node is purchased, the character is locked to that branch path for the duration of the match.
 - **Branch Reversion & Retraction:** Players can manually dissolve active nodes starting from the tip down to a specified reversion node to unlock a different branch structure.
-    - _The Respec Tax:_ Dissolving chosen nodes refunds the spent SP but applies a strict **25% tax penalty (the player recovers a 75% refund)** on all investments along the terminated branch.
+    - _The Respec Tax:_ Dissolving chosen nodes refunds the spent SP but applies a strict tax penalty (default **25%**) on all investments along the terminated branch. The exact rate is configurable by the GM (see [GM Config](GM-Config)).
     - _Anti-Exploit Buff Sanitization:_ When a player rolls back a branch, a thorough rollback protocol sanitizes the character sheet. All physical attribute increases (such as permanent HP, MP, or status bonuses built into high-cost node properties) are cleanly stripped instantly. This prevents structural exploits where a player could buy a high-cost node for the stat boost and then attempt to migrate the metrics over to an alternate path.
-- **Node Pricing Hierarchy:** Progression trees feature tiered point allocations balancing mechanical scale against utility. For instance, a basic node may cost 3 SP, while an adjacent elite sibling costs 5 SP but unlocks a vastly more powerful trait. If a player holds 10 SP, they can buy the 5 SP node, the 3 SP sibling, and a subsequent 2 SP sub-node. If they roll back the elite path, the 25% penalty accurately processes against the 5 SP base.
+- **Node Pricing Hierarchy:** Progression trees feature tiered point allocations balancing mechanical scale against utility. For instance, a basic node may cost 3 SP, while an adjacent elite sibling costs 5 SP but unlocks a vastly more powerful trait. If a player holds 10 SP, they can buy the 5 SP node, the 3 SP sibling, and a subsequent 2 SP sub-node. If they roll back the elite path, the configured tax penalty accurately processes against the 5 SP base.
 
 ### Specialist Tech Tree Classifications
 
@@ -103,7 +103,7 @@ This design captures the human confirmation interface utilized at the beginning 
 +------------------------------------------------------------------------------------+
 | [ACTIVE ACTIVE PROMPT]                                                             |
 | > REVERT POTION PATHWAY Node B?                                                    |
-| > WARNING: Forfeiting will refund spent SP at a 25% TAX PENALTY (75% SP Returned). |
+| > WARNING: Forfeiting will refund spent SP at a TAX PENALTY (rate set by GM Config). |
 | > SANITIZATION ALERT: All passive HP/MP buffs attached to this branch will be      |
 |   immediately stripped from Nia's character sheet.                                 |
 |                     [ CONFIRM REFUND ]       [ CANCEL SELECTION ]                  |
@@ -114,6 +114,6 @@ This design captures the human confirmation interface utilized at the beginning 
 ### Strategic System Design Details
 
 - **Branch-Lock Visual State:** Active selections glow along the left track, drawing paths down from Node A to Sub-Node B1. Branch 2 remains grayed out, indicating it is currently unselected and blocked unless the player decides to trigger a rollback protocol.
-- **The 25% Respec Tax Log:** The bottom execution box breaks down the refund parameters explicitly, tracking the SP deduction alongside the anti-exploit status system verification window.
+- **The Respec Tax Log:** The bottom execution box breaks down the refund parameters explicitly, tracking the SP deduction alongside the anti-exploit status system verification window. The exact tax rate is drawn from the GM Config.
 
 ![](images/gameplay/skilltree.png)
