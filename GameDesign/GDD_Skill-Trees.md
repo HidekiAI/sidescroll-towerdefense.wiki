@@ -1,5 +1,28 @@
 While base attribute points scale entirely via automated level milestones, tactical maneuvers, compound formulas, and defensive blueprinted systems require explicit human assignment via Skill Trees.
 
+### Unlocking Skills
+
+A skill node becomes available for purchase when all of its prerequisite conditions are met. A node may be locked by multiple gates simultaneously — all must be cleared before it can be bought.
+
+| Gate Type | What It Checks | Example |
+|---|---|---|
+| **SP Cost** | Do you have enough unspent Skill Points? | Node costs 5 SP, player holds 8 SP → available. |
+| **Branch Progression** | Have you purchased the parent node in the tree? | Cannot buy Splash Rejuvenation (Node B) without Healing Potency (Node A). |
+| **Tier Requirement** | Is the Maou's ascension tier high enough? | Fireball Cluster (Node D) requires Tier 2 (下位悪魔レッサーデーモン). Node is visible but greyed out with a lock icon and a tooltip: "Requires: 下位悪魔レッサーデーモン". |
+| **Scenario Clear** | Has the player defeated a specific enemy or completed a specific map? | Powder Amplification branch remains locked until the Crystal Crawler is defeated. The lock displays the unlock condition: "Defeat the Crystal Crawler in the Magma Fissures." |
+| **Hidden Threshold** | Does a hidden cumulative metric exceed a threshold? | Gear Golem summoning requires 40+ Clockwork affinity — a value that rises as the player invests in Bunnira-related nodes across multiple skill trees. No UI shows this number. |
+| **ExP Bank Saturation** | Has the player accumulated enough banked ExP while capped? | The Hidden Loop path (see below) activates only when the ExP bank passes an undocumented threshold and all nodes in the active branch are maxed. |
+
+When a node is locked by any gate, it appears in a distinct visual state so the player can immediately distinguish "not enough SP" from "requires a higher tier" from "defeat a specific enemy first":
+
+| Visual State | Meaning | Player Action |
+|---|---|---|
+| **Fully lit, no icon** | Purchasable now | Spend SP to unlock. |
+| **Fully lit, chain icon** | Purchasable but the parent node is not yet bought | Buy the parent node first. |
+| **Dimmed, lock icon + tier badge** | Locked by ascension tier | Ascend to the required tier. |
+| **Dimmed, question-mark icon + condition text** | Locked by a scenario or hidden threshold | Fulfill the displayed condition (or discover it, for hidden thresholds). |
+| **Flickering (subtle pulse animation)** | Hidden Loop eligibility | The player has triggered the undocumented branch-unlock condition — the system is bending. |
+
 ### Human Interaction Parameters
 
 - **Skill Points (SP):** Earned upon leveling up (default 3 SP per level, configurable via `sp.perLevel`). SP serves as a distinct resource spent to navigate and buy nodes within character progression trees.
