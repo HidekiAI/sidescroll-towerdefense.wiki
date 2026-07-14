@@ -6,8 +6,13 @@ The Maou's progression fundamentally dictates the efficiency of these systems.
 
 To facilitate the "slow life" village-building loop, the Maou possesses a pocket-dimension inventory system used to transport materials harvested from active side-scrolling defense lines back to the hub village.
 
-- **Geometric Capacity Scaling:** At low levels, the Item Box has highly restricted slot limits, forcing careful prioritization of basic resources like Wood and Stone.
-- **Hoarding Capacity:** As the Maou auto-levels, the inventory grid scales larger and larger. High-level Item Boxes allow the player to hoard massive quantities of advanced components, such as building cement and Nia's raw alchemical chemicals, during massive multi-screen backtracking treks without running out of inventory space.
+The Item Box behaves like a recursive nested bag — a deliberate compromise between limitless carry capacity and nightmarish retrieval logistics.
+
+- **Fixed Slot Grid:** The base Item Box has **16 slots**, no more, no less. This never grows.
+- **Weight-per-Slot:** Each slot can hold up to **50kg** of material. An item weighing 51kg must占用 2 slots. A stack of lumber weighing 200kg consumes 4 slots.
+- **The Boxes-Within-Boxes Cheat:** A fully occupied Item Bag (16 slots filled, whether with items or sub-bags) weighs a mere **1kg** itself — essentially the weight of a cloth sack. An empty bag weighs almost nothing. This means you can slot a full Item Bag into a single slot of your main Item Box, consuming just 1 of your 16 slots. You can repeat this indefinitely: a bag inside a bag inside a bag inside a bag... achieving effectively infinite total storage.
+- **The Retrieval Tax:** The cost is discoverability. The inventory behaves like a file system with **16 entries per directory** — each entry is either an item or another bag. With 8000 unique items stashed away, you may find yourself spelunking 5 or 6 bags deep to extract a single potion. There is no global search. There is no tag system. You must remember which bag you buried where, or spend time manually opening nested bags one by one.
+- **Tactical Trade-Off:** During a live wave, rooting through a deeply nested chain of bags to find emergency healing leaves you vulnerable. Smart players develop mental filing systems — combat essentials in the root bag, bulk resources nested away, rare finds in labeled sub-bags. Disorganization is punished by time.
 
 ### Kantei (Appraisal) Status Analysis
 
