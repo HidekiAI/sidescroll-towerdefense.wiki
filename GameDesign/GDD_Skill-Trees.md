@@ -12,6 +12,7 @@ A skill node becomes available for purchase when all of its prerequisite conditi
 | **Scenario Clear** | Has the player defeated a specific enemy or completed a specific map? | Powder Amplification branch remains locked until the Crystal Crawler is defeated. The lock displays the unlock condition: "Defeat the Crystal Crawler in the Magma Fissures." |
 | **Hidden Threshold** | Does a hidden cumulative metric exceed a threshold? | Gear Golem summoning requires 40+ Clockwork affinity — a value that rises as the player invests in Bunnira-related nodes across multiple skill trees. No UI shows this number. |
 | **ExP Bank Saturation** | Has the player accumulated enough banked ExP while capped? | The Hidden Loop path (see below) activates only when the ExP bank passes an undocumented threshold and all nodes in the active branch are maxed. |
+| **Cross-Entity Dependency** | Does a different entity (artisan, structure, etc.) meet a skill-level requirement on its own tree? | Blacksmith Gemama must have **Fire Handling Lv.3** before the catapult structure's **Fireball Cluster** node becomes purchasable. Until Gemama reaches Lv.3, the catapult node shows a tooltip: "Requires: Gemama — Fire Handling Lv.3". |
 
 When a node is locked by any gate, it appears in a distinct visual state so the player can immediately distinguish "not enough SP" from "requires a higher tier" from "defeat a specific enemy first":
 
@@ -21,6 +22,7 @@ When a node is locked by any gate, it appears in a distinct visual state so the 
 | **Fully lit, chain icon** | Purchasable but the parent node is not yet bought | Buy the parent node first. |
 | **Dimmed, lock icon + tier badge** | Locked by ascension tier | Ascend to the required tier. |
 | **Dimmed, question-mark icon + condition text** | Locked by a scenario or hidden threshold | Fulfill the displayed condition (or discover it, for hidden thresholds). |
+| **Dimmed, portrait icon + traceable chain tooltip** | Locked by a cross-entity dependency | Another artisan or structure lacks the required skill level. UI shows the broken link: "Gemama — Fire Handling Lv.3 (currently Lv.1)". |
 | **Flickering (subtle pulse animation)** | Hidden Loop eligibility | The player has triggered the undocumented branch-unlock condition — the system is bending. |
 
 ### Human Interaction Parameters
@@ -129,6 +131,19 @@ And then, eventually — if the player has the patience to stay on one tier thro
 But there is a wall. The tier itself still has a ceiling — you cannot push further without ascending. Once every branch and sub-branch and sub-sub-branch in the current tier is fully saturated, there are simply no more nodes to buy. The ExP bank continues to swell, but nothing left on this tier will accept it. The only way forward is through the ascension gate.
 
 The beauty is that the player carries every maxed branch forward. When they ascend to the next tier — 下位悪魔レッサーデーモン, then 上位悪魔グレーターデーモン, and beyond — all those maxed-out passives and stat buffs from the previous tier are baked into their permanent stat stack. At the new tier, the branches are fresh, the greyed-out nodes are waiting, and the same loop begins again: hold, bank, saturate, transcend.
+
+#### Cascading Dependency Webs
+
+Cross-entity gates (highlighted above) multiply the complexity: a single skill node on the catapult may depend on Gemama's Fire Handling level, which itself may depend on Gemama's Anvil Temper node, which may depend on the Maou's Tier 2 ascension. The same catapult node could simultaneously require Nia's Powder Amplification branch for the explosive payload. This means a skill tree is no longer a neat hierarchy — it is a **directed acyclic graph spanning multiple entity trees**, where unlocking a single late-game node can require tracing a chain of prerequisites across the blacksmith, the alchemist, the maids, and the Maou's own ascension tier.
+
+Such interdependencies demand careful technical planning at the data layer:
+
+- **Dependency resolution engine:** A directed-graph solver that walks each node's prerequisite list (entity + skill + level) and returns the current lock state — not just for one node but for the entire forest of trees.
+- **Cross-entity lookup at runtime:** The skill tree UI must query skill levels across different entity records (e.g. "is Gemama's Fire Handling ≥ 3?") rather than only checking Boolean purchase flags on the current tree.
+- **Circular dependency guards:** The resolver must detect and reject cycles — Gemama's Fire Handling cannot depend on Catapult Fireball if Catapult Fireball already depends on Gemama's Fire Handling.
+- **Visual diagnostic layer:** When a node is locked by a cross-entity dependency, the tooltip should show the broken link in the chain — not just "Requires: Gemama — Fire Handling Lv.3", but ideally a traceable path: "Catapult Fireball → Gemama Fire Handling → Gemama Anvil Temper → Maou Tier 2". This is a significant UX engineering challenge.
+
+The result is a yarn-ball of dependencies that makes each investment decision feel consequential — touching one thread pulls on half a dozen others. A dedicated dependency-graph service (see [TDD_Skill-Dependency-Graph](TDD_Skill-Dependency-Graph)) is recommended to manage this at scale.
 
 > _There is a rumour among the village artisans. They speak of the Maou who stayed. Who looked at the open gate to the next form and simply... did not walk through. Day after day. Wave after wave. Until the skill trees themselves seemed to give up and lay every branch bare. "Maybe," Lila mutters while adjusting blueprints, "maybe you don't need to become greater. Maybe you just need to become more."_
 
