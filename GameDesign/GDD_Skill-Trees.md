@@ -36,7 +36,7 @@ When a node is locked by any gate, it appears in a distinct visual state so the 
 
 ### Specialist Tech Tree Classifications
 
-Each support character and the Maou has a dedicated skill tree with branches, nodes, costs, and cross-entity dependency gates. The full detailed trees are documented on the [GDD_Character-Skill-Trees](GDD_Character-Skill-Trees) page. Below is a summary of each character's domain:
+Each support character and the Maou has a dedicated skill tree with branches, nodes, costs, and cross-entity dependency gates. See the [GDD_Character-Skill-Trees](GDD_Character-Skill-Trees) index page for links to each character's full tree. Below is a summary of each character's domain:
 
 - **The Clockwork Engineer (Bunnira):** Technical paths governing mobile locomotion physics, payload balancing matrix adjustments for heavy catapults, defensive armor layering formulas, and trebuchet tension modifications.
 - **The Human Alchemist (Nia):** Trees covering black powder amplification properties, explosion radius extensions, potion strength scales, chemical compound reactions, and defensive rejuvenation gas metrics.
