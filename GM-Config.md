@@ -119,33 +119,113 @@ The GM Config lives in a **SQLite3** database (`gm_config.db`) in the game's dat
 ### Schema Overview
 
 ```sql
+-- Localization table: holds descriptions for every config key in all supported languages.
+-- New languages are added as new columns (fr, ko, zh, etc.).
+CREATE TABLE localization (
+    id TEXT PRIMARY KEY,                -- e.g. 'inventory.startingSlots.desc'
+    en TEXT NOT NULL,                    -- English description
+    jp TEXT NOT NULL,                    -- Japanese description
+    fr TEXT DEFAULT NULL,                -- French  (example, extend as needed)
+    ko TEXT DEFAULT NULL,                -- Korean
+    zh TEXT DEFAULT NULL                 -- Chinese
+);
+
+-- Each config domain table references localization.id for its description.
 CREATE TABLE inventory (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
-    description TEXT,
+    descriptionID TEXT REFERENCES localization(id),
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE exp         (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-CREATE TABLE sp          (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-CREATE TABLE respec      (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-CREATE TABLE difficulty  (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-CREATE TABLE hardcore    (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-CREATE TABLE gacha       (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-CREATE TABLE ascension   (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE exp (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    descriptionID TEXT REFERENCES localization(id)
+);
+CREATE TABLE sp (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    descriptionID TEXT REFERENCES localization(id)
+);
+CREATE TABLE respec (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    descriptionID TEXT REFERENCES localization(id)
+);
+CREATE TABLE difficulty (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    descriptionID TEXT REFERENCES localization(id)
+);
+CREATE TABLE hardcore (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    descriptionID TEXT REFERENCES localization(id)
+);
+CREATE TABLE gacha (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    descriptionID TEXT REFERENCES localization(id)
+);
+CREATE TABLE ascension (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    descriptionID TEXT REFERENCES localization(id)
+);
 ```
 
 ### Example Rows
 
 ```sql
-INSERT INTO inventory VALUES ('startingSlots', '8', 'Base slot count at Level 1');
-INSERT INTO inventory VALUES ('startingWeightPerSlot', '10', 'kg per slot at Level 1');
-INSERT INTO inventory VALUES ('weightPerSlotLevelScale', '2.0', 'geometric multiplier per level');
+-- Localization entries (en + jp required; additional languages optional)
+INSERT INTO localization VALUES (
+    'inventory.startingSlots.desc',
+    'Base slot count at Level 1',
+    'レベル1での基本スロット数'
+);
+INSERT INTO localization VALUES (
+    'inventory.startingWeightPerSlot.desc',
+    'Kilograms each slot can hold at Level 1',
+    'レベル1で1スロットあたりの収納重量（kg）'
+);
+INSERT INTO localization VALUES (
+    'respec.taxRate.desc',
+    'Fraction of SP forfeited on branch dissolution (default 25%)',
+    'ブランチ破棄時に没収されるSPの割合（デフォルト25％）'
+);
+INSERT INTO localization VALUES (
+    'ascension.tierLevelCaps.desc',
+    'Comma-separated level caps per ascension tier',
+    '各進化ティアのレベルキャップ（カンマ区切り）'
+);
 
-INSERT INTO respec VALUES ('taxRate', '0.25', 'Fraction forfeited on branch dissolution (25% default)');
-INSERT INTO respec VALUES ('buffSanitization', 'true', 'Strip stat buffs on respec?');
+-- Config values reference the localization IDs
+INSERT INTO inventory (key, value, descriptionID) VALUES
+    ('startingSlots', '8', 'inventory.startingSlots.desc'),
+    ('startingWeightPerSlot', '10', 'inventory.startingWeightPerSlot.desc'),
+    ('weightPerSlotLevelScale', '2.0', 'inventory.weightPerSlotLevelScale.desc');
 
-INSERT INTO ascension VALUES ('tierLevelCaps', '50,100,999', 'Comma-separated caps per tier');
+INSERT INTO respec (key, value, descriptionID) VALUES
+    ('taxRate', '0.25', 'respec.taxRate.desc'),
+    ('buffSanitization', 'true', 'respec.buffSanitization.desc');
+
+INSERT INTO ascension (key, value, descriptionID) VALUES
+    ('tierLevelCaps', '50,100,999', 'ascension.tierLevelCaps.desc');
+```
+
+### Querying with Descriptions
+
+```sql
+-- English
+SELECT i.key, i.value, l.en
+FROM inventory i
+JOIN localization l ON i.descriptionID = l.id;
+
+-- Japanese (for an in-game config screen)
+SELECT i.key, i.value, l.jp
+FROM inventory i
+JOIN localization l ON i.descriptionID = l.id;
 ```
 
 ### Access Methods
