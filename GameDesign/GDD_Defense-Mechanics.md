@@ -7,11 +7,11 @@ During active side-scrolling stages, players must harvest raw components to feed
 - **Basic Tier:** Trees (Wood) and Rocks (Stone).
 - **Intermediate Tier:** Cement (Structural mortar).
 - **Advanced Tier:** Raw Chemicals (Processed exclusively by Nia into gunpowder and elemental compounds).
-- **Special Tier — Maseki (魔石):** Magical stones harvested from ore veins and dropped by fallen mamono. Each maseki carries inherent properties (strength, color, size) determined by its source. Maseki is the universal power source for all autonomous entities — every self-directed machine, golem, or construct requires a maseki core to function. Each support staff role uses maseki differently:
-    - _Alchemist (Nia):_ Researches new compounds and refines raw maseki into cores.
-    - _Blacksmith (Gemama):_ Strengthens weapons and armor by forging maseki into the metal.
-    - _Architect (Lila):_ Infuses maseki into tower walls and fortification blueprints for shielding.
-    - _Engineer (Bunnira):_ Installs refined maseki cores into autonomous machinery (catapults, tanks, trebuchets, golems, unmanned towers) as the animating intelligence — without a core, the chassis or tower is an inert shell.
+- **Special Tier — Maseki (魔石):** Magical stones harvested from ore veins and dropped by fallen mamono. Each maseki carries inherent properties (strength, color, size) determined by its source. Maseki is the universal power source for all autonomous entities and the fuel for every staff's tower augments. Each support staff role uses maseki differently:
+    - _Alchemist (Nia):_ Refines maseki into reactive compounds for poison smoke, chemical weapons, and healing tonics.
+    - _Blacksmith (Gemama):_ Forges maseki into weapon alloys for ballista bolts, armor plating, and melee upgrades.
+    - _Architect (Lila):_ Infuses maseki into blueprints and mortar for structural barriers, shielding fields, and tower reinforcement.
+    - _Engineer (Bunnira):_ Installs refined maseki cores into autonomous machinery (catapults, tanks, trebuchets, golems, unmanned towers) as the animating intelligence and power source for lightning conduits.
     - _Mining Reward:_ Each maseki node the player mines permanently increases the Maou's base strength and global production rate, making active harvesting a progression mechanic rather than a chore.
 
 ### Defensive Structures & Unit Roles
@@ -143,14 +143,17 @@ Open questions:
 - **Inheritance decay?** — Does inheritance stacking cause diminishing returns (e.g. second inheritance from the same bloodline is 25% instead of 50%) or is each succession equally potent?
 - **Maseki inventory?** — Is maseki a physical item in the Dimensional Item Box (stackable with weight?), or a separate beast-specific currency?
 
-### Golem Crafting — Role Boundary
+### Staff Role Boundaries
 
-All autonomous units — catapults, tanks, trebuchets, golems, and unmanned towers — share a common constraint: **they are powered by maseki cores**. An Engineer-built chassis without a refined maseki core is an inert shell; a maseki core without a chassis has no vessel. This is confirmed.
+The exact boundary between which staff member builds what will be resolved during skill tree design. The intended direction is that each support staff contributes unique tower enhancements from their domain, and **all of them require maseki**:
 
-Open question: **who crafts the body?**
+| Staff | Role | Example Tower Augment | Maseki Use |
+|---|---|---|---|
+| Alchemist / Chemist (Nia) | Compounds, toxins, healing | Poison Smoke Lv1–9 (damage over time aura) | Refines maseki into reactive compounds |
+| Engineer / Mechanic (Bunnira) | Clockwork, electricity, gears | Lightning Lv1–9 (chain damage on hit) | Installs maseki as core in autonomous machinery |
+| Blacksmith / Weaponsmith (Gemama) | Metallurgy, ballistics, forging | Ballista Lv1–9 (piercing ranged attack) | Forges maseki into weapon alloys |
+| Architect (Lila) | Structural reinforcement, shielding | Barrier Lv1–9 (damage reduction field) | Infuses maseki into blueprints and mortar |
 
-- **Engineer (Bunnira)** builds autonomous mechanical frames (gears, chassis, locomotion) — her existing Clockwork Engineering domain. A maseki core is installed post-build to animate it.
-- **Alchemist (Nia)** refines the maseki core and could also sculpt the body from alchemical materials, making it a more traditional magical construct rather than a clockwork one.
-- **Hybrid model:** Bunnira builds the vessel, Nia provides the soul — a two-staff collaborative craft requiring both skill trees to intersect.
+Each augment is gated behind the staff member's skill tree progression — a Lv9 Barrier requires Lila to have invested deep into her Architecture branch, and enough maseki to fuel the refinement.
 
-All three models share the same confirmed constraint: **maseki is the universal power source for all autonomous entities, regardless of who builds the body.**
+This means a single tower can carry multiple augments from different staff if the player has invested across all four trees, creating a true collaborative endgame tower. But each augment competes for the same maseki resource pool, forcing the player to prioritize which staff to advance and which augments to fuel on each run.
