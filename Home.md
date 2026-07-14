@@ -22,4 +22,5 @@
 
 | Page | Description |
 |------|-------------|
-| [GM Config](GM-Config) | All tunable parameters: inventory, ExP, difficulty, respec, gacha, ascension (SQLite3 schema + localization) |
+| [GM Config](GM-Config) | All tunable parameters: inventory, ExP, difficulty, respec, gacha, ascension (SQLite3 schema) |
+| [Localization System](Localization-System) | Multi-language text pipeline: config tooltips, help screens, hover-text, UI, dialogue (SQLite3 + locale fallback) |

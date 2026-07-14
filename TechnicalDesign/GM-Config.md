@@ -112,85 +112,9 @@ All numeric, mechanical, and progression parameters in SSTD are tweakable by the
 
 ---
 
----
+## Localization
 
-## Localization Database
-
-Every configurable parameter in the GM Config has a `descriptionID` that acts as a foreign key into a shared **`localization`** table. This localization table is part of the same `gm_config.db` database and serves double duty — it also powers all UI text, item names, skill descriptions, and dialogue across the entire game.
-
-### Schema
-
-```sql
-CREATE TABLE localization (
-    id TEXT PRIMARY KEY,
-    en TEXT NOT NULL,
-    jp TEXT NOT NULL,
-    fr TEXT DEFAULT NULL,
-    ko TEXT DEFAULT NULL,
-    zh TEXT DEFAULT NULL
-    -- New languages added as additional columns
-);
-```
-
-The `id` column uses dot-path naming that mirrors the config key it describes:
-
-| localization.id | Corresponds to | Purpose |
-|---|---|---|
-| `inventory.startingSlots.desc` | `inventory.startingSlots` | Config tooltip (English & Japanese) |
-| `respec.taxRate.desc` | `respec.taxRate` | Config tooltip |
-| `enemy.majin.name` | — | Enemy display name |
-| `skill.maou.fireball.label` | — | Skill tree node label |
-| `dialogue.nia.intro` | — | NPC dialogue line |
-
-### Relationship with GM Config
-
-```
-gm_config.db
-├── inventory          ─── descriptionID ───┐
-├── exp                ─── descriptionID ───┤
-├── respec             ─── descriptionID ───┤
-├── difficulty         ─── descriptionID ───┤
-├── ...                ─── descriptionID ───┤
-│                                           │
-└── localization       ◄────────────────────┘
-      (shared lookup for ALL game text)
-```
-
-Every domain table references `localization.id` via its `descriptionID` column. A `JOIN` at runtime resolves the description in the player's chosen language:
-
-```sql
--- Get GM-facing labels in the current locale
-SELECT c.key, c.value, l.jp AS description
-FROM inventory c
-JOIN localization l ON c.descriptionID = l.id;
-```
-
-### Language Extensibility
-
-Adding a new language means adding one column to `localization`:
-
-```sql
-ALTER TABLE localization ADD COLUMN es TEXT DEFAULT NULL;  -- Spanish
-```
-
-No schema changes to any of the domain tables. The game client selects the column based on the player's locale setting at startup or via the options menu. If the column is `NULL` for a given key, the client falls back to `en`.
-
-### Beyond GM Config — Global Localization
-
-The `localization` table is not limited to config descriptions. It holds every localizable string in the game:
-
-| Category | id pattern | Example |
-|---|---|---|
-| Config tooltips | `{table}.{key}.desc` | `inventory.startingSlots.desc` |
-| UI labels | `ui.{screen}.{element}` | `ui.pause.resumeGame` |
-| Skill tree nodes | `skill.{char}.{node}.label` | `skill.nia.healingPotency.label` |
-| Character names | `char.{name}.displayName` | `char.lila.displayName` |
-| Item names | `item.{rarity}.{name}` | `item.ssr.fireballCatapult` |
-| Enemy names | `enemy.{faction}.{type}` | `enemy.human.knight` |
-| Dialogue | `dialogue.{char}.{lineId}` | `dialogue.nia.intro` |
-| Tutorial hints | `tutorial.{stage}.{hint}` | `tutorial.westEntrance.buildArcher` |
-
-This means the GM Config's localization system is not an isolated feature — it's the same pipeline that renders every string the player sees. A GM can localize a config change description in the same database where they'd add a new item name or rewrite NPC dialogue.
+Each config domain table references a `descriptionID` foreign key into the shared `localization` table. See the [Localization System](Localization-System) page for the full schema, language-extensibility model, and usage across UI, help screens, hover-text, and dialogue.
 
 ---
 
@@ -201,18 +125,8 @@ The GM Config lives in a **SQLite3** database (`gm_config.db`) in the game's dat
 ### Schema Overview
 
 ```sql
--- Localization table: holds descriptions for every config key in all supported languages.
--- New languages are added as new columns (fr, ko, zh, etc.).
-CREATE TABLE localization (
-    id TEXT PRIMARY KEY,                -- e.g. 'inventory.startingSlots.desc'
-    en TEXT NOT NULL,                    -- English description
-    jp TEXT NOT NULL,                    -- Japanese description
-    fr TEXT DEFAULT NULL,                -- French  (example, extend as needed)
-    ko TEXT DEFAULT NULL,                -- Korean
-    zh TEXT DEFAULT NULL                 -- Chinese
-);
-
 -- Each config domain table references localization.id for its description.
+-- See the Localization System page for the localization table schema.
 CREATE TABLE inventory (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
@@ -260,29 +174,7 @@ CREATE TABLE ascension (
 ### Example Rows
 
 ```sql
--- Localization entries (en + jp required; additional languages optional)
-INSERT INTO localization VALUES (
-    'inventory.startingSlots.desc',
-    'Base slot count at Level 1',
-    'レベル1での基本スロット数'
-);
-INSERT INTO localization VALUES (
-    'inventory.startingWeightPerSlot.desc',
-    'Kilograms each slot can hold at Level 1',
-    'レベル1で1スロットあたりの収納重量（kg）'
-);
-INSERT INTO localization VALUES (
-    'respec.taxRate.desc',
-    'Fraction of SP forfeited on branch dissolution (default 25%)',
-    'ブランチ破棄時に没収されるSPの割合（デフォルト25％）'
-);
-INSERT INTO localization VALUES (
-    'ascension.tierLevelCaps.desc',
-    'Comma-separated level caps per ascension tier',
-    '各進化ティアのレベルキャップ（カンマ区切り）'
-);
-
--- Config values reference the localization IDs
+-- Config values reference localization IDs (see Localization-System page)
 INSERT INTO inventory (key, value, descriptionID) VALUES
     ('startingSlots', '8', 'inventory.startingSlots.desc'),
     ('startingWeightPerSlot', '10', 'inventory.startingWeightPerSlot.desc'),
@@ -296,19 +188,7 @@ INSERT INTO ascension (key, value, descriptionID) VALUES
     ('tierLevelCaps', '50,100,999', 'ascension.tierLevelCaps.desc');
 ```
 
-### Querying with Descriptions
-
-```sql
--- English
-SELECT i.key, i.value, l.en
-FROM inventory i
-JOIN localization l ON i.descriptionID = l.id;
-
--- Japanese (for an in-game config screen)
-SELECT i.key, i.value, l.jp
-FROM inventory i
-JOIN localization l ON i.descriptionID = l.id;
-```
+Joining against the `localization` table at runtime resolves descriptions in the player's locale. See the [Localization System](Localization-System) page for the full schema, seed data examples, and locale fallback behavior.
 
 ### Access Methods
 
