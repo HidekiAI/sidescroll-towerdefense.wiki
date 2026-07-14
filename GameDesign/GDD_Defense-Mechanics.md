@@ -88,21 +88,39 @@ SCREEN 1: THE HUB GATEWAY     SCREEN 2: THE RIDGE ASCENT     SCREEN 3: THE HIGH 
 
 ---
 
-## Beast Haulers — Open Design Questions
+## Open Design Questions
 
-Beasts native to the Maou's world (silver wolf, fenrir, nine-tail fox, etc.) can be harnessed to wheeled siege equipment to extend its effective range within the tower's defense radius. An ogre hauler pulls slowly (+1 speed) and releases to melee; a beast pulls fast (+3 speed) and releases to use breath attacks (fire, wind blade, ice). These questions are unresolved and will be answered in a future revision.
+These questions were raised during the design session and remain unresolved. They are captured here to document what needs to be answered before implementation.
 
-### Harness Configuration
+### Beast Haulers
+
+Beasts native to the Maou's world (silver wolf, fenrir, nine-tail fox, etc.) can be harnessed to wheeled siege equipment to extend its effective range within the tower's defense radius. An ogre hauler pulls slowly (+1 speed) and releases to melee; a beast pulls fast (+3 speed) and releases to use breath attacks (fire, wind blade, ice).
+
+#### Beast Types & Elements
+
+- **Which beasts exist?** — Silver wolf (wind blade?), fenrir (ice fang?), nine-tail fox (fire breath?). Is there a 1:1 mapping of beast species to breath element, or can a beast have multiple elements?
+- **Ogre as baseline?** — Ogres are slower but melee-capable. Do they also have elemental attacks at higher ranks, or are they strictly physical?
+
+#### Acquisition
+
+- **How are beasts obtained?** — Tamed mid-map from rare encounter spawns? Summoned via Maou's demon lord power? Purchased/gacha'd between maps? Reward from scenario completion?
+- **Acquisition risk?** — If tamed mid-map, does the beast join immediately as a controllable unit, or does it need to survive the map to be added to the roster?
+- **Beast cost?** — Is there a resource/gold/SP cost to acquire, equip, or maintain a beast on the roster?
+
+#### Harness Configuration
 
 - **Multiple harness points?** — Can two beasts be chained to a single catapult for +6 speed (extreme reach extension but zero defense while hitched), or is it always 1:1?
+- **Per-tower limit?** — Is there a maximum number of beasts assignable to a single tower/siege unit at once?
+- **Per-map limit?** — Can the player deploy every owned beast across different towers, or is there a global beast cap per map?
 
-### Beast Stamina & Combat
+#### Beast Stamina & Combat
 
 - **Stamina drain?** — Does the +3 speed drain the beast over time while hitched, or is the speed boost always-on? If drained, does the beast fight at reduced effectiveness after releasing?
 - **Breath cooldowns?** — Are wind blade, fire breath, and ice fang cooldown-based skills, or auto-attacks? When skills are on cooldown, does the beast fall back to basic melee (bite, claw) or only attack with breath?
 
-### Roster & Progression
+#### Roster & Progression
 
 - **Persistence model?** — Are beasts permanent roster units (persistent between maps, level up, have their own skill trees) or acquired mid-map from rare encounter spawns and lost when the wave ends?
-- **Equipment integration?** — Does Gemama forge armor barding for beasts? Does Bunnira design harness/tether rigs as a skill branch? Is there a dedicated "Beastmaster" role on the roster, or does each support staff cover beast-related nodes within their existing categories?
+- **Beast skill trees?** — If permanent, do beasts have their own skill trees for upgrading breath damage, move speed, stamina, or unlocking new attacks?
 - **Beast ranks?** — If beasts are permanent, do they have their own rank/title milestone system (e.g. Fenrir Pup → Fenrir → Great Fenrir) similar to support staff professions?
+- **Equipment integration?** — Does Gemama forge armor barding for beasts? Does Bunnira design harness/tether rigs as a skill branch? Is there a dedicated "Beastmaster" role on the roster, or does each support staff cover beast-related nodes within their existing categories?
