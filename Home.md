@@ -6,20 +6,20 @@
 
 | Page | Description |
 |------|-------------|
-| [Executive Summary](GameDesign/Executive-Summary) | Core pillars & genre overview |
-| [World Layout](GameDesign/World-Layout) | Village hub, overworld map, side-scrolling zones + Blueprint 1 ASCII layout |
-| [Character Roster](GameDesign/Character-Roster) | Support specialists, supporting cast, character art |
-| [RPG Attribute Engine](GameDesign/RPG-Attribute-Engine) | Stats matrix, leveling, Inverted Global ExP Pool |
-| [Skill Trees](GameDesign/Skill-Trees) | SP system, respec tax, class evolution, Maou lineage + Blueprint 3 ASCII layout |
-| [Defense Mechanics](GameDesign/Defense-Mechanics) | Towers, mobile units, traps, enemies, resources + Blueprint 2 ASCII layout |
-| [Game Loop](GameDesign/Game-Loop) | Core structural flow, hardcore permadeath rules |
-| [Progression & Gacha](GameDesign/Progression-Gacha) | Reward system, difficulty scaling, dynamic escalation |
-| [Story](GameDesign/Story) | Premise, narrative integration of mechanics |
-| [Maou Progression](GameDesign/Maou-Progression) | Dimensional Item Box, Kantei Appraisal system |
-| [Appendix](GameDesign/Appendix) | Image asset index tables |
+| [Executive Summary](Executive-Summary) | Core pillars & genre overview |
+| [World Layout](World-Layout) | Village hub, overworld map, side-scrolling zones + Blueprint 1 ASCII layout |
+| [Character Roster](Character-Roster) | Support specialists, supporting cast, character art |
+| [RPG Attribute Engine](RPG-Attribute-Engine) | Stats matrix, leveling, Inverted Global ExP Pool |
+| [Skill Trees](Skill-Trees) | SP system, respec tax, class evolution, Maou lineage + Blueprint 3 ASCII layout |
+| [Defense Mechanics](Defense-Mechanics) | Towers, mobile units, traps, enemies, resources + Blueprint 2 ASCII layout |
+| [Game Loop](Game-Loop) | Core structural flow, hardcore permadeath rules |
+| [Progression & Gacha](Progression-Gacha) | Reward system, difficulty scaling, dynamic escalation |
+| [Story](Story) | Premise, narrative integration of mechanics |
+| [Maou Progression](Maou-Progression) | Dimensional Item Box, Kantei Appraisal system |
+| [Appendix](Appendix) | Image asset index tables |
 
 ### Technical Design
 
 | Page | Description |
 |------|-------------|
-| [GM Config](TechnicalDesign/GM-Config) | All tunable parameters: inventory, ExP, difficulty, respec, gacha, ascension (SQLite3 schema + localization) |
+| [GM Config](GM-Config) | All tunable parameters: inventory, ExP, difficulty, respec, gacha, ascension (SQLite3 schema + localization) |
