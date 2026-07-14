@@ -107,8 +107,8 @@ All numeric, mechanical, and progression parameters in SSTD are tweakable by the
 |---|---|---|
 | `ascension.levelReset` | `true` | Whether Maou level resets to 1 on class evolution |
 | `ascension.statPreservation` | `true` | Whether HP/MP/INT carry over through ascension |
-| `ascension.tiers` | `["Maou Demon", "Maho Arch Demon", "Demon Lord"]` | Ordered list of class tier names |
-| `ascension.tierLevelCaps` | `[50, 100, 999]` | Level cap before next ascension is available (index matches tiers) |
+| `ascension.tiers` | `["Daemon", "Lesser daemon", "Greater daemon", "Diable chevalier", "Archdaemon", "Daemon lord", "Divine devil", "Devil lord", "Metal daemon"]` | Ordered list of class tier names |
+| `ascension.tierLevelCaps` | `[10, 20, 35, 50, 75, 100, 150, 200, 999]` | Level cap before next ascension is available (index matches tiers) |
 
 ---
 
@@ -185,7 +185,7 @@ INSERT INTO respec (key, value, descriptionID) VALUES
     ('buffSanitization', 'true', 'respec.buffSanitization.desc');
 
 INSERT INTO ascension (key, value, descriptionID) VALUES
-    ('tierLevelCaps', '50,100,999', 'ascension.tierLevelCaps.desc');
+    ('tierLevelCaps', '10,20,35,50,75,100,150,200,999', 'ascension.tierLevelCaps.desc');
 ```
 
 Joining against the `localization` table at runtime resolves descriptions in the player's locale. See the [Localization System](TDD_Localization-System) page for the full schema, seed data examples, and locale fallback behavior.
