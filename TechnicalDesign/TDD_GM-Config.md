@@ -81,6 +81,31 @@ The JSON is parsed at game start to seed the runtime `support_ranks` table. Rank
 
 ---
 
+## Beasts & Maseki
+
+| Parameter | Default | Description |
+|---|---|---|
+| `beast.inheritanceRate` | `0.50` | Fraction of predecessor stats/ExP transferred when a maseki is used to power a new beast |
+| `beast.baseMoveSpeed` | `1.0` | Beast movement speed while unhitched (relative to unit baseline) |
+| `beast.hitchedSpeedBonus` | `3.0` | Speed added to attached siege unit while the beast is hitched |
+| `beast.breathCooldown` | `5.0` | Seconds between breath attacks (fire, wind blade, ice fang) |
+| `beast.staminaMax` | `100` | Maximum stamina; drains while hitched, recovers while unhitched |
+| `beast.staminaDrainPerSec` | `2` | Stamina lost per second while hitched |
+| `beast.staminaRecoverPerSec` | `5` | Stamina recovered per second while unhitched |
+| `beast.masekiDropChance` | `1.0` | Probability that a killed mamono drops a maseki (1.0 = always) |
+
+### Schema
+
+```sql
+CREATE TABLE beasts_gm (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    descriptionID TEXT REFERENCES localization(id)
+);
+```
+
+---
+
 ## Difficulty & Loot
 
 | Parameter | Default | Description |

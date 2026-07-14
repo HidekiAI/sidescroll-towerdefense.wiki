@@ -7,6 +7,12 @@ During active side-scrolling stages, players must harvest raw components to feed
 - **Basic Tier:** Trees (Wood) and Rocks (Stone).
 - **Intermediate Tier:** Cement (Structural mortar).
 - **Advanced Tier:** Raw Chemicals (Processed exclusively by Nia into gunpowder and elemental compounds).
+- **Special Tier — Maseki (魔石):** Magical stones harvested from ore veins and dropped by fallen mamono. Each maseki carries inherent properties (strength, color, size) determined by its source. Every support staff role uses maseki differently:
+    - _Alchemist (Nia):_ Researches new compounds and refines maseki essence.
+    - _Blacksmith (Gemama):_ Strengthens weapons and armor by forging maseki into the metal.
+    - _Architect (Lila):_ Infuses maseki into tower walls and fortification blueprints for shielding.
+    - _Engineer (Bunnira):_ Imbues autonomous machinery (catapults, tanks) with maseki as an intelligence core, granting limited self-direction.
+    - _Mining Reward:_ Each maseki node the player mines permanently increases the Maou's base strength and global production rate, making active harvesting a progression mechanic rather than pure chore.
 
 ### Defensive Structures & Unit Roles
 
@@ -124,3 +130,21 @@ Beasts native to the Maou's world (silver wolf, fenrir, nine-tail fox, etc.) can
 - **Beast skill trees?** — If permanent, do beasts have their own skill trees for upgrading breath damage, move speed, stamina, or unlocking new attacks?
 - **Beast ranks?** — If beasts are permanent, do they have their own rank/title milestone system (e.g. Fenrir Pup → Fenrir → Great Fenrir) similar to support staff professions?
 - **Equipment integration?** — Does Gemama forge armor barding for beasts? Does Bunnira design harness/tether rigs as a skill branch? Is there a dedicated "Beastmaster" role on the roster, or does each support staff cover beast-related nodes within their existing categories?
+
+#### Maseki Drops & Inheritance
+
+When a beast (ally or enemy mamono) dies, it drops a maseki that reflects its nature — strength, color, and size vary by species and rank. The player can pick these up and use them in two ways:
+
+1. **Crafting fuel** — Maseki feeds the support staff roles listed above (research, forging, shielding, intelligence).
+2. **Beast inheritance** — A maseki can be consumed to power another beast on the roster. The new beast inherits a configurable percentage (default 50%, see `beast.inheritanceRate` in GM Config) of the predecessor's stats and banked ExP, carrying forward the "memory" of the fallen.
+
+Open questions:
+
+- **Inheritance decay?** — Does inheritance stacking cause diminishing returns (e.g. second inheritance from the same bloodline is 25% instead of 50%) or is each succession equally potent?
+- **Maseki inventory?** — Is maseki a physical item in the Dimensional Item Box (stackable with weight?), or a separate beast-specific currency?
+
+### Golem Crafting — Role Boundary
+
+- **Who crafts the Golem body?** — Engineer (Bunnira) builds the autonomous mechanical frame (gears, chassis, locomotion). This aligns with her existing Clockwork Engineering domain (catapults, tanks, trebuchets).
+- **Who animates the Golem?** — Alchemist (Nia) refines the maseki core that serves as the golem's intelligence and animating essence. Without Nia's maseki research, the engineer's chassis is an empty shell.
+- **Conclusion:** The golem is a **two-staff collaborative craft** — Bunnira builds the vessel, Nia provides the soul. This needs confirmation and should be documented as a paired-crafting mechanic if approved.
