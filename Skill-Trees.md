@@ -2,12 +2,12 @@ While base attribute points scale entirely via automated level milestones, tacti
 
 ### Human Interaction Parameters
 
-- **Skill Points (SP):** Earned upon leveling up. SP serves as a distinct resource spent to navigate and buy nodes within character progression trees.
+- **Skill Points (SP):** Earned upon leveling up (default 3 SP per level, configurable via `sp.perLevel`). SP serves as a distinct resource spent to navigate and buy nodes within character progression trees.
 - **Modification Windows:** Tree adjustment is restricted to the pre-level setup interface at the absolute start of a scenario map. Once a node is purchased, the character is locked to that branch path for the duration of the match.
 - **Branch Reversion & Retraction:** Players can manually dissolve active nodes starting from the tip down to a specified reversion node to unlock a different branch structure.
     - _The Respec Tax:_ Dissolving chosen nodes refunds the spent SP but applies a strict tax penalty (default **25%**) on all investments along the terminated branch. The exact rate is configurable by the GM (see [GM Config](GM-Config)).
     - _Anti-Exploit Buff Sanitization:_ When a player rolls back a branch, a thorough rollback protocol sanitizes the character sheet. All physical attribute increases (such as permanent HP, MP, or status bonuses built into high-cost node properties) are cleanly stripped instantly. This prevents structural exploits where a player could buy a high-cost node for the stat boost and then attempt to migrate the metrics over to an alternate path.
-- **Node Pricing Hierarchy:** Progression trees feature tiered point allocations balancing mechanical scale against utility. For instance, a basic node may cost 3 SP, while an adjacent elite sibling costs 5 SP but unlocks a vastly more powerful trait. If a player holds 10 SP, they can buy the 5 SP node, the 3 SP sibling, and a subsequent 2 SP sub-node. If they roll back the elite path, the configured tax penalty accurately processes against the 5 SP base.
+- **Node Pricing Hierarchy:** Progression trees feature tiered point allocations balancing mechanical scale against utility. For instance, a basic node may cost 3 SP, while an adjacent elite sibling costs 5 SP but unlocks a vastly more powerful trait. If a player holds 10 SP, they can buy the 5 SP node, the 3 SP sibling, and a subsequent 2 SP sub-node. Note that node costs are examples — actual prices are defined per node and configurable via GM Config. If they roll back the elite path, the configured tax penalty accurately processes against the 5 SP base.
 
 ### Specialist Tech Tree Classifications
 
@@ -30,7 +30,7 @@ While support specialists develop through their distinct trade professions, the 
 
 - **The Evolutionary Milestone:** Upon hitting a specific level milestone within their current evolutionary tier, the Maou can initiate a **Class Ascension** at the central village hub.
 - **The Level-Floor Reset:** The moment the Maou evolves into a higher class tier, their current character level **resets completely back to Level 1**.
-- **The Geometric ExP Ceiling Reset:** Because the character's numerical level drops back to 1, the geometric ExP ceiling requirement resets to its baseline minimum. This allows the Maou to level up rapidly during subsequent map encounters, taking full advantage of pooled group experience and x10 ExP modifiers.
+- **The Geometric ExP Ceiling Reset:** Because the character's numerical level drops back to 1, the geometric ExP ceiling requirement resets to its baseline minimum (configurable via `exp.baseExPToLevel1`). This allows the Maou to level up rapidly during subsequent map encounters, taking full advantage of pooled group experience and ExP buffs (max multiplier configurable via `exp.buffMaxMultiplier`).
 
 #### Stat Persistence & Over-Soul Growth
 
@@ -39,7 +39,7 @@ While support specialists develop through their distinct trade professions, the 
 
 #### Example Progression Path
 
-1. **Tier 1: Maou Demon** (Levels 1–50) ──► _Hits cap, triggers Ascension._
+1. **Tier 1: Maou Demon** (Levels 1–50, caps configurable via `ascension.tierLevelCaps`) ──► _Hits cap, triggers Ascension._
 2. **Tier 2: Maho Arch Demon** (Level 1) ──► _Level drops to 1, but retains 100% of Tier 1's max-level stats._
 3. **Tier 3: Demon Lord** (Level 1) ──► _Level drops to 1 again, retaining the combined stat growth of Tiers 1 and 2._
 
