@@ -36,14 +36,48 @@ All numeric, mechanical, and progression parameters in SSTD are tweakable by the
 
 ---
 
-## Skill Trees & Respec
-
 | Parameter | Default | Description |
 |---|---|---|
 | `sp.perLevel` | `3` | Skill Points awarded per level-up |
 | `respec.taxRate` | `0.25` | Fraction of SP forfeited on branch dissolution (25%) |
 | `respec.refundRate` | `0.75` | Fraction of SP refunded (1 - taxRate) |
 | `respec.buffSanitization` | `true` | Whether stat buffs from dissolved nodes are stripped on respec |
+
+---
+
+## Support Staff Ranks (Title Milestones)
+
+Support staff rank thresholds are configurable per entity, allowing GMs to adjust how quickly artisans unlock advanced skill branches.
+
+| Parameter | Default | Description |
+|---|---|---|
+| `support_ranks.gemama` | `[{"rank":"blacksmith","level":1},{"rank":"master_blacksmith","level":20},{"rank":"grand_blacksmith","level":40}]` | Gemama's rank progression thresholds |
+| `support_ranks.nia` | `[{"rank":"alchemist","level":1},{"rank":"senior_alchemist","level":25},{"rank":"grand_alchemist","level":50}]` | Nia's rank thresholds |
+| `support_ranks.lila` | `[{"rank":"architect","level":1},{"rank":"master_architect","level":20},{"rank":"grand_architect","level":50}]` | Lila's rank thresholds |
+| `support_ranks.bunnira` | `[{"rank":"engineer","level":1},{"rank":"senior_engineer","level":25},{"rank":"chief_clockworker","level":50}]` | Bunnira's rank thresholds |
+| `support_ranks.fheem` | `[{"rank":"fairy_spark","level":1},{"rank":"fairy_radiance","level":30},{"rank":"fairy_sovereign","level":60}]` | Fheem's rank thresholds |
+| `support_ranks.elara` | `[{"rank":"maid","level":1},{"rank":"head_maid","level":25}]` | Elara's rank thresholds |
+| `support_ranks.serafina` | `[{"rank":"maid_guard","level":1},{"rank":"blade_maid","level":30}]` | Serafina's rank thresholds |
+
+### Schema
+
+```sql
+CREATE TABLE support_ranks_gm (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,           -- JSON array of rank objects
+    descriptionID TEXT REFERENCES localization(id)
+);
+```
+
+### Example Rows
+
+```sql
+INSERT INTO support_ranks_gm (key, value, descriptionID) VALUES
+    ('gemama', '[{"rank":"blacksmith","level":1},{"rank":"master_blacksmith","level":20},{"rank":"grand_blacksmith","level":40}]',
+     'support_ranks.gemama.desc');
+```
+
+The JSON is parsed at game start to seed the runtime `support_ranks` table. Ranks are read-only during gameplay — a GM who changes thresholds mid-save must trigger a rank recalculation for the affected entity.
 
 ---
 

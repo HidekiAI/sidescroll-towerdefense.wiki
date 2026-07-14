@@ -168,7 +168,11 @@ To maintain a rigid operational boundary between the player character and the AI
 - Governs the cyclical leveling loop where numerical levels intentionally collapse back to Level 1 upon ascension while permanently hoarding and stacking raw attribute pools.
 - **Profession (Exclusive to the Support Staff / Artisans):**
     - Defines a permanent, un-resettable lifestyle trade and vocational workspace role (Lila as the _Architect_, Nia as the _Alchemist_, etc.).
-    - Governs specialized, static skill trees that require human interactive points (SP) to progress. Support staff cannot change their profession or reset their baseline level to 1; they scale linearly up to their designated leveling ceilings.
+    - Governs specialized, static skill trees that require human interactive points (SP) to progress. Support staff cannot change their profession or reset their baseline level to 1; they level linearly up to their designated ceilings.
+    - **Title Milestones:** At certain level thresholds, the artisan's professional rank upgrades automatically (no player choice, no reset). The rank gates access to advanced skill branches and acts as a prerequisite gate for cross-entity dependency checks.
+        - Lv1 → `Blacksmith`, Lv20 → `Master Blacksmith`, Lv40 → `Grand Blacksmith`
+        - The exact thresholds are defined per entity in the `support_ranks` table (see [TDD_Skill-Dependency-Graph](TDD_Skill-Dependency-Graph)).
+        - A rank upgrade is purely additive — all existing SP investments, node purchases, and level-scaling stats carry forward. The character is never weaker after promotion.
     - _The Permadeath Factor:_ Because a profession represents decades of mastery, these characters are completely irreplaceable. If an artisan's HP hits 0 on a side-scrolling map, they cannot be resurrected or swapped out for another worker—their death triggers an immediate terminal Game Over.
 
 ---

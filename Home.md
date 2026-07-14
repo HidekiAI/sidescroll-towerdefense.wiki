@@ -24,3 +24,4 @@
 |------|-------------|
 | [GM Config](TDD_GM-Config) | All tunable parameters: inventory, ExP, difficulty, respec, gacha, ascension (SQLite3 schema) |
 | [Localization System](TDD_Localization-System) | Multi-language text pipeline: config tooltips, help screens, hover-text, UI, dialogue (SQLite3 + locale fallback) |
+| [Skill Dependency Graph](TDD_Skill-Dependency-Graph) | Unified SQLite3 schema, dependency resolver algorithm, cross-entity prerequisite engine, support staff rank/title milestone system, UI traceable-chain tooltip |
