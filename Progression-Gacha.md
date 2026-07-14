@@ -1,4 +1,4 @@
-To introduce variety without utilizing real-world monetization, Project TDSS relies on a built-in, difficulty-regulated reward engine.
+To introduce variety without utilizing real-world monetization, Project SSTD relies on a built-in, difficulty-regulated reward engine.
 
 ### The Tactical Reward System
 

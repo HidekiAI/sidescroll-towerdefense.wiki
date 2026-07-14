@@ -1,4 +1,4 @@
-**Side-Scrolling Tower Defense (TDSS)** is a genre-blending strategy game that marries top-down/isometric base management with side-scrolling, multi-tiered tactical combat. Players manage a single expanding village hub that branches into a vast, interconnected network of active defensive fronts.
+**Side-Scrolling Tower Defense (SSTD)** is a genre-blending strategy game that marries top-down/isometric base management with side-scrolling, multi-tiered tactical combat. Players manage a single expanding village hub that branches into a vast, interconnected network of active defensive fronts.
 
 ### Core Pillars
 
