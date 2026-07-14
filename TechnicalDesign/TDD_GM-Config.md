@@ -106,7 +106,6 @@ All numeric, mechanical, and progression parameters in SSTD are tweakable by the
 | Parameter | Default | Description |
 |---|---|---|
 | `ascension.levelReset` | `true` | Whether Maou level resets to 1 on class evolution |
-| `ascension.statPreservation` | `true` | Whether HP/MP/INT carry over through ascension |
 | `ascension.tiers` | `["悪魔族デーモン", "下位悪魔レッサーデーモン", "上位悪魔グレーターデーモン", "上位悪魔騎士ディアブルシュバリエ", "上位魔将アークデーモン", "悪魔公デーモンロード", "魔神マジン", "悪魔王デヴィルロード", "金属性悪魔族メタルデーモン"]` | Ordered list of class tier names |
 | `ascension.tierLevelCaps` | `[10, 20, 35, 50, 75, 100, 150, 200, 999]` | Level cap before next ascension is available (index matches tiers) |
 
