@@ -103,6 +103,10 @@ Continue pushing. Max that second branch too. Then a third. The system was never
 
 And then, eventually — if the player has the patience to stay on one tier through dozens of maps, maxing branch after branch after branch — every single skill branch in that tier becomes ungreyed. The one-branch "life path" restriction collapses. The Maou, by sheer stubborn refusal to evolve, has mastered every path available at that tier simultaneously.
 
+But there is a wall. The tier itself still has a ceiling — you cannot push further without ascending. Once every branch and sub-branch and sub-sub-branch in the current tier is fully saturated, there are simply no more nodes to buy. The ExP bank continues to swell, but nothing left on this tier will accept it. The only way forward is through the ascension gate.
+
+The beauty is that the player carries every maxed branch forward. When they ascend to the next tier — 下位悪魔レッサーデーモン, then 上位悪魔グレーターデーモン, and beyond — all those maxed-out passives and stat buffs from the previous tier are baked into their permanent stat stack. At the new tier, the branches are fresh, the greyed-out nodes are waiting, and the same loop begins again: hold, bank, saturate, transcend.
+
 > _There is a rumour among the village artisans. They speak of the Maou who stayed. Who looked at the open gate to the next form and simply... did not walk through. Day after day. Wave after wave. Until the skill trees themselves seemed to give up and lay every branch bare. "Maybe," Lila mutters while adjusting blueprints, "maybe you don't need to become greater. Maybe you just need to become more."_
 
 This is not documented in any help screen. No tooltip hints at it. The only clue is a single idle line from Lila that plays if the player has remained on the same tier for an abnormally long time — and only if the ExP bank exceeds a hidden threshold. The rest is left for the player to discover, share, and mythologise.
