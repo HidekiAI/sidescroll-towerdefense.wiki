@@ -145,6 +145,10 @@ Open questions:
 
 ### Golem Crafting — Role Boundary
 
-- **Who crafts the Golem body?** — Engineer (Bunnira) builds the autonomous mechanical frame (gears, chassis, locomotion). This aligns with her existing Clockwork Engineering domain (catapults, tanks, trebuchets).
-- **Who animates the Golem?** — Alchemist (Nia) refines the maseki core that serves as the golem's intelligence and animating essence. Without Nia's maseki research, the engineer's chassis is an empty shell.
-- **Conclusion:** The golem is a **two-staff collaborative craft** — Bunnira builds the vessel, Nia provides the soul. This needs confirmation and should be documented as a paired-crafting mechanic if approved.
+Golems are powered by maseki — this is confirmed. The maseki core functions as the golem's animating essence and limited intelligence. Open question: **who crafts the body?**
+
+- **Engineer (Bunnira)** builds autonomous mechanical frames (gears, chassis, locomotion) — this is her existing Clockwork Engineering domain (catapults, tanks, trebuchets). If she builds the golem body, it is a mechanical construct with a maseki core.
+- **Alchemist (Nia)** refines the maseki core that animates it. She could also sculpt the body from alchemical materials, making it a more traditional magical golem rather than a clockwork one.
+- **Hybrid model:** Bunnira builds the vessel, Nia provides the soul — a two-staff collaborative craft requiring both skill trees to intersect.
+
+All three models share the same confirmed constraint: **maseki is the power source regardless of who builds the body.
