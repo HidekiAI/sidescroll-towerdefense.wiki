@@ -112,10 +112,56 @@ All numeric, mechanical, and progression parameters in SSTD are tweakable by the
 
 ---
 
-## Config Access
+## Config Storage & Access
 
-The GM Config can be accessed through:
+The GM Config lives in a **SQLite3** database (`gm_config.db`) in the game's data directory. Each domain gets its own table, with rows per parameter:
 
-- **In-game Config Screen:** Available from the main menu or pause menu. Values take effect immediately or on next save load depending on the parameter.
-- **Config File:** A `gm_config.json` (or `.yaml`/`.toml`) file in the game's data directory. Read on game boot. Hand-editable with any text editor.
-- **Command Override:** In-game console commands for runtime tweaking (e.g. `/gm set inventory.startingSlots 32`).
+### Schema Overview
+
+```sql
+CREATE TABLE inventory (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    description TEXT,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE exp         (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE sp          (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE respec      (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE difficulty  (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE hardcore    (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE gacha       (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE ascension   (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+```
+
+### Example Rows
+
+```sql
+INSERT INTO inventory VALUES ('startingSlots', '8', 'Base slot count at Level 1');
+INSERT INTO inventory VALUES ('startingWeightPerSlot', '10', 'kg per slot at Level 1');
+INSERT INTO inventory VALUES ('weightPerSlotLevelScale', '2.0', 'geometric multiplier per level');
+
+INSERT INTO respec VALUES ('taxRate', '0.25', 'Fraction forfeited on branch dissolution (25% default)');
+INSERT INTO respec VALUES ('buffSanitization', 'true', 'Strip stat buffs on respec?');
+
+INSERT INTO ascension VALUES ('tierLevelCaps', '50,100,999', 'Comma-separated caps per tier');
+```
+
+### Access Methods
+
+| Method | Description |
+|---|---|
+| **SQLite direct** | Query the DB directly with any SQLite client (`sqlite3 gm_config.db "SELECT * FROM inventory;"`). Useful for bulk edits or scripting. |
+| **In-game Config Screen** | Available from the main menu or pause menu. Reads/writes the same SQLite DB. Values take effect immediately or on next save load depending on the parameter. |
+| **Command Override** | In-game console commands for runtime tweaking (e.g. `/gm set inventory.startingSlots 32`). These write back to the DB. |
+| **Config file import** | A YAML/JSON file (`gm_config_override.yaml`) can be loaded as an overlay on top of the SQLite DB. Useful for sharing config presets between GMs. |
+
+### Why SQLite?
+
+- **Relational by nature** — the hierarchy (`inventory.startingWeightPerSlot`) maps naturally to `table.column`.
+- **No parsing ambiguity** — types are explicit (INTEGER, REAL, TEXT, BOOLEAN stored as INTEGER 0/1).
+- **Transactional** — batch edits are atomic; a crash mid-write doesn't corrupt half the config.
+- **Tooling** — any GM with `sqlite3` installed can script complex cross-table changes (`UPDATE inventory SET value = value * 2 WHERE key LIKE '%weight%'`).
+- **Runtime-safe** — the game can hold open a read-only connection while the GM edits via a write connection; no file-locking conflicts like with YAML/JSON.
+- **Portable** — a single `.db` file, no dependencies beyond the standard library (SQLite is built into most game engine stacks).
