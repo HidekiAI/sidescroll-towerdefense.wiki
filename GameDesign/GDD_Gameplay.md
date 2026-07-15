@@ -10,6 +10,7 @@ This page indexes the gameplay systems that govern moment-to-moment and run-to-r
 | Page | Covers |
 |---|---|
 | [Transport & Logistics](GDD_Gameplay.Transport) | Maseki transport tiers (hauler → teleporter), fuel economy, refueling stations, stranded transports |
+| [Towers & Defense](GDD_Gameplay.Towers) | Tower stats, elements, repair/capture, traps, thieves, mobile weapons, enemy takeover |
 | [Tower Ammo / Reload](GDD_Gameplay.TowerReload) | Gauge-bar fuel system, container size progression, reload scheduling, emergency reserves |
 | [Hazards & Terrain](GDD_Gameplay.Hazards) | Sappers, caltrops, traps, poison multiplier, terrain hazards |
 | [Teleportation & Multi-Screen](GDD_Gameplay.Teleportation) | Teleporter pads, waypoints, cross-screen scenario travel |
