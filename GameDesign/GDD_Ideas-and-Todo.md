@@ -127,6 +127,17 @@
 
 **Cross-deps:** Each node requires the previous tier + the owning character's relevant skill tree level. Teleporter requires Lila Barrier Field Lv3 + Bunnira Capacitor Bank Lv3.
 
+### Tower Ammo / Fuel Gauge & Reload Mechanic
+
+- **Gauge-bar system**: every tower and defense has a visible ammo/fuel gauge (like a fuel tank in a car). Tower fires until gauge empties, then must be reloaded before it can fire again.
+- **Reload cycle**: hauler/cart/train visits tower and refills its maseki container. Reload time depends on container size vs transport throughput.
+- **Tech progression**:
+  - Early: small container (frequent reloads, hauler keeps busy)
+  - Mid: larger container upgrade (more shots per fill, longer intervals between reloads)
+  - Late: super-capacity reservoir + high-speed teleporter refill (near-continuous fire)
+- **Strategic layer**: player must manage reload schedules — a tower running dry mid-wave is a breach risk. Overlapping reload windows between towers is a failure cascade.
+- **Synergy**: Larger containers = less hauler micro but bigger upfront maseki investment. Elara's Logistics branch can auto-schedule reloads; Bunnira's Capacitor Bank can buffer emergency refills.
+
 ### Economy & Progression
 - **Mid-game gacha purchasing** — gacha unlocks available mid-run as a resource sink
 - **Dismantle tower / scrap refund** — break down placed towers for partial resource return (enables pivoting strategies)
