@@ -173,18 +173,19 @@ Teleporter networks can rapidly become **spaghetti** — a mess of overlapping l
 
 Waypoints and teleporter pads can be **interleaved** in a single route chain. The key rule: a teleporter link and a waypoint link share a slot if their pads/waypoints occupy the same position.
 
-**Example loop**: `T1 ← T2` (teleporter, bidirectional) + `W1 → W2 → W3 → W4` (waypoint chain, unidirectional)
+**Example loop**: `T2 → T1` (teleporter, **unidirectional**) + `W1 → W2 → W3 → W4` (waypoint chain, unidirectional)
 
 Setup:
 - T1 and W1 are on the **same slot**.
 - T2 and W4 are on the **same slot**.
-- Result: a continuous loop `T1 → W1 → W2 → W3 → W4 (= T2) → (teleport back to T1 = W1) → W1 → W2 → …`
+- The teleporter link is **unidirectional** from T2 to T1 only. If it were bidirectional, the unit would teleport back and forth infinitely (ping-pong) — T2 → T1 → T2 → T1 … — and never traverse the waypoint chain.
+- Result: a continuous loop `T1 (=W1) → W1 → W2 → W3 → W4 (=T2) → (teleport: T2 → T1) → T1 (=W1) → W1 → W2 → …`
 
 The unit path:
 1. Spawns at T1. Since T1 = W1 slot, it picks up the waypoint chain starting at W1.
 2. Walks W1 → W2 → W3 → W4.
-3. Reaches W4, which is on the same slot as T2. Since a teleporter link exists from T2 ← T1, the unit can teleport back to T1.
-4. Arrives at T1 (= W1 slot), picks up the waypoint chain again, and repeats.
+3. Reaches W4, which is on the same slot as T2. The unidirectional link T2 → T1 lets it teleport back to T1.
+4. Arrives at T1 (= W1 slot). Since teleporter has no return link (unidirectional), it cannot teleport back — it must proceed via waypoint chain. Picks up W1 → W2 → … and repeats.
 
 This creates a **patrol circuit** without needing a continuous physical path — the teleporter bridges the gap between the end and start of the waypoint chain. The game detects slot-coincident teleporter-waypoint pairs and auto-suggests the link as a route continuation option.
 
