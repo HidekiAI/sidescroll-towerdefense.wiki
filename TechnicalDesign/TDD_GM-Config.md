@@ -81,6 +81,27 @@ The JSON is parsed at game start to seed the runtime `support_ranks` table. Rank
 
 ---
 
+## Waypoints
+
+| Parameter | Default | Description |
+|---|---|---|
+| `waypoint.baseRange` | `32` | Max distance between waypoints in slots (1 screen = 64 slots) |
+| `waypoint.rangeUpgradeSteps` | `[32, 48, 64, 96, 0]` | Upgrade thresholds (0 = unlimited) |
+| `waypoint.maintenanceCostPerWaypoint` | `5` | Maseki consumed per waypoint per maintenance cycle |
+| `waypoint.maintenanceInterval` | `10` | Turns between maintenance cycles |
+
+### Schema
+
+```sql
+CREATE TABLE waypoints (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    descriptionID TEXT REFERENCES localization(id)
+);
+```
+
+---
+
 ## Towers
 
 | Parameter | Default | Description |

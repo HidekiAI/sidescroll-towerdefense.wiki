@@ -70,6 +70,27 @@ When the next scenario is multiple screens away, the player has strategic option
 
 Every physical transport mode relies on waypoints — placed nodes along the path that define the route, distance, and stop behavior.
 
+### Autonomous Vehicle Movement Modes
+
+Autonomous vehicles (ballistas, catapults, trebuchets, tanks, golems) move in one of two modes:
+
+#### 1. Radius-Bound (Guard Mode)
+
+Tied to a tower's guard radius. Two behavior subtypes:
+
+- **Aggressive**: vehicle pushes to the maximum edge of the guard radius, engaging enemies as far out as possible. Leaves the tower exposed if the vehicle is destroyed at range.
+- **Defensive**: vehicle pulls back close to the tower, only attacking enemies that threaten the tower or itself. Safer but covers less ground.
+
+The tower's guard radius is essentially an **invisible waypoint circle** — the tower's position is the center, and the guard radius is the diameter. Units patrol the circumference or interior based on their behavior subtype.
+
+#### 2. Waypoint-Bound (Patrol / Convoy Mode)
+
+Vehicles follow explicit waypoint chains rather than tethering to a single tower.
+
+- **Players**: must place at least 2 waypoints (start + end). The vehicle patrols back and forth along the chain continuously.
+- **Enemies**: the endpoint waypoint is invisible at the player's village. Enemy convoys march toward it automatically.
+- Waypoint chains can route across multiple screens for long-range patrols.
+
 ### Mode-Specific Infrastructure
 
 | Mode | Waypoint Type | Behavior |
@@ -80,11 +101,28 @@ Every physical transport mode relies on waypoints — placed nodes along the pat
 | Conveyor / Pipeline | Conveyor segments / pipe joints | Tracks laid as continuous segments. Each segment has a max throughput; upgrading replaces segments with higher-capacity belts/pipes. |
 | Teleporter | Transceiver / receiver nodes | Each transceiver pair defines a teleport link. Upgrade increases max range between transceivers, reducing the number of hops needed for long distances. |
 
-### Waypoint Distance Upgrades
+### Waypoint Distance & Slot System
 
-- **All modes**: base max distance between waypoints is 1 screen. Upgrades (character skill tree nodes) increase max distance to 2 → 4 → unlimited screens.
-- Shorter waypoint segments are more expensive per-screen (more infrastructure nodes) but give finer-grained control over fueling stops and route flexibility.
-- Longer segments reduce infrastructure cost but increase risk — a sapper attack on a single long segment cuts the entire route.
+The world is divided into **slots**. A standard screen is **64 slots wide**.
+
+- **Base waypoint range**: 32 slots (half a screen). Configurable via GM Config.
+- **Upgrade path**: skill tree nodes increase max waypoint range: 32 → 48 → 64 → 96 → unlimited slots.
+- **Example**: to patrol from the midpoint of screen 3 to ¾ of screen 5:
+  - Total span ≈ 2.25 screens = 144 slots.
+  - At 32-slot range: needs 5 waypoints (144 ÷ 32 ≈ 4.5, rounded up).
+  - At 48-slot range: needs 3 waypoints.
+  - At 64-slot range: needs 3 waypoints (2 full screens + partial).
+  - At 96-slot range: needs 2 waypoints.
+- Shorter waypoint segments = more infrastructure nodes, more maintenance, but finer route control.
+- Longer segments = fewer nodes, less maintenance, but a single sapper attack on one segment cuts the entire route.
+
+### Waypoint Maintenance
+
+Each waypoint requires periodic **battery maseki delivery** to remain active. Haulers must visit waypoints on a maintenance route to replenish them.
+
+- More waypoints = more maintenance trips = more hauler workload.
+- Upgrading waypoint range reduces the number of waypoints, reducing maintenance burden — a key strategic reason to invest in range upgrades beyond patrol coverage.
+- Waypoint maintenance integrates with [Elara's Logistics](GDD_Skill_Trees.Characters.Elara) auto-scheduling.
 
 ### Fueling Stations at Waypoints
 

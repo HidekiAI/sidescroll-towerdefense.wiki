@@ -229,7 +229,20 @@ Mobile weapons are the player's offensive arm, but they are **not free-roaming**
 | Trebuchet | Siege, anti-tower | Longest range, slowest, highest damage |
 | Beast-hauled tank | Armored breakthrough | Mobile, tough, short-to-mid range; beast provides mobility + attack |
 
-All mobile units are **autonomous** by default (follow AI behavior) but can be manually controlled for precision. They never leave their assigned tower's guard radius — if the tower is disabled, they become idle or return to base.
+All mobile units are **autonomous** by default (follow AI behavior) but can be manually controlled for precision.
+
+### Movement Modes
+
+Mobile units operate in one of two movement modes:
+
+**Radius-Bound (Guard Mode)** — tethered to a tower's guard radius. Two behavior subtypes:
+- **Aggressive**: pushes to the max edge of the guard radius, engaging enemies as far out as possible. Higher risk (vehicle may be destroyed at range, exposing the tower).
+- **Defensive**: pulls back close to the tower, only attacking enemies that threaten the tower or itself. Safer but covers less ground.
+- If the tower is disabled, the vehicle becomes idle or returns to base.
+
+**Waypoint-Bound (Patrol / Convoy Mode)** — follows explicit waypoint chains instead of tethering to a single tower.
+- See [Waypoint System](GDD_Gameplay.Teleportation#waypoint-system) for placement, distance, and maintenance rules.
+- The tower's guard radius is functionally an **invisible waypoint circle** — the tower is the center, the radius is the diameter. In guard mode, the vehicle patrols within this circle. In patrol mode, waypoints define explicit paths across multiple screens.
 
 ---
 
