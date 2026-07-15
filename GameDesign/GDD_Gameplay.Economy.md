@@ -26,7 +26,11 @@ Worker (early)
 - Batch-oriented: fewer trips but each trip delivers a large load (e.g., 100 maseki).
 - Processing building must have enough buffer to accept the full harvester dump. If buffer is near-full, the harvester queues and waits — delaying the next mining cycle.
 - Prerequisites: Cart Framework researched (Bunnira), processing building buffer ≥ harvester cargo capacity.
-- Dead-end branch (no further upgrade path beyond efficiency).
+- **Upgrade path**: Road-based cart → Rail-based harvester → Train-based mega-hauler. Each tier increases cargo capacity and travel speed, reducing round-trip time and per-trip fuel overhead.
+  - Road cart: smallest capacity, slowest, cheap. Good for short-hop mines near base.
+  - Rail harvester: dedicated rail line between mine and processing building. Faster, larger capacity, but requires track infrastructure.
+  - Train mega-hauler: multi-car train, massive per-trip capacity, fastest over long distances. Requires full rail network and signals to avoid collisions with other trains (fuel trains, unit transports).
+- Trade-off vs conveyor: harvester scales via **bigger batches** (C&C model), conveyor scales via **continuous flow** (Factorio model). Harvester is better for long-distance mines (one big trip amortizes travel cost), conveyor is better for close-in high-throughput mines.
 
 #### 3. Conveyor/Pipeline Extraction (Factorio model) — Mid → Endgame
 
