@@ -2,28 +2,39 @@
 
 Regardless of mining model, raw maseki from the mine must pass through a **processing building** (refinery / processing plant) before it can be used by towers, staff, or transport fuel. The processing building has a **storage buffer** with configurable capacity — this is the bottleneck that determines how much raw maseki can accumulate before transport must clear it. The buffer can be upgraded (larger tanks, more silos) to increase capacity, reducing the risk of overflow and extending the window between transport clear-outs.
 
-### Mining Models
+### Mining Models (Tech Progression)
 
-The game supports three mining paradigms, gated by tech tier:
+All three models exist. The player starts with **worker mining** and later chooses a branch: **harvester** or **conveyor/pipeline**. Conveyor is the ultimate endgame because it can be upgraded to **teleporting**.
+
+```
+Worker (early)
+    ├── Harvester (mid)  — batch-oriented, vehicle-based
+    └── Conveyor/Pipeline (mid)  — continuous flow, no vehicles
+              └── Teleporter (endgame)  — instantaneous, zero travel time
+```
 
 #### 1. Worker Mining (Warcraft/Starcraft model) — Early
 
 - Units (miner workers or haulers) enter the mine, extract a fixed load (`mine.miningLoad`, default 10) per trip, and carry it to the processing building.
 - Fast turnaround but low throughput per worker. Scales with number of workers.
 - The processing building's storage buffer fills gradually as workers trickle in. Overflow risk if too many workers return simultaneously and buffer is full — excess maseki is lost (wasted).
+- Starting technology. No prerequisite.
 
 #### 2. Harvester Mining (C&C model) — Mid
 
 - A cart/harvester vehicle parks at the mine and extracts continuously until its internal cargo bay is full, then returns to the processing building to dump.
 - Batch-oriented: fewer trips but each trip delivers a large load (e.g., 100 maseki).
 - Processing building must have enough buffer to accept the full harvester dump. If buffer is near-full, the harvester queues and waits — delaying the next mining cycle.
+- Prerequisites: Cart Framework researched (Bunnira), processing building buffer ≥ harvester cargo capacity.
+- Dead-end branch (no further upgrade path beyond efficiency).
 
-#### 3. Conveyor/Pipeline Extraction (Factorio model) — Late
+#### 3. Conveyor/Pipeline Extraction (Factorio model) — Mid → Endgame
 
 - Automated extractors (pumpjacks, drills) feed raw maseki directly into a pipeline or conveyor belt leading to the processing building.
 - Continuous flow: throughput is limited by belt speed / pipe diameter, not by unit trips.
 - Processing building buffer acts as a surge tank — smooths out flow rate fluctuations. If buffer fills, the extractor backs up and stalls (no waste, but halted production).
-- This is the endgame goal: minimal micro, maximum throughput, but requires significant infrastructure investment (pipes/belts, extractor upgrades, processing building tier).
+- Prerequisites: Lila's Structural Reinforcement, Gemama's Pipe Forging.
+- **Upgrade path**: Conveyor → Pressurized Pipeline → **Maseki Teleporter** (endgame). Teleporter bypasses all physical transport — maseki arrives at the processing building instantly. See [Teleporter Cost Model](GDD_Gameplay.Teleportation#teleporter-cost-model) — fuel cost still applies but travel time and throughput bottlenecks are eliminated.
 
 ### Shared Processing in Co-op
 
