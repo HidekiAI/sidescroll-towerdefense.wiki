@@ -26,6 +26,7 @@
 | [Progression & Gacha](GDD_Progression-Gacha) | Reward system, difficulty scaling, dynamic escalation |
 | [Story](GDD_Story) | Premise, narrative integration of mechanics |
 | [Maou Progression](GDD_Maou-Progression) | Dimensional Item Box, Kantei Appraisal system |
+| [Art Direction](GDD_Art-Direction) | Steampunk-nature blend, Timberborn reference, Lila's dark elf aesthetic, biome palette |
 | [Appendix](GDD_Appendix) | Image asset index tables |
 
 ### Technical Design
