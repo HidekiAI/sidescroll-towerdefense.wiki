@@ -115,7 +115,7 @@ CREATE TABLE teleporter_pads (
     load_tier INTEGER DEFAULT 1,
     aperture_tier INTEGER DEFAULT 1,
     efficiency FLOAT DEFAULT 1.0,
-    label TEXT
+    label_id TEXT REFERENCES localization(id)  -- player-assigned label, localized
 );
 
 CREATE TABLE teleporter_links (

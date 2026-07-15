@@ -14,7 +14,7 @@ CREATE TABLE entities (
     key         TEXT NOT NULL UNIQUE,   -- 'gemama', 'nia', 'lila', 'bunnira',
                                         -- 'fheem', 'elara', 'serafina',
                                         -- 'maou', 'catapult', 'trebuchet'
-    name        TEXT NOT NULL,          -- Display name "Gemama"
+    name_id     TEXT NOT NULL REFERENCES localization(id),  -- localization key, e.g. 'entity.gemama.name' → "Gemama" / "グレマ" / "ゲママ"
     entity_type TEXT NOT NULL CHECK (entity_type IN (
         'support_staff', 'player', 'structure'
     )),
@@ -32,7 +32,7 @@ CREATE TABLE skill_categories (
     key     TEXT NOT NULL UNIQUE,   -- 'blacksmithing', 'alchemy', 'architecture',
                                     -- 'clockwork_engineering', 'fairy_magic',
                                     -- 'maid_operations', 'maou_ascension'
-    name    TEXT NOT NULL           -- "Blacksmithing", "Alchemy"
+    name_id TEXT NOT NULL REFERENCES localization(id)  -- localization key, e.g. 'category.blacksmithing.name' → "Blacksmithing" / "鍛冶"
 );
 
 CREATE TABLE skill_category_grants (
@@ -156,9 +156,9 @@ CREATE TABLE maou_state (
 
 ```sql
 CREATE TABLE scenarios (
-    id   INTEGER PRIMARY KEY,
-    key  TEXT NOT NULL UNIQUE,   -- 'magma_fissures', 'crystal_caverns'
-    name TEXT NOT NULL
+    id      INTEGER PRIMARY KEY,
+    key     TEXT NOT NULL UNIQUE,   -- 'magma_fissures', 'crystal_caverns'
+    name_id TEXT NOT NULL REFERENCES localization(id)  -- localization key, e.g. 'scenario.magma_fissures.name' → "Magma Fissures" / "マグマの裂け目"
 );
 
 CREATE TABLE completed_scenarios (
@@ -187,30 +187,30 @@ CREATE TABLE hidden_metrics (
 ### Entities
 
 ```sql
-INSERT INTO entities (key, name, entity_type) VALUES
-    ('gemama',  'Gemama',  'support_staff'),
-    ('nia',     'Nia',     'support_staff'),
-    ('lila',    'Lila',    'support_staff'),
-    ('bunnira', 'Bunnira', 'support_staff'),
-    ('fheem',   'Fheem',   'support_staff'),
-    ('elara',   'Elara',   'support_staff'),
-    ('serafina','Serafina','support_staff'),
-    ('maou',    'Maou',    'player'),
-    ('catapult','Catapult','structure'),
-    ('trebuchet','Trebuchet','structure');
+INSERT INTO entities (key, name_id, entity_type) VALUES
+    ('gemama',  'entity.gemama.name',  'support_staff'),
+    ('nia',     'entity.nia.name',     'support_staff'),
+    ('lila',    'entity.lila.name',    'support_staff'),
+    ('bunnira', 'entity.bunnira.name', 'support_staff'),
+    ('fheem',   'entity.fheem.name',   'support_staff'),
+    ('elara',   'entity.elara.name',   'support_staff'),
+    ('serafina','entity.serafina.name','support_staff'),
+    ('maou',    'entity.maou.name',    'player'),
+    ('catapult','entity.catapult.name','structure'),
+    ('trebuchet','entity.trebuchet.name','structure');
 ```
 
 ### Categories & Grants
 
 ```sql
-INSERT INTO skill_categories (key, name) VALUES
-    ('blacksmithing',        'Blacksmithing'),
-    ('alchemy',              'Alchemy'),
-    ('architecture',         'Architecture'),
-    ('clockwork_engineering','Clockwork Engineering'),
-    ('fairy_magic',          'Fairy Magic'),
-    ('maid_operations',      'Maid Operations'),
-    ('maou_ascension',       'Maou Ascension');
+INSERT INTO skill_categories (key, name_id) VALUES
+    ('blacksmithing',         'category.blacksmithing.name'),
+    ('alchemy',               'category.alchemy.name'),
+    ('architecture',          'category.architecture.name'),
+    ('clockwork_engineering', 'category.clockwork_engineering.name'),
+    ('fairy_magic',           'category.fairy_magic.name'),
+    ('maid_operations',       'category.maid_operations.name'),
+    ('maou_ascension',        'category.maou_ascension.name');
 
 INSERT INTO skill_category_grants (entity_id, skill_category_id, min_rank_id) VALUES
     -- Gemama gets blacksmithing at base rank; masterwork_forging at Master (rank 2)
