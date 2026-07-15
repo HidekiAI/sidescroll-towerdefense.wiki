@@ -1,233 +1,372 @@
-## Agent-Action Architecture
+## Agent-Action Architecture (gRPC Transport)
 
-The game core operates on a uniform **Action** abstraction. Every participant — human player, AI co-op partner, AI opponent — is an **Agent** that produces **Actions**. The game loop never distinguishes between human input and AI inference. Both produce the same type.
+Every participant — human player, AI co-op partner, AI opponent, ML training agent — communicates with the game engine via **gRPC**. Actions and observations are serialized Protocol Buffer messages over a bidirectional streaming RPC. The game engine is the gRPC server; agents are gRPC clients.
 
 ```
-                    ┌─────────────────────────┐
-                    │      Game Engine         │
-                    │                         │
-                    │  loop {                 │
-                    │    state ← tick()       │
-                    │    observations ←       │
-                    │      observe(state)      │
-                    │    for each agent A:     │
-                    │      action ← A.act(     │
-                    │        observations)     │
-                    │      apply(action, state)│
-                    │  }                       │
-                    │                         │
-                    └──────────┬──────────────┘
-                               │ Action
-              ┌────────────────┼────────────────┐
-              ▼                ▼                ▼
-       ┌────────────┐  ┌────────────┐  ┌────────────┐
-       │HumanAgent  │  │  AIAgent   │  │MlAgent     │
-       │(kb/mouse)  │  │(scripted)  │  │(RL policy) │
-       └────────────┘  └────────────┘  └────────────┘
+  ┌─────────────────────────────────────────────────┐
+  │                 Game Engine (gRPC Server)        │
+  │  ┌───────────────────────────────────────────┐  │
+  │  │  GameLoop {                               │  │
+  │  │    for each connected agent:              │  │
+  │  │      observations = observe(agent_id)     │  │
+  │  │      action = recv from agent stream      │  │
+  │  │      if validate(action): apply(action)   │  │
+  │  │    tick()                                 │  │
+  │  │  }                                        │  │
+  │  └───────────────────────────────────────────┘  │
+  └──────────────────┬──────────────────────────────┘
+                     │ gRPC (protobuf over HTTP/2)
+     ┌───────────────┼───────────────────┐
+     ▼               ▼                   ▼
+┌────────────┐ ┌────────────┐  ┌──────────────────┐
+│ HumanAgent │ │  AIAgent   │  │    MlAgent       │
+│ (client)   │ │  (client)  │  │  (Python client) │
+│ kb/mouse→  │ │ script→    │  │  PyTorch→        │
+│ gRPC action│ │ gRPC action│  │  gRPC action     │
+└────────────┘ └────────────┘  └──────────────────┘
 ```
 
-### The Action Enum
+### gRPC Service Definition
 
-Every possible player command is a variant of a unified `Action` type:
+```protobuf
+service GameAgent {
+    // Bidirectional streaming: the agent sends Actions, the game sends Observations.
+    // The stream stays open for the entire match.
+    rpc Play(stream Action) returns (stream Observation);
+}
 
-```rust
-enum Action {
-    // ==== TOWERS ====
-    PlaceTower { slot_x: i32, slot_y: i32, tower_type: TowerType },
-    UpgradeTower { tower_id: EntityId, axis: UpgradeAxis },
-    ConvertElement { tower_id: EntityId, new_element: ElementType },
-    MountExtension { tower_id: EntityId, extension_type: ExtensionType },
-    RepairTower { tower_id: EntityId, repairer_count: u32 },
-    CaptureTower { tower_id: EntityId },
+message Action {
+    oneof action {
+        // ==== TOWERS ====
+        PlaceTower        place_tower          = 1;
+        UpgradeTower      upgrade_tower        = 2;
+        ConvertElement    convert_element      = 3;
+        MountExtension    mount_extension      = 4;
+        RepairTower       repair_tower         = 5;
+        CaptureTower      capture_tower        = 6;
 
-    // ==== TRAPS ====
-    PlaceTrap { slot_x: i32, slot_y: i32, trap_type: TrapType },
-    RefuelTrap { trap_id: EntityId },
-    DecommissionTrap { trap_id: EntityId },  // thief action
+        // ==== TRAPS ====
+        PlaceTrap         place_trap           = 10;
+        RefuelTrap        refuel_trap          = 11;
+        DecommissionTrap  decommission_trap    = 12;
 
-    // ==== MOBILE UNITS ====
-    DeployMobile { unit_type: MobileUnitType, tower_id: EntityId },
-    SetGuardMode { unit_id: EntityId, mode: GuardMode },  // Aggressive | Defensive
-    SetPatrolRoute { unit_id: EntityId, waypoints: Vec<EntityId> },
+        // ==== MOBILE UNITS ====
+        DeployMobile      deploy_mobile        = 20;
+        SetGuardMode      set_guard_mode       = 21;
+        SetPatrolRoute    set_patrol_route     = 22;
 
-    // ==== TRANSPORT ====
-    AssignHauler { mine_id: EntityId, destination: EntityId, count: u32 },
-    UpgradeRoad { segment_id: EntityId, tier: RoadTier },
-    UpgradeTrack { segment_id: EntityId, tier: TrackTier },
-    BuildRefuelingStation { slot_x: i32, slot_y: i32, waypoint_id: EntityId },
-    RescueStranded { transport_id: EntityId },
+        // ==== TRANSPORT ====
+        AssignHauler      assign_hauler        = 30;
+        UpgradeRoad       upgrade_road         = 31;
+        UpgradeTrack      upgrade_track        = 32;
+        BuildRefueling    build_refueling      = 33;
+        RescueStranded    rescue_stranded      = 34;
 
-    // ==== TELEPORTER ====
-    PlaceTeleporterPad { slot_x: i32, slot_y: i32 },
-    LinkTeleporters { source_id: EntityId, dest_id: EntityId, link_type: LinkType },
-    UpgradeTeleporter { pad_id: EntityId, axis: TeleporterAxis },  // Range|Load|Aperture
+        // ==== TELEPORTER ====
+        PlaceTeleporter   place_teleporter     = 40;
+        LinkTeleporters   link_teleporters     = 41;
+        UpgradeTeleporter upgrade_teleporter   = 42;
 
-    // ==== MINING ====
-    SetMiningRate { mine_id: EntityId, rate: MiningRate },
-    ConvertMiningBranch { mine_id: EntityId, branch: MiningBranch },  // harvester ↔ conveyor
-    AssignWorkers { mine_id: EntityId, count: u32 },
+        // ==== MINING ====
+        SetMiningRate     set_mining_rate      = 50;
+        ConvertMining     convert_mining       = 51;
+        AssignWorkers     assign_workers       = 52;
 
-    // ==== UNIT TRAINING ====
-    TrainUnits { discipline: TrainingDiscipline, count: u32 },
-    GuildHallPull { pool: GachaPool },
-    AssignBoukensha { boukensha_id: EntityId, task: BoukenshaTask },
+        // ==== UNIT TRAINING ====
+        TrainUnits        train_units          = 60;
+        GuildPull         guild_pull           = 61;
+        AssignBoukensha   assign_boukensha     = 62;
 
-    // ==== PROGRESSION ====
-    PurchaseSkillNode { character_id: EntityId, node_key: String },
-    RespecBranch { character_id: EntityId, branch: String },
-    DistributeClanExp { template: DistributionTemplate, targets: Vec<EntityId> },
-    AscendMaou {},
+        // ==== PROGRESSION ====
+        PurchaseSkill     purchase_skill       = 70;
+        RespecBranch      respec_branch        = 71;
+        DistributeExp     distribute_exp       = 72;
+        Ascend            ascend               = 73;
 
-    // ==== ECONOMY ====
-    SetExPDistribution { template: ExpTemplate },
-    UpgradeProcessingBuilding { building_id: EntityId },
+        // ==== ECONOMY ====
+        SetExpDistrib     set_exp_distrib      = 80;
+        UpgradeProcessing upgrade_processing   = 81;
 
-    // ==== META ====
-    EndTurn {},
-    Pause {},
-    SaveGame {},
-    LoadGame {},
-    OpenMenu {},
+        // ==== META ====
+        EndTurn           end_turn             = 90;
+        Pause             pause                = 91;
+        Save              save                 = 92;
+        Load              load                 = 93;
+    }
+}
+
+message Observation {
+    // Serialized game state visible to this agent (fog-of-war applied).
+    // Only the fields this agent is allowed to see are populated.
+    GameStateSnapshot state = 1;
+
+    // Result of the last action this agent took (if any).
+    ActionResult last_result = 2;
+
+    // Current tick / turn number.
+    uint64 tick = 3;
+
+    // Agent's player ID for disambiguation.
+    uint32 agent_id = 4;
+}
+
+message ActionResult {
+    bool success = 1;
+    string error_message = 2;        // human-readable, e.g. "Insufficient maseki"
+    int32 reward_delta = 3;          // for ML training — the reward signal for this action
+    repeated Event events = 4;       // what happened as a result (tower destroyed, enemy killed, etc.)
+}
+
+message GameStateSnapshot {
+    // All fields are optional — populated based on fog-of-war and game mode.
+    repeated TowerSnapshot towers = 1;
+    repeated TrapSnapshot traps = 2;
+    repeated UnitSnapshot mobile_units = 3;
+    repeated TransportSnapshot transports = 4;
+    repeated MineSnapshot mines = 5;
+    repeated TeleporterSnapshot teleporters = 6;
+    ResourceSnapshot resources = 7;
+    WaveSnapshot current_wave = 8;
+    TimelineSnapshot timeline = 9;   // upcoming waves, forecast, etc.
 }
 ```
 
-Every human input (key press, mouse click, drag-drop, hotkey) is translated into one of these Action variants. Every AI output (policy network head, scripted decision tree) also produces the same variants.
+### Transport Layer Abstraction
 
-### The Agent Trait
+The gRPC channel is transport-agnostic. The same service definition works over any gRPC-supported transport:
+
+| Transport | Use Case | Address |
+|---|---|---|
+| **TCP (network)** | Remote agents, distributed ML training | `host:port` |
+| **Unix domain socket** | Same-machine agents (Linux/macOS) | `unix:///tmp/sstd-agent.sock` |
+| **Loopback TCP** | Localhost agent, separate process | `127.0.0.1:PORT` |
+| **Named pipe** (Windows) | Same-machine agents (Windows) | `pipe://sstd-agent` |
+| **In-process** (dev only) | Embedded agent for unit tests | Direct function call |
+
+The game engine opens a listener that accepts multiple transports simultaneously:
 
 ```rust
-trait Agent {
-    /// Called each tick. Returns the observations available to this agent
-    /// (fog-of-war filtered, partial, or full depending on game mode).
-    fn observe(&self, state: &GameState) -> Observations;
+struct GameServer {
+    grpc_listeners: Vec<GrpcListener>,
+}
 
-    /// Called each action phase. Returns the action the agent wants to take.
-    /// The game engine apply()s it atomically.
-    fn act(&mut self, observations: &Observations) -> Action;
-
-    /// Optional: called after apply() so the agent can update internal state
-    /// (e.g., ML agent stores reward, human agent clears input buffer).
-    fn on_action_applied(&mut self, action: &Action, result: ActionResult) {}
+impl GameServer {
+    fn start() {
+        // Listen on all configured transports
+        for endpoint in config.agent_endpoints {
+            match endpoint.transport {
+                Transport::Tcp(addr)      => listen_tcp(addr),
+                Transport::Unix(socket)   => listen_unix(socket),
+                Transport::Pipe(name)     => listen_named_pipe(name),
+                Transport::Loopback(port) => listen_tcp(format!("127.0.0.1:{}", port)),
+            }
+        }
+    }
 }
 ```
 
-### HumanAgent (Keyboard/Mouse → Action)
+### Agent Lifecycle (gRPC Stream)
+
+```
+Game Engine (server)                     Agent (client)
+       │                                      │
+       │ <── Open Play() stream ───────────── │
+       │                                      │
+       │ ── Observation{tick=1, state=...} ──>│
+       │ <── Action{place_tower{...}} ─────── │
+       │ ── Observation{tick=2, last_result}─>│
+       │ <── Action{...} ──────────────────── │
+       │ ...                                  ...
+       │                                      │
+       │ <── Close stream ─────────────────── │
+       │ (or engine closes on game over)       │
+```
+
+### HumanAgent (Client-Side Input Translation)
+
+The HumanAgent is a local gRPC client that bridges input devices to the wire:
 
 ```rust
-struct HumanAgent {
-    input_buffer: VecDeque<RawInput>,
+struct HumanAgentClient {
+    input_device: InputDevice,     // keyboard + mouse
+    ui_context: UiContext,         // current screen, selected entity, hotkey bindings
+    grpc_stream: ClientStream<Action, Observation>,
     action_queue: VecDeque<Action>,
-    ui_state: UIState,
 }
 
-impl Agent for HumanAgent {
-    fn observe(&self, state: &GameState) -> Observations {
-        // 1. Read game state
-        // 2. Apply fog-of-war filtering
-        // 3. Return partial observations visible to this player
+impl HumanAgentClient {
+    fn poll_input(&mut self) {
+        for event in self.input_device.poll() {
+            match event {
+                RawInput::MouseClick { x, y, button } => {
+                    // UI context translates screen coordinates + UI state → Action
+                    match self.ui_context.resolve_click(x, y, button) {
+                        Some(action) => self.action_queue.push_back(action),
+                        None => {}  // click on empty space, ignore
+                    }
+                }
+                RawInput::KeyPress { key, modifiers } => {
+                    match self.ui_context.resolve_hotkey(key, modifiers) {
+                        Some(action) => self.action_queue.push_back(action),
+                        None => {}
+                    }
+                }
+                RawInput::DragDrop { source, target } => {
+                    match self.ui_context.resolve_dragdrop(source, target) {
+                        Some(action) => self.action_queue.push_back(action),
+                        None => {}
+                    }
+                }
+            }
+        }
     }
 
-    fn act(&mut self, _observations: &Observations) -> Action {
-        // 1. Collect RawInput since last tick:
-        //    - mouse clicks → screen coordinates
-        //    - keyboard presses → hotkeys
-        //    - drag-drop → (source, target) pairs
-        //    - menu selections → UI element IDs
-        //
-        // 2. Translate RawInput into Action via UI context:
-        //    - click on empty slot + select tower from panel
-        //      → Action::PlaceTower { slot_x, slot_y, tower_type }
-        //    - click on disabled tower + click "Repair"
-        //      → Action::RepairTower { tower_id }
-        //    - hotkey 'B' + click on slot
-        //      → Action::PlaceTrap { slot_x, slot_y, trap_type::Caltrops }
-        //
-        // 3. Push to action_queue, return front
-        self.action_queue.pop_front()
-              .unwrap_or(Action::Pause {})
+    fn run(&mut self) {
+        // Open gRPC stream to game engine
+        let mut stream = self.grpc_stream.open().unwrap();
+
+        loop {
+            // 1. Read local input
+            self.poll_input();
+
+            // 2. Send next action if queued
+            if let Some(action) = self.action_queue.pop_front() {
+                stream.send(action);
+            } else {
+                stream.send(Action::empty());  // heartbeat / no-op
+            }
+
+            // 3. Receive observation
+            let obs: Observation = stream.recv();
+
+            // 4. Update UI state for next frame
+            self.ui_context.update(&obs.state);
+
+            // 5. Render observation
+            render(&obs);
+
+            if obs.state.is_terminal() { break; }
+        }
     }
 }
 ```
 
-### AIAgent (Scripted / ML → Action)
+### AIAgent (Remote or Embedded)
+
+An AI agent is any process that implements the `Play()` RPC as a client:
+
+```python
+# Python AI agent (PyTorch RL)
+import grpc
+import sstd_pb2
+import sstd_pb2_grpc
+
+class SstDAgent:
+    def __init__(self, policy_network):
+        self.policy = policy_network
+        self.channel = grpc.insecure_channel("unix:///tmp/sstd-agent.sock")
+        self.stub = sstd_pb2_grpc.GameAgentStub(self.channel)
+
+    def run(self):
+        def action_generator():
+            # Initial handshake
+            yield sstd_pb2.Action()
+            # Stream loop handled by the bidirectional stream
+            while True:
+                action = self.policy.sample()  # returns protobuf Action
+                yield action
+
+        responses = self.stub.Play(action_generator())
+        for obs in responses:
+            reward = obs.last_result.reward_delta
+            self.policy.store_transition(obs, reward)
+            if len(self.policy.memory) > self.policy.batch_size:
+                self.policy.train()
+```
+
+### Action Validation (Server Side)
 
 ```rust
-struct AIAgent {
-    policy: Box<dyn Policy>,          // ML model or scripted decision tree
-    memory: AgentMemory,
-    difficulty_mult: f32,
-}
-
-impl Agent for AIAgent {
-    fn observe(&self, state: &GameState) -> Observations {
-        // Full state for AI opponent (cheat), or fog-of-war filtered
-        // for co-op AI teammate playing fairly
-    }
-
-    fn act(&mut self, observations: &Observations) -> Action {
-        // 1. Encode observations into feature vector / state representation
-        // 2. Query policy:
-        //    - ML: policy.network.forward(state) → action_logits
-        //    - Scripted: decision tree → action
-        // 3. Return action
-        self.policy.sample(observations, &self.memory)
-    }
-}
-```
-
-### ML Training Sandbox
-
-Because the game only sees Actions, any agent can be swapped out at runtime:
-
-```
-GameLoop {
-    // Training mode: wrap an ML agent
-    let agent = MlAgent::new(policy_network, &[
-        ActionSpace::all_variants(),     // full action space
-        ActionSpace::subset(...),        // or restricted for curriculum learning
-    ]);
-
-    // Human play: same loop
-    let agent = HumanAgent::new(input_device);
-
-    // Co-op: one human + one ML
-    let agents: [Box<dyn Agent>; 2] = [
-        Box::new(HumanAgent::new(keyboard_mouse)),
-        Box::new(MlAgent::new(coop_policy)),
-    ];
-
-    // PvP: two human agents
-    let agents: [Box<dyn Agent>; 2] = [
-        Box::new(HumanAgent::new(p1_device)),
-        Box::new(HumanAgent::new(p2_device)),
-    ];
-}
-```
-
-For reinforcement learning:
-
-- **Observation space**: serialized `GameState` (grid of slots, entity positions, resource counts, wave state, tech tree state). Fog-of-war applied per-agent.
-- **Action space**: the `Action` enum, with invalid actions masked out at the game-rule level (can't place tower on occupied slot).
-- **Reward signal**: computed from `ActionResult` after `apply()` — maseki gained, towers destroyed, waves cleared, etc.
-- **Curriculum**: restrict action space early (e.g., only `PlaceTower` + `TrainUnits`), expand as agent proficiency improves.
-
-### Action Validation
-
-```rust
-fn validate_action(action: &Action, state: &GameState) -> Result<(), InvalidAction> {
+fn validate_action(action: &Action, state: &GameState) -> Result<ActionResult, InvalidAction> {
     match action {
         Action::PlaceTower { slot_x, slot_y, .. } => {
             if !is_within_bounds(*slot_x, *slot_y) { return Err(OutOfBounds); }
             if is_slot_occupied(*slot_x, *slot_y, state) { return Err(SlotOccupied); }
             if !player_has_resources(action, state) { return Err(InsufficientMaseki); }
-            Ok(())
+            Ok(ActionResult { success: true, reward_delta: -cost, .. })
         }
         // ... every action variant validated
     }
 }
 ```
 
-Invalid actions are silently dropped (human) or negatively rewarded (ML). The game state is never mutated by an invalid action.
+Invalid actions are returned as `ActionResult { success: false, error_message: "..." }` in the next Observation. The agent (human or ML) receives the error and can adapt. The game state is never mutated by an invalid action.
+
+### Reward Signals (for ML Training)
+
+```rust
+fn compute_reward(action: &Action, pre_state: &GameState, post_state: &GameState) -> i32 {
+    match action {
+        Action::PlaceTower { .. } => {
+            let cost = get_maseki_cost(action, pre_state);
+            -cost  // immediate negative reward for spending resources
+        }
+        Action::RepairTower { .. } => {
+            let cost = get_repair_cost(action, pre_state);
+            -cost
+        }
+        _ => {
+            // Delta rewards: what changed between pre and post state
+            let maseki_gained = post_state.resources.maseki - pre_state.resources.maseki;
+            let enemies_killed = post_state.stats.enemies_killed - pre_state.stats.enemies_killed;
+            let towers_lost = post_state.stats.towers_disabled - pre_state.stats.towers_disabled;
+
+            maseki_gained + (enemies_killed * 10) - (towers_lost * 50)
+        }
+    }
+}
+```
+
+### ML Training Sandbox (Multi-Process)
+
+Because the transport is gRPC, game engine and training process can be separate processes on separate machines:
+
+```bash
+# Terminal 1: Game engine (headless, no render)
+$ sstd-server --headless --port 50051
+
+# Terminal 2: ML training script (Python)
+$ python train_ppo.py --server-addr 127.0.0.1:50051
+
+# Terminal 3: Human agent watching the ML agent play (render-only client)
+$ sstd-client --connect 127.0.0.1:50051 --render-only
+```
+
+Curriculum learning:
+
+```python
+# Training script progressively expands action space
+curriculum = [
+    ActionSpace(["PLACE_TOWER", "UPGRADE_TOWER"]),           # Stage 1: learn tower placement
+    ActionSpace(extend=["PLACE_TRAP", "DEPLOY_MOBILE"]),     # Stage 2: add traps + units
+    ActionSpace(extend=["ASSIGN_HAULER", "SET_MINING_RATE"]), # Stage 3: add economy
+    ActionSpace(all=True),                                     # Stage 4: full game
+]
+
+for stage in curriculum:
+    agent.action_mask = stage
+    for episode in range(episodes_per_stage):
+        run_episode(agent, server_addr)
+```
+
+Self-play (two ML agents vs each other):
+
+```bash
+# Both agents connect to the same game server
+$ sstd-server --headless --port 50051 &
+$ python train_ppo.py --agent-id=0 --server-addr 127.0.0.1:50051 &
+$ python train_ppo.py --agent-id=1 --server-addr 127.0.0.1:50051 &
+```
 
 ---
 
