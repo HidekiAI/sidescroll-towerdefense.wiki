@@ -13,4 +13,5 @@ This page indexes the gameplay systems that govern moment-to-moment and run-to-r
 | [Tower Ammo / Reload](GDD_Gameplay.TowerReload) | Gauge-bar fuel system, container size progression, reload scheduling, emergency reserves |
 | [Hazards & Terrain](GDD_Gameplay.Hazards) | Sappers, caltrops, traps, poison multiplier, terrain hazards |
 | [Teleportation & Multi-Screen](GDD_Gameplay.Teleportation) | Teleporter pads, waypoints, cross-screen scenario travel |
+| [Multiplayer](GDD_Gameplay.Multiplayer) | Single vs 2-player, PvP/PvAI, mining-defense trade-off, 3-of-4 paths |
 | [Economy](GDD_Gameplay.Economy) | Maseki storage depots, dismantle/scrap refund, save points |

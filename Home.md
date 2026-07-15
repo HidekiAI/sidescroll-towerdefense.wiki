@@ -22,7 +22,7 @@
 | — [Maou (Player)](GDD_Skill_Trees.Characters.Maou) | 4 tier-gated branches — personal combat, demon magic, calamity form |
 | [Defense Mechanics](GDD_Defense-Mechanics) | Towers, mobile units, traps, enemies, resources + Blueprint 2 ASCII layout |
 | [Game Loop](GDD_Game-Loop) | Core structural flow, hardcore permadeath rules |
-| [Gameplay Systems](GDD_Gameplay) | Transport, tower reload, hazards, teleportation, economy — sub-page index |
+| [Gameplay Systems](GDD_Gameplay) | Transport, tower reload, hazards, teleportation, multiplayer, economy — sub-page index |
 | [Progression & Gacha](GDD_Progression-Gacha) | Reward system, difficulty scaling, dynamic escalation |
 | [Story](GDD_Story) | Premise, narrative integration of mechanics |
 | [Maou Progression](GDD_Maou-Progression) | Dimensional Item Box, Kantei Appraisal system |
