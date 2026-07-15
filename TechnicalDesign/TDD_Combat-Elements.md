@@ -43,17 +43,17 @@ Example: Converting Fire (tier 4) to Ice (tier 2):
 
 ## Multi-Element Combos
 
-Combo trigger: tower fires elements in sequence within a configurable window (`combo.sequenceWindow` default 1.0 second).
+Combo trigger: tower fires elements in sequence within a configurable window ( default 1.0 second).
 
 | Combo | Sequence | Bonus Effect | Config Key | Default Bonus |
 |---|---|---|---|---|
-| Electrocution | Water → Lightning | +N% damage, longer stun | `combo.electrocution.bonus` | 1.5 |
-| Firestorm | Fire → Wind | +N% burn damage, faster DoT ticks | `combo.firestorm.bonus` | 1.3 |
-| Napalm | Oil → Fire | +N turns extra burn, area spread | `combo.napalm.bonusTurns` | 3 |
-| Flash Freeze | Water → Ice | +N% slow duration | `combo.flashFreeze.bonus` | 1.5 |
-| Corrosion | Acid → Lightning | +N% armor reduction | `combo.corrosion.bonus` | 1.4 |
-| Toxic Cloud | Poison → Wind | +N% AoE radius, faster DoT ticks | `combo.toxicCloud.bonus` | 1.3 |
-| Shrapnel | Boulders → Fire | +N% AoE splash | `combo.shrapnel.bonus` | 1.4 |
+| Electrocution | Water → Lightning | +N% damage, longer stun |  | 1.5 |
+| Firestorm | Fire → Wind | +N% burn damage, faster DoT ticks |  | 1.3 |
+| Napalm | Oil → Fire | +N turns extra burn, area spread |  | 3 |
+| Flash Freeze | Water → Ice | +N% slow duration |  | 1.5 |
+| Corrosion | Acid → Lightning | +N% armor reduction |  | 1.4 |
+| Toxic Cloud | Poison → Wind | +N% AoE radius, faster DoT ticks |  | 1.3 |
+| Shrapnel | Boulders → Fire | +N% AoE splash |  | 1.4 |
 
 Each combo requires a specific upgrade node in the relevant support staff's skill tree. Higher combo tiers increase the bonus multiplier.
 
@@ -99,16 +99,16 @@ No 魔石 cost, but ammo-limited (type-dependent).
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `element.conversionBaseCost` | int | 50 | Base 魔石 cost for element conversion |
-| `element.conversionTierPenalty` | float | 0.2 | Additional cost per tier difference |
-| `element.effectiveMultiplier` | float | 1.5 | Damage multiplier when effective |
-| `element.ineffectiveMultiplier` | float | 0.5 | Damage multiplier when ineffective |
-| `combo.sequenceWindow` | float | 1.0 | Time window (seconds) for combo trigger |
-| `combo.electrocution.bonus` | float | 1.5 | Damage multiplier |
-| `combo.firestorm.bonus` | float | 1.3 | Damage multiplier |
-| `combo.napalm.bonusTurns` | int | 3 | Extra burn duration turns |
-| `combo.flashFreeze.bonus` | float | 1.5 | Slow duration multiplier |
-| `combo.corrosion.bonus` | float | 1.4 | Armor reduction multiplier |
-| `combo.toxicCloud.bonus` | float | 1.3 | AoE radius multiplier |
-| `combo.shrapnel.bonus` | float | 1.4 | AoE splash multiplier |
-| `combo.tierDamagePerLevel` | float | 0.2 | Bonus multiplier per combo tier |
+|  | int | 50 | Base 魔石 cost for element conversion |
+|  | float | 0.2 | Additional cost per tier difference |
+|  | float | 1.5 | Damage multiplier when effective |
+|  | float | 0.5 | Damage multiplier when ineffective |
+|  | float | 1.0 | Time window (seconds) for combo trigger |
+|  | float | 1.5 | Damage multiplier |
+|  | float | 1.3 | Damage multiplier |
+|  | int | 3 | Extra burn duration turns |
+|  | float | 1.5 | Slow duration multiplier |
+|  | float | 1.4 | Armor reduction multiplier |
+|  | float | 1.3 | AoE radius multiplier |
+|  | float | 1.4 | AoE splash multiplier |
+|  | float | 0.2 | Bonus multiplier per combo tier |

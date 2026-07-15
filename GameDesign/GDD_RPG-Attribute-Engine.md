@@ -7,7 +7,7 @@ All active entities—including the primary hero, support specialists, domestic 
 - **Stamina (STA):** Manages mechanical execution or biological exertion thresholds (sprinting, working, active manual repairs).
     - _Mechanical Exemption:_ Deployed defense towers and mobile clockwork machinery (Catapults, Trebuchets, Tanks) **do not possess Stamina (STA)** and function indefinitely at optimal capacity.
 - **Automatic Growth:** Levels are achieved automatically as an entity's Experience Point (ExP) gauge hits its specified ceiling. Each successive Level increases the overall ExP ceiling geometrically, steepening the leveling progression curve. Upon crossing an ExP ceiling, metrics such as HP, MP, and INT scale upward automatically.
-- **ExP Multipliers:** Specific high-tier modifiers or strategic gacha rewards grant temporary ExP buffs (default **x10**, configurable via `exp.buffMaxMultiplier`), accelerating level growth windows.
+- **ExP Multipliers:** Specific high-tier modifiers or strategic gacha rewards grant temporary ExP buffs (default **x10**, configurable via ), accelerating level growth windows.
 
 ### Master Entity Attribute & Currency Matrix
 
@@ -17,8 +17,8 @@ All active entities—including the primary hero, support specialists, domestic 
 | **MP** _(Mana / Magic Points)_ | Organic Characters & Magical Units  | The tactical fuel tank consumed to cast active spells, trigger high-tier engineering transmutations, project energy barriers, or activate alchemical formulas. Auto-scales upward upon character level-up.                                                                                                       |
 | **STA** _(Stamina)_            | Organic Characters Only             | Manages the physical exertion threshold for movement, sprinting, and real-time structural repair windows. Deployed defense towers and mobile clockwork machinery (Catapults, Tanks) **do not possess Stamina** and are entirely exempt from exhaustion.                                                          |
 | **INT** _(Intelligence)_       | Organic Characters                  | A core mental attribute that auto-scales upward upon leveling up. Dictates the underlying effectiveness, potency, and capability caps of magical, engineering, and alchemical tech tree nodes.                                                                                                                   |
-| **ExP** _(Experience Points)_  | All Entities (Shared Pool)          | Accumulated collectively during field combat (default +1 per tower kill, +100 per scenario clear, configurable via `exp.globalPoolSharePerKill` / `exp.globalPoolSharePerClear`) into an inverted global pool. Once an entity's custom geometric ceiling is met, they level up automatically. Can be accelerated by ExP buffs (default x10, configurable via `exp.buffMaxMultiplier`) and is distributed manually by the player in the overworld menu. |
-| **SP** _(Skill Points)_        | Organic Characters                  | A permanent progression currency awarded upon hitting character level-up milestones. SP is spent manually like cash to purchase individual nodes across branching tech trees during pre-level assembly windows. Refunding nodes carries a tax penalty (default 25%, configurable via `respec.taxRate`). |
+| **ExP** _(Experience Points)_  | All Entities (Shared Pool)          | Accumulated collectively during field combat (default +1 per tower kill, +100 per scenario clear, configurable via  / ) into an inverted global pool. Once an entity's custom geometric ceiling is met, they level up automatically. Can be accelerated by ExP buffs (default x10, configurable via ) and is distributed manually by the player in the overworld menu. |
+| **SP** _(Skill Points)_        | Organic Characters                  | A permanent progression currency awarded upon hitting character level-up milestones. SP is spent manually like cash to purchase individual nodes across branching tech trees during pre-level assembly windows. Refunding nodes carries a tax penalty (default 25%, configurable via ). |
 
 ## ExP System: Three Tiers
 
@@ -54,7 +54,7 @@ Clan ExP is a **village-wide pool** accumulated over the entire scenario (across
 |---|---|
 | **Auto-level lowest first** | Distributes Clan ExP to the lowest-level entities first, promoting them until all ExP is spent or all entities are equalized |
 | **All to player (魔王)** | Funnels 100% of Clan ExP into the 魔王 |
-| **Support specialists only** | Distributes only among Lila, Gemama, Bunnira, Nia, Elara, Serafina, Fheem |
+| **Support specialists only** | Distributes only among リラ, ゲママ, バニラ, ニア, エララ, セラフィナ, フィーム |
 | **Beasts & vehicles only** | Distributes only among beasts, golems, and autonomous vehicles |
 | **Custom ratio** | Player sets percentages per category (e.g., 40% supports, 30% 魔王, 20% towers, 10% beasts) |
 | **Manual** | Per-entity allocation for fine control |

@@ -12,13 +12,13 @@
 | [RPG Attribute Engine](GDD_RPG-Attribute-Engine) | Stats matrix, leveling, Inverted Global ExP Pool |
 | [Skill Trees](GDD_Skill_Trees.General) | SP system, respec tax, class evolution, Maou lineage + Blueprint 3 ASCII layout |
 | [Character Skill Trees](GDD_Skill_Trees.Characters) | Index of all 8 skill trees with cross-entity dependency map |
-| — [Nia (Alchemist)](GDD_Skill_Trees.Characters.Nia) | Potions, Powders, Toxins — healing, explosives, chemical warfare |
-| — [Bunnira (Engineer)](GDD_Skill_Trees.Characters.Bunnira) | Clockwork, Lightning, Autonomous Machinery — mobility, energy, golems |
-| — [Gemama (Blacksmith)](GDD_Skill_Trees.Characters.Gemama) | Fire Handling, Armor, Ballistics — forging, plating, siege weapons |
-| — [Lila (Architect)](GDD_Skill_Trees.Characters.Lila) | Barriers, Fortifications, Deployment — shielding, structures, logistics |
-| — [Fheem (Fairy)](GDD_Skill_Trees.Characters.Fheem) | Angel Axis / Devil Axis — protection or offense (mutually exclusive) |
-| — [Elara (Head Maid)](GDD_Skill_Trees.Characters.Elara) | Logistics, Efficiency — workshop management, team coordination |
-| — [Serafina (Battle Maid)](GDD_Skill_Trees.Characters.Serafina) | Perimeter CQC, Tactical Response — combat guard, alarms, traps |
+| — [ニア (Alchemist)](GDD_Skill_Trees.Characters.Nia) | Potions, Powders, Toxins — healing, explosives, chemical warfare |
+| — [バニラ (Engineer)](GDD_Skill_Trees.Characters.Bunnira) | Clockwork, Lightning, Autonomous Machinery — mobility, energy, golems |
+| — [ゲママ (Blacksmith)](GDD_Skill_Trees.Characters.Gemama) | Fire Handling, Armor, Ballistics — forging, plating, siege weapons |
+| — [リラ (Architect)](GDD_Skill_Trees.Characters.Lila) | Barriers, Fortifications, Deployment — shielding, structures, logistics |
+| — [フィーム (Fairy)](GDD_Skill_Trees.Characters.Feemu) | Angel Axis / Devil Axis — protection or offense (mutually exclusive) |
+| — [エララ (Head Maid)](GDD_Skill_Trees.Characters.Elara) | Logistics, Efficiency — workshop management, team coordination |
+| — [セラフィナ (Battle Maid)](GDD_Skill_Trees.Characters.Serafina) | Perimeter CQC, Tactical Response — combat guard, alarms, traps |
 | — [魔王 (Player)](GDD_Skill_Trees.Characters.Maou) | 4 tier-gated branches — personal combat, demon magic, calamity form |
 | [Defense Mechanics](GDD_Defense-Mechanics) | Towers, mobile units, traps, enemies, resources + Blueprint 2 ASCII layout |
 | [Game Loop](GDD_Game-Loop) | Core structural flow, hardcore permadeath rules |
@@ -26,7 +26,7 @@
 | [Progression & Gacha](GDD_Progression-Gacha) | Reward system, difficulty scaling, dynamic escalation |
 | [Story](GDD_Story) | Premise, narrative integration of mechanics |
 | [魔王 Progression](GDD_Maou-Progression) | Dimensional Item Box, 鑑定 Appraisal system |
-| [Art Direction](GDD_Art-Direction) | Steampunk-nature blend, Timberborn reference, Lila's dark elf aesthetic, biome palette |
+| [Art Direction](GDD_Art-Direction) | Steampunk-nature blend, Timberborn reference, リラ's dark elf aesthetic, biome palette |
 | [Appendix](GDD_Appendix) | Image asset index tables |
 
 ### Technical Design

@@ -13,8 +13,8 @@ repairer_level = f(Gemama.level, Lila.level)
 thief_level = f(Serafina.level, Elara.level)
   = floor((Serafina.level + Elara.level) / 2)
 
-guard_merc_level = f(魔王.level, Fheem.level)
-  = floor((魔王.level + Fheem.level) / 2)
+guard_merc_level = f(魔王.level, Feemu.level)
+  = floor((魔王.level + Feemu.level) / 2)
 
 scout_level = f(Elara.level, Serafina.level)
   = floor((Elara.level + Serafina.level) / 2)
@@ -95,15 +95,15 @@ revive_fee = base_fee × (1 + level × 0.1)
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `trainingCenter.baseCost` | int | 10 | Base 魔石 cost to train a unit |
-| `trainingCenter.levelCostMult` | int | 5 | Extra 魔石 per level of trainee |
-| `trainingCenter.baseTime` | int | 30 | Base training time in seconds |
-| `trainingCenter.levelTimeMult` | int | 10 | Extra seconds per level of trainee |
-| `trainingCenter.apprenticeLevelDivisor` | int | 2 | Apprentice level = floor(support.level / divisor) |
-| `guildHall.reviveBaseFee` | int | 100 | Base 魔石 fee for 冒険者 revive |
-| `guildHall.reviveCooldown.R` | int | 5 | Scenarios to wait before revive (R) |
-| `guildHall.reviveCooldown.SR` | int | 3 | Scenarios to wait before revive (SR) |
-| `guildHall.reviveCooldown.SSR` | int | 1 | Scenarios to wait before revive (SSR) |
-| `guildHall.reviveCooldown.UR` | int | 0 | Scenarios to wait before revive (UR) |
-| `guildHall.detectionBonusPerLevel` | float | 0.10 | Detection radius bonus per 冒険者 level |
-| `guildHall.damageReductionPerLevel` | float | 0.05 | Damage reduction per 冒険者 escort level |
+|  | int | 10 | Base 魔石 cost to train a unit |
+|  | int | 5 | Extra 魔石 per level of trainee |
+|  | int | 30 | Base training time in seconds |
+|  | int | 10 | Extra seconds per level of trainee |
+|  | int | 2 | Apprentice level = floor(support.level / divisor) |
+|  | int | 100 | Base 魔石 fee for 冒険者 revive |
+|  | int | 5 | Scenarios to wait before revive (R) |
+|  | int | 3 | Scenarios to wait before revive (SR) |
+|  | int | 1 | Scenarios to wait before revive (SSR) |
+|  | int | 0 | Scenarios to wait before revive (UR) |
+|  | float | 0.10 | Detection radius bonus per 冒険者 level |
+|  | float | 0.05 | Damage reduction per 冒険者 escort level |

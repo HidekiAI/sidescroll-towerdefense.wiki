@@ -8,7 +8,7 @@ GDD_Skill_Trees.General          ← General tree rules (gate types, SP, respec,
    ├─ GDD_Skill_Trees.Characters.Bunnira       effects + dependencies + SP breakdown)
    ├─ GDD_Skill_Trees.Characters.Gemama
    ├─ GDD_Skill_Trees.Characters.Lila
-   ├─ GDD_Skill_Trees.Characters.Fheem
+   ├─ GDD_Skill_Trees.Characters.Feemu
    ├─ GDD_Skill_Trees.Characters.Elara
    ├─ GDD_Skill_Trees.Characters.Serafina
    └─ GDD_Skill_Trees.Characters.魔王
@@ -22,13 +22,13 @@ GDD_Skill_Trees.General          ← General tree rules (gate types, SP, respec,
 
 | Page | Role | Branches | SP |
 |---|---|---|---|
-| [Nia](GDD_Skill_Trees.Characters.Nia) | Alchemist — compounds, toxins, healing | Potions, Powders, Toxins | ~180 (all) |
-| [Bunnira](GDD_Skill_Trees.Characters.Bunnira) | Engineer — gears, electricity, golems | Clockwork, Lightning, Autonomous | ~175 (all) |
-| [Gemama](GDD_Skill_Trees.Characters.Gemama) | Blacksmith — metallurgy, ballistics, armor | Fire Handling, Armor, Ballistics | ~165 (all) |
-| [Lila](GDD_Skill_Trees.Characters.Lila) | Architect — barriers, fortifications, deployment | Barriers, Fortifications, Deployment | ~165 (all) |
-| [Fheem](GDD_Skill_Trees.Characters.Fheem) | Fairy — Angel (protect) / Devil (offense) | Angel Axis, Devil Axis | ~100/axe |
-| [Elara](GDD_Skill_Trees.Characters.Elara) | Head Maid — workshop ops, coordination | Logistics, Efficiency | ~100 (all) |
-| [Serafina](GDD_Skill_Trees.Characters.Serafina) | Battle Maid — CQC, alarms, traps | Perimeter, Tactical | ~100 (all) |
+| [ニア](GDD_Skill_Trees.Characters.Nia) | Alchemist — compounds, toxins, healing | Potions, Powders, Toxins | ~180 (all) |
+| [バニラ](GDD_Skill_Trees.Characters.Bunnira) | Engineer — gears, electricity, golems | Clockwork, Lightning, Autonomous | ~175 (all) |
+| [ゲママ](GDD_Skill_Trees.Characters.Gemama) | Blacksmith — metallurgy, ballistics, armor | Fire Handling, Armor, Ballistics | ~165 (all) |
+| [リラ](GDD_Skill_Trees.Characters.Lila) | Architect — barriers, fortifications, deployment | Barriers, Fortifications, Deployment | ~165 (all) |
+| [フィーム](GDD_Skill_Trees.Characters.Feemu) | Fairy — Angel (protect) / Devil (offense) | Angel Axis, Devil Axis | ~100/axe |
+| [エララ](GDD_Skill_Trees.Characters.Elara) | Head Maid — workshop ops, coordination | Logistics, Efficiency | ~100 (all) |
+| [セラフィナ](GDD_Skill_Trees.Characters.Serafina) | Battle Maid — CQC, alarms, traps | Perimeter, Tactical | ~100 (all) |
 | [魔王](GDD_Skill_Trees.Characters.Maou) | Demon Lord — personal combat, calamity | 4 tier-gated (T1→T3→T5→T7) | ~200 (all) |
 
 With 3 SP per level and most support staff capping around Level 40–50, the player cannot max every tree — they must choose which characters and which branches to prioritize.
@@ -41,31 +41,31 @@ Nodes on one tree that require progress in another tree:
 
 | Source Node | Requires |
 |---|---|
-| Nia — Mass Production | → Gemama Anvil Temper Lv1 |
-| Nia — Fireball Cluster | → Gemama Fire Handling Lv3 |
-| Nia — Cluster Bombs | → Bunnira Gear Precision Lv3 |
-| Nia — Chemical Cascade | → Bunnira Lightning Lv3 |
-| Nia — Catalyst Research | [Tier 3] |
-| Bunnira — Tension Calculus | → Gemama Tool Durability Lv3 |
-| Bunnira — Storm Generator | [Tier 4] |
-| Bunnira — Tesla Field | → Lila Barrier Field Lv3 |
-| Bunnira — Golem Frame | → Nia Basic Toxin Refinement Lv3 |
-| Bunnira — Siege Automation | → Lila Barrier Lv3 |
-| Bunnira — Armored Division | → Gemama Armor Plating Lv3 |
-| Gemama — 魔石 Forging | → Nia Basic Toxin Refinement Lv3 |
-| Gemama — Explosive Tip | → Nia Black Powder Base Lv3 |
-| Gemama — Masterwork Socket | [Grand Blacksmith] |
-| Lila — Fortress Core | → Gemama Alloy Smelting Lv2 |
-| Lila — Grand Blueprint | [Grand Architect] |
-| Lila — Village Network | → Elara Workshop Organization Lv3 |
-| Fheem — Sanctuary | → Lila Barrier Field Lv3 |
-| Fheem — Annihilation Aura | → Nia Chemical Cascade |
-| Fheem — Total Annihilation | [Tier 5] |
-| Elara — Shift Scheduling | → Bunnira Rapid Assembly Lv2 |
-| Elara — Grand Coordination | → Serafina Guard Radius Lv3 |
-| Serafina — Full Guard | → Gemama Armor Plating Lv3 |
-| Serafina — Unbreakable Perimeter | → Lila Fortress Core |
-| 魔王 — Tyrant's Might | → Bunnira Storm Generator |
+| ニア — Mass Production | → ゲママ Anvil Temper Lv1 |
+| ニア — Fireball Cluster | → ゲママ Fire Handling Lv3 |
+| ニア — Cluster Bombs | → バニラ Gear Precision Lv3 |
+| ニア — Chemical Cascade | → バニラ Lightning Lv3 |
+| ニア — Catalyst Research | [Tier 3] |
+| バニラ — Tension Calculus | → ゲママ Tool Durability Lv3 |
+| バニラ — Storm Generator | [Tier 4] |
+| バニラ — Tesla Field | → リラ Barrier Field Lv3 |
+| バニラ — Golem Frame | → ニア Basic Toxin Refinement Lv3 |
+| バニラ — Siege Automation | → リラ Barrier Lv3 |
+| バニラ — Armored Division | → ゲママ Armor Plating Lv3 |
+| ゲママ — 魔石 Forging | → ニア Basic Toxin Refinement Lv3 |
+| ゲママ — Explosive Tip | → ニア Black Powder Base Lv3 |
+| ゲママ — Masterwork Socket | [Grand Blacksmith] |
+| リラ — Fortress Core | → ゲママ Alloy Smelting Lv2 |
+| リラ — Grand Blueprint | [Grand Architect] |
+| リラ — Village Network | → エララ Workshop Organization Lv3 |
+| フィーム — Sanctuary | → リラ Barrier Field Lv3 |
+| フィーム — Annihilation Aura | → ニア Chemical Cascade |
+| フィーム — Total Annihilation | [Tier 5] |
+| エララ — Shift Scheduling | → バニラ Rapid Assembly Lv2 |
+| エララ — Grand Coordination | → セラフィナ Guard Radius Lv3 |
+| セラフィナ — Full Guard | → ゲママ Armor Plating Lv3 |
+| セラフィナ — Unbreakable Perimeter | → リラ Fortress Core |
+| 魔王 — Tyrant's Might | → バニラ Storm Generator |
 
 ---
 
@@ -73,11 +73,11 @@ Nodes on one tree that require progress in another tree:
 
 | Character | All Nodes Maxed | Notes |
 |---|---|---|
-| Nia | ~180 SP | 3 branches, heavy 魔石 costs on Powders |
-| Bunnira | ~175 SP | 3 branches, expensive late nodes in Autonomous |
-| Gemama | ~165 SP | 3 branches, Armor sub-branches add cost |
-| Lila | ~165 SP | 3 branches, Barrier sub-branches add cost |
-| Fheem | ~100 SP | Single axis only (half tree), expensive capstones |
-| Elara | ~100 SP | 2 branches, cheaper nodes |
-| Serafina | ~100 SP | 2 branches, cheaper nodes |
+| ニア | ~180 SP | 3 branches, heavy 魔石 costs on Powders |
+| バニラ | ~175 SP | 3 branches, expensive late nodes in Autonomous |
+| ゲママ | ~165 SP | 3 branches, Armor sub-branches add cost |
+| リラ | ~165 SP | 3 branches, Barrier sub-branches add cost |
+| フィーム | ~100 SP | Single axis only (half tree), expensive capstones |
+| エララ | ~100 SP | 2 branches, cheaper nodes |
+| セラフィナ | ~100 SP | 2 branches, cheaper nodes |
 | 魔王 | ~200 SP | 4 tier-gated branches, expensive capstones |

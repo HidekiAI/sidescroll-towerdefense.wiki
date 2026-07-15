@@ -3,19 +3,19 @@
 | Tier | Name | Unlock | Cargo (base) | Speed (base) |
 |---|---|---|---|---|
 | 1 | Hauler | Baseline | 10 → 20 → 40 → 80 | Slow |
-| 2 | 魔石 Cart | Cart Framework (Bunnira) | 200 | Medium |
-| 3 | 魔石 Train | Rail Forging (Gemama) | 1000 | Fast |
-| 4 | Linear-Motor Train | Linear Motor Drive (Bunnira) | 1000 | Very fast |
-| 5 | 魔石 Teleporter | 魔石 Teleport Array (Lila + Bunnira) | Instant | Instant |
+| 2 | 魔石 Cart | Cart Framework (バニラ) | 200 | Medium |
+| 3 | 魔石 Train | Rail Forging (ゲママ) | 1000 | Fast |
+| 4 | Linear-Motor Train | Linear Motor Drive (バニラ) | 1000 | Very fast |
+| 5 | 魔石 Teleporter | 魔石 Teleport Array (リラ + バニラ) | Instant | Instant |
 
 ### Hauler Sub-Tiers
 
 | Sub-Tier | Carry Capacity | Speed Modifier | Unlock |
 |---|---|---|---|
 | Sack | 10 | ×1.0 | Baseline |
-| Wheel-barrow | 20 | ×1.2 | Nia Preservation Lv1 |
-| 1-man pull cart | 40 | ×1.5 | Bunnira Cart Framework Lv1 |
-| Beast-pulled cart | 80 | ×2.0 | Gemama Beast Harness Lv1 |
+| Wheel-barrow | 20 | ×1.2 | ニア Preservation Lv1 |
+| 1-man pull cart | 40 | ×1.5 | バニラ Cart Framework Lv1 |
+| Beast-pulled cart | 80 | ×2.0 | ゲママ Beast Harness Lv1 |
 
 ## Fuel Economy
 
@@ -40,9 +40,9 @@
 |---|---|---|---|---|
 | 1 | Dirt path | +0% | +0% | None (baseline) |
 | 2 | Gravel | +10% | +5% | Stone |
-| 3 | Stone pavers | +25% | +10% | Cut stone (Gemama) |
-| 4 | Concrete | +40% | +15% | Cement + Lila Structural Reinforcement |
-| 5 | Asphalt | +50% | +20% | Chemical binders (Nia) |
+| 3 | Stone pavers | +25% | +10% | Cut stone (ゲママ) |
+| 4 | Concrete | +40% | +15% | Cement + リラ Structural Reinforcement |
+| 5 | Asphalt | +50% | +20% | Chemical binders (ニア) |
 
 ### Track Tiers (affects trains, rail harvesters)
 
@@ -60,7 +60,7 @@
 effective_speed = base_speed × (1 + road_bonus + track_bonus) × (1 + fuel_efficiency_savings)
 ```
 
-Where `fuel_efficiency_savings` = reduced burn from road/track bonuses applied as a multiplier to the base fuel burn percentage.
+Where  = reduced burn from road/track bonuses applied as a multiplier to the base fuel burn percentage.
 
 ## Stranded Transport Recovery
 
@@ -89,39 +89,39 @@ CREATE TABLE refueling_stations (
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `transport.haulCapacity.sack` | int | 10 | Sack carry capacity |
-| `transport.haulCapacity.wheelbarrow` | int | 20 | Wheel-barrow carry capacity |
-| `transport.haulCapacity.pullCart` | int | 40 | Pull cart carry capacity |
-| `transport.haulCapacity.beastCart` | int | 80 | Beast-pulled cart carry capacity |
-| `transport.cartCapacity` | int | 200 | 魔石 cart carry capacity |
-| `transport.trainCapacity` | int | 1000 | Train carry capacity |
-| `transport.fuelBurn.haulerSack` | float | 0.15 | Fuel burn fraction |
-| `transport.fuelBurn.haulerWheelbarrow` | float | 0.12 | Fuel burn fraction |
-| `transport.fuelBurn.haulerPullCart` | float | 0.10 | Fuel burn fraction |
-| `transport.fuelBurn.haulerBeastCart` | float | 0.08 | Fuel burn fraction |
-| `transport.fuelBurn.cart` | float | 0.10 | Fuel burn fraction |
-| `transport.fuelBurn.train` | float | 0.05 | Fuel burn fraction |
-| `transport.fuelBurn.maglev` | float | 0.02 | Fuel burn fraction |
-| `transport.roadSpeed.dirt` | float | 0.0 | Road speed bonus (0=0%) |
-| `transport.roadSpeed.gravel` | float | 0.10 | Road speed bonus |
-| `transport.roadSpeed.stone` | float | 0.25 | Road speed bonus |
-| `transport.roadSpeed.concrete` | float | 0.40 | Road speed bonus |
-| `transport.roadSpeed.asphalt` | float | 0.50 | Road speed bonus |
-| `transport.roadEfficiency.dirt` | float | 0.0 | Road fuel efficiency bonus |
-| `transport.roadEfficiency.gravel` | float | 0.05 | Road fuel efficiency bonus |
-| `transport.roadEfficiency.stone` | float | 0.10 | Road fuel efficiency bonus |
-| `transport.roadEfficiency.concrete` | float | 0.15 | Road fuel efficiency bonus |
-| `transport.roadEfficiency.asphalt` | float | 0.20 | Road fuel efficiency bonus |
-| `transport.trackSpeed.wooden` | float | 0.0 | Track speed bonus |
-| `transport.trackSpeed.iron` | float | 0.20 | Track speed bonus |
-| `transport.trackSpeed.steel` | float | 0.40 | Track speed bonus |
-| `transport.trackSpeed.alloy` | float | 0.60 | Track speed bonus |
-| `transport.trackSpeed.maglev` | float | 1.00 | Track speed bonus |
-| `transport.trackEfficiency.wooden` | float | 0.0 | Track fuel efficiency bonus |
-| `transport.trackEfficiency.iron` | float | 0.10 | Track fuel efficiency bonus |
-| `transport.trackEfficiency.steel` | float | 0.20 | Track fuel efficiency bonus |
-| `transport.trackEfficiency.alloy` | float | 0.30 | Track fuel efficiency bonus |
-| `transport.trackEfficiency.maglev` | float | 0.50 | Track fuel efficiency bonus |
-| `transport.refuelingStation.bufferCapacity` | int | 500 | Default buffer capacity |
-| `transport.refuelingStation.autoRefillThreshold` | float | 0.20 | Refill when fuel below 20% |
-| `transport.refuelingStation.refillRate` | int | 10 | 魔石 per tick transferred |
+|  | int | 10 | Sack carry capacity |
+|  | int | 20 | Wheel-barrow carry capacity |
+|  | int | 40 | Pull cart carry capacity |
+|  | int | 80 | Beast-pulled cart carry capacity |
+|  | int | 200 | 魔石 cart carry capacity |
+|  | int | 1000 | Train carry capacity |
+|  | float | 0.15 | Fuel burn fraction |
+|  | float | 0.12 | Fuel burn fraction |
+|  | float | 0.10 | Fuel burn fraction |
+|  | float | 0.08 | Fuel burn fraction |
+|  | float | 0.10 | Fuel burn fraction |
+|  | float | 0.05 | Fuel burn fraction |
+|  | float | 0.02 | Fuel burn fraction |
+|  | float | 0.0 | Road speed bonus (0=0%) |
+|  | float | 0.10 | Road speed bonus |
+|  | float | 0.25 | Road speed bonus |
+|  | float | 0.40 | Road speed bonus |
+|  | float | 0.50 | Road speed bonus |
+|  | float | 0.0 | Road fuel efficiency bonus |
+|  | float | 0.05 | Road fuel efficiency bonus |
+|  | float | 0.10 | Road fuel efficiency bonus |
+|  | float | 0.15 | Road fuel efficiency bonus |
+|  | float | 0.20 | Road fuel efficiency bonus |
+|  | float | 0.0 | Track speed bonus |
+|  | float | 0.20 | Track speed bonus |
+|  | float | 0.40 | Track speed bonus |
+|  | float | 0.60 | Track speed bonus |
+|  | float | 1.00 | Track speed bonus |
+|  | float | 0.0 | Track fuel efficiency bonus |
+|  | float | 0.10 | Track fuel efficiency bonus |
+|  | float | 0.20 | Track fuel efficiency bonus |
+|  | float | 0.30 | Track fuel efficiency bonus |
+|  | float | 0.50 | Track fuel efficiency bonus |
+|  | int | 500 | Default buffer capacity |
+|  | float | 0.20 | Refill when fuel below 20% |
+|  | int | 10 | 魔石 per tick transferred |

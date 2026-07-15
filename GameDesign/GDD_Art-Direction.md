@@ -5,7 +5,7 @@ The visual identity of SSTD lives in the tension between two opposing forces:
 | Force | Represents | Aesthetic |
 |---|---|---|
 | **Industry** | Steampunk machinery, teleporters, magnetic rails, trains, golems, clockwork | Brass, copper, steel, steam, gears, rivets, smokestacks, glowing coils |
-| **Nature-Magic** | Dark elf (Lila) architecture, 精霊 (spirits), 魔石 magic, woodland, organic growth | Wood, stone, moss, roots, crystalline 魔石, glowing runes, living trees shaped into structures |
+| **Nature-Magic** | Dark elf (リラ) architecture, 精霊 (spirits), 魔石 magic, woodland, organic growth | Wood, stone, moss, roots, crystalline 魔石, glowing runes, living trees shaped into structures |
 
 Neither dominates — they **blend**. The result is a world where a magnetic levitation train runs on tracks woven through ancient tree roots, and a teleporter array is housed in a living pavilion of intergrown branches and copper wire.
 
@@ -30,9 +30,9 @@ Neither dominates — they **blend**. The result is a world where a magnetic lev
 
 ---
 
-## Lila's Influence (Dark Elf Architect)
+## リラ's Influence (Dark Elf Architect)
 
-As the village architect and civil engineer, Lila's personal aesthetic defines everything built in the village:
+As the village architect and civil engineer, リラ's personal aesthetic defines everything built in the village:
 
 - **No concrete, no exposed steel.** Structures use living wood, shaped stone, and 魔石-infused crystal as primary materials. Metal is present but always dressed — copper pipes run through carved wooden conduits; steel beams are wrapped in woven root reinforcement.
 - **Seirei (spirit) integration.** Spirits are not just decorative — they are active components. A spirit bound into a wall joint strengthens it; a spirit in a gear assembly reduces friction. Seirei glow softly (blue-green), providing ambient lighting.

@@ -14,20 +14,20 @@
 
 ### Skill Branch: Logistics Transport
 
-Cross-character branch available to Nia, Bunnira, Gemama, and Lila (the 4 core support staff). Each contributes a unique unlock:
+Cross-character branch available to ニア, バニラ, ゲママ, and リラ (the 4 core support staff). Each contributes a unique unlock:
 
 | Node | Unlock | Owner |
 |---|---|---|
-| Basic Hauling | Unlock hauler unit | Nia (chemical preservation for en-route 魔石) |
-| Cart Framework | Unlock 魔石 cart + track waypoints | Bunnira (clockwork axle, gear coupling) |
-| Rail Forging | Unlock train rails + locomotive | Gemama (rail steel, forged wheels) |
-| Route Planning | Unlock optimized routes, waypoint chains, auto-scheduling | Lila (surveying, structural reinforcement for bridges/trestles) |
-| Linear Motor Drive | Upgrade train to frictionless maglev | Bunnira (copper winding, capacitor bank tech) |
-| 魔石 Teleport Array | Unlock instantaneous teleporter pads | Lila (barrier field phase modulation) + Bunnira (capacitor discharge) |
-| 魔石 Preservation | Reduces 魔石 decay/loss during transport | Nia (toxin refinement → stabilization compounds) |
-| Armored Hauler | Hauler/cart gains armor vs sapper attacks | Gemama (armor plating) |
+| Basic Hauling | Unlock hauler unit | ニア (chemical preservation for en-route 魔石) |
+| Cart Framework | Unlock 魔石 cart + track waypoints | バニラ (clockwork axle, gear coupling) |
+| Rail Forging | Unlock train rails + locomotive | ゲママ (rail steel, forged wheels) |
+| Route Planning | Unlock optimized routes, waypoint chains, auto-scheduling | リラ (surveying, structural reinforcement for bridges/trestles) |
+| Linear Motor Drive | Upgrade train to frictionless maglev | バニラ (copper winding, capacitor bank tech) |
+| 魔石 Teleport Array | Unlock instantaneous teleporter pads | リラ (barrier field phase modulation) + バニラ (capacitor discharge) |
+| 魔石 Preservation | Reduces 魔石 decay/loss during transport | ニア (toxin refinement → stabilization compounds) |
+| Armored Hauler | Hauler/cart gains armor vs sapper attacks | ゲママ (armor plating) |
 
-**Cross-deps:** Each node requires the previous tier + the owning character's relevant skill tree level. Teleporter requires Lila Barrier Field Lv3 + Bunnira Capacitor Bank Lv3.
+**Cross-deps:** Each node requires the previous tier + the owning character's relevant skill tree level. Teleporter requires リラ Barrier Field Lv3 + バニラ Capacitor Bank Lv3.
 
 ### Skill Branch: Mining Extraction
 
@@ -36,16 +36,16 @@ Parallel branch governing which mining model is available and its upgrade tiers.
 | Node | Unlock | Owner |
 |---|---|---|
 | Basic Mining | Unlock worker mining (WC3/SC2 model) | Baseline (no prereq) |
-| Cart Harvester | Upgrade to road-based harvester cart (C&C model) | Bunnira (Cart Framework + clockwork coupling) |
-| Rail Harvester | Upgrade harvester to rail-based; dedicated track between mine and processing | Gemama (Rail Forging + ore-grade alloy wheels) |
-| Train Mega-Hauler | Upgrade to multi-car train harvester; massive per-trip capacity | Bunnira (Linear Motor Drive) + Lila (Route Planning for collision-free signaling) |
-| Pipe Conveyor | Unlock conveyor/pipeline extraction (Factorio model); continuous flow | Gemama (Pipe Forging, Conduit Crafting) |
-| Pressurized Pipeline | Upgrade conveyor throughput via pressure vessels and chemical seals | Nia (Chemical Stabilization, Toxin Refinement → pressure sealing compounds) |
-| 魔石 Teleport Array | Upgrade pipeline to instantaneous teleport; zero travel time | Lila (Barrier Field Lv3) + Bunnira (Capacitor Bank Lv3) |
+| Cart Harvester | Upgrade to road-based harvester cart (C&C model) | バニラ (Cart Framework + clockwork coupling) |
+| Rail Harvester | Upgrade harvester to rail-based; dedicated track between mine and processing | ゲママ (Rail Forging + ore-grade alloy wheels) |
+| Train Mega-Hauler | Upgrade to multi-car train harvester; massive per-trip capacity | バニラ (Linear Motor Drive) + リラ (Route Planning for collision-free signaling) |
+| Pipe Conveyor | Unlock conveyor/pipeline extraction (Factorio model); continuous flow | ゲママ (Pipe Forging, Conduit Crafting) |
+| Pressurized Pipeline | Upgrade conveyor throughput via pressure vessels and chemical seals | ニア (Chemical Stabilization, Toxin Refinement → pressure sealing compounds) |
+| 魔石 Teleport Array | Upgrade pipeline to instantaneous teleport; zero travel time | リラ (Barrier Field Lv3) + バニラ (Capacitor Bank Lv3) |
 
 **Upgrading between branches:** Harvester and Conveyor are not permanently locked — a mine on the harvester branch can be converted to conveyor (or vice versa) if the player can afford the conversion cost (魔石 + materials + downtime while the old infrastructure is dismantled and the new one built). Conversion cost scales with the current tier — swapping a train mega-hauler to a pressurized pipeline is expensive; swapping a road cart to a basic pipe conveyor is cheap. This lets players pivot as their economy and tactical needs shift. A player can also run different mines on different models simultaneously.
 
-**Cross-deps:** Each node requires the owning character's relevant skill tree level. Rail Harvester requires Gemama Rail Forging Lv2. Train Mega-Hauler requires Bunnira Linear Motor Drive Lv2 + Lila Route Planning Lv2.
+**Cross-deps:** Each node requires the owning character's relevant skill tree level. Rail Harvester requires ゲママ Rail Forging Lv2. Train Mega-Hauler requires バニラ Linear Motor Drive Lv2 + リラ Route Planning Lv2.
 
 ---
 
@@ -79,25 +79,25 @@ The surface vehicles travel on directly affects speed, fuel efficiency, and thro
 |---|---|---|---|---|
 | 1 | Dirt path | +0% | +0% | Baseline; erodes in rain (slow) |
 | 2 | Gravel | +10% | +5% | Cheap upgrade, moderate durability |
-| 3 | Stone pavers | +25% | +10% | Durable, moderate cost (Gemama stone-cutting) |
-| 4 | Concrete | +40% | +15% | Fast, smooth; requires Lila's Structural Reinforcement |
-| 5 | Asphalt | +50% | +20% | Smoother than concrete; requires Nia's chemical binders |
+| 3 | Stone pavers | +25% | +10% | Durable, moderate cost (ゲママ stone-cutting) |
+| 4 | Concrete | +40% | +15% | Fast, smooth; requires リラ's Structural Reinforcement |
+| 5 | Asphalt | +50% | +20% | Smoother than concrete; requires ニア's chemical binders |
 
 ### Track Tiers (Affects Trains, Rail Harvesters)
 
 | Tier | Track Type | Speed Bonus | Fuel Efficiency Bonus | Propulsion | Notes |
 |---|---|---|---|---|---|
 | 1 | Wooden rail | +0% | +0% | Cable-pulled (stationary engine) | Slow, cheap; cables limit route length |
-| 2 | Iron rail | +20% | +10% | Steam locomotive | Standard rail; requires Gemama Rail Forging |
-| 3 | Steel rail | +40% | +20% | Combustion engine | Faster, more durable; requires Gemama Alloy Smelting |
-| 4 | Hardened alloy rail | +60% | +30% | Electric / diesel | High speed; requires Bunnira copper winding |
-| 5 | Magnetic linear-motor track | +100% | +50% | Maglev (frictionless) | Maximum speed; requires Bunnira Linear Motor Drive + Lila precise surveying |
+| 2 | Iron rail | +20% | +10% | Steam locomotive | Standard rail; requires ゲママ Rail Forging |
+| 3 | Steel rail | +40% | +20% | Combustion engine | Faster, more durable; requires ゲママ Alloy Smelting |
+| 4 | Hardened alloy rail | +60% | +30% | Electric / diesel | High speed; requires バニラ copper winding |
+| 5 | Magnetic linear-motor track | +100% | +50% | Maglev (frictionless) | Maximum speed; requires バニラ Linear Motor Drive + リラ precise surveying |
 
 ### Strategic Implications
 
 - **Efficiency of getting 魔石 to storage is a key gameplay metric.** A concrete road + steel rail network can double or triple effective throughput compared to dirt paths + wooden rails, without building a single new vehicle.
 - Road and track upgrades are **area-of-effect** — upgrading a road segment between mine and processing building speeds every vehicle using that route.
-- Upgrades cost 魔石 + materials + specialist time (Lila for surveying/paving, Gemama for rail forging, Nia for chemical binders, Bunnira for electrical components).
+- Upgrades cost 魔石 + materials + specialist time (リラ for surveying/paving, ゲママ for rail forging, ニア for chemical binders, バニラ for electrical components).
 - **Layered investment**: vehicles, fuel, and infrastructure are three independent axes. A maglev train on a dirt path is wasted potential; a steam locomotive on a maglev track is also wasted. Players must balance all three.
 
 ### Gameplay Tension

@@ -6,36 +6,36 @@ fuel_cost = base_rate × load_mass × range_multiplier ÷ generator_efficiency
 
 | Variable | Description | Default |
 |---|---|---|
-| `base_rate` | Fuel consumed per unit-mass-per-unit-distance | 1.0 (configurable via `teleporter.baseRate`) |
-| `load_mass` | 魔石 units being teleported | Per event |
-| `range_multiplier` | Distance penalty | See Range Tiers |
-| `generator_efficiency` | Fuel efficiency (lower = better) | 1.0 base, improves toward 0.1 |
+|  | Fuel consumed per unit-mass-per-unit-distance | 1.0 (configurable via ) |
+|  | 魔石 units being teleported | Per event |
+|  | Distance penalty | See Range Tiers |
+|  | Fuel efficiency (lower = better) | 1.0 base, improves toward 0.1 |
 
 ### Range Tiers & Multipliers
 
 | Range | Max Screens | Multiplier | Unlock Condition |
 |---|---|---|---|
 | Adjacent | 1 | ×1 | Base receiver |
-| Short | 2 | ×2 | Bunnira Capacitor Lv1 + Lila Phase Modulation Lv1 |
-| Long | 4 | ×4 | Bunnira Capacitor Lv3 + Lila Phase Modulation Lv3 |
-| Global | Unlimited | ×8 | Bunnira Capacitor Lv5 + Lila Phase Modulation Lv5 |
+| Short | 2 | ×2 | バニラ Capacitor Lv1 + リラ Phase Modulation Lv1 |
+| Long | 4 | ×4 | バニラ Capacitor Lv3 + リラ Phase Modulation Lv3 |
+| Global | Unlimited | ×8 | バニラ Capacitor Lv5 + リラ Phase Modulation Lv5 |
 
 ### Load Capacity Tiers
 
 | Tier | Max 魔石 Per Event | Unlock Condition |
 |---|---|---|
 | 1 | 10 | Base receiver |
-| 2 | 50 | Gemama Large Forging Lv2 + Bunnira Stable Coil Lv2 |
-| 3 | 200 | Gemama Large Forging Lv4 + Bunnira Stable Coil Lv4 |
-| 4 | Unlimited | Gemama Large Forging Lv5 + Bunnira Stable Coil Lv5 |
+| 2 | 50 | ゲママ Large Forging Lv2 + バニラ Stable Coil Lv2 |
+| 3 | 200 | ゲママ Large Forging Lv4 + バニラ Stable Coil Lv4 |
+| 4 | Unlimited | ゲママ Large Forging Lv5 + バニラ Stable Coil Lv5 |
 
 ### Aperture Tiers
 
 | Tier | Can Teleport | Unlock Condition |
 |---|---|---|
 | 1 (Cart) | Carts, small crates, haulers (folded) | Base receiver |
-| 2 (Biped) | Humanoid units, wolves/fenrir, small autonomous machinery | Lila Barrier Field Lv2 + Bunnira Clockwork Lv3 |
-| 3 (Chassis) | Catapults, ballista platforms, golems, ogre haulers | Gemama Forge Lv3 + Bunnira Frame Lv4 |
+| 2 (Biped) | Humanoid units, wolves/fenrir, small autonomous machinery | リラ Barrier Field Lv2 + バニラ Clockwork Lv3 |
+| 3 (Chassis) | Catapults, ballista platforms, golems, ogre haulers | ゲママ Forge Lv3 + バニラ Frame Lv4 |
 | 4 (Colossal) | Tanks, trebuchets, giant golems, dragon-class beasts | Requires 3 synchronized receivers on target screen |
 
 Overload: exceeding load capacity causes phase bleed — partial 魔石 loss or pad damage. Formula:
@@ -87,21 +87,21 @@ Route(A → C) via bridge B:
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `teleporter.baseRate` | float | 1.0 | Base fuel cost per unit-mass per unit-distance |
-| `teleporter.rangeMultiplier.adjacent` | float | 1.0 | Multiplier for adjacent-screen teleport |
-| `teleporter.rangeMultiplier.short` | float | 2.0 | 2-screen teleport multiplier |
-| `teleporter.rangeMultiplier.long` | float | 4.0 | 4-screen teleport multiplier |
-| `teleporter.rangeMultiplier.global` | float | 8.0 | Unlimited-range teleport multiplier |
-| `teleporter.generatorEfficiency.base` | float | 1.0 | Starting generator efficiency |
-| `teleporter.generatorEfficiency.max` | float | 0.1 | Best possible efficiency |
-| `teleporter.loadCapacity.tier1` | int | 10 | Tier 1 max 魔石 per event |
-| `teleporter.loadCapacity.tier2` | int | 50 | Tier 2 max 魔石 per event |
-| `teleporter.loadCapacity.tier3` | int | 200 | Tier 3 max 魔石 per event |
-| `teleporter.loadCapacity.tier4` | int | 2147483647 | Tier 4 (effectively unlimited) |
-| `teleporter.apertureTier2Requirement` | string | "Lila Barrier Field Lv2 + Bunnira Clockwork Lv3" | Unlock condition for aperture tier 2 |
-| `teleporter.apertureTier3Requirement` | string | "Gemama Forge Lv3 + Bunnira Frame Lv4" | Unlock condition for aperture tier 3 |
-| `teleporter.apertureTier4Requirement` | string | "multi_pad_sync:3" | Requires 3 synchronized receivers |
-| `teleporter.slotCoincidenceDetection` | boolean | true | Auto-detect teleporter-waypoint slot sharing |
+|  | float | 1.0 | Base fuel cost per unit-mass per unit-distance |
+|  | float | 1.0 | Multiplier for adjacent-screen teleport |
+|  | float | 2.0 | 2-screen teleport multiplier |
+|  | float | 4.0 | 4-screen teleport multiplier |
+|  | float | 8.0 | Unlimited-range teleport multiplier |
+|  | float | 1.0 | Starting generator efficiency |
+|  | float | 0.1 | Best possible efficiency |
+|  | int | 10 | Tier 1 max 魔石 per event |
+|  | int | 50 | Tier 2 max 魔石 per event |
+|  | int | 200 | Tier 3 max 魔石 per event |
+|  | int | 2147483647 | Tier 4 (effectively unlimited) |
+|  | string | "リラ Barrier Field Lv2 + バニラ Clockwork Lv3" | Unlock condition for aperture tier 2 |
+|  | string | "ゲママ Forge Lv3 + バニラ Frame Lv4" | Unlock condition for aperture tier 3 |
+|  | string | "multi_pad_sync:3" | Requires 3 synchronized receivers |
+|  | boolean | true | Auto-detect teleporter-waypoint slot sharing |
 
 ## SQL Tables
 

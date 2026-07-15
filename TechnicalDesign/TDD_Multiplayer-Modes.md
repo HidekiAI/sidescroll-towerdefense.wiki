@@ -137,10 +137,10 @@ The gRPC channel is transport-agnostic. The same service definition works over a
 
 | Transport | Use Case | Address |
 |---|---|---|
-| **TCP (network)** | Remote agents, distributed ML training | `host:port` |
-| **Unix domain socket** | Same-machine agents (Linux/macOS) | `unix:///tmp/sstd-agent.sock` |
-| **Loopback TCP** | Localhost agent, separate process | `127.0.0.1:PORT` |
-| **Named pipe** (Windows) | Same-machine agents (Windows) | `pipe://sstd-agent` |
+| **TCP (network)** | Remote agents, distributed ML training |  |
+| **Unix domain socket** | Same-machine agents (Linux/macOS) |  |
+| **Loopback TCP** | Localhost agent, separate process |  |
+| **Named pipe** (Windows) | Same-machine agents (Windows) |  |
 | **In-process** (dev only) | Embedded agent for unit tests | Direct function call |
 
 The game engine opens a listener that accepts multiple transports simultaneously:
@@ -253,7 +253,7 @@ impl HumanAgentClient {
 
 ### AIAgent (Remote or Embedded)
 
-An AI agent is any process that implements the `Play()` RPC as a client:
+An AI agent is any process that implements the  RPC as a client:
 
 ```rust
 // Rust AI agent (Candle / tract / burn for ML inference)
@@ -329,7 +329,7 @@ fn validate_action(action: &Action, state: &GameState) -> Result<ActionResult, I
 }
 ```
 
-Invalid actions are returned as `ActionResult { success: false, error_message: "..." }` in the next Observation. The agent (human or ML) receives the error and can adapt. The game state is never mutated by an invalid action.
+Invalid actions are returned as  in the next Observation. The agent (human or ML) receives the error and can adapt. The game state is never mutated by an invalid action.
 
 ### Reward Signals (for ML Training)
 
@@ -402,7 +402,7 @@ $ ./train_ppo --agent-id=1 --server-addr 127.0.0.1:50051 &
 
 ## Multiplayer Configurations
 
-All multiplayer modes are expressed as **Agent assignments** to a `GameInstance`:
+All multiplayer modes are expressed as **Agent assignments** to a :
 
 ```rust
 struct GameInstance {
@@ -539,15 +539,15 @@ Algorithm: MineReplenishment(mine)
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `mine.recoveryTurns` | int | 5 | Turns before depleted mine replenishes |
-| `mine.replenishFraction` | float | 0.10 | Fraction of original capacity restored |
-| `mine.miningLoad` | int | 10 | 魔石 per miner per extract cycle |
-| `pvp.mineControlWaves` | int | 5 | Consecutive waves needed for mine-control win |
-| `pvp.scoreThreshold` | int | 10000 | 魔石 score needed for score-threshold win |
-| `pvp.takeoverToggleEnabled` | boolean | true | Allow takeover rule toggle in lobby |
-| `coop.aiDifficultyMult` | float | 1.0 | AI difficulty multiplier in co-op |
-| `coop.aiMineCount` | int | 3 | Number of mines AI controls |
-| `agent.actionQueueSize` | int | 10 | Max queued actions per agent per tick |
-| `agent.invalidActionPenalty` | float | -0.1 | Reward penalty for invalid action (ML) |
-| `ml.observationEncoding` | string | "feature_vector" | Observation encoding format |
-| `ml.maxEpisodeSteps` | int | 10000 | Max steps per training episode |
+|  | int | 5 | Turns before depleted mine replenishes |
+|  | float | 0.10 | Fraction of original capacity restored |
+|  | int | 10 | 魔石 per miner per extract cycle |
+|  | int | 5 | Consecutive waves needed for mine-control win |
+|  | int | 10000 | 魔石 score needed for score-threshold win |
+|  | boolean | true | Allow takeover rule toggle in lobby |
+|  | float | 1.0 | AI difficulty multiplier in co-op |
+|  | int | 3 | Number of mines AI controls |
+|  | int | 10 | Max queued actions per agent per tick |
+|  | float | -0.1 | Reward penalty for invalid action (ML) |
+|  | string | "feature_vector" | Observation encoding format |
+|  | int | 10000 | Max steps per training episode |

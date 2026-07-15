@@ -15,7 +15,7 @@ Worker (early)
 
 #### 1. Worker Mining (Warcraft/Starcraft model) — Early
 
-- Units (miner workers or haulers) enter the mine, extract a fixed load (`mine.miningLoad`, default 10) per trip, and carry it to the processing building.
+- Units (miner workers or haulers) enter the mine, extract a fixed load (, default 10) per trip, and carry it to the processing building.
 - Fast turnaround but low throughput per worker. Scales with number of workers.
 - The processing building's storage buffer fills gradually as workers trickle in. Overflow risk if too many workers return simultaneously and buffer is full — excess 魔石 is lost (wasted).
 - Starting technology. No prerequisite.
@@ -25,11 +25,11 @@ Worker (early)
 - A cart/harvester vehicle parks at the mine and extracts continuously until its internal cargo bay is full, then returns to the processing building to dump.
 - Batch-oriented: fewer trips but each trip delivers a large load (e.g., 100 魔石).
 - Processing building must have enough buffer to accept the full harvester dump. If buffer is near-full, the harvester queues and waits — delaying the next mining cycle.
-- Unlocked by [Mining Extraction](GDD_Gameplay.Transport#skill-branch-mining-extraction) → Cart Harvester (Bunnira).
-- **Upgrade path**: Road cart (Bunnira) → Rail harvester (Gemama) → Train mega-hauler (Bunnira + Lila). Each tier increases cargo capacity and travel speed, reducing round-trip time and per-trip fuel overhead.
+- Unlocked by [Mining Extraction](GDD_Gameplay.Transport#skill-branch-mining-extraction) → Cart Harvester (バニラ).
+- **Upgrade path**: Road cart (バニラ) → Rail harvester (ゲママ) → Train mega-hauler (バニラ + リラ). Each tier increases cargo capacity and travel speed, reducing round-trip time and per-trip fuel overhead.
   - Road cart: smallest capacity, slowest, cheap. Good for short-hop mines near base.
-  - Rail harvester: dedicated rail line between mine and processing building. Faster, larger capacity, but requires track infrastructure (Gemama Rail Forging).
-  - Train mega-hauler: multi-car train, massive per-trip capacity, fastest over long distances. Requires full rail network and signals (Lila Route Planning) + Linear Motor Drive (Bunnira).
+  - Rail harvester: dedicated rail line between mine and processing building. Faster, larger capacity, but requires track infrastructure (ゲママ Rail Forging).
+  - Train mega-hauler: multi-car train, massive per-trip capacity, fastest over long distances. Requires full rail network and signals (リラ Route Planning) + Linear Motor Drive (バニラ).
 - Trade-off vs conveyor: harvester scales via **bigger batches** (C&C model), conveyor scales via **continuous flow** (Factorio model). Harvester is better for long-distance mines (one big trip amortizes travel cost), conveyor is better for close-in high-throughput mines.
 
 #### 3. Conveyor/Pipeline Extraction (Factorio model) — Mid → Endgame
@@ -37,8 +37,8 @@ Worker (early)
 - Automated extractors (pumpjacks, drills) feed raw 魔石 directly into a pipeline or conveyor belt leading to the processing building.
 - Continuous flow: throughput is limited by belt speed / pipe diameter, not by unit trips.
 - Processing building buffer acts as a surge tank — smooths out flow rate fluctuations. If buffer fills, the extractor backs up and stalls (no waste, but halted production).
-- Unlocked by [Mining Extraction](GDD_Gameplay.Transport#skill-branch-mining-extraction) → Pipe Conveyor (Gemama).
-- **Upgrade path**: Pipe Conveyor (Gemama) → Pressurized Pipeline (Nia) → **魔石 Teleporter** (Lila + Bunnira, endgame). Teleporter bypasses all physical transport — 魔石 arrives at the processing building instantly. See [Teleporter Cost Model](GDD_Gameplay.Teleportation#teleporter-cost-model) — fuel cost still applies but travel time and throughput bottlenecks are eliminated.
+- Unlocked by [Mining Extraction](GDD_Gameplay.Transport#skill-branch-mining-extraction) → Pipe Conveyor (ゲママ).
+- **Upgrade path**: Pipe Conveyor (ゲママ) → Pressurized Pipeline (ニア) → **魔石 Teleporter** (リラ + バニラ, endgame). Teleporter bypasses all physical transport — 魔石 arrives at the processing building instantly. See [Teleporter Cost Model](GDD_Gameplay.Teleportation#teleporter-cost-model) — fuel cost still applies but travel time and throughput bottlenecks are eliminated.
 
 ### Shared Processing in Co-op
 
@@ -52,7 +52,7 @@ See [Transport & Logistics](GDD_Gameplay.Transport) for integration with refueli
 
 ## Dismantle & Scrap Refund
 
-Break down placed towers for partial resource return. Enables pivoting strategies when a wave composition counters your current layout. Refund rate may scale with [Gemama's](GDD_Skill_Trees.Characters.Gemama) salvage efficiency nodes.
+Break down placed towers for partial resource return. Enables pivoting strategies when a wave composition counters your current layout. Refund rate may scale with [ゲママ's](GDD_Skill_Trees.Characters.Gemama) salvage efficiency nodes.
 
 ## Save Points
 

@@ -6,12 +6,12 @@ During active side-scrolling stages, players must harvest raw components to feed
 
 - **Basic Tier:** Trees (Wood) and Rocks (Stone).
 - **Intermediate Tier:** Cement (Structural mortar).
-- **Advanced Tier:** Raw Chemicals (Processed exclusively by Nia into gunpowder and elemental compounds).
+- **Advanced Tier:** Raw Chemicals (Processed exclusively by ニア into gunpowder and elemental compounds).
 - **Special Tier — 魔石 (魔石):** Magical stones harvested from ore veins and dropped by fallen 魔物. Each 魔石 carries inherent properties (strength, color, size) determined by its source. 魔石 is the universal power source for all autonomous entities and the fuel for every staff's tower augments. Each support staff role uses 魔石 differently:
-    - _Alchemist (Nia):_ Refines 魔石 into reactive compounds for poison smoke, chemical weapons, and healing tonics.
-    - _Blacksmith (Gemama):_ Forges 魔石 into weapon alloys for ballista bolts, armor plating, and melee upgrades.
-    - _Architect (Lila):_ Infuses 魔石 into blueprints and mortar for structural barriers, shielding fields, and tower reinforcement.
-    - _Engineer (Bunnira):_ Installs refined 魔石 cores into autonomous machinery (catapults, tanks, trebuchets, golems, unmanned towers) as the animating intelligence and power source for lightning conduits.
+    - _Alchemist (ニア):_ Refines 魔石 into reactive compounds for poison smoke, chemical weapons, and healing tonics.
+    - _Blacksmith (ゲママ):_ Forges 魔石 into weapon alloys for ballista bolts, armor plating, and melee upgrades.
+    - _Architect (リラ):_ Infuses 魔石 into blueprints and mortar for structural barriers, shielding fields, and tower reinforcement.
+    - _Engineer (バニラ):_ Installs refined 魔石 cores into autonomous machinery (catapults, tanks, trebuchets, golems, unmanned towers) as the animating intelligence and power source for lightning conduits.
     - _Mining Reward:_ Each 魔石 node the player mines permanently increases the 魔王's base strength and global production rate, making active harvesting a progression mechanic rather than a chore.
 
 ### Defensive Structures & Unit Roles
@@ -129,14 +129,14 @@ Beasts native to the 魔王's world (silver wolf, fenrir, nine-tail fox, etc.) c
 - **Persistence model?** — Are beasts permanent roster units (persistent between maps, level up, have their own skill trees) or acquired mid-map from rare encounter spawns and lost when the wave ends?
 - **Beast skill trees?** — If permanent, do beasts have their own skill trees for upgrading breath damage, move speed, stamina, or unlocking new attacks?
 - **Beast ranks?** — If beasts are permanent, do they have their own rank/title milestone system (e.g. Fenrir Pup → Fenrir → Great Fenrir) similar to support staff professions?
-- **Equipment integration?** — Does Gemama forge armor barding for beasts? Does Bunnira design harness/tether rigs as a skill branch? Is there a dedicated "Beastmaster" role on the roster, or does each support staff cover beast-related nodes within their existing categories?
+- **Equipment integration?** — Does ゲママ forge armor barding for beasts? Does バニラ design harness/tether rigs as a skill branch? Is there a dedicated "Beastmaster" role on the roster, or does each support staff cover beast-related nodes within their existing categories?
 
 #### 魔石 Drops & Inheritance
 
 When a beast (ally or enemy 魔物) dies, it drops a 魔石 that reflects its nature — strength, color, and size vary by species and rank. The player can pick these up and use them in two ways:
 
 1. **Crafting fuel** — 魔石 feeds the support staff roles listed above (research, forging, shielding, intelligence).
-2. **Beast inheritance** — A 魔石 can be consumed to power another beast on the roster. The new beast inherits a configurable percentage (default 50%, see `beast.inheritanceRate` in GM Config) of the predecessor's stats and banked ExP, carrying forward the "memory" of the fallen.
+2. **Beast inheritance** — A 魔石 can be consumed to power another beast on the roster. The new beast inherits a configurable percentage (default 50%, see  in GM Config) of the predecessor's stats and banked ExP, carrying forward the "memory" of the fallen.
 
 Open questions:
 
@@ -149,11 +149,11 @@ The exact boundary between which staff member builds what will be resolved durin
 
 | Staff | Role | Example Tower Augment | 魔石 Use |
 |---|---|---|---|
-| Alchemist / Chemist (Nia) | Compounds, toxins, healing | Poison Smoke Lv1–9 (damage over time aura) | Refines 魔石 into reactive compounds |
-| Engineer / Mechanic (Bunnira) | Clockwork, electricity, gears | Lightning Lv1–9 (chain damage on hit) | Installs 魔石 as core in autonomous machinery |
-| Blacksmith / Weaponsmith (Gemama) | Metallurgy, ballistics, forging | Ballista Lv1–9 (piercing ranged attack) | Forges 魔石 into weapon alloys |
-| Architect (Lila) | Structural reinforcement, shielding | Barrier Lv1–9 (damage reduction field) | Infuses 魔石 into blueprints and mortar |
+| Alchemist / Chemist (ニア) | Compounds, toxins, healing | Poison Smoke Lv1–9 (damage over time aura) | Refines 魔石 into reactive compounds |
+| Engineer / Mechanic (バニラ) | Clockwork, electricity, gears | Lightning Lv1–9 (chain damage on hit) | Installs 魔石 as core in autonomous machinery |
+| Blacksmith / Weaponsmith (ゲママ) | Metallurgy, ballistics, forging | Ballista Lv1–9 (piercing ranged attack) | Forges 魔石 into weapon alloys |
+| Architect (リラ) | Structural reinforcement, shielding | Barrier Lv1–9 (damage reduction field) | Infuses 魔石 into blueprints and mortar |
 
-Each augment is gated behind the staff member's skill tree progression — a Lv9 Barrier requires Lila to have invested deep into her Architecture branch, and enough 魔石 to fuel the refinement.
+Each augment is gated behind the staff member's skill tree progression — a Lv9 Barrier requires リラ to have invested deep into her Architecture branch, and enough 魔石 to fuel the refinement.
 
 This means a single tower can carry multiple augments from different staff if the player has invested across all four trees, creating a true collaborative endgame tower. But each augment competes for the same 魔石 resource pool, forcing the player to prioritize which staff to advance and which augments to fuel on each run.

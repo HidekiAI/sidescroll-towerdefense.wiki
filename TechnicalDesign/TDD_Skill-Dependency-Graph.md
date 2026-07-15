@@ -6,13 +6,13 @@
 
 ### Entity Registry
 
-Every skill-capable entity — support staff, the 魔王, and structures (e.g. catapults as skill-bearing entities) — lives in a single `entities` table.
+Every skill-capable entity — support staff, the 魔王, and structures (e.g. catapults as skill-bearing entities) — lives in a single  table.
 
 ```sql
 CREATE TABLE entities (
     id          INTEGER PRIMARY KEY,
     key         TEXT NOT NULL UNIQUE,   -- 'gemama', 'nia', 'lila', 'bunnira',
-                                        -- 'fheem', 'elara', 'serafina',
+                                        -- 'feemu', 'elara', 'serafina',
                                         -- 'maou', 'catapult', 'trebuchet'
     name_id     TEXT NOT NULL REFERENCES localization(id),  -- localization key, e.g. 'entity.gemama.name' → "Gemama" / "ゲママ"
     entity_type TEXT NOT NULL CHECK (entity_type IN (
@@ -44,7 +44,7 @@ CREATE TABLE skill_category_grants (
 );
 ```
 
-A category grant can be rank-gated: Gemama's `masterwork_forging` sub-category is only visible once she reaches `Master Blacksmith`. For the 魔王, `min_rank_id` is always NULL (魔王 has no profession ranks — uses tier gating on nodes instead).
+A category grant can be rank-gated: ゲママ's  sub-category is only visible once she reaches . For the 魔王,  is always NULL (魔王 has no profession ranks — uses tier gating on nodes instead).
 
 ### Skill Nodes
 
@@ -67,7 +67,7 @@ CREATE TABLE skill_nodes (
 );
 ```
 
-`base_sp_cost` is the cost for the first point; `sp_cost_per_level` is the additional cost per level after level 1 (so Fire Handling Lv.3 might cost 3 + 2 + 2 = 7 SP total).
+ is the cost for the first point;  is the additional cost per level after level 1 (so Fire Handling Lv.3 might cost 3 + 2 + 2 = 7 SP total).
 
 ### Prerequisites (Gates)
 
@@ -103,11 +103,11 @@ CREATE TABLE skill_node_prerequisites (
 );
 ```
 
-**`rank_requirement`** is the new gate for title milestones — the entity must hold a rank with id >= `req_value` before the node can be purchased. This is separate from `tier_requirement` (which applies exclusively to the 魔王's ascension tiers).
+**** is the new gate for title milestones — the entity must hold a rank with id >=  before the node can be purchased. This is separate from  (which applies exclusively to the 魔王's ascension tiers).
 
 ### Support Staff Ranks (Title Milestones)
 
-Support staff ranks are auto-granted at level thresholds. A rank gates category visibility (`min_rank_id` on `skill_category_grants`) and individual nodes (`rank_requirement` in `skill_node_prerequisites`).
+Support staff ranks are auto-granted at level thresholds. A rank gates category visibility ( on ) and individual nodes ( in ).
 
 ```sql
 CREATE TABLE support_ranks (
@@ -122,7 +122,7 @@ CREATE TABLE support_ranks (
 );
 ```
 
-The `sort_order` defines the rank progression for the entity. The resolver fetches `SELECT MAX(sort_order) FROM support_ranks WHERE entity_id = ? AND level_threshold <= ?` to determine the entity's current rank id.
+The  defines the rank progression for the entity. The resolver fetches  to determine the entity's current rank id.
 
 ### Entity State (Runtime)
 
@@ -137,7 +137,7 @@ CREATE TABLE entity_skill_states (
 );
 ```
 
-`level` tracks the current skill level (0 = not owned). `purchased` is a convenience flag — `level > 0` implies purchased, but having both allows queries like "which nodes are purchased but not leveled" during design debugging.
+ tracks the current skill level (0 = not owned).  is a convenience flag —  implies purchased, but having both allows queries like "which nodes are purchased but not leveled" during design debugging.
 
 ### 魔王 State (for tier + ExP bank lookups)
 
@@ -192,7 +192,7 @@ INSERT INTO entities (key, name_id, entity_type) VALUES
     ('nia',     'entity.nia.name',     'support_staff'),
     ('lila',    'entity.lila.name',    'support_staff'),
     ('bunnira', 'entity.bunnira.name', 'support_staff'),
-    ('fheem',   'entity.fheem.name',   'support_staff'),
+    ('feemu',   'entity.feemu.name',   'support_staff'),
     ('elara',   'entity.elara.name',   'support_staff'),
     ('serafina','entity.serafina.name','support_staff'),
     ('maou',    'entity.maou.name',    'player'),
@@ -218,7 +218,7 @@ INSERT INTO skill_category_grants (entity_id, skill_category_id, min_rank_id) VA
     (2, 2, NULL),   -- nia → alchemy
     (3, 3, NULL),   -- lila → architecture
     (4, 4, NULL),   -- bunnira → clockwork_engineering
-    (5, 5, NULL),   -- fheem → fairy_magic
+    (5, 5, NULL),   -- feemu → fairy_magic
     (6, 6, NULL),   -- elara → maid_operations
     (7, 6, NULL),   -- serafina → maid_operations
     (8, 7, NULL);   -- maou → maou_ascension
@@ -244,10 +244,10 @@ INSERT INTO support_ranks (entity_id, rank_key, display_name_id, level_threshold
     (4, 'engineer',            'rank.bunnira.engineer',           1,  1),
     (4, 'senior_engineer',     'rank.bunnira.senior_engineer',   25, 2),
     (4, 'chief_clockworker',   'rank.bunnira.chief_clockworker', 50, 3),
-    -- Fheem (ranks reflect bond, not industry)
-    (5, 'fairy_spark',         'rank.fheem.fairy_spark',         1,  1),
-    (5, 'fairy_radiance',      'rank.fheem.fairy_radiance',     30, 2),
-    (5, 'fairy_sovereign',     'rank.fheem.fairy_sovereign',    60, 3),
+    -- Feemu (ranks reflect bond, not industry)
+    (5, 'fairy_spark',         'rank.feemu.fairy_spark',         1,  1),
+    (5, 'fairy_radiance',      'rank.feemu.fairy_radiance',     30, 2),
+    (5, 'fairy_sovereign',     'rank.feemu.fairy_sovereign',    60, 3),
     -- Elara
     (6, 'maid',                'rank.elara.maid',         1,  1),
     (6, 'head_maid',           'rank.elara.head_maid',   25, 2),
@@ -281,54 +281,54 @@ INSERT INTO skill_nodes (entity_id, category_id, node_key, display_name_id, desc
 **Full seed data sources** (per-character GDD files):
 | Character | File | Node Count |
 |---|---|---|
-| Bunnira | [GDD_Skill_Trees.Characters.Bunnira](../GameDesign/GDD_Skill_Trees.Characters.Bunnira) | 19 |
-| Elara | [GDD_Skill_Trees.Characters.Elara](../GameDesign/GDD_Skill_Trees.Characters.Elara) | 13 |
-| Fheem | [GDD_Skill_Trees.Characters.Fheem](../GameDesign/GDD_Skill_Trees.Characters.Fheem) | 19 |
-| Gemama | [GDD_Skill_Trees.Characters.Gemama](../GameDesign/GDD_Skill_Trees.Characters.Gemama) | 16 |
-| Lila | [GDD_Skill_Trees.Characters.Lila](../GameDesign/GDD_Skill_Trees.Characters.Lila) | 16 |
-| Maou | [GDD_Skill_Trees.Characters.Maou](../GameDesign/GDD_Skill_Trees.Characters.Maou) | ~25 |
-| Nia | [GDD_Skill_Trees.Characters.Nia](../GameDesign/GDD_Skill_Trees.Characters.Nia) | 17 |
-| Serafina | [GDD_Skill_Trees.Characters.Serafina](../GameDesign/GDD_Skill_Trees.Characters.Serafina) | 13 |
+| バニラ | [GDD_Skill_Trees.Characters.Bunnira](../GameDesign/GDD_Skill_Trees.Characters.Bunnira) | 19 |
+| エララ | [GDD_Skill_Trees.Characters.Elara](../GameDesign/GDD_Skill_Trees.Characters.Elara) | 13 |
+| フィーム | [GDD_Skill_Trees.Characters.Feemu](../GameDesign/GDD_Skill_Trees.Characters.Feemu) | 19 |
+| ゲママ | [GDD_Skill_Trees.Characters.Gemama](../GameDesign/GDD_Skill_Trees.Characters.Gemama) | 16 |
+| リラ | [GDD_Skill_Trees.Characters.Lila](../GameDesign/GDD_Skill_Trees.Characters.Lila) | 16 |
+| 魔王 | [GDD_Skill_Trees.Characters.Maou](../GameDesign/GDD_Skill_Trees.Characters.Maou) | ~25 |
+| ニア | [GDD_Skill_Trees.Characters.Nia](../GameDesign/GDD_Skill_Trees.Characters.Nia) | 17 |
+| セラフィナ | [GDD_Skill_Trees.Characters.Serafina](../GameDesign/GDD_Skill_Trees.Characters.Serafina) | 13 |
 
-These files contain the complete cost matrices (Max Lv, SP formula, 魔石 cost, Effect, Prerequisites) for every node. The data should be migrated into the `skill_nodes` and `skill_node_prerequisites` tables at implementation time.
+These files contain the complete cost matrices (Max Lv, SP formula, 魔石 cost, Effect, Prerequisites) for every node. The data should be migrated into the  and  tables at implementation time.
 
 ### Cross-Entity Dependency Map
 
-The following is the complete dependency web across all entities (rows = source node, columns = dependency target). This data should seed `skill_node_prerequisites` with `prereq_type = 'cross_entity_skill'`:
+The following is the complete dependency web across all entities (rows = source node, columns = dependency target). This data should seed  with :
 
 | Source Character | Source Node | Depends On | Target Node | Min Level |
 |---|---|---|---|---|
-| Bunnira | Cart Framework | Nia | Chemical Preservation | 1 |
-| Bunnira | Rail Forging | Gemama | Rail Forging | 2 |
-| Bunnira | Linear Motor Drive | Lila | Route Planning | 2 |
-| Bunnira | Capacitor Bank Lv3 | Lila | Barrier Field Lv3 | 3 |
-| Bunnira | Capacitor Bank Lv3 | — | (self: Bunnira Clockwork Lv3) | 3 |
-| Bunnira | Aperture 2 (Biped) | Lila | Barrier Field Lv2 | 2 |
-| Bunnira | Aperture 3 (Chassis) | Gemama | Forge Lv3 | 3 |
-| Gemama | Rail Forging | Bunnira | Cart Framework | 1 |
-| Gemama | Pipe Forging | Nia | Chemical Stabilization | 1 |
-| Gemama | Alloy Smelting | Bunnira | Copper Winding | 2 |
-| Gemama | 魔石 Teleport Array | Lila | Barrier Field Lv3 | 3 |
-| Gemama | 魔石 Teleport Array | Bunnira | Capacitor Bank Lv3 | 3 |
-| Nia | Chemical Preservation | Gemama | Pipe Forging | 1 |
-| Nia | Pressure Sealing | Gemama | Conduit Crafting | 1 |
-| Nia | Toxin Refinement → Poison Smoke | Gemama | Fire Handling | 2 |
-| Nia | 魔石 Teleport Array | Lila | Barrier Field Lv3 | 3 |
-| Nia | 魔石 Teleport Array | Bunnira | Capacitor Bank Lv3 | 3 |
-| Lila | Route Planning | Bunnira | Cart Framework | 1 |
-| Lila | Structural Reinforcement | Gemama | Stone Cutting | 2 |
-| Lila | Barrier Field Lv3 | Bunnira | Capacitor Bank Lv3 | 3 |
-| Lila | Phase Modulation | Bunnira | Capacitor Bank | 1 |
-| Lila | Deployment Speed | Serafina | Perimeter Protocols | 2 |
-| 魔王 | (All T3+ nodes) | Lila | Barrier Field Lv3 | 3 |
-| 魔王 | (All T3+ nodes) | Bunnira | Capacitor Bank Lv3 | 3 |
-| 魔王 | (All T5+ nodes) | Gemama | Alloy Smelting Lv3 | 3 |
-| 魔王 | (All T7+ nodes) | Nia | Chemical Stabilization Lv5 | 5 |
-| Fheem | (Angel nodes) | Lila | Structural Reinforcement | 1 |
-| Fheem | (Devil nodes) | Nia | Toxin Refinement | 1 |
-| Elara | Auto-scheduling | Lila | Route Planning | 1 |
-| Serafina | Alarm Coordination | Elara | Facility Logistics | 1 |
-| Serafina | Guard Maneuvers | Fheem | Protection Pulse | 1 |
+| バニラ | Cart Framework | ニア | Chemical Preservation | 1 |
+| バニラ | Rail Forging | ゲママ | Rail Forging | 2 |
+| バニラ | Linear Motor Drive | リラ | Route Planning | 2 |
+| バニラ | Capacitor Bank Lv3 | リラ | Barrier Field Lv3 | 3 |
+| バニラ | Capacitor Bank Lv3 | — | (self: バニラ Clockwork Lv3) | 3 |
+| バニラ | Aperture 2 (Biped) | リラ | Barrier Field Lv2 | 2 |
+| バニラ | Aperture 3 (Chassis) | ゲママ | Forge Lv3 | 3 |
+| ゲママ | Rail Forging | バニラ | Cart Framework | 1 |
+| ゲママ | Pipe Forging | ニア | Chemical Stabilization | 1 |
+| ゲママ | Alloy Smelting | バニラ | Copper Winding | 2 |
+| ゲママ | 魔石 Teleport Array | リラ | Barrier Field Lv3 | 3 |
+| ゲママ | 魔石 Teleport Array | バニラ | Capacitor Bank Lv3 | 3 |
+| ニア | Chemical Preservation | ゲママ | Pipe Forging | 1 |
+| ニア | Pressure Sealing | ゲママ | Conduit Crafting | 1 |
+| ニア | Toxin Refinement → Poison Smoke | ゲママ | Fire Handling | 2 |
+| ニア | 魔石 Teleport Array | リラ | Barrier Field Lv3 | 3 |
+| ニア | 魔石 Teleport Array | バニラ | Capacitor Bank Lv3 | 3 |
+| リラ | Route Planning | バニラ | Cart Framework | 1 |
+| リラ | Structural Reinforcement | ゲママ | Stone Cutting | 2 |
+| リラ | Barrier Field Lv3 | バニラ | Capacitor Bank Lv3 | 3 |
+| リラ | Phase Modulation | バニラ | Capacitor Bank | 1 |
+| リラ | Deployment Speed | セラフィナ | Perimeter Protocols | 2 |
+| 魔王 | (All T3+ nodes) | リラ | Barrier Field Lv3 | 3 |
+| 魔王 | (All T3+ nodes) | バニラ | Capacitor Bank Lv3 | 3 |
+| 魔王 | (All T5+ nodes) | ゲママ | Alloy Smelting Lv3 | 3 |
+| 魔王 | (All T7+ nodes) | ニア | Chemical Stabilization Lv5 | 5 |
+| フィーム | (Angel nodes) | リラ | Structural Reinforcement | 1 |
+| フィーム | (Devil nodes) | ニア | Toxin Refinement | 1 |
+| エララ | Auto-scheduling | リラ | Route Planning | 1 |
+| セラフィナ | Alarm Coordination | エララ | Facility Logistics | 1 |
+| セラフィナ | Guard Maneuvers | フィーム | Protection Pulse | 1 |
 
 This map is also documented in [GDD_Skill_Trees.Characters](../GameDesign/GDD_Skill_Trees.Characters).
 
@@ -452,7 +452,7 @@ function resolve(node_id, entity_override = null):
         return {state: 'locked', node: node, gates: failed_gates}
 ```
 
-The resolver does **not** recurse into `branch_progression` or `cross_entity_*` gates during a single call — that would make it unpredictably expensive. Instead, the **UI layer** calls `resolve()` for the target node, then offers a "Trace chain" button that walks `ref_node` links iteratively:
+The resolver does **not** recurse into  or  gates during a single call — that would make it unpredictably expensive. Instead, the **UI layer** calls  for the target node, then offers a "Trace chain" button that walks  links iteratively:
 
 ```
 function trace_chain(node_id):
@@ -500,10 +500,10 @@ Each broken link is shown with the entity portrait (or a generic icon for struct
 
 The trace is **not** computed eagerly for every node on screen (too expensive). Instead:
 
-1. **Initial render** — the resolver runs a single depth for all visible nodes. Nodes show their immediate unsatisfied gate (e.g. "Requires: Gemama — Fire Handling Lv.3").
-2. **On hover / "Trace chain" click** — the client calls the iterative `trace_chain()` and renders the full breadcrumb.
+1. **Initial render** — the resolver runs a single depth for all visible nodes. Nodes show their immediate unsatisfied gate (e.g. "Requires: ゲママ — Fire Handling Lv.3").
+2. **On hover / "Trace chain" click** — the client calls the iterative  and renders the full breadcrumb.
 
-For the `skill_category_grants` visibility filter: if a category is rank-gated, all nodes in that category are excluded from the initial tree render (not just greyed out — invisible). The entity's tree UI only loads nodes from categories where the current rank satisfies `min_rank_id`.
+For the  visibility filter: if a category is rank-gated, all nodes in that category are excluded from the initial tree render (not just greyed out — invisible). The entity's tree UI only loads nodes from categories where the current rank satisfies .
 
 ---
 
@@ -529,22 +529,22 @@ function validate_no_cycle(new_prereq):
             queue.push((child, origin_id))
 ```
 
-This runs as a constraint check before every `INSERT` or `UPDATE` on `skill_node_prerequisites`.
+This runs as a constraint check before every  or  on .
 
 ---
 
-## Why a Single `skill_nodes` Table
+## Why a Single  Table
 
 | Concern | Unified Table | Per-Entity Tables |
 |---|---|---|
-| Cross-entity prerequisite query | `SELECT * FROM skill_node_prerequisites WHERE ref_entity = X` — one table, no switching | Need to UNION all entity tables or hardcode lookups |
-| Adding a new support character | `INSERT INTO entities` + `INSERT INTO skill_nodes` with their entity_id | Need `CREATE TABLE bobbysmith_skills` + migrate resolver |
+| Cross-entity prerequisite query |  — one table, no switching | Need to UNION all entity tables or hardcode lookups |
+| Adding a new support character |  +  with their entity_id | Need  + migrate resolver |
 | Dependency resolver simplicity | One query, one loop, one state-check per gate type | Resolver must switch on entity type to know which table to query |
-| Rank gates | `rank_requirement` prereq_type works identically for all entities | Would need per-table rank columns or JOINs against a rank table anyway |
-| Tree UI rendering | `SELECT * FROM skill_nodes WHERE entity_id = ? ORDER BY sort_order` | Same query, just with a table name that depends on entity |
+| Rank gates |  prereq_type works identically for all entities | Would need per-table rank columns or JOINs against a rank table anyway |
+| Tree UI rendering |  | Same query, just with a table name that depends on entity |
 | Migration cost | Well-defined schema changes; one migration script | N scripts, N schema reviews |
 
-The unified approach is strictly simpler to implement, query, and maintain. The single `entity_id` column provides all the isolation the resolver needs.
+The unified approach is strictly simpler to implement, query, and maintain. The single  column provides all the isolation the resolver needs.
 
 ---
 

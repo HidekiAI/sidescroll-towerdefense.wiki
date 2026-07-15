@@ -1,4 +1,4 @@
-All user-facing text in SSTD — config tooltips, help screens, hover-text, UI labels, skill tree nodes, character names, item names, enemy names, dialogue, and tutorial hints — is served from a single shared **`localization`** table in `gm_config.db`. This is the same database that holds the [GM Config](TDD_GM-Config), making the entire game localizable from one file.
+All user-facing text in SSTD — config tooltips, help screens, hover-text, UI labels, skill tree nodes, character names, item names, enemy names, dialogue, and tutorial hints — is served from a single shared **** table in . This is the same database that holds the [GM Config](TDD_GM-Config), making the entire game localizable from one file.
 
 ## Schema
 
@@ -16,27 +16,27 @@ CREATE TABLE localization (
 
 ### ID Naming Convention
 
-The `id` column uses a hierarchical dot-path that mirrors the feature it describes:
+The  column uses a hierarchical dot-path that mirrors the feature it describes:
 
 | Category | id pattern | Example |
 |---|---|---|
-| Config tooltips | `{table}.{key}.desc` | `inventory.startingSlots.desc` |
-| UI labels | `ui.{screen}.{element}` | `ui.pause.resumeGame` |
-| Help screen text | `help.{topic}` | `help.鑑定.overview` |
-| Hover-text | `hover.{context}.{element}` | `hover.skillTree.respecTax` |
-| Skill tree nodes | `skill.{char}.{node}.label` | `skill.nia.healingPotency.label` |
-| Skill tree descriptions | `skill.{char}.{node}.desc` | `skill.nia.healingPotency.desc` |
-| Character names | `char.{name}.displayName` | `char.lila.displayName` |
-| Character bios | `char.{name}.bio` | `char.gemama.bio` |
-| Item names | `item.{rarity}.{name}` | `item.ssr.fireballCatapult` |
-| Item descriptions | `item.{rarity}.{name}.desc` | `item.ssr.fireballCatapult.desc` |
-| Enemy names | `enemy.{faction}.{type}` | `enemy.human.knight` |
-| Dialogue | `dialogue.{char}.{lineId}` | `dialogue.nia.intro` |
-| Tutorial hints | `tutorial.{stage}.{hint}` | `tutorial.westEntrance.buildArcher` |
+| Config tooltips |  |  |
+| UI labels |  |  |
+| Help screen text |  |  |
+| Hover-text |  |  |
+| Skill tree nodes |  |  |
+| Skill tree descriptions |  |  |
+| Character names |  |  |
+| Character bios |  |  |
+| Item names |  |  |
+| Item descriptions |  |  |
+| Enemy names |  |  |
+| Dialogue |  |  |
+| Tutorial hints |  |  |
 
 ## Relationship with GM Config
 
-Every config domain table (`inventory`, `exp`, `respec`, etc.) includes a `descriptionID` column that references `localization.id`:
+Every config domain table (, , , etc.) includes a  column that references :
 
 ```sql
 -- Example: the inventory table references localization for its tooltip
@@ -48,7 +48,7 @@ CREATE TABLE inventory (
 );
 ```
 
-A `JOIN` at runtime resolves the description in the player's chosen language:
+A  at runtime resolves the description in the player's chosen language:
 
 ```sql
 SELECT c.key, c.value, l.jp AS description
@@ -60,13 +60,13 @@ This allows the GM Config screen to render descriptions in the active locale wit
 
 ## Language Extensibility
 
-Adding a new language requires no schema changes to any other table. Simply add a column to `localization`:
+Adding a new language requires no schema changes to any other table. Simply add a column to :
 
 ```sql
 ALTER TABLE localization ADD COLUMN es TEXT DEFAULT NULL;  -- Spanish
 ```
 
-The game client selects the column based on the player's locale setting (startup config or options menu). If the column is `NULL` for a given key, the client falls back to `en`.
+The game client selects the column based on the player's locale setting (startup config or options menu). If the column is  for a given key, the client falls back to .
 
 ### Fallback Chain
 
@@ -82,7 +82,7 @@ This means a partial translation is valid — untranslated strings simply show i
 
 ### GM Config Screen
 
-Each config row reads its label and tooltip from the `localization` table via the `descriptionID` foreign key. The config value itself is never localized (it's a number, boolean, or string constant), only its description.
+Each config row reads its label and tooltip from the  table via the  foreign key. The config value itself is never localized (it's a number, boolean, or string constant), only its description.
 
 ### Help Screens & Hover-Text
 
@@ -131,4 +131,4 @@ INSERT INTO localization VALUES
 
 ## Config
 
-The system is entirely data-driven — no code changes are needed to add a language, update a tooltip, or rewrite a line of dialogue. The `localization` table is read at game boot and cached for the session; changes take effect on next restart (or immediately if the game supports hot-reload of the DB).
+The system is entirely data-driven — no code changes are needed to add a language, update a tooltip, or rewrite a line of dialogue. The  table is read at game boot and cached for the session; changes take effect on next restart (or immediately if the game supports hot-reload of the DB).

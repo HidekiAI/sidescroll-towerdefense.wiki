@@ -10,19 +10,19 @@ Teleporting is **not free** — each pad requires a generator that consumes mass
 
 - Each teleporter pad needs an attached generator building.
 - Generator consumes 魔石 as fuel to charge the teleport. The base burn rate is proportional to the **mass** of what is teleported and the **range**.
-- Generator tier upgrades reduce fuel consumption per unit-mass-per-unit-distance but require more advanced materials (higher-tier 魔石, Gemama-forged conduits).
+- Generator tier upgrades reduce fuel consumption per unit-mass-per-unit-distance but require more advanced materials (higher-tier 魔石, ゲママ-forged conduits).
 
 #### 2. Range (Transmitter Distance)
 
 - Base teleporter has a maximum range of 1 screen. Cannot reach beyond adjacent screens.
-- Range upgrades (Bunnira's capacitor tech + Lila's phase modulation): 2 screens → 4 screens → unlimited (any pad on the network).
+- Range upgrades (バニラ's capacitor tech + リラ's phase modulation): 2 screens → 4 screens → unlimited (any pad on the network).
 - Each range tier increases the generator's fuel consumption multiplier — a 4-screen jump costs more fuel than two 2-screen hops.
 - Strategic trade-off: direct long jump costs more fuel but saves intermediate pad infrastructure.
 
 #### 3. Load Capacity (Throughput Per Tick)
 
 - Receiver/transceiver has a max load per teleport event: 10 魔石 base → 50 → 200 → unlimited.
-- Capacity upgrades require larger receiver rings (Gemama forging) and stabilized phase coils (Bunnira).
+- Capacity upgrades require larger receiver rings (ゲママ forging) and stabilized phase coils (バニラ).
 - Teleporting a full hauler's load (100 魔石) in one shot requires high-capacity receiver; otherwise the hauler must make multiple micro-teleports (each incurring its own fuel cost).
 - Overloading the receiver (exceeding capacity) causes a phase bleed — partial 魔石 loss or damage to the pad.
 
@@ -33,13 +33,13 @@ Not just raw mass — the teleporter's receiver aperture physically limits what 
 | Aperture Tier | Can Teleport | Unlock Condition |
 |---|---|---|
 | 1 (Cart) | Carts, small crates, haulers (folded) | Base receiver |
-| 2 (Biped) | Humanoid units (staff, archers), beasts (wolf, fenrir), small autonomous machinery | Lila Barrier Field Lv2 + Bunnira Clockwork Lv3 |
-| 3 (Chassis) | Catapults, ballista platforms, golems, ogre haulers | Gemama Forge Lv3 + Bunnira Frame Lv4 |
+| 2 (Biped) | Humanoid units (staff, archers), beasts (wolf, fenrir), small autonomous machinery | リラ Barrier Field Lv2 + バニラ Clockwork Lv3 |
+| 3 (Chassis) | Catapults, ballista platforms, golems, ogre haulers | ゲママ Forge Lv3 + バニラ Frame Lv4 |
 | 4 (Colossal) | Tanks, trebuchets,巨型 golems, dragon-class beasts | Requires multi-pad synchronized array (3 receivers on target screen) |
 
 - A unit too large for the current aperture **cannot teleport** — player must walk it across screens or upgrade the aperture.
 - Aperture upgrade cost scales non-linearly: tier 1→2 is moderate, 2→3 is expensive (larger receiver ring needs rare alloys), 3→4 is a major project (multi-pad sync, dedicated generator bank).
-- Fuel cost still uses `load_mass` in the formula — a catapult has high mass regardless of aperture. Aperture is a binary gate, not a cost multiplier.
+- Fuel cost still uses  in the formula — a catapult has high mass regardless of aperture. Aperture is a binary gate, not a cost multiplier.
 
 #### Cost Formula (Conceptual)
 
@@ -47,10 +47,10 @@ Not just raw mass — the teleporter's receiver aperture physically limits what 
 fuel_cost = base_rate × load_mass × range_multiplier ÷ generator_efficiency
 ```
 
-- `load_mass`: units of 魔石 being teleported
-- `range_multiplier`: 1× (adjacent screen), 2× (2 screens), 4× (4 screens), 8× (global)
-- `generator_efficiency`: 1.0 (base), improves with upgrades toward 0.1
-- Result: teleporting 100 魔石 across 4 screens on a base generator = `1 × 100 × 4 ÷ 1.0 = 400` fuel cost (uneconomical). Upgraded generator at 0.1 efficiency: `1 × 100 × 4 ÷ 0.1 = 40` — viable only with investment.
+- : units of 魔石 being teleported
+- : 1× (adjacent screen), 2× (2 screens), 4× (4 screens), 8× (global)
+- : 1.0 (base), improves with upgrades toward 0.1
+- Result: teleporting 100 魔石 across 4 screens on a base generator =  fuel cost (uneconomical). Upgraded generator at 0.1 efficiency:  — viable only with investment.
 
 ### Offensive / Utility Uses
 
@@ -124,7 +124,7 @@ Each waypoint requires periodic **battery 魔石 delivery** to remain active. Ha
 
 - More waypoints = more maintenance trips = more hauler workload.
 - Upgrading waypoint range reduces the number of waypoints, reducing maintenance burden — a key strategic reason to invest in range upgrades beyond patrol coverage.
-- Waypoint maintenance integrates with [Elara's Logistics](GDD_Skill_Trees.Characters.Elara) auto-scheduling.
+- Waypoint maintenance integrates with [エララ's Logistics](GDD_Skill_Trees.Characters.Elara) auto-scheduling.
 
 ### Fueling Stations at Waypoints
 
@@ -135,7 +135,7 @@ Any waypoint can have a **refueling station** attached. Refueling stations consu
 
 ### Waypoint Chains
 
-Set routes for autonomous transports: mine → refueling station → storage depot → processing building → tower cluster. Compatible with [Elara's Logistics](GDD_Skill_Trees.Characters.Elara) for auto-scheduling and route optimization.
+Set routes for autonomous transports: mine → refueling station → storage depot → processing building → tower cluster. Compatible with [エララ's Logistics](GDD_Skill_Trees.Characters.Elara) for auto-scheduling and route optimization.
 
 ---
 
@@ -175,13 +175,13 @@ Teleporter networks can rapidly become **spaghetti** — a mess of overlapping l
 
 Waypoints and teleporter pads can be **interleaved** in a single route chain. The key rule: a teleporter link and a waypoint link share a slot if their pads/waypoints occupy the same position.
 
-**Example loop**: `T2 → T1` (teleporter, **unidirectional**) + `W1 → W2 → W3 → W4` (waypoint chain, unidirectional)
+**Example loop**:  (teleporter, **unidirectional**) +  (waypoint chain, unidirectional)
 
 Setup:
 - T1 and W1 are on the **same slot**.
 - T2 and W4 are on the **same slot**.
 - The teleporter link is **unidirectional** from T2 to T1 only. If it were bidirectional, the unit would teleport back and forth infinitely (ping-pong) — T2 → T1 → T2 → T1 … — and never traverse the waypoint chain.
-- Result: a continuous loop `T1 (=W1) → W1 → W2 → W3 → W4 (=T2) → (teleport: T2 → T1) → T1 (=W1) → W1 → W2 → …`
+- Result: a continuous loop 
 
 The unit path:
 1. Spawns at T1. Since T1 = W1 slot, it picks up the waypoint chain starting at W1.

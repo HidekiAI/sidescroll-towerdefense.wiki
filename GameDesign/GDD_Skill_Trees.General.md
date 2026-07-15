@@ -2,7 +2,7 @@ While base attribute points scale entirely via automated level milestones, tacti
 
 ### Support Staff Tree Rules
 
-Each support character (Nia, Bunnira, Gemama, Lila, Fheem, Elara, Serafina) has a dedicated skill tree. The following rules apply to all support staff trees:
+Each support character (ニア, バニラ, ゲママ, リラ, フィーム, エララ, セラフィナ) has a dedicated skill tree. The following rules apply to all support staff trees:
 
 - **No branch exclusivity:** Sub-branches (C1, C2, C3 under a parent node) are **organizational groupings**, not exclusive paths. The player can invest in C1 nodes, then C3, then return to C2, without any lock. The only restrictions are prerequisite chains (Node X must be LvY before Node Z unlocks).
 - **Contrast with 魔王:** The 魔王's tree enforces branch exclusivity (the Hidden Loop is required to transcend it). Support staff have no such limitation — they can eventually learn everything in their tree given enough SP.
@@ -17,36 +17,36 @@ Each character's tree page has a **Cost Matrix** table. Here is what every colum
 
 | Column | Meaning |
 |---|---|
-| **Node** | Name of the skill. Prefixes like `C1:`, `D2:` show the sub-branch hierarchy (C = child of B, D = child of C). |
+| **Node** | Name of the skill. Prefixes like ,  show the sub-branch hierarchy (C = child of B, D = child of C). |
 | **Max Lv** | Maximum number of levels this node can be raised to. Each level increases the node's effect. |
-| **SP** | Skill Point cost. `3+1/lv` means Lv1 costs 3 SP, then each additional level costs +1 SP (total = base + (maxLv−1) × perLv). A flat `8` is a one-time cost — node has only 1 level. See SP system below. |
-| **魔石** | 魔石 consumed per level of this node. `2/lv` means 2 魔石 per level invested. `—` means no 魔石 cost. See 魔石 resource below. |
+| **SP** | Skill Point cost.  means Lv1 costs 3 SP, then each additional level costs +1 SP (total = base + (maxLv−1) × perLv). A flat  is a one-time cost — node has only 1 level. See SP system below. |
+| **魔石** | 魔石 consumed per level of this node.  means 2 魔石 per level invested.  means no 魔石 cost. See 魔石 resource below. |
 | **Effect** | Full tooltip description shown on hover in-game. Explains what the node does mechanically and why you'd invest in it. Localization target. |
-| **Prerequisites** | Everything required before this node can be purchased. May include: a parent node at a minimum level, a cross-entity dependency (`→ Character Node LvX`), a title rank (`[Grand Blacksmith]`), or a 魔王 tier (`[Tier 3]`). |
+| **Prerequisites** | Everything required before this node can be purchased. May include: a parent node at a minimum level, a cross-entity dependency (), a title rank (), or a 魔王 tier (). |
 
 #### SP (Skill Points)
 
-- Earned on level up: **3 SP per level** (configurable via `sp.perLevel` in GM Config).
+- Earned on level up: **3 SP per level** (configurable via  in GM Config).
 - SP is spent to purchase and level skill nodes. **It does not regenerate** — spent SP stays spent unless you respec.
-- Example: A node with `3,+1/lv (7) - L1:3; L2:1; L3:1; L4:1; L5:1` costs 3 SP at Lv1, then 1 SP for each subsequent level — 7 SP total to reach Lv5.
+- Example: A node with  costs 3 SP at Lv1, then 1 SP for each subsequent level — 7 SP total to reach Lv5.
 - Respeccing refunds SP at a tax penalty (default 25%, see Respec Tax below).
 
 #### 魔石 (魔石)
 
 - 魔石 is a **universal power source** harvested from fallen 魔物 (monster girls). Each defeated 魔物 drops a 魔石 with species-variant properties (strength, color, size).
 - It is also **mineable** from 魔石 deposits found on certain maps — you don't need to defeat enemies to get it.
-- 魔石 is consumed by skill nodes that list it in the cost column (`2/lv` per level). It is also used to power autonomous machinery (golems, tanks, unmanned towers) and staff tower augments.
-- All staff roles compete for the **same shared 魔石 pool**. If Nia spends 魔石 on Powder Amplification, that 魔石 is unavailable for Bunnira's Golem Frame.
+- 魔石 is consumed by skill nodes that list it in the cost column ( per level). It is also used to power autonomous machinery (golems, tanks, unmanned towers) and staff tower augments.
+- All staff roles compete for the **same shared 魔石 pool**. If ニア spends 魔石 on Powder Amplification, that 魔石 is unavailable for バニラ's Golem Frame.
 - 魔石 dropped by fallen 魔物 can be fed into another autonomous unit, transferring roughly 50% of the predecessor's stats and ExP as "memory".
 
 #### Prerequisite Notation
 
 | Notation | Meaning |
 |---|---|
-| `Healing Potency Lv3` | Parent node must be at least level 3 |
-| `→ Gemama Fire Handling Lv3` | Cross-entity dependency — Gemama must have Fire Handling at level 3 |
-| `[Tier 3]` | 魔王 must have ascended to tier 3 (下位悪魔レッサーデーモン) |
-| `[Grand Blacksmith]` | The support character must have reached the specified title rank (Lv40) |
+|  | Parent node must be at least level 3 |
+|  | Cross-entity dependency — ゲママ must have Fire Handling at level 3 |
+|  | 魔王 must have ascended to tier 3 (下位悪魔レッサーデーモン) |
+|  | The support character must have reached the specified title rank (Lv40) |
 
 ### Unlocking Skills
 
@@ -58,9 +58,9 @@ A skill node becomes available for purchase when all of its prerequisite conditi
 | **Branch Progression** | Have you purchased the parent node in the tree? | Cannot buy Splash Rejuvenation (Node B) without Healing Potency (Node A). |
 | **Tier Requirement** | Is the 魔王's ascension tier high enough? | Fireball Cluster (Node D) requires Tier 2 (下位悪魔レッサーデーモン). Node is visible but greyed out with a lock icon and a tooltip: "Requires: 下位悪魔レッサーデーモン". |
 | **Scenario Clear** | Has the player defeated a specific enemy or completed a specific map? | Powder Amplification branch remains locked until the Crystal Crawler is defeated. The lock displays the unlock condition: "Defeat the Crystal Crawler in the Magma Fissures." |
-| **Hidden Threshold** | Does a hidden cumulative metric exceed a threshold? | Gear Golem summoning requires 40+ Clockwork affinity — a value that rises as the player invests in Bunnira-related nodes across multiple skill trees. No UI shows this number. |
+| **Hidden Threshold** | Does a hidden cumulative metric exceed a threshold? | Gear Golem summoning requires 40+ Clockwork affinity — a value that rises as the player invests in バニラ-related nodes across multiple skill trees. No UI shows this number. |
 | **ExP Bank Saturation** | Has the player accumulated enough banked ExP while capped? | The Hidden Loop path (see below) activates only when the ExP bank passes an undocumented threshold and all nodes in the active branch are maxed. |
-| **Cross-Entity Dependency** | Does a different entity (artisan, structure, etc.) meet a skill-level requirement on its own tree? | Blacksmith Gemama must have **Fire Handling Lv.3** before the catapult structure's **Fireball Cluster** node becomes purchasable. Until Gemama reaches Lv.3, the catapult node shows a tooltip: "Requires: Gemama — Fire Handling Lv.3". |
+| **Cross-Entity Dependency** | Does a different entity (artisan, structure, etc.) meet a skill-level requirement on its own tree? | Blacksmith ゲママ must have **Fire Handling Lv.3** before the catapult structure's **Fireball Cluster** node becomes purchasable. Until ゲママ reaches Lv.3, the catapult node shows a tooltip: "Requires: ゲママ — Fire Handling Lv.3". |
 
 When a node is locked by any gate, it appears in a distinct visual state so the player can immediately distinguish "not enough SP" from "requires a higher tier" from "defeat a specific enemy first":
 
@@ -70,12 +70,12 @@ When a node is locked by any gate, it appears in a distinct visual state so the 
 | **Fully lit, chain icon** | Purchasable but the parent node is not yet bought | Buy the parent node first. |
 | **Dimmed, lock icon + tier badge** | Locked by ascension tier | Ascend to the required tier. |
 | **Dimmed, question-mark icon + condition text** | Locked by a scenario or hidden threshold | Fulfill the displayed condition (or discover it, for hidden thresholds). |
-| **Dimmed, portrait icon + traceable chain tooltip** | Locked by a cross-entity dependency | Another artisan or structure lacks the required skill level. UI shows the broken link: "Gemama — Fire Handling Lv.3 (currently Lv.1)". |
+| **Dimmed, portrait icon + traceable chain tooltip** | Locked by a cross-entity dependency | Another artisan or structure lacks the required skill level. UI shows the broken link: "ゲママ — Fire Handling Lv.3 (currently Lv.1)". |
 | **Flickering (subtle pulse animation)** | Hidden Loop eligibility | The player has triggered the undocumented branch-unlock condition — the system is bending. |
 
 ### Human Interaction Parameters
 
-- **Skill Points (SP):** Earned upon leveling up (default 3 SP per level, configurable via `sp.perLevel`). SP serves as a distinct resource spent to navigate and buy nodes within character progression trees.
+- **Skill Points (SP):** Earned upon leveling up (default 3 SP per level, configurable via ). SP serves as a distinct resource spent to navigate and buy nodes within character progression trees.
 - **Modification Windows:** Tree adjustment is restricted to the pre-level setup interface at the absolute start of a scenario map. Once a node is purchased, the character is locked to that branch path for the duration of the match.
 - **Branch Reversion & Retraction:** Players can manually dissolve active nodes starting from the tip down to a specified reversion node to unlock a different branch structure.
     - _The Respec Tax:_ Dissolving chosen nodes refunds the spent SP but applies a strict tax penalty (default **25%**) on all investments along the terminated branch. The exact rate is configurable by the GM (see [GM Config](TDD_GM-Config)).
@@ -86,13 +86,13 @@ When a node is locked by any gate, it appears in a distinct visual state so the 
 
 Each support character and the 魔王 has a dedicated skill tree with branches, nodes, costs, and cross-entity dependency gates. See the [GDD_Skill_Trees.Characters](GDD_Skill_Trees.Characters) index page for links to each character's full tree. Below is a summary of each character's domain:
 
-- **The Clockwork Engineer (Bunnira):** Technical paths governing mobile locomotion physics, payload balancing matrix adjustments for heavy catapults, defensive armor layering formulas, and trebuchet tension modifications.
-- **The Human Alchemist (Nia):** Trees covering black powder amplification properties, explosion radius extensions, potion strength scales, chemical compound reactions, and defensive rejuvenation gas metrics.
-- **The Forest Architect (Lila):** Node branches detailing fort mortar reinforcements, slot allocation extension blueprints, structure assembly frame efficiency, and deployment speed modifications.
-- **The Blacksmith (Gemama):** Pathways navigating raw metallurgy tolerances, tool durability upgrades, diamond/gemstone socketing matrix systems, and weapon carbon integrity levels.
-- **The Tiny Fairy (Fheem):** A dual-pathed specialization tree. The _Angel Axis_ unlocks protective shielding, restoration pulses, and localized agility fields. The _Devil Axis_ unleashes offensive status hexes, destructive damage multipliers, and localized vulnerabilities.
-- **The Head Maid (Elara):** Nodes managing operational facility logistics, workshop cooldown reductions, and resource synthesis speeds.
-- **The Battle Maid (Serafina):** Nodes governing perimeter close-quarters combat, alarm systems, trap coordination, and guard maneuvers to protect fragile support personnel.
+- **The Clockwork Engineer (バニラ):** Technical paths governing mobile locomotion physics, payload balancing matrix adjustments for heavy catapults, defensive armor layering formulas, and trebuchet tension modifications.
+- **The Human Alchemist (ニア):** Trees covering black powder amplification properties, explosion radius extensions, potion strength scales, chemical compound reactions, and defensive rejuvenation gas metrics.
+- **The Forest Architect (リラ):** Node branches detailing fort mortar reinforcements, slot allocation extension blueprints, structure assembly frame efficiency, and deployment speed modifications.
+- **The Blacksmith (ゲママ):** Pathways navigating raw metallurgy tolerances, tool durability upgrades, diamond/gemstone socketing matrix systems, and weapon carbon integrity levels.
+- **The Tiny Fairy (フィーム):** A dual-pathed specialization tree. The _Angel Axis_ unlocks protective shielding, restoration pulses, and localized agility fields. The _Devil Axis_ unleashes offensive status hexes, destructive damage multipliers, and localized vulnerabilities.
+- **The Head Maid (エララ):** Nodes managing operational facility logistics, workshop cooldown reductions, and resource synthesis speeds.
+- **The Battle Maid (セラフィナ):** Nodes governing perimeter close-quarters combat, alarm systems, trap coordination, and guard maneuvers to protect fragile support personnel.
 
 ### Class Evolution & Reincarnation Mechanics
 
@@ -100,13 +100,13 @@ The class system functions as a prestige loop, allowing characters to evolve the
 
 > **Key clarification:** Level resets to 1. **HP, MP, INT, and all other stats do not reset.** Reaching Level 1 in a new tier means you carry the full weight of every prior tier's accumulated growth. You are never weaker after an ascension — only stronger from the moment you land.
 
-- **The Clockwork Engineer (Bunnira):** Technical paths governing mobile locomotion physics, payload balancing matrix adjustments for heavy catapults, defensive armor layering formulas, and trebuchet tension modifications.
-- **The Human Alchemist (Nia):** Trees covering black powder amplification properties, explosion radius extensions, potion strength scales, chemical compound reactions, and defensive rejuvenation gas metrics.
-- **The Forest Architect (Lila):** Node branches detailing fort mortar reinforcements, slot allocation extension blueprints, structure assembly frame efficiency, and deployment speed modifications.
-- **The Blacksmith (Gemama):** Pathways navigating raw metallurgy tolerances, tool durability upgrades, diamond/gemstone socketing matrix systems, and weapon carbon integrity levels.
-- **The Tiny Fairy (Fheem):** A dual-pathed specialization tree. The _Angel Axis_ unlocks protective shielding, restoration pulses, and localized agility fields. The _Devil Axis_ unleashes offensive status hexes, destructive damage multipliers, and localized vulnerabilities.
-- **The Head Maid (Elara):** Nodes managing operational facility logistics, workshop cooldown reductions, and resource synthesis speeds.
-- **The Battle Maid (Serafina):** Nodes governing perimeter close-quarters combat, alarm systems, trap coordination, and guard maneuvers to protect fragile support personnel.
+- **The Clockwork Engineer (バニラ):** Technical paths governing mobile locomotion physics, payload balancing matrix adjustments for heavy catapults, defensive armor layering formulas, and trebuchet tension modifications.
+- **The Human Alchemist (ニア):** Trees covering black powder amplification properties, explosion radius extensions, potion strength scales, chemical compound reactions, and defensive rejuvenation gas metrics.
+- **The Forest Architect (リラ):** Node branches detailing fort mortar reinforcements, slot allocation extension blueprints, structure assembly frame efficiency, and deployment speed modifications.
+- **The Blacksmith (ゲママ):** Pathways navigating raw metallurgy tolerances, tool durability upgrades, diamond/gemstone socketing matrix systems, and weapon carbon integrity levels.
+- **The Tiny Fairy (フィーム):** A dual-pathed specialization tree. The _Angel Axis_ unlocks protective shielding, restoration pulses, and localized agility fields. The _Devil Axis_ unleashes offensive status hexes, destructive damage multipliers, and localized vulnerabilities.
+- **The Head Maid (エララ):** Nodes managing operational facility logistics, workshop cooldown reductions, and resource synthesis speeds.
+- **The Battle Maid (セラフィナ):** Nodes governing perimeter close-quarters combat, alarm systems, trap coordination, and guard maneuvers to protect fragile support personnel.
 
 ### 魔王 Class Ascension & Lineage Evolution System
 
@@ -114,12 +114,12 @@ While support specialists develop through their distinct trade professions, the 
 
 #### The Ascension Loop Mechanics
 
-- **The Evolutionary Milestone:** Each ascension tier has a level cap (`ascension.tierLevelCaps`, configurable in GM Config). Upon hitting that cap, the 魔王 becomes eligible for **Class Ascension** at the central village hub.
+- **The Evolutionary Milestone:** Each ascension tier has a level cap (, configurable in GM Config). Upon hitting that cap, the 魔王 becomes eligible for **Class Ascension** at the central village hub.
 - **Ascension Is Optional, Not Automatic:** Reaching the tier cap does not force an ascension. The player may choose to remain at the current tier indefinitely. All existing gameplay — combat, resource gathering, defense waves — continues normally.
 - **ExP Banking While Capped:** Even if the player stays at the tier cap, ExP continues to accumulate into a bank. Nothing is wasted. The bank is applied retroactively upon ascension.
 - **Skill Progression Lock:** Certain high-tier skill tree nodes and skill level increases are gated behind ascension tiers. While the player remains in a lower tier, these nodes appear **greyed out** in the UI — visible but unpurchasable. The ExP bank may be overflowing, but that specific branch cannot be touched until the player ascends and unlocks the tier requirement.
 - **The Level-Floor Reset:** The moment the 魔王 evolves into a higher class tier, their current character level **resets completely back to Level 1**.
-- **The Geometric ExP Ceiling Reset:** Because the character's numerical level drops back to 1, the geometric ExP ceiling requirement resets to its baseline minimum (configurable via `exp.baseExPToLevel1`). This allows the 魔王 to level up rapidly during subsequent map encounters, taking full advantage of pooled group experience, the accumulated ExP bank, and ExP buffs (max multiplier configurable via `exp.buffMaxMultiplier`).
+- **The Geometric ExP Ceiling Reset:** Because the character's numerical level drops back to 1, the geometric ExP ceiling requirement resets to its baseline minimum (configurable via ). This allows the 魔王 to level up rapidly during subsequent map encounters, taking full advantage of pooled group experience, the accumulated ExP bank, and ExP buffs (max multiplier configurable via ).
 
 #### Stat Persistence & Over-Soul Growth
 
@@ -141,9 +141,9 @@ The interaction between ascension tier gating and the respec system creates a na
 1. Player ascends to a new tier, unlocking access to high-tier skill branches.
 2. Player purchases expensive nodes in that branch, gaining their stat buffs.
 3. Player respeccs (paying the tax), reverting to a lower-tier branch.
-4. Because `respec.buffSanitization` strips stat buffs from reverted nodes, this normally prevents abuse. But some buffs — particularly tier-gated passive bonuses — may linger if the sanitization logic doesn't account for cross-tier interactions.
+4. Because  strips stat buffs from reverted nodes, this normally prevents abuse. But some buffs — particularly tier-gated passive bonuses — may linger if the sanitization logic doesn't account for cross-tier interactions.
 
-Rather than patching every edge case, **these loopholes are declared as discovered cheats**, celebrated like the overpowered exploits in _Kumo desu ga, Nani ka?_ and similar isekai light novels. The GM Config's `respec.buffSanitization` flag exists to control the sanitizer's strictness, but by design, some combinations will slip through.
+Rather than patching every edge case, **these loopholes are declared as discovered cheats**, celebrated like the overpowered exploits in _Kumo desu ga, Nani ka?_ and similar isekai light novels. The GM Config's  flag exists to control the sanitizer's strictness, but by design, some combinations will slip through.
 
 This philosophy applies broadly:
 
@@ -162,7 +162,7 @@ Beyond emergent exploits, the tier + skill + respec system is deliberately desig
 | Scenario | Requirement | Payoff |
 |---|---|---|
 | **The Crystal Crawler** appears only while you are in **Tier 3 (上位悪魔グレーターデーモン)** and have invested in **Branch 2: Powder Amplification**. | Be at Tier 3 + allocate SP to the Powder branch. | Defeating it drops a **Catalyst Shard** — a permanent material that, once consumed, doubles ExP gain for the next two ascension cycles. |
-| **The Gear Golem** is only summoned when your **Clockwork affinity** (a hidden metric tied to specific Engineer skill nodes) exceeds 40. | Invest heavily in Bunnira's Clockwork branch. | Beating it unlocks a workshop upgrade for Bunnira that halves all future respec tax rates for the 魔王. |
+| **The Gear Golem** is only summoned when your **Clockwork affinity** (a hidden metric tied to specific Engineer skill nodes) exceeds 40. | Invest heavily in バニラ's Clockwork branch. | Beating it unlocks a workshop upgrade for バニラ that halves all future respec tax rates for the 魔王. |
 | **The Phantom Knight** fleet invades only when the player has NOT ascended for 10+ maps while capped. | Stay capped and delay ascension. | Clearing this invasion grants a unique **ExP Bank booster** that increases the bank's retention rate from 100% to 150% (you gain extra ExP upon banking). |
 
 The pattern repeats:
@@ -193,20 +193,20 @@ The beauty is that the player carries every maxed branch forward. When they asce
 
 #### Cascading Dependency Webs
 
-Cross-entity gates (highlighted above) multiply the complexity: a single skill node on the catapult may depend on Gemama's Fire Handling level, which itself may depend on Gemama's Anvil Temper node, which may depend on the 魔王's Tier 2 ascension. The same catapult node could simultaneously require Nia's Powder Amplification branch for the explosive payload. This means a skill tree is no longer a neat hierarchy — it is a **directed acyclic graph spanning multiple entity trees**, where unlocking a single late-game node can require tracing a chain of prerequisites across the blacksmith, the alchemist, the maids, and the 魔王's own ascension tier.
+Cross-entity gates (highlighted above) multiply the complexity: a single skill node on the catapult may depend on ゲママ's Fire Handling level, which itself may depend on ゲママ's Anvil Temper node, which may depend on the 魔王's Tier 2 ascension. The same catapult node could simultaneously require ニア's Powder Amplification branch for the explosive payload. This means a skill tree is no longer a neat hierarchy — it is a **directed acyclic graph spanning multiple entity trees**, where unlocking a single late-game node can require tracing a chain of prerequisites across the blacksmith, the alchemist, the maids, and the 魔王's own ascension tier.
 
 Such interdependencies demand careful technical planning at the data layer:
 
 - **Dependency resolution engine:** A directed-graph solver that walks each node's prerequisite list (entity + skill + level) and returns the current lock state — not just for one node but for the entire forest of trees.
-- **Cross-entity lookup at runtime:** The skill tree UI must query skill levels across different entity records (e.g. "is Gemama's Fire Handling ≥ 3?") rather than only checking Boolean purchase flags on the current tree.
-- **Circular dependency guards:** The resolver must detect and reject cycles — Gemama's Fire Handling cannot depend on Catapult Fireball if Catapult Fireball already depends on Gemama's Fire Handling.
-- **Visual diagnostic layer:** When a node is locked by a cross-entity dependency, the tooltip should show the broken link in the chain — not just "Requires: Gemama — Fire Handling Lv.3", but ideally a traceable path: "Catapult Fireball → Gemama Fire Handling → Gemama Anvil Temper → 魔王 Tier 2". This is a significant UX engineering challenge.
+- **Cross-entity lookup at runtime:** The skill tree UI must query skill levels across different entity records (e.g. "is ゲママ's Fire Handling ≥ 3?") rather than only checking Boolean purchase flags on the current tree.
+- **Circular dependency guards:** The resolver must detect and reject cycles — ゲママ's Fire Handling cannot depend on Catapult Fireball if Catapult Fireball already depends on ゲママ's Fire Handling.
+- **Visual diagnostic layer:** When a node is locked by a cross-entity dependency, the tooltip should show the broken link in the chain — not just "Requires: ゲママ — Fire Handling Lv.3", but ideally a traceable path: "Catapult Fireball → ゲママ Fire Handling → ゲママ Anvil Temper → 魔王 Tier 2". This is a significant UX engineering challenge.
 
 The result is a yarn-ball of dependencies that makes each investment decision feel consequential — touching one thread pulls on half a dozen others. A dedicated dependency-graph service (see [TDD_Skill-Dependency-Graph](TDD_Skill-Dependency-Graph)) is recommended to manage this at scale.
 
-> _There is a rumour among the village artisans. They speak of the 魔王 who stayed. Who looked at the open gate to the next form and simply... did not walk through. Day after day. Wave after wave. Until the skill trees themselves seemed to give up and lay every branch bare. "Maybe," Lila mutters while adjusting blueprints, "maybe you don't need to become greater. Maybe you just need to become more."_
+> _There is a rumour among the village artisans. They speak of the 魔王 who stayed. Who looked at the open gate to the next form and simply... did not walk through. Day after day. Wave after wave. Until the skill trees themselves seemed to give up and lay every branch bare. "Maybe," リラ mutters while adjusting blueprints, "maybe you don't need to become greater. Maybe you just need to become more."_
 
-This is not documented in any help screen. No tooltip hints at it. The only clue is a single idle line from Lila that plays if the player has remained on the same tier for an abnormally long time — and only if the ExP bank exceeds a hidden threshold. The rest is left for the player to discover, share, and mythologise.
+This is not documented in any help screen. No tooltip hints at it. The only clue is a single idle line from リラ that plays if the player has remained on the same tier for an abnormally long time — and only if the ExP bank exceeds a hidden threshold. The rest is left for the player to discover, share, and mythologise.
 
 ### System Architecture: Class vs. Profession Distinction
 
@@ -226,11 +226,11 @@ To maintain a rigid operational boundary between the player character and the AI
 - Defines the biological and magical evolutionary lineage tier of the player (e.g., _Maou Demon_ ──► _Maou Arch Demon_).
 - Governs the cyclical leveling loop where numerical levels intentionally collapse back to Level 1 upon ascension while permanently hoarding and stacking raw attribute pools.
 - **Profession (Exclusive to the Support Staff / Artisans):**
-    - Defines a permanent, un-resettable lifestyle trade and vocational workspace role (Lila as the _Architect_, Nia as the _Alchemist_, etc.).
+    - Defines a permanent, un-resettable lifestyle trade and vocational workspace role (リラ as the _Architect_, ニア as the _Alchemist_, etc.).
     - Governs specialized, static skill trees that require human interactive points (SP) to progress. Support staff cannot change their profession or reset their baseline level to 1; they level linearly up to their designated ceilings.
     - **Title Milestones:** At certain level thresholds, the artisan's professional rank upgrades automatically (no player choice, no reset). The rank gates access to advanced skill branches and acts as a prerequisite gate for cross-entity dependency checks.
-        - Lv1 → `Blacksmith`, Lv20 → `Master Blacksmith`, Lv40 → `Grand Blacksmith`
-        - The exact thresholds are defined per entity in the `support_ranks` table (see [TDD_Skill-Dependency-Graph](TDD_Skill-Dependency-Graph)).
+        - Lv1 → , Lv20 → , Lv40 → 
+        - The exact thresholds are defined per entity in the  table (see [TDD_Skill-Dependency-Graph](TDD_Skill-Dependency-Graph)).
         - A rank upgrade is purely additive — all existing SP investments, node purchases, and level-scaling stats carry forward. The character is never weaker after promotion.
     - _The Permadeath Factor:_ Because a profession represents decades of mastery, these characters are completely irreplaceable. If an artisan's HP hits 0 on a side-scrolling map, they cannot be resurrected or swapped out for another worker—their death triggers an immediate terminal Game Over.
 

@@ -10,10 +10,10 @@ exp_to_level(N) = base_exp × N^geometric_exponent
 
 | Source | ExP Value | Config Key |
 |---|---|---|
-| Per tower kill | +1 | `exp.globalPoolSharePerKill` |
-| Per scenario clear | +100 | `exp.globalPoolSharePerClear` |
-| Per enemy kill (by ally) | +1 | `exp.perEnemyKill` |
-| Scenario completion bonus | +50 per screen past first | `exp.scenarioBonusPerScreen` |
+| Per tower kill | +1 |  |
+| Per scenario clear | +100 |  |
+| Per enemy kill (by ally) | +1 |  |
+| Scenario completion bonus | +50 per screen past first |  |
 
 ## Three-Tier Distribution Model
 
@@ -84,7 +84,7 @@ Banking rules:
 | MP | Reset to full on level-up; max MP increases per level |
 | INT | Scales automatically per level |
 | STA | Scales automatically per level |
-| ExP ceiling | Geometric: `base_exp × N^exponent` |
+| ExP ceiling | Geometric:  |
 
 Enemy organics gain Group ExP as their convoy destroys towers. Shared across the convoy.
 
@@ -118,15 +118,15 @@ Affected entities: warhorses, lesser dragons, wyverns, wilderbeast, fire newts, 
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `exp.baseExPToLevel1` | int | 100 | ExP required for Level 1→2 |
-| `exp.geometricExponent` | float | 1.5 | ExP ceiling growth exponent |
-| `exp.globalPoolSharePerKill` | int | 1 | ExP per tower kill |
-| `exp.globalPoolSharePerClear` | int | 100 | ExP per scenario clear |
-| `exp.buffMaxMultiplier` | int | 10 | Max ExP buff multiplier |
-| `exp.radiusExP.defaultRadius` | int | 1 | Default ExP radius in screens |
-| `exp.radiusExP.maxLevelUpPerEvent` | int | 1 | Max 1 level-up per ExP event |
-| `exp.groupExP.flatBonus` | int | 50 | Flat bonus for group objective completion |
-| `exp.groupExP.formationRadius` | int | 2 | Max distance in slots for group share |
-| `exp.clanExP.difficultyMultiplier.easy` | float | 0.8 | Clan ExP multiplier for Easy |
-| `exp.clanExP.difficultyMultiplier.normal` | float | 1.0 | Clan ExP multiplier for Normal |
-| `exp.clanExP.difficultyMultiplier.hard` | float | 1.2 | Clan ExP multiplier for Hard |
+|  | int | 100 | ExP required for Level 1→2 |
+|  | float | 1.5 | ExP ceiling growth exponent |
+|  | int | 1 | ExP per tower kill |
+|  | int | 100 | ExP per scenario clear |
+|  | int | 10 | Max ExP buff multiplier |
+|  | int | 1 | Default ExP radius in screens |
+|  | int | 1 | Max 1 level-up per ExP event |
+|  | int | 50 | Flat bonus for group objective completion |
+|  | int | 2 | Max distance in slots for group share |
+|  | float | 0.8 | Clan ExP multiplier for Easy |
+|  | float | 1.0 | Clan ExP multiplier for Normal |
+|  | float | 1.2 | Clan ExP multiplier for Hard |

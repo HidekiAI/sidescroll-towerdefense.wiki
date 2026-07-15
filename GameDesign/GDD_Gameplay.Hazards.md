@@ -12,7 +12,7 @@ Area denial deployables that slow and damage enemies on contact. Can be placed b
 
 ### Traps
 
-Expandable beyond Serafina's alarm system:
+Expandable beyond セラフィナ's alarm system:
 
 - **Pit traps** — instant-kill on fall, but one-use; requires terrain preparation
 - **Spike traps** — damage over time while enemy is pinned; reusable after reset
@@ -20,7 +20,7 @@ Expandable beyond Serafina's alarm system:
 
 ### Poison Multiplier
 
-Stacking poison damage amplification mechanic. Each successive poison application on the same target multiplies the tick damage (e.g., 1× → 2× → 4× → 8×). Synergizes with [Nia's Toxin branch](GDD_Skill_Trees.Characters.Nia) and slows from traps/terrain.
+Stacking poison damage amplification mechanic. Each successive poison application on the same target multiplies the tick damage (e.g., 1× → 2× → 4× → 8×). Synergizes with [ニア's Toxin branch](GDD_Skill_Trees.Characters.Nia) and slows from traps/terrain.
 
 ## Terrain Hazards
 

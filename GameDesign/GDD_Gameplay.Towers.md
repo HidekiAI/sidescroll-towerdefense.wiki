@@ -32,7 +32,7 @@ Every tower has the following stats, all upgradeable:
 
 Three independent range stats, each upgradeable:
 
-- **Visibility Range** — detection. Shots cannot be fired at targets beyond visibility range. Affected by terrain (fog, obstacles reduce), upgrades (Lila's optics, Bunnira's sensors), enemy stealth (thief-class can slip through unless alarm traps placed).
+- **Visibility Range** — detection. Shots cannot be fired at targets beyond visibility range. Affected by terrain (fog, obstacles reduce), upgrades (リラ's optics, バニラ's sensors), enemy stealth (thief-class can slip through unless alarm traps placed).
 - **Attack Range** — engagement. Must be ≤ visibility range. Upgradeable separately — a tower can see farther than it can shoot.
 - **Guard Radius** — command. Mobile units tether to this radius. Upgradeable separately — a tower can command units farther than it can shoot.
 
@@ -51,7 +51,7 @@ To restore a disabled tower, the player must send a **repairer** unit.
 - A shield is an **ablative layer** separate from durability.
 - Shields regenerate over time (out of combat) or can be recharged by repairers.
 - Shields block a percentage of incoming damage before it reaches durability.
-- Different shield types (Lila's barrier, Bunnira's energy field, Gemama's physical plating) have different regen rates and damage type resistances.
+- Different shield types (リラ's barrier, バニラ's energy field, ゲママ's physical plating) have different regen rates and damage type resistances.
 
 ### Elemental Attack Types
 
@@ -104,24 +104,24 @@ Extensions are **secondary weapon systems** mounted on a tower operating on a se
 - **Example**: Archer platform on a boulder-throwing tower. When the tower's 魔石 runs empty, the archer continues firing (infinite arrows, no 魔石 cost) at greatly reduced damage and range.
 - Extensions do not consume 魔石 but have their own limitations (ammo type, range, damage).
 - A tower can have multiple extensions, but each reduces the primary weapon's firing rate (crew distraction).
-- Extensions are unlocked via support staff skill trees (Gemama for weapon mounts, Bunnira for clockwork auxiliary arms).
+- Extensions are unlocked via support staff skill trees (ゲママ for weapon mounts, バニラ for clockwork auxiliary arms).
 
 ### Upgrade Axes Summary
 
 | Axis | Improves | Owner |
 |---|---|---|
-| Attack Range | Engagement distance | Lila (optics, structural platforms) |
-| Visibility Range | Detection distance | Lila + Bunnira (sensors) |
-| Guard Radius | Mobile unit tether range | Lila (command relay) |
-| Firing Rate | Shots per interval | Bunnira (gears, clockwork) |
-| Durability | Hit points | Gemama (armor, reinforcement) |
-| Shield | Ablative layer | Lila (barrier) |
-| 魔石 Capacity | Fuel gauge size | Bunnira (capacitor/reservoir) |
-| 魔石 Cost Per Action | Fuel efficiency | Bunnira + Nia (efficiency tuning) |
-| Debuff Strength | Poison/sleep/fatigue ticks | Nia (chemical refinement) |
-| Protection | Damage type resistance | Gemama (plating) + Lila (barrier tuning) |
-| Repair Cost | 魔石 + materials to repair | Gemama (salvage efficiency) |
-| Repair Speed | Time per repair unit | Gemama (tool refinement) + Training Center level |
+| Attack Range | Engagement distance | リラ (optics, structural platforms) |
+| Visibility Range | Detection distance | リラ + バニラ (sensors) |
+| Guard Radius | Mobile unit tether range | リラ (command relay) |
+| Firing Rate | Shots per interval | バニラ (gears, clockwork) |
+| Durability | Hit points | ゲママ (armor, reinforcement) |
+| Shield | Ablative layer | リラ (barrier) |
+| 魔石 Capacity | Fuel gauge size | バニラ (capacitor/reservoir) |
+| 魔石 Cost Per Action | Fuel efficiency | バニラ + ニア (efficiency tuning) |
+| Debuff Strength | Poison/sleep/fatigue ticks | ニア (chemical refinement) |
+| Protection | Damage type resistance | ゲママ (plating) + リラ (barrier tuning) |
+| Repair Cost | 魔石 + materials to repair | ゲママ (salvage efficiency) |
+| Repair Speed | Time per repair unit | ゲママ (tool refinement) + Training Center level |
 | Conversions | Element swap cost | Skill tree investment |
 | Multi-element combos | Bonus effect multiplier | Cross-character skill synergy |
 
@@ -175,7 +175,7 @@ Towers can emit elemental effects as their primary or secondary attack. Each ele
 | **Fatigue** (liquid spray) | Attack speed reduction, accuracy drop | All biological units | Autonomous weapons, constructs |
 | **Acid** (liquid) | Armor degradation, damage over time | Armored units, towers, constructs | Units with no armor (wasted potential) |
 
-Element strength is divided into tiers (e.g., Poison Lv1–Lv9). Higher tiers increase damage tick rate, duration, and area of effect. Element tier is unlocked through the corresponding support staff's skill tree (Nia for chemical/poison, Bunnira for lightning/shock, Gemama for fire/forge, Lila for barrier/kinetic).
+Element strength is divided into tiers (e.g., Poison Lv1–Lv9). Higher tiers increase damage tick rate, duration, and area of effect. Element tier is unlocked through the corresponding support staff's skill tree (ニア for chemical/poison, バニラ for lightning/shock, ゲママ for fire/forge, リラ for barrier/kinetic).
 
 ---
 
@@ -254,9 +254,9 @@ All disposable non-combat and support units — repairers, thieves, scouts, guar
 
 - **One building, multiple disciplines.** The Training Center functions like a university with parallel faculties. Training archers does not block training thieves — all disciplines run simultaneously.
 - **Apprentice system.** Unit level and skills are derived from the corresponding support character's level and skill tree:
-  - Repairer level = f(Gemama level, Lila level) — better repair speed, cheaper costs
-  - Thief level = f(Serafina level, Elara level) — better trap detection range, faster decommission
-  - Guard/Mercenary level = f(魔王 level, Fheem level) — better combat stats, better escort AI
+  - Repairer level = f(ゲママ level, リラ level) — better repair speed, cheaper costs
+  - Thief level = f(セラフィナ level, エララ level) — better trap detection range, faster decommission
+  - Guard/Mercenary level = f(魔王 level, フィーム level) — better combat stats, better escort AI
 - **Disposable.** These units gain no ExP, have no persistence, and do not revive. If they die, train more. No named heroes, no attachments.
 - **Cost.** Training consumes 魔石 + time (parallel, not queued). Higher-level support characters unlock higher-tier apprentices at the Training Center.
 

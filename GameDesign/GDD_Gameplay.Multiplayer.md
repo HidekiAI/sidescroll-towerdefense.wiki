@@ -62,8 +62,8 @@ Two human players share a village and cooperate against an AI opponent.
 
 Mines do **not** permanently deplete. When a mine's 魔石 reserves are exhausted:
 
-1. The mine enters a **recovery period** lasting N turns (configurable via `mine.recoveryTurns`, default 5).
-2. After recovery, the mine replenishes to a fraction of its original capacity (configurable via `mine.replenishFraction`, default 0.10 = 10%) — enough to keep it relevant as a trickle source, but never as rich as the initial strike.
+1. The mine enters a **recovery period** lasting N turns (configurable via , default 5).
+2. After recovery, the mine replenishes to a fraction of its original capacity (configurable via , default 0.10 = 10%) — enough to keep it relevant as a trickle source, but never as rich as the initial strike.
 3. This prevents economic deadlock: a mined-out mine is never truly dead, just resting. Players must rotate between mines or fight for new ones.
 4. Strategic implication: holding 3 mines (like the AI) means one is always recovering while the other two produce — continuous income. Holding only 1 mine means painful downtime during recovery.
 
@@ -71,7 +71,7 @@ All mine parameters are tunable via [GM Config](TDD_GM-Config#mines--resources).
 
 #### Co-op Dynamics
 
-- **Shared mine = faster depletion** — both players draw from the same pool, so the shared mine empties roughly twice as fast as an unshared mine. The `mine.miningLoad` config (default 10 魔石 per miner per trip) determines how quickly each extract cycle drains the reserve. GMs can tune this to control shared-mine pressure.
+- **Shared mine = faster depletion** — both players draw from the same pool, so the shared mine empties roughly twice as fast as an unshared mine. The  config (default 10 魔石 per miner per trip) determines how quickly each extract cycle drains the reserve. GMs can tune this to control shared-mine pressure.
 - **Depletion queue (first-come-first-served)** — when the shared mine is exhausted, miners queue. Only one miner extracts per turn while the other waits. This enforces fair sharing: a player who monopolised the mine while it was full will find themselves waiting in line after depletion. Players must coordinate mining schedules or risk idle miners.
 - **Strategic takeaway** — the shared mine is a tempo asset. Early game, both players mine freely and deplete it fast. Mid-game, it becomes a trickle source with turn-taking. Late-game, unshared mines and teleporters matter more.
 - **Division of labor** — P1 might specialise in defending the shared path while P2 pushes the AI's flank. Or both hold their respective unshared mines and pool resources for a joint push.

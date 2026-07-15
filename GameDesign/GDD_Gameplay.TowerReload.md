@@ -18,6 +18,6 @@ Player must manage reload schedules — a tower running dry mid-wave is a breach
 ### Synergies
 
 - Larger containers = less hauler micro but bigger upfront 魔石 investment.
-- [Elara's Logistics](GDD_Skill_Trees.Characters.Elara) branch can auto-schedule reloads.
-- [Bunnira's Capacitor Bank](GDD_Skill_Trees.Characters.Bunnira) can buffer emergency refills.
+- [エララ's Logistics](GDD_Skill_Trees.Characters.Elara) branch can auto-schedule reloads.
+- [バニラ's Capacitor Bank](GDD_Skill_Trees.Characters.Bunnira) can buffer emergency refills.
 - Refueling station buffers (see [Transport & Logistics](GDD_Gameplay.Transport)) double as emergency tower ammo reserve.

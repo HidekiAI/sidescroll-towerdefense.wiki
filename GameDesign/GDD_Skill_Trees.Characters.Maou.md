@@ -66,7 +66,7 @@ Unlike support staff trees, the 魔王's tree respects **branch exclusivity** wi
 | Demon Essence | 5 | 3,+1/lv (7) - L1:3; L2:1; L3:1; L4:1; L5:1 | — | ATK increases by 5% per level and max HP increases by 5% per level. The raw stat foundation for the 魔王's personal combat — every point here makes you stronger and tankier across all forms. | Root |
 | Domination Aura | 5 | 3,+1/lv (7) - L1:3; L2:1; L3:1; L4:1; L5:1 | — | Enemies near the 魔王 take 5% more damage per level. A passive damage multiplier that applies to all damage sources — your towers, your staff, and your own attacks. The wider your aura, the more enemies melt faster. | Root, [Tier 1] |
 | Command Voice | 3 | 5,+2/lv (9) - L1:5; L2:2; L3:2 | — | All allies within the aura gain +10%/15%/20% ATK. Turns the 魔王 from a solo fighter into a battlefield commander — your entire army hits harder when you're in the thick of it. | Domination Aura Lv3 |
-| C1: Tyrant's Might | 3 | 8,+4/lv (16) - L1:8; L2:4; L3:4 | — | The 魔王 enters an overdrive state: ATK multiplied by 1.5/2.0/2.5× for 10 seconds. Once per wave. A burst-mode personal damage spike for melting bosses or clearing dense clumps. Requires Bunnira's storm generator to harness atmospheric energy for the boost. | Command Voice Lv2, → Bunnira Storm Generator |
+| C1: Tyrant's Might | 3 | 8,+4/lv (16) - L1:8; L2:4; L3:4 | — | The 魔王 enters an overdrive state: ATK multiplied by 1.5/2.0/2.5× for 10 seconds. Once per wave. A burst-mode personal damage spike for melting bosses or clearing dense clumps. Requires バニラ's storm generator to harness atmospheric energy for the boost. | Command Voice Lv2, → バニラ Storm Generator |
 | D1: Absolute Dominion | 1 | 12 | — | Tyrant's Might also applies its ATK multiplier to all allies in the aura. Your entire army shares the overdrive. Requires 魔王 Tier 5 for the demonic resonance needed to project the buff across an army. | Tyrant's Might Lv2, [Tier 5] |
 | C2: Mass Hysteria | 3 | 6,+3/lv (12) - L1:6; L2:3; L3:3 | — | Enemies in the aura flee in terror for 1/2/3 seconds. Each enemy can be panicked only once. Disrupts enemy formations, breaks charge lines, and gives your towers free shots at fleeing backs. | Command Voice Lv2 |
 | D2: Panic Cascade | 1 | 10 | — | Fleeing enemies explode on death, panicking nearby enemies who then also explode in a chain reaction. One kill can trigger a cascade that clears an entire wave. Requires 魔王 Tier 3. | Mass Hysteria Lv3, [Tier 3] |
@@ -98,15 +98,15 @@ Unlike support staff trees, the 魔王's tree respects **branch exclusivity** wi
 
 | Node | Requires |
 |---|---|
-| Tyrant's Might | → Bunnira Storm Generator |
+| Tyrant's Might | → バニラ Storm Generator |
 
 Also required by:
 
 | Node on other tree | Requires 魔王 node |
 |---|---|
-| Bunnira — Storm Generator | [Tier 4] |
-| Nia — Catalyst Research | [Tier 3] |
-| Fheem — Total Annihilation | [Tier 5] |
+| バニラ — Storm Generator | [Tier 4] |
+| ニア — Catalyst Research | [Tier 3] |
+| フィーム — Total Annihilation | [Tier 5] |
 | Various branches across all trees | — individual tier gates noted per node |
 
 ### SP Budget

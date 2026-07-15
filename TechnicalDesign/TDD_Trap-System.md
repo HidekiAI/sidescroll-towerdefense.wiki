@@ -2,11 +2,11 @@
 
 | ID | Name | Detection | Effect | Capacity | Refuel Type | Config Key Prefix |
 |---|---|---|---|---|---|---|
-| 1 | Alarm | Hidden (thief-class detects) | Reveals enemy position on minimap | Unlimited (passive) | None | `trap.alarm.` |
-| 2 | Mine (explosive) | Hidden (thief-class detects) | Area damage on trigger | 1 use | Replace | `trap.mine.` |
-| 3 | Caltrops | Visible (obvious) | Slow + damage over area | 10 triggers | Replenish | `trap.caltrops.` |
-| 4 | Spike Pit | Hidden (terrain blend) | Damage + root until enemy escapes | 3 triggers | Repair | `trap.spikePit.` |
-| 5 | Gas Emitter | Visible (small canister) | Poison/sleep/fatigue cloud on trigger | 5 triggers | Refuel | `trap.gasEmitter.` |
+| 1 | Alarm | Hidden (thief-class detects) | Reveals enemy position on minimap | Unlimited (passive) | None |  |
+| 2 | Mine (explosive) | Hidden (thief-class detects) | Area damage on trigger | 1 use | Replace |  |
+| 3 | Caltrops | Visible (obvious) | Slow + damage over area | 10 triggers | Replenish |  |
+| 4 | Spike Pit | Hidden (terrain blend) | Damage + root until enemy escapes | 3 triggers | Repair |  |
+| 5 | Gas Emitter | Visible (small canister) | Poison/sleep/fatigue cloud on trigger | 5 triggers | Refuel |  |
 
 ## Poison Multiplier Formula
 
@@ -71,21 +71,21 @@ replace_cost = mine_cost  (full cost, configurable: trap.mine.buildCost)
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `trap.alarm.detectionRange` | int | 10 | Alarm detection range in slots |
-| `trap.mine.damage` | int | 100 | Mine explosion damage |
-| `trap.mine.radius` | int | 3 | Mine explosion radius in slots |
-| `trap.mine.buildCost` | int | 25 | 魔石 cost to build mine |
-| `trap.caltrops.slowPct` | float | 0.30 | Slow percentage |
-| `trap.caltrops.damagePerTick` | int | 5 | Damage per tick |
-| `trap.caltrops.replenishCost` | int | 5 | 魔石 per replenish |
-| `trap.spikePit.damagePerTick` | int | 15 | Damage per tick while pinned |
-| `trap.spikePit.rootDuration` | float | 3.0 | Root duration in seconds |
-| `trap.spikePit.repairCost` | int | 15 | 魔石 to repair after use |
-| `trap.gasEmitter.cloudDuration` | float | 5.0 | Gas cloud duration in seconds |
-| `trap.gasEmitter.refuelCost` | int | 10 | 魔石 to refuel canister |
-| `trap.poisonMultiplier.baseDamage` | int | 5 | Base poison tick damage |
-| `trap.poisonMultiplier.stepMultiplier` | float | 2.0 | Multiplier per successive application |
-| `trap.poisonMultiplier.maxMultiplier` | int | 128 | Maximum poison multiplier cap |
-| `trap.poisonMultiplier.decayTicks` | int | 60 | Ticks before poison stack resets |
-| `thief.baseDetectionRadius` | int | 8 | Base trap detection radius in slots |
-| `thief.levelToDetectionTierFormula` | string | "f(Serafina.lv, Elara.lv)" | Formula: level = average of Serafina and Elara levels |
+|  | int | 10 | Alarm detection range in slots |
+|  | int | 100 | Mine explosion damage |
+|  | int | 3 | Mine explosion radius in slots |
+|  | int | 25 | 魔石 cost to build mine |
+|  | float | 0.30 | Slow percentage |
+|  | int | 5 | Damage per tick |
+|  | int | 5 | 魔石 per replenish |
+|  | int | 15 | Damage per tick while pinned |
+|  | float | 3.0 | Root duration in seconds |
+|  | int | 15 | 魔石 to repair after use |
+|  | float | 5.0 | Gas cloud duration in seconds |
+|  | int | 10 | 魔石 to refuel canister |
+|  | int | 5 | Base poison tick damage |
+|  | float | 2.0 | Multiplier per successive application |
+|  | int | 128 | Maximum poison multiplier cap |
+|  | int | 60 | Ticks before poison stack resets |
+|  | int | 8 | Base trap detection radius in slots |
+|  | string | "f(セラフィナ.lv, エララ.lv)" | Formula: level = average of セラフィナ and エララ levels |

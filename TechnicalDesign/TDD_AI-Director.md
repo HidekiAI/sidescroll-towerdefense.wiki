@@ -129,18 +129,18 @@ Enemy roster availability is gated by distance:
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `aiDirector.baseEnemyPoints` | int | 100 | Base budget for wave composition |
-| `aiDirector.difficultyMultiplier.easy` | float | 0.7 | Easy difficulty multiplier |
-| `aiDirector.difficultyMultiplier.normal` | float | 1.0 | Normal difficulty multiplier |
-| `aiDirector.difficultyMultiplier.hard` | float | 1.4 | Hard difficulty multiplier |
-| `aiDirector.distanceScalingFactor` | float | 0.2 | Budget increase per screen from village |
-| `aiDirector.waveScalingFactor` | float | 0.1 | Budget increase per wave number |
-| `aiDirector.hpScalingPerScreen` | float | 0.2 | Enemy HP increase per screen |
-| `aiDirector.damageScalingPerScreen` | float | 0.2 | Enemy damage increase per screen |
-| `aiDirector.expScalingPerScreen` | float | 0.2 | Enemy ExP share increase per screen |
-| `aiDirector.consecutiveWipeThreshold` | int | 3 | Waves wiped before escalation |
-| `aiDirector.vanguardBudgetFraction` | float | 0.35 | Fraction of budget for vanguard |
-| `aiDirector.lineBudgetFraction` | float | 0.25 | Fraction of budget for line |
-| `aiDirector.rearBudgetFraction` | float | 0.25 | Fraction of budget for rear |
-| `aiDirector.flankerBudgetFraction` | float | 0.15 | Fraction of budget for flankers |
-| `aiDirector.counterPickThreshold` | int | 3 | Min tower count to trigger counter-pick |
+|  | int | 100 | Base budget for wave composition |
+|  | float | 0.7 | Easy difficulty multiplier |
+|  | float | 1.0 | Normal difficulty multiplier |
+|  | float | 1.4 | Hard difficulty multiplier |
+|  | float | 0.2 | Budget increase per screen from village |
+|  | float | 0.1 | Budget increase per wave number |
+|  | float | 0.2 | Enemy HP increase per screen |
+|  | float | 0.2 | Enemy damage increase per screen |
+|  | float | 0.2 | Enemy ExP share increase per screen |
+|  | int | 3 | Waves wiped before escalation |
+|  | float | 0.35 | Fraction of budget for vanguard |
+|  | float | 0.25 | Fraction of budget for line |
+|  | float | 0.25 | Fraction of budget for rear |
+|  | float | 0.15 | Fraction of budget for flankers |
+|  | int | 3 | Min tower count to trigger counter-pick |
