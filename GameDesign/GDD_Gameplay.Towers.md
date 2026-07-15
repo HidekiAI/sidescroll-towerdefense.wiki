@@ -8,23 +8,33 @@ There are **no watchtowers** — recon and detection are handled by alarm traps 
 
 ---
 
-## Tower Stats
+## Tower Stats & Upgrades
 
-Every tower has the following base stats:
+### Base Stats
+
+Every tower has the following stats, all upgradeable:
 
 | Stat | Description |
 |---|---|
-| **Visibility Range** | How far the tower can detect enemies (for targeting and alarm) |
+| **Attack Range** | Maximum distance the tower can engage enemies |
+| **Visibility Range** | How far the tower can detect enemies (for targeting and alarm); can exceed attack range |
 | **Guard Radius** | Maximum distance autonomous mobile units can stray from this tower while remaining under its command |
-| **Durability** | Hit points; when depleted, the tower is **disabled** (not destroyed) |
-| **Element Affinity** | Fire, Ice, Poison, Gas, Liquid — determines damage type and status effects |
+| **Firing Rate** | Shots per interval; upgradeable |
+| **Durability** | Hit points; when depleted the tower is **disabled** (not destroyed) |
+| **Shield** | Separate ablative layer above durability; regenerates over time or via repairer |
+| **Maseki Capacity** | Maximum fuel/ammo gauge; larger = more shots before reload |
+| **Maseki Cost Per Action** | Maseki consumed per shot or per second of continuous fire |
+| **Element Affinity** | Determines damage type and status effects |
+| **Debuff Strength** | Poison tick, slow %, sleep duration, burn length — per element |
+| **Protection** | Damage reduction vs specific element types (e.g., fire resistance) |
 
-### Visibility Range
+### Ranges
 
-Determines how far the tower can spot enemies. Affected by:
-- Terrain (fog, obstacles reduce range)
-- Upgrades (Lila's surveillance optics, Bunnira's sensor gears)
-- Enemy stealth (thief-class humanoids can slip through undetected unless alarm traps are placed)
+Three independent range stats, each upgradeable:
+
+- **Visibility Range** — detection. Shots cannot be fired at targets beyond visibility range. Affected by terrain (fog, obstacles reduce), upgrades (Lila's optics, Bunnira's sensors), enemy stealth (thief-class can slip through unless alarm traps placed).
+- **Attack Range** — engagement. Must be ≤ visibility range. Upgradeable separately — a tower can see farther than it can shoot.
+- **Guard Radius** — command. Mobile units tether to this radius. Upgradeable separately — a tower can command units farther than it can shoot.
 
 ### Durability & Disabling
 
@@ -35,6 +45,85 @@ Towers **do not disappear** when disabled. A disabled tower:
 - Does not block projectiles (projectiles pass through)
 
 To restore a disabled tower, the player must send a **repairer** unit.
+
+### Shields
+
+- A shield is an **ablative layer** separate from durability.
+- Shields regenerate over time (out of combat) or can be recharged by repairers.
+- Shields block a percentage of incoming damage before it reaches durability.
+- Different shield types (Lila's barrier, Bunnira's energy field, Gemama's physical plating) have different regen rates and damage type resistances.
+
+### Elemental Attack Types
+
+Base attack elements a tower can be built or converted to:
+
+| Element | Effect | Notes |
+|---|---|---|
+| **Boulders** | Physical impact, AoE splash, knockback | Ignores resistances; ineffective vs flying |
+| **Fire** | Damage over time, panic, anti-regeneration | Bonus vs organic; ineffective vs fire-resistant |
+| **Ice** | Freeze, slow, attack speed reduction | Bonus vs fast/flying; ineffective vs fire-based |
+| **Thunder / Lightning** | Chain damage between enemies, stun chance | Bonus vs mechanical; less effective vs grounded constructs |
+| **Laser** | Instant-hit, high penetration, no projectile travel | Ignores evasion; long charge-up time |
+| **Random Teleport** | Teleports target enemy to a random location on the map | Utility — can separate enemy from its group; chance-based |
+| **Curse** | Random debuff on hit (weakness, silence, confusion, fear) | Stacking; duration based on debuff strength stat |
+| **Poison** | Damage over time, stacking multiplier | Ineffective vs trolls, constructs, autonomous weapons |
+| **Sleep** | Enemy stops moving, becomes vulnerable | Broken on damage; ineffective vs undead, constructs |
+| **Fatigue** | Attack speed reduction, accuracy drop | All biological units |
+| **Acid** | Armor degradation, damage over time | Bonus vs armored units, constructs |
+| **Water** | Wet status (conductivity enabler for lightning combos), slow | No direct damage; combo enabler |
+
+### Conversions
+
+A tower's element can be **converted** to another element at a cost (maseki + materials + downtime). Examples:
+- Fire → Ice (replace furnace with cryo-chamber)
+- Boulders → Laser (mechanical to optical)
+- Poison → Acid (chemical retooling)
+
+Conversion cost scales with the tier difference between old and new element. Converting a high-tier fire tower to low-tier ice is cheaper than upgrading the ice tier afterward.
+
+### Multi-Element Combos
+
+Towers can be upgraded to fire **sequential multi-element attacks**. When two elements are combined in sequence, they produce a bonus effect:
+
+| Combo | Sequence | Bonus Effect |
+|---|---|---|
+| **Electrocution** | Water → Lightning | +N% damage (water conducts lightning); stunned longer |
+| **Firestorm** | Fire → Wind | +N% burn damage (wind feeds oxygen); DoT ticks faster |
+| **Napalm** | Oil → Fire | +N turns extra burn duration (oil sticks); area spread |
+| **Flash freeze** | Water → Ice | +N% slow duration (wet targets freeze deeper) |
+| **Corrosion** | Acid → Lightning | +N% armor reduction (electricity accelerates corrosion) |
+| **Toxic cloud** | Poison → Wind | +N% AoE radius (wind spreads gas); DoT ticks faster |
+| **Shrapnel** | Boulders → Fire | +N% AoE splash (heated rocks fragment on impact) |
+
+Each combo requires a specific upgrade node in the relevant support staff's skill tree. Higher combo tiers increase the bonus multiplier.
+
+### Extensions
+
+Extensions are **secondary weapon systems** mounted on a tower operating on a separate resource pool:
+
+- **Example**: Archer platform on a boulder-throwing tower. When the tower's maseki runs empty, the archer continues firing (infinite arrows, no maseki cost) at greatly reduced damage and range.
+- Extensions do not consume maseki but have their own limitations (ammo type, range, damage).
+- A tower can have multiple extensions, but each reduces the primary weapon's firing rate (crew distraction).
+- Extensions are unlocked via support staff skill trees (Gemama for weapon mounts, Bunnira for clockwork auxiliary arms).
+
+### Upgrade Axes Summary
+
+| Axis | Improves | Owner |
+|---|---|---|
+| Attack Range | Engagement distance | Lila (optics, structural platforms) |
+| Visibility Range | Detection distance | Lila + Bunnira (sensors) |
+| Guard Radius | Mobile unit tether range | Lila (command relay) |
+| Firing Rate | Shots per interval | Bunnira (gears, clockwork) |
+| Durability | Hit points | Gemama (armor, reinforcement) |
+| Shield | Ablative layer | Lila (barrier) |
+| Maseki Capacity | Fuel gauge size | Bunnira (capacitor/reservoir) |
+| Maseki Cost Per Action | Fuel efficiency | Bunnira + Nia (efficiency tuning) |
+| Debuff Strength | Poison/sleep/fatigue ticks | Nia (chemical refinement) |
+| Protection | Damage type resistance | Gemama (plating) + Lila (barrier tuning) |
+| Repair Cost | Maseki + materials to repair | Gemama (salvage efficiency) |
+| Repair Speed | Time per repair unit | Gemama (tool refinement) + Training Center level |
+| Conversions | Element swap cost | Skill tree investment |
+| Multi-element combos | Bonus effect multiplier | Cross-character skill synergy |
 
 ---
 
