@@ -95,7 +95,21 @@ These ideas have been documented in dedicated game design pages. See:
 - [Tower Ammo / Reload](GDD_Gameplay.TowerReload) — gauge-bar, container progression, reload scheduling
 - [Economy](GDD_Gameplay.Economy) — storage depots, dismantle/scrap, save points, gacha
 
-## Structural Notes
+## Image Generation Prompts
+
+Text-to-image prompts to generate concept art for the SSTD visual identity. See [Art Direction](GDD_Art-Direction) for the full aesthetic brief.
+
+### 1. Top-Down Village (Hub)
+
+> Top-down isometric view of a woodland fantasy village hub, built into a giant living tree, dark elf architecture, warm wood and moss green, glowing blue maseki crystals embedded in structures, brass steam pipes threaded through carved wooden conduits, a central Training Center building with multiple wings (for repairers, thieves, guards), a large Storage Depot with crystalline silos, support staff NPCs (dark elf architect, dwarf blacksmith, elf alchemist, fairy) visible at work, cobblestone paths connecting buildings, steam rising gently from copper vents filtered through moss, cozy lived-in atmosphere, Timberborn meets Ghibli, warm golden hour lighting, highly detailed game asset style
+
+### 2. Maseki Mining Area (Side-Scrolling View)
+
+> 2D side-scrolling game environment, cross-section of a maseki mine, crystalline blue and purple ore veins glowing in dark stone cavern walls, multiple transport modes visible: a worker with a wheelbarrow on a wooden path, a horse-drawn cart on a gravel road, a steam train on iron rails in the background, a pipeline conveyor carrying raw maseki crystals toward a processing building, the processing building has a storage buffer with blue-glowing crystal silos and copper pipes, brass and copper machinery mixed with natural stone and roots, dark elf mining structures with crystalline lanterns, warm industrial lighting contrasted with cool blue maseki glow, pixel-art style with modern lighting effects
+
+### 3. Tower Defense Combat (Side-Scrolling View)
+
+> 2D side-scrolling tower defense battle scene, a stone tower with brass fittings and glowing blue maseki core on a raised wooden platform, tower is firing a ice bolt at incoming enemies, autonomous ballista on the ground within tower guard radius winding up a shot, a group of monsters advancing from the right (trolls, orcs, mamono spawner), a dark elf thief sneaking ahead to detect traps, a steam-powered trebuchet in the back line, wooden spike traps and caltrops visible on the path, forest biome with root-woven walls and vine-canopied walkway, blue maseki glow from tower contrasts with orange-red enemy attack effects, medium shot composition, detailed pixel-art, dramatic battle lighting
 
 - **Gemama** is the most depended-on character (6 cross-entity requirements from 4 characters) — forge investment unlocks Nia, Bunnira, Lila, and Serafina simultaneously
 - **Maou tier gates** (T3, T4, T5, T7) are hard walls on multi-character progression
