@@ -20,23 +20,46 @@ All active entities—including the primary hero, support specialists, domestic 
 | **ExP** _(Experience Points)_  | All Entities (Shared Pool)          | Accumulated collectively during field combat (default +1 per tower kill, +100 per scenario clear, configurable via `exp.globalPoolSharePerKill` / `exp.globalPoolSharePerClear`) into an inverted global pool. Once an entity's custom geometric ceiling is met, they level up automatically. Can be accelerated by ExP buffs (default x10, configurable via `exp.buffMaxMultiplier`) and is distributed manually by the player in the overworld menu. |
 | **SP** _(Skill Points)_        | Organic Characters                  | A permanent progression currency awarded upon hitting character level-up milestones. SP is spent manually like cash to purchase individual nodes across branching tech trees during pre-level assembly windows. Refunding nodes carries a tax penalty (default 25%, configurable via `respec.taxRate`). |
 
-## Inverted Global Group ExP Pool
+## ExP System: Three Tiers
 
-Field combat rewards strategy rather than individual final-hit tallies by leveraging a pooled distribution model.
+ExP flows through three distinct tiers: **Radius (field) → Group (convoy/party) → Clan (village-wide)**. Each has its own rules for distribution, banking, and leveling.
 
-### The Pool Mechanics
+### Tier 1: Radius ExP (Field Combat)
 
-When tactical encounters occur, ExP is generated collectively. If a side-scrolling map session contains 10 active combat elements (e.g., the Player, 4 Support units, 2 Maids, 1 Fairy, and 2 Towers), the gained experience is not linearly split 10 ways. It follows an asymmetric gathering mechanic:
+ExP generated from kills, tower destructions, and trap triggers is awarded to nearby friendlies within a **radius**, not to a predefined group. This avoids juggling group membership per entity.
 
-- **Direct Gain Constraints:** An operational Tower or Catapult gains ExP per direct target neutralized (default +1, configurable via `exp.globalPoolSharePerKill`). Back-line non-combatants or specialists stationed away from danger gain 0 ExP directly from active field kills.
-- **Scenario Completion Clear:** Successfully holding a front or completing a map yields a massive global lump sum (default +100 ExP, configurable via `exp.globalPoolSharePerClear`) into the shared account.
+- When an Ogre destroys a tower (single-player) or a convoy destroys a tower (PvP/PvE), the ExP is distributed to all friendly entities within a configurable **ExP radius** (default: 1 screen).
+- Entities outside the radius gain nothing from that event — positioning matters.
+- **Auto level-up**: if the radius ExP causes a friendly entity's ExP gauge to meet or exceed its ceiling, it levels up immediately. The **remainder carries over** — ExP does not reset to 0. If the entity had 90/100 and gains 30, it levels up and keeps 20 toward the next level.
+- **No banking on radius/group ExP**: an entity can only gain **one level-up per ExP event**. If the incoming ExP would be enough to jump from level 5 to level 7, only level 6 triggers; the remaining ExP carries over but cannot trigger a second consecutive level-up from the same event. This prevents a single big kill from turbo-charging one entity past multiple thresholds.
+- For enemies: radius ExP means the front-line vanguard gains more ExP than the rear-line catapult, making them tougher over a long march — but the entire convoy stays roughly close if they advance together.
 
-### Manual Distribution Protocol
+### Tier 2: Group ExP (Convoy / Party)
 
-The total consolidated sum of collected ExP is handed over to the player during the overworld strategic management phase. The player is granted absolute authority to allocate the pool down to the individual digit:
+Entities traveling together in a convoy or party share an additional **group ExP pool** on top of radius ExP.
 
-- **Combat Focus:** Funnel the entire session's accumulated ExP straight into operational frontline towers to rapidly boost their firing speeds and baseline HP.
-- **Infrastructure Focus:** Channel 100% of the map's total ExP into the Forest Architect (Lila) so she can clear structural level barriers and unlock new facility layouts.
+- When a group objective is completed (e.g., the convoy reaches a checkpoint, captures a tower, clears a screen), a flat group ExP bonus is split among all group members within the group's formation radius.
+- Group ExP follows the same rules as radius ExP: no banking, remainder carries over, one level-up per event.
+- Group ExP does not require being within kill radius — a rear-line catapult still gets group ExP if the vanguard clears a checkpoint.
+
+### Tier 3: Clan ExP (Village-Wide / End-of-Scenario)
+
+Clan ExP is a **village-wide pool** accumulated over the entire scenario (across all screens, all waves). It is distributed at the **end of each scenario** (or optionally per-wave in long scenarios).
+
+- Clan ExP **can bank** — the player can let it accumulate across multiple scenarios and spend it in bulk. This is the only tier where jumping from level 5 to level 7 in one shot is possible.
+- Clan ExP is **not automatic**. The player spends it manually on the overworld screen.
+- To avoid per-entity micro (I do not want to find all dragons and level each one individually), the player selects from **distribution templates**:
+
+| Template | Behavior |
+|---|---|
+| **Auto-level lowest first** | Distributes Clan ExP to the lowest-level entities first, promoting them until all ExP is spent or all entities are equalized |
+| **All to player (Maou)** | Funnels 100% of Clan ExP into the Maou |
+| **Support specialists only** | Distributes only among Lila, Gemama, Bunnira, Nia, Elara, Serafina, Fheem |
+| **Beasts & vehicles only** | Distributes only among beasts, golems, and autonomous vehicles |
+| **Custom ratio** | Player sets percentages per category (e.g., 40% supports, 30% Maou, 20% towers, 10% beasts) |
+| **Manual** | Per-entity allocation for fine control |
+
+- Clan ExP is the strategic resource for long-term progression. Radius and group ExP handle immediate field growth; Clan ExP lets the player correct weak points and invest in village infrastructure.
 
 ---
 
