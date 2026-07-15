@@ -6,7 +6,7 @@
 
 ## Multiplayer (2-Player)
 
-Two modes: **PvP** (player vs player) or **PvAI** (co-op vs AI opponent).
+Two modes: **PvP** (player vs player) or **co-op PvE** (both players vs AI opponent).
 
 ### Map Layout
 
