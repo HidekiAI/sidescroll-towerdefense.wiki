@@ -169,6 +169,25 @@ Teleporter networks can rapidly become **spaghetti** — a mess of overlapping l
 5. **Named waypoints**: pads can be labelled ("Mine Express", "Tower Cluster C", "Refueling Hub") to keep the map readable.
 6. **Collapse long chains**: bridges that are purely relays can be visually collapsed into a single ghost link between the two real endpoints.
 
+### Hybrid Waypoint-Teleporter Loops
+
+Waypoints and teleporter pads can be **interleaved** in a single route chain. The key rule: a teleporter link and a waypoint link share a slot if their pads/waypoints occupy the same position.
+
+**Example loop**: `T1 ← T2` (teleporter, bidirectional) + `W1 → W2 → W3 → W4` (waypoint chain, unidirectional)
+
+Setup:
+- T1 and W1 are on the **same slot**.
+- T2 and W4 are on the **same slot**.
+- Result: a continuous loop `T1 → W1 → W2 → W3 → W4 (= T2) → (teleport back to T1 = W1) → W1 → W2 → …`
+
+The unit path:
+1. Spawns at T1. Since T1 = W1 slot, it picks up the waypoint chain starting at W1.
+2. Walks W1 → W2 → W3 → W4.
+3. Reaches W4, which is on the same slot as T2. Since a teleporter link exists from T2 ← T1, the unit can teleport back to T1.
+4. Arrives at T1 (= W1 slot), picks up the waypoint chain again, and repeats.
+
+This creates a **patrol circuit** without needing a continuous physical path — the teleporter bridges the gap between the end and start of the waypoint chain. The game detects slot-coincident teleporter-waypoint pairs and auto-suggests the link as a route continuation option.
+
 ### Who Can Use Teleporter Networks
 
 Bipeds, beasts, and mobile entities can use teleporter pads instead of waypoints. Autonomous vehicles operating in **convoy mode** can be assigned a teleporter route as their waypoint chain — the teleporter network and waypoint network are interchangeable for routing purposes. The unit automatically pathfinds through whichever network is faster / cheaper at the time of departure.
