@@ -60,7 +60,7 @@ This visualization maps the dimensional shift into side-scrolling combat. It con
 
 ```
 
-![](../images/gameplay/screen1.png)
+![](images/gameplay/screen1.png)
 
 ### B. Zoomed-Out Panoramic Map Framework (4 Screens Wide: 1 High ──► 2 High ──► 1 High)
 
@@ -85,7 +85,7 @@ SCREEN 1: THE HUB GATEWAY     SCREEN 2: THE RIDGE ASCENT     SCREEN 3: THE HIGH 
 
 ```
 
-![](../images/gameplay/screen1-4.png)
+![](images/gameplay/screen1-4.png)
 
 ### Key Tactical Mechanics in View
 
