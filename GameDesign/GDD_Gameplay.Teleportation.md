@@ -134,3 +134,41 @@ Any waypoint can have a **refueling station** attached. Refueling stations consu
 ### Waypoint Chains
 
 Set routes for autonomous transports: mine → refueling station → storage depot → processing building → tower cluster. Compatible with [Elara's Logistics](GDD_Skill_Trees.Characters.Elara) for auto-scheduling and route optimization.
+
+---
+
+## Teleporter Network Topology
+
+Teleporter pads form a **routable network**. Unlike physical waypoints (linear chains), teleporter links can be arranged in any topology — but each link adds routing complexity.
+
+### Link Types
+
+| Type | Behavior | Visual |
+|---|---|---|
+| **Bidirectional** | Units can teleport both ways between pad A and pad B | Solid double-arrow line |
+| **Unidirectional** | Units can only go from pad A to pad B, not back | Dashed arrow line |
+| **Bridge** | Pad relays traffic between two other pads without being a destination itself | Thin dotted line + relay icon |
+| **Endpoint** | Pad is a final destination — no relay routing beyond it | Solid circle marker |
+
+### Topology Examples
+
+**Bridge (T1 ↔ T2 ↔ T3)**: T2 is a bridge between T1 and T3. Units at T1 can reach T3 by hopping through T2. T2 does not need to be a destination — it just passes traffic. Bridges reduce the number of direct links needed.
+
+**Direct endpoint (T1 →← T4)**: T1 and T4 are in range. A direct bidirectional link connects them, skipping intermediate pads entirely. Faster but requires the range upgrade to support the distance.
+
+**Hybrid (T2 → T4, T4 ↔ T1)**: T2 has a unidirectional link to T4 (one-way express). T4 has a bidirectional link with T1. This creates a one-way shortcut from T2 to T4 while keeping T1 and T4 connected both ways.
+
+### Spaghetti Risk & UI Design
+
+Teleporter networks can rapidly become **spaghetti** — a mess of overlapping lines, crossed links, and forgotten unidirectional routes. The UI must prevent this:
+
+1. **Auto-layout by default**: when placing a new teleporter pad, the game suggests optimal link wiring based on existing pads, range, and direction of traffic flow. Manual override available.
+2. **Link filtering**: toggle visibility by layer (bidirectional only, unidirectional, bridges, all). Prevents visual overload.
+3. **Route preview**: when selecting a unit and clicking a destination pad, the game highlights the exact hop path (e.g., T1 → T2 (bridge) → T3 → T4). Shows estimated fuel cost and transit time.
+4. **Spaghetti warning**: if a new link would create a crossing, redundant, or contradictory route (e.g., two conflicting unidirectional links), the UI warns the player before committing.
+5. **Named waypoints**: pads can be labelled ("Mine Express", "Tower Cluster C", "Refueling Hub") to keep the map readable.
+6. **Collapse long chains**: bridges that are purely relays can be visually collapsed into a single ghost link between the two real endpoints.
+
+### Who Can Use Teleporter Networks
+
+Bipeds, beasts, and mobile entities can use teleporter pads instead of waypoints. Autonomous vehicles operating in **convoy mode** can be assigned a teleporter route as their waypoint chain — the teleporter network and waypoint network are interchangeable for routing purposes. The unit automatically pathfinds through whichever network is faster / cheaper at the time of departure.
