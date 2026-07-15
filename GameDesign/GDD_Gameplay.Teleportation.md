@@ -26,6 +26,21 @@ Teleporting is **not free** — each pad requires a generator that consumes mass
 - Teleporting a full hauler's load (100 maseki) in one shot requires high-capacity receiver; otherwise the hauler must make multiple micro-teleports (each incurring its own fuel cost).
 - Overloading the receiver (exceeding capacity) causes a phase bleed — partial maseki loss or damage to the pad.
 
+#### 4. Unit Type (Receiver Aperture Size)
+
+Not just raw mass — the teleporter's receiver aperture physically limits what **shape and size** of unit can pass through. Aperture upgrades gate which unit classes can be teleported:
+
+| Aperture Tier | Can Teleport | Unlock Condition |
+|---|---|---|
+| 1 (Cart) | Carts, small crates, haulers (folded) | Base receiver |
+| 2 (Biped) | Humanoid units (staff, archers), beasts (wolf, fenrir), small autonomous machinery | Lila Barrier Field Lv2 + Bunnira Clockwork Lv3 |
+| 3 (Chassis) | Catapults, ballista platforms, golems, ogre haulers | Gemama Forge Lv3 + Bunnira Frame Lv4 |
+| 4 (Colossal) | Tanks, trebuchets,巨型 golems, dragon-class beasts | Requires multi-pad synchronized array (3 receivers on target screen) |
+
+- A unit too large for the current aperture **cannot teleport** — player must walk it across screens or upgrade the aperture.
+- Aperture upgrade cost scales non-linearly: tier 1→2 is moderate, 2→3 is expensive (larger receiver ring needs rare alloys), 3→4 is a major project (multi-pad sync, dedicated generator bank).
+- Fuel cost still uses `load_mass` in the formula — a catapult has high mass regardless of aperture. Aperture is a binary gate, not a cost multiplier.
+
 #### Cost Formula (Conceptual)
 
 ```
