@@ -117,6 +117,8 @@ CREATE TABLE waypoints (
 | `tower.baseMasekiCostPerAction` | `2` | Maseki consumed per shot |
 | `tower.baseDebuffStrength` | `1.0` | Multiplier for poison tick, slow %, sleep duration, burn length |
 | `tower.baseProtection` | `0.0` | Flat damage reduction (0.0 = 0%); can be negative (vulnerability) |
+| `tower.baseElementAffinity` | `0` | Default element type ID (0 = none) |
+| `tower.shieldBlockPct` | `0.30` | Fraction of incoming damage absorbed by shield |
 | `tower.repairCostMult` | `1.0` | Multiplier on base repair maseki cost |
 | `tower.repairTimeMult` | `1.0` | Multiplier on base repair time (per repairer) |
 | `tower.repairerOverhead` | `1.0` | Additional time multiplier per extra repairer beyond the first (1.0 = 2 repairers = 2× time) |
@@ -124,6 +126,18 @@ CREATE TABLE waypoints (
 | `tower.extensionSlotPenalty` | `0.2` | Firing rate reduction per extension mounted (0.2 = -20%) |
 | `tower.enemyTakeoverEnabled` | `false` | Whether enemies can capture disabled player towers (overridable per difficulty) |
 | `tower.comboBonusMult` | `1.0` | Multiplier on multi-element combo bonus effects |
+| `tower.upgrade.attackRangePerLevel` | `2` | Attack range slots gained per upgrade level |
+| `tower.upgrade.visibilityRangePerLevel` | `2` | Visibility range slots gained per upgrade level |
+| `tower.upgrade.guardRadiusPerLevel` | `3` | Guard radius slots gained per upgrade level |
+| `tower.upgrade.firingRatePerLevel` | `0.1` | Shots/sec gained per upgrade level |
+| `tower.upgrade.durabilityPerLevel` | `100` | HP gained per upgrade level |
+| `tower.upgrade.shieldPerLevel` | `50` | Shield gained per upgrade level |
+| `tower.upgrade.masekiCapacityPerLevel` | `25` | Maseki gauge gained per upgrade level |
+| `tower.upgrade.masekiCostPerLevel` | `-1` | Maseki cost reduction per level (min 1) |
+| `tower.upgrade.debuffStrengthPerLevel` | `0.1` | Debuff multiplier gained per upgrade level |
+| `tower.upgrade.protectionPerLevel` | `0.05` | Protection gained per upgrade level (additive) |
+| `tower.upgrade.repairCostPerLevel` | `0.05` | Repair cost reduction per level (fraction) |
+| `tower.upgrade.repairSpeedPerLevel` | `0.10` | Repair time reduction per level (fraction) |
 
 ### Schema
 
@@ -255,6 +269,24 @@ Each config domain table references a `descriptionID` foreign key into the share
 
 ---
 
+## Domain-Specific TDDs
+
+The following TDDs contain the full parameter tables for their respective domains. The GM Config mirrors the parameters listed in each TDD — this page serves as the master cross-reference:
+
+| Domain | TDD | Config Prefixes |
+|---|---|---|
+| Teleporter Network | [TDD_Teleporter-Network](TDD_Teleporter-Network) | `teleporter.*` |
+| Transport & Infrastructure | [TDD_Transport-Infrastructure](TDD_Transport-Infrastructure) | `transport.*` |
+| ExP System | [TDD_ExP-System](TDD_ExP-System) | `exp.*` |
+| Tower Stats & Upgrades | [TDD_Tower-Stats](TDD_Tower-Stats) | `tower.*` |
+| Combat Elements & Combos | [TDD_Combat-Elements](TDD_Combat-Elements) | `element.*`, `combo.*` |
+| Trap System | [TDD_Trap-System](TDD_Trap-System) | `trap.*`, `thief.*` |
+| AI Director | [TDD_AI-Director](TDD_AI-Director) | `aiDirector.*` |
+| Training Center & Guild Hall | [TDD_Training-Center](TDD_Training-Center) | `trainingCenter.*`, `guildHall.*` |
+| Multiplayer Modes | [TDD_Multiplayer-Modes](TDD_Multiplayer-Modes) | `pvp.*`, `coop.*`, `mine.*` |
+
+---
+
 ## Config Storage & Access
 
 The GM Config lives in a **SQLite3** database (`gm_config.db`) in the game's data directory. Each domain gets its own table, with rows per parameter:
@@ -312,6 +344,86 @@ CREATE TABLE towers (
     descriptionID TEXT REFERENCES localization(id)
 );
 CREATE TABLE ascension (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    descriptionID TEXT REFERENCES localization(id)
+);
+CREATE TABLE teleporter_pads (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    descriptionID TEXT REFERENCES localization(id)
+);
+CREATE TABLE teleporter_links (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    descriptionID TEXT REFERENCES localization(id)
+);
+CREATE TABLE transport_tiers (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    descriptionID TEXT REFERENCES localization(id)
+);
+CREATE TABLE transport_fuel (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    descriptionID TEXT REFERENCES localization(id)
+);
+CREATE TABLE road_tiers (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    descriptionID TEXT REFERENCES localization(id)
+);
+CREATE TABLE track_tiers (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    descriptionID TEXT REFERENCES localization(id)
+);
+CREATE TABLE refueling_stations (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    descriptionID TEXT REFERENCES localization(id)
+);
+CREATE TABLE trap_types (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    descriptionID TEXT REFERENCES localization(id)
+);
+CREATE TABLE poison_multipler (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    descriptionID TEXT REFERENCES localization(id)
+);
+CREATE TABLE ai_director (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    descriptionID TEXT REFERENCES localization(id)
+);
+CREATE TABLE training_center (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    descriptionID TEXT REFERENCES localization(id)
+);
+CREATE TABLE guild_hall (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    descriptionID TEXT REFERENCES localization(id)
+);
+CREATE TABLE element_types (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    descriptionID TEXT REFERENCES localization(id)
+);
+CREATE TABLE combos (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    descriptionID TEXT REFERENCES localization(id)
+);
+CREATE TABLE exp_tiers (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    descriptionID TEXT REFERENCES localization(id)
+);
+CREATE TABLE multiplayer_modes (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
     descriptionID TEXT REFERENCES localization(id)

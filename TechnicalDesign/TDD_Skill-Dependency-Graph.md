@@ -256,22 +256,81 @@ INSERT INTO support_ranks (entity_id, rank_key, display_name_id, level_threshold
     (7, 'blade_maid',          'rank.serafina.blade_maid',    30, 2);
 ```
 
-### Nodes
+### Nodes (Example Seed Data)
+
+The full seed data for all ~140 skill nodes across 8 characters lives in the GDD character tree files. Below are representative examples demonstrating the pattern:
 
 ```sql
 INSERT INTO skill_nodes (entity_id, category_id, node_key, display_name_id, description_id, max_level, base_sp_cost, sp_cost_per_level, sort_order) VALUES
-    -- Gemama skill nodes
-    (1, 1, 'gemama.fire_handling',   'skill.gemama.fire_handling.name',  'skill.gemama.fire_handling.desc',  5, 3, 1, 10),
-    (1, 1, 'gemama.anvil_temper',    'skill.gemama.anvil_temper.name',   'skill.gemama.anvil_temper.desc',   3, 4, 2, 20),
-    (1, 1, 'gemama.masterwork_socket','skill.gemama.masterwork_socket.name','skill.gemama.masterwork_socket.desc', 1, 8, 0, 30),
+    -- Gemama: Blacksmithing (3 branches: Fire, Armor, Ballistics)
+    (1, 1, 'gemama.fire_handling',     'skill.gemama.fire_handling.name',    'skill.gemama.fire_handling.desc',    5, 3, 1, 10),
+    (1, 1, 'gemama.anvil_temper',      'skill.gemama.anvil_temper.name',     'skill.gemama.anvil_temper.desc',     3, 4, 2, 20),
+    (1, 1, 'gemama.masterwork_socket', 'skill.gemama.masterwork_socket.name','skill.gemama.masterwork_socket.desc',1, 8, 0, 30),
+    (1, 1, 'gemama.reinforced_armor',  'skill.gemama.reinforced_armor.name', 'skill.gemama.reinforced_armor.desc',  5, 3, 1, 40),
+    (1, 1, 'gemama.ballistic_frame',   'skill.gemama.ballistic_frame.name',  'skill.gemama.ballistic_frame.desc',   3, 4, 2, 50),
 
-    -- Catapult skill nodes (granted via Bunnira's engineering tree, but the catapult is its own entity)
-    (9, 4, 'catapult.fireball',      'skill.catapult.fireball.name',     'skill.catapult.fireball.desc',     3, 5, 3, 10),
+    -- Nia: Alchemy (3 branches: Potions, Powders, Toxins)
+    (2, 2, 'nia.powder_base',           'skill.nia.powder_base.name',        'skill.nia.powder_base.desc',         3, 3, 1, 10),
+    (2, 2, 'nia.splash_rejuvenation',  'skill.nia.splash_rejuvenation.name', 'skill.nia.splash_rejuvenation.desc',  1, 5, 0, 20),
+    (2, 2, 'nia.toxin_refinement',     'skill.nia.toxin_refinement.name',    'skill.nia.toxin_refinement.desc',    5, 3, 1, 30),
 
-    -- Nia skill nodes
-    (2, 2, 'nia.powder_base',        'skill.nia.powder_base.name',     'skill.nia.powder_base.desc',     3, 3, 1, 10),
-    (2, 2, 'nia.splash_rejuvenation','skill.nia.splash_rejuvenation.name','skill.nia.splash_rejuvenation.desc', 1, 5, 0, 20);
+    -- Catapult structure nodes
+    (9, 4, 'catapult.fireball',        'skill.catapult.fireball.name',       'skill.catapult.fireball.desc',       3, 5, 3, 10);
 ```
+
+**Full seed data sources** (per-character GDD files):
+| Character | File | Node Count |
+|---|---|---|
+| Bunnira | [GDD_Skill_Trees.Characters.Bunnira](../GameDesign/GDD_Skill_Trees.Characters.Bunnira) | 19 |
+| Elara | [GDD_Skill_Trees.Characters.Elara](../GameDesign/GDD_Skill_Trees.Characters.Elara) | 13 |
+| Fheem | [GDD_Skill_Trees.Characters.Fheem](../GameDesign/GDD_Skill_Trees.Characters.Fheem) | 19 |
+| Gemama | [GDD_Skill_Trees.Characters.Gemama](../GameDesign/GDD_Skill_Trees.Characters.Gemama) | 16 |
+| Lila | [GDD_Skill_Trees.Characters.Lila](../GameDesign/GDD_Skill_Trees.Characters.Lila) | 16 |
+| Maou | [GDD_Skill_Trees.Characters.Maou](../GameDesign/GDD_Skill_Trees.Characters.Maou) | ~25 |
+| Nia | [GDD_Skill_Trees.Characters.Nia](../GameDesign/GDD_Skill_Trees.Characters.Nia) | 17 |
+| Serafina | [GDD_Skill_Trees.Characters.Serafina](../GameDesign/GDD_Skill_Trees.Characters.Serafina) | 13 |
+
+These files contain the complete cost matrices (Max Lv, SP formula, Maseki cost, Effect, Prerequisites) for every node. The data should be migrated into the `skill_nodes` and `skill_node_prerequisites` tables at implementation time.
+
+### Cross-Entity Dependency Map
+
+The following is the complete dependency web across all entities (rows = source node, columns = dependency target). This data should seed `skill_node_prerequisites` with `prereq_type = 'cross_entity_skill'`:
+
+| Source Character | Source Node | Depends On | Target Node | Min Level |
+|---|---|---|---|---|
+| Bunnira | Cart Framework | Nia | Chemical Preservation | 1 |
+| Bunnira | Rail Forging | Gemama | Rail Forging | 2 |
+| Bunnira | Linear Motor Drive | Lila | Route Planning | 2 |
+| Bunnira | Capacitor Bank Lv3 | Lila | Barrier Field Lv3 | 3 |
+| Bunnira | Capacitor Bank Lv3 | — | (self: Bunnira Clockwork Lv3) | 3 |
+| Bunnira | Aperture 2 (Biped) | Lila | Barrier Field Lv2 | 2 |
+| Bunnira | Aperture 3 (Chassis) | Gemama | Forge Lv3 | 3 |
+| Gemama | Rail Forging | Bunnira | Cart Framework | 1 |
+| Gemama | Pipe Forging | Nia | Chemical Stabilization | 1 |
+| Gemama | Alloy Smelting | Bunnira | Copper Winding | 2 |
+| Gemama | Maseki Teleport Array | Lila | Barrier Field Lv3 | 3 |
+| Gemama | Maseki Teleport Array | Bunnira | Capacitor Bank Lv3 | 3 |
+| Nia | Chemical Preservation | Gemama | Pipe Forging | 1 |
+| Nia | Pressure Sealing | Gemama | Conduit Crafting | 1 |
+| Nia | Toxin Refinement → Poison Smoke | Gemama | Fire Handling | 2 |
+| Nia | Maseki Teleport Array | Lila | Barrier Field Lv3 | 3 |
+| Nia | Maseki Teleport Array | Bunnira | Capacitor Bank Lv3 | 3 |
+| Lila | Route Planning | Bunnira | Cart Framework | 1 |
+| Lila | Structural Reinforcement | Gemama | Stone Cutting | 2 |
+| Lila | Barrier Field Lv3 | Bunnira | Capacitor Bank Lv3 | 3 |
+| Lila | Phase Modulation | Bunnira | Capacitor Bank | 1 |
+| Lila | Deployment Speed | Serafina | Perimeter Protocols | 2 |
+| Maou | (All T3+ nodes) | Lila | Barrier Field Lv3 | 3 |
+| Maou | (All T3+ nodes) | Bunnira | Capacitor Bank Lv3 | 3 |
+| Maou | (All T5+ nodes) | Gemama | Alloy Smelting Lv3 | 3 |
+| Maou | (All T7+ nodes) | Nia | Chemical Stabilization Lv5 | 5 |
+| Fheem | (Angel nodes) | Lila | Structural Reinforcement | 1 |
+| Fheem | (Devil nodes) | Nia | Toxin Refinement | 1 |
+| Elara | Auto-scheduling | Lila | Route Planning | 1 |
+| Serafina | Alarm Coordination | Elara | Facility Logistics | 1 |
+| Serafina | Guard Maneuvers | Fheem | Protection Pulse | 1 |
+
+This map is also documented in [GDD_Skill_Trees.Characters](../GameDesign/GDD_Skill_Trees.Characters).
 
 ### Prerequisites
 
