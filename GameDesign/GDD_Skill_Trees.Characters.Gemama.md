@@ -2,7 +2,7 @@
 
 ---
 
-![](images/CharacterSheets/Blacksmith/Gemama - ゲママ （ドワーフ 鍛冶屋 ブラックスミス）.png)
+![](images/CharacterSheets/Blacksmith/Gemama%20-%20%E3%82%B2%E3%83%9E%E3%83%9E%20%EF%BC%88%E3%83%89%E3%83%AF%E3%83%BC%E3%83%95%20%E9%8D%9B%E5%86%B6%E5%B1%8B%20%E3%83%96%E3%83%A9%E3%83%83%E3%82%AF%E3%82%B9%E3%83%9F%E3%82%B9%EF%BC%89.png)
 
 ## Gemama — Dwarf Blacksmith
 

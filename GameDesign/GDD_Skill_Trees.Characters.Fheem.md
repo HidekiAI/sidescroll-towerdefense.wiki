@@ -2,7 +2,7 @@
 
 ---
 
-![](images/CharacterSheets/Fairy-Assistant/Feemu - フィーム （妖精 フェアリー ＋ 双子の良心）.png)
+![](images/CharacterSheets/Fairy-Assistant/Feemu%20-%20%E3%83%95%E3%82%A3%E3%83%BC%E3%83%A0%20%EF%BC%88%E5%A6%96%E7%B2%BE%20%E3%83%95%E3%82%A7%E3%82%A2%E3%83%AA%E3%83%BC%20%EF%BC%8B%20%E5%8F%8C%E5%AD%90%E3%81%AE%E8%89%AF%E5%BF%83%EF%BC%89.png)
 
 ## Fheem — Fairy Mage
 

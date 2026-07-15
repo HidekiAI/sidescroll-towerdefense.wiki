@@ -2,7 +2,7 @@
 
 ---
 
-![](images/CharacterSheets/Engineer/Bunnira - バニラ （ウサ耳族 工学者 エンジニア）.png)
+![](images/CharacterSheets/Engineer/Bunnira%20-%20%E3%83%90%E3%83%8B%E3%83%A9%20%EF%BC%88%E3%82%A6%E3%82%B5%E8%80%B3%E6%97%8F%20%E5%B7%A5%E5%AD%A6%E8%80%85%20%E3%82%A8%E3%83%B3%E3%82%B8%E3%83%8B%E3%82%A2%EF%BC%89.png)
 
 ## Bunnira — Clockwork Engineer / Mechanic
 

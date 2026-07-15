@@ -2,7 +2,7 @@
 
 ---
 
-![](images/CharacterSheets/Architect/Lira - リラ （エロフ 建築者 アーキテクト）.png)
+![](images/CharacterSheets/Architect/Lira%20-%20%E3%83%AA%E3%83%A9%20%EF%BC%88%E3%82%A8%E3%83%AD%E3%83%95%20%E5%BB%BA%E7%AF%89%E8%80%85%20%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%88%EF%BC%89.png)
 
 ## Lila — Elf Architect
 
