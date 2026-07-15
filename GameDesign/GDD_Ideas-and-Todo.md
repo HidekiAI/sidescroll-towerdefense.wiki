@@ -103,6 +103,30 @@
 - **Maseki teleporter** — teleport mined maseki directly to your location instead of hauling it physically
 - **Waypoint system** — set routes for autonomous maseki haulers so they avoid danger and unload at designated storage
 
+### Maseki Transport Progression
+
+**Tech tiers** (global upgrade path, not character-specific):
+1. **Hauler (early)** — basic worker foot-hauls maseki from mine to storage/towers; slow, vulnerable
+2. **Maseki Cart (mid)** — horse/cart vehicle; faster, more capacity, slightly tougher
+3. **Maseki Train (late)** — rail system; high capacity, predictable route, requires track laying
+4. **Linear-Motor Train (advanced)** — frictionless maglev; very fast, silent, energy-efficient
+5. **Maseki Teleporter (endgame)** — instantaneous point-to-point maseki transfer; no travel time, no risk
+
+**Skill branch: Logistics Transport** — proposed cross-character branch available to Nia, Bunnira, Gemama, and Lila (the 4 core support staff). Each contributes a unique unlock:
+
+| Node | Unlock | Owner |
+|---|---|---|
+| Basic Hauling | Unlock hauler unit | Nia (chemical preservation for en-route maseki) |
+| Cart Framework | Unlock maseki cart + track waypoints | Bunnira (clockwork axle, gear coupling) |
+| Rail Forging | Unlock train rails + locomotive | Gemama (rail steel, forged wheels) |
+| Route Planning | Unlock optimized routes, waypoint chains, auto-scheduling | Lila (surveying, structural reinforcement for bridges/trestles) |
+| Linear Motor Drive | Upgrade train to frictionless maglev | Bunnira (copper winding, capacitor bank tech) |
+| Maseki Teleport Array | Unlock instantaneous teleporter pads | Lila (barrier field phase modulation) + Bunnira (capacitor discharge) |
+| Maseki Preservation | Reduces maseki decay/loss during transport | Nia (toxin refinement → stabilization compounds) |
+| Armored Hauler | Hauler/cart gains armor vs sapper attacks | Gemama (armor plating) |
+
+**Cross-deps:** Each node requires the previous tier + the owning character's relevant skill tree level. Teleporter requires Lila Barrier Field Lv3 + Bunnira Capacitor Bank Lv3.
+
 ### Economy & Progression
 - **Mid-game gacha purchasing** — gacha unlocks available mid-run as a resource sink
 - **Dismantle tower / scrap refund** — break down placed towers for partial resource return (enables pivoting strategies)
