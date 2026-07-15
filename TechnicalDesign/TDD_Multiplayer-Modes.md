@@ -255,33 +255,62 @@ impl HumanAgentClient {
 
 An AI agent is any process that implements the `Play()` RPC as a client:
 
-```python
-# Python AI agent (PyTorch RL)
-import grpc
-import sstd_pb2
-import sstd_pb2_grpc
+```rust
+// Rust AI agent (Candle / tract / burn for ML inference)
+use sstd_grpc::{game_agent_client::GameAgentClient, Action, Observation};
+use tonic::Streaming;
+use tokio_stream::StreamExt;
 
-class SstDAgent:
-    def __init__(self, policy_network):
-        self.policy = policy_network
-        self.channel = grpc.insecure_channel("unix:///tmp/sstd-agent.sock")
-        self.stub = sstd_pb2_grpc.GameAgentStub(self.channel)
+struct SstDAgent {
+    policy: Box<dyn Policy>,
+    client: GameAgentClient<tonic::transport::Channel>,
+}
 
-    def run(self):
-        def action_generator():
-            # Initial handshake
-            yield sstd_pb2.Action()
-            # Stream loop handled by the bidirectional stream
-            while True:
-                action = self.policy.sample()  # returns protobuf Action
-                yield action
+impl SstDAgent {
+    async fn new(policy: Box<dyn Policy>) -> Self {
+        let channel = tonic::transport::Endpoint::new("unix:///tmp/sstd-agent.sock")
+            .unwrap()
+            .connect()
+            .await
+            .unwrap();
+        let client = GameAgentClient::new(channel);
+        Self { policy, client }
+    }
 
-        responses = self.stub.Play(action_generator())
-        for obs in responses:
-            reward = obs.last_result.reward_delta
-            self.policy.store_transition(obs, reward)
-            if len(self.policy.memory) > self.policy.batch_size:
-                self.policy.train()
+    async fn run(&mut self) {
+        let (mut tx, mut rx) = self.client.play().await.unwrap();
+
+        // Send initial handshake
+        tx.send(Action::default()).await.unwrap();
+
+        loop {
+            // Sample action from policy
+            let action = self.policy.sample();
+
+            // Send action to game engine
+            tx.send(action).await.unwrap();
+
+            // Receive observation
+            match rx.next().await {
+                Some(Ok(obs)) => {
+                    let reward = obs.last_result.as_ref()
+                        .map(|r| r.reward_delta)
+                        .unwrap_or(0);
+                    self.policy.store_transition(&obs, reward);
+
+                    if self.policy.memory_len() >= self.policy.batch_size() {
+                        self.policy.train();
+                    }
+
+                    if obs.state.map(|s| s.is_terminal).unwrap_or(false) {
+                        break;
+                    }
+                }
+                _ => break,
+            }
+        }
+    }
+}
 ```
 
 ### Action Validation (Server Side)
@@ -335,8 +364,8 @@ Because the transport is gRPC, game engine and training process can be separate 
 # Terminal 1: Game engine (headless, no render)
 $ sstd-server --headless --port 50051
 
-# Terminal 2: ML training script (Python)
-$ python train_ppo.py --server-addr 127.0.0.1:50051
+# Terminal 2: ML training process (Rust / C++ / Julia / any gRPC-capable lang)
+$ ./train_ppo --server-addr 127.0.0.1:50051
 
 # Terminal 3: Human agent watching the ML agent play (render-only client)
 $ sstd-client --connect 127.0.0.1:50051 --render-only
@@ -344,19 +373,20 @@ $ sstd-client --connect 127.0.0.1:50051 --render-only
 
 Curriculum learning:
 
-```python
-# Training script progressively expands action space
-curriculum = [
-    ActionSpace(["PLACE_TOWER", "UPGRADE_TOWER"]),           # Stage 1: learn tower placement
-    ActionSpace(extend=["PLACE_TRAP", "DEPLOY_MOBILE"]),     # Stage 2: add traps + units
-    ActionSpace(extend=["ASSIGN_HAULER", "SET_MINING_RATE"]), # Stage 3: add economy
-    ActionSpace(all=True),                                     # Stage 4: full game
-]
+```rust
+let curriculum = vec![
+    ActionSpace::new(&["PLACE_TOWER", "UPGRADE_TOWER"]),        // Stage 1: learn tower placement
+    ActionSpace::extend(&["PLACE_TRAP", "DEPLOY_MOBILE"]),      // Stage 2: add traps + units
+    ActionSpace::extend(&["ASSIGN_HAULER", "SET_MINING_RATE"]), // Stage 3: add economy
+    ActionSpace::all(),                                          // Stage 4: full game
+];
 
-for stage in curriculum:
-    agent.action_mask = stage
-    for episode in range(episodes_per_stage):
-        run_episode(agent, server_addr)
+for stage in curriculum {
+    agent.apply_action_mask(stage);
+    for episode in 0..episodes_per_stage {
+        run_episode(&mut agent, server_addr);
+    }
+}
 ```
 
 Self-play (two ML agents vs each other):
@@ -364,8 +394,8 @@ Self-play (two ML agents vs each other):
 ```bash
 # Both agents connect to the same game server
 $ sstd-server --headless --port 50051 &
-$ python train_ppo.py --agent-id=0 --server-addr 127.0.0.1:50051 &
-$ python train_ppo.py --agent-id=1 --server-addr 127.0.0.1:50051 &
+$ ./train_ppo --agent-id=0 --server-addr 127.0.0.1:50051 &
+$ ./train_ppo --agent-id=1 --server-addr 127.0.0.1:50051 &
 ```
 
 ---
