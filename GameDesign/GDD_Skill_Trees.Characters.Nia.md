@@ -39,7 +39,7 @@ Root: Basic Alchemy Extraction (Free)
 ### Cost Matrix
 
 | Node | Max Lv | SP | Maseki | Effect | Prerequisites |
-|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|
 | Healing Potency | 5 | 3+1/lv | — | Increases the healing power of all potions crafted in the workshop by 10% per level. Keeps frontline tanks alive through sustained barrages. At max rank, a single potion restores half a unit's HP bar. | Root |
 | Splash Rejuvenation | 3 | 5+2/lv | — | Potions develop a splash effect, restoring 25%/50%/75% of the main heal to adjacent allies. Best used at chokepoints where your melee units naturally cluster together. | Healing Potency Lv3 |
 | Lingering Gas | 3 | 2+1/lv | 2/lv | Healing clouds linger for 2/4/6 seconds after the potion lands, damaging any enemy that walks through the area. Turns your heal zones into no-go terrain — enemies pay for every step. | Splash Rejuvenation Lv2 |

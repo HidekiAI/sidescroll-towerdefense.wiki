@@ -41,7 +41,7 @@ Root: Basic Surveying (Free)
 ### Cost Matrix
 
 | Node | Max Lv | SP | Maseki | Effect | Prerequisites |
-|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|
 | Structural Reinforcement | 5 | 3+1/lv | — | All structure HP increases by 10% per level. Walls, towers, barriers — everything you build lives longer. The bedrock of every defense grid. | Root |
 | Barrier Field | 5 | 4+2/lv | — | Tower augment: the tower projects a barrier that absorbs 10% of incoming damage per level. Every point of barrier HP is damage your towers don't take — essential for keeping expensive siege towers alive through heavy fire. | Structural Reinforcement Lv3 |
 | C1: Reflective Ward | 3 | 5+2/lv | 2/lv | The barrier reflects 20%/35%/50% of absorbed damage back at the attacker. Turns defense into offense — enemies that focus your barrier take their own damage back. Excellent against slow, hard-hitting elites. | Barrier Field Lv3 |

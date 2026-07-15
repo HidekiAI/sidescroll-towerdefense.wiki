@@ -39,7 +39,7 @@ Root: Basic Forge Operation (Free)
 ### Cost Matrix
 
 | Node | Max Lv | SP | Maseki | Effect | Prerequisites |
-|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|
 | Anvil Temper | 5 | 3+1/lv | — | Every level raises overall forge quality by 10% — your weapons hit harder, your armor absorbs more, and your tools break less often. The foundation skill that every other forge node builds on. | Root |
 | Alloy Smelting | 3 | 4+2/lv | — | Alloy strength increases by 15% per level, making armor plating and structural frames tougher. Without this, your high-end equipment has the durability of tin foil. | Anvil Temper Lv3 |
 | High-Grade Fuel | 3 | 5+2/lv | 1/lv | Forge production speed increases by 20% per level — more output per pre-wave window. Lets you gear up your entire staff before the first enemy reaches the line. | Alloy Smelting Lv2 |

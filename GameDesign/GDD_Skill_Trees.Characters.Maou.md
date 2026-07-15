@@ -62,7 +62,7 @@ Unlike support staff trees, the Maou's tree respects **branch exclusivity** with
 ### Cost Matrix
 
 | Node | Max Lv | SP | Maseki | Effect | Prerequisites |
-|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|
 | Demon Essence | 5 | 3+1/lv | — | ATK increases by 5% per level and max HP increases by 5% per level. The raw stat foundation for the Maou's personal combat — every point here makes you stronger and tankier across all forms. | Root |
 | Domination Aura | 5 | 3+1/lv | — | Enemies near the Maou take 5% more damage per level. A passive damage multiplier that applies to all damage sources — your towers, your staff, and your own attacks. The wider your aura, the more enemies melt faster. | Root, [Tier 1] |
 | Command Voice | 3 | 5+2/lv | — | All allies within the aura gain +10%/15%/20% ATK. Turns the Maou from a solo fighter into a battlefield commander — your entire army hits harder when you're in the thick of it. | Domination Aura Lv3 |

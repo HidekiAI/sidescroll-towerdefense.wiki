@@ -41,7 +41,7 @@ Root: Basic Clockwork Assembly (Free)
 ### Cost Matrix
 
 | Node | Max Lv | SP | Maseki | Effect | Prerequisites |
-|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|
 | Gear Precision | 5 | 3+1/lv | — | Increases the movement speed of all autonomous machinery by 5% per level. Every point makes your golems, tanks, and siege engines arrive at the frontline faster — crucial for repositioning between waves. | Root |
 | Payload Balancing | 3 | 4+2/lv | — | Reduces scatter on catapult and trebuchet shots by 10% per level. Without this, your siege engines spray randomly. At Lv3 they cluster shots tight enough to hit a single elite target reliably. | Gear Precision Lv3 |
 | Rapid Assembly | 3 | 5+2/lv | 1/lv | Cuts machinery deployment time by 10% per level — build your workshop constructs before the next wave arrives, not after. Speed matters when you only have the pre-wave window to set up. | Payload Balancing Lv2 |

@@ -46,7 +46,7 @@ Root: Fairy Magic (Free)
 #### Angel Axis
 
 | Node | Max Lv | SP | Maseki | Effect | Prerequisites |
-|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|
 | Protective Shielding | 5 | 3+1/lv | — | Allies within Fheem's aura take 5% less damage per level of this node. Every point of damage reduction compounds across your entire defensive line — the earlier you invest, the more your towers survive heavy waves. | Angel Root |
 | C1: Restoration Pulse | 3 | 4+2/lv | — | Heals allies in the aura for 5%/8%/12% of their max HP every 5 seconds. Sustained healing that keeps your frontline topped up through prolonged engagements. Complements potions but doesn't replace them. | Protective Shielding Lv3 |
 | D1: Mass Rejuvenation | 1 | 8 | — | Restoration Pulse expands from single-target to hitting every ally in the aura simultaneously. Turns Fheem into a walking regeneration zone — your entire army heals together. | Restoration Pulse Lv2 |
@@ -61,7 +61,7 @@ Root: Fairy Magic (Free)
 #### Devil Axis
 
 | Node | Max Lv | SP | Maseki | Effect | Prerequisites |
-|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|
 | Dark Influence | 5 | 3+1/lv | — | Enemies within Fheem's aura take 5% more damage per level. The baseline amplifier for the entire Devil axis — without this, your curses and hexes lack the teeth to finish waves efficiently. | Devil Root |
 | C5: Status Hex | 3 | 4+2/lv | — | Curses enemies in the aura, reducing all resistances by 5%/10%/15%. Resistance reduction makes every other damage source hit harder — your towers, Nia's poisons, Bunnira's lightning — all benefit. | Dark Influence Lv3 |
 | D5: Vulnerability Curse | 3 | 6+3/lv | — | Cursed enemies take 10%/20%/30% increased damage from all sources. The ultimate force amplifier — every point of damage your defense deals is multiplied. Combine with Annihilation Aura for devastating synergy. | Status Hex Lv2 |

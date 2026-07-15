@@ -33,7 +33,7 @@ Root: Workshop Organization (Free)
 ### Cost Matrix
 
 | Node | Max Lv | SP | Maseki | Effect | Prerequisites |
-|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|
 | Workshop Organization | 5 | 3+1/lv | — | All staff production speed increases by 5% per level within the workshop. Every craftable item — potions, bolts, maseki cores, armor plates — finishes faster. The efficiency backbone of Elara's entire tree. | Root |
 | Inventory Management | 5 | 3+1/lv | — | Resource storage capacity increases by 20% per level. More storage means fewer trips to refill, more stockpiling between waves, and less waste from overflow. A quiet force multiplier that pays off every single wave. | Root |
 | Supply Chain | 3 | 4+2/lv | — | Resources automatically distribute from storage to towers within range. Range grows 20%/30%/50% per level. Automates the tedious job of manually restocking every tower — set it once and forget it. | Inventory Management Lv3 |

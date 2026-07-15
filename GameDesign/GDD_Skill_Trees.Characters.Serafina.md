@@ -33,7 +33,7 @@ Root: Basic Combat Training (Free)
 ### Cost Matrix
 
 | Node | Max Lv | SP | Maseki | Effect | Prerequisites |
-|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|
 | Basic Combat Training | 5 | 3+1/lv | — | Serafina's ATK and DEF each increase by 10% per level. The foundation of her entire kit — without baseline stats, her intercepts and traps lack the power to stop serious threats. | Root |
 | Guard Radius | 5 | 3+1/lv | — | The range at which Serafina protects nearby staff expands by 10% per level. A larger guard radius means she can cover more artisans simultaneously — essential for protecting spread-out workshop positions. | Basic Combat Training Lv3 |
 | Intercept Protocol | 3 | 4+2/lv | — | Once per wave, Serafina automatically stuns the first rusher that enters her guard radius for 1/1.5/2 seconds. A guaranteed stop on the first threat — buys time for your towers to retarget. | Guard Radius Lv3 |
