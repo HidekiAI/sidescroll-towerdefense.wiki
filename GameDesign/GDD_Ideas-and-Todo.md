@@ -85,6 +85,31 @@
 | 14 | Morale / Faction / Diplomacy | None |
 | 15 | Weather (non-Maou) | Maou's Storm Generator (self-only, T4 gated) |
 
+## Core Gameplay Ideas
+
+### Hazards & Terrain
+- **Sappers** — enemy type that targets infrastructure; requires counter-strategy
+- **Caltrop droppers** — area denial deployables that slow/damage enemies on contact
+- **Traps** — pit traps, spike traps, snare traps (expand beyond Serafina's alarm system)
+- **Poison strength multiplier** — stacking poison damage amplification mechanic (synergizes with Nia's Toxin branch)
+
+### Teleportation & Multi-Screen Movement
+- **Teleporter pads** — player-placed teleporters linking screens; instant travel between connected points
+- **Enemy pit teleporters** — teleport enemies into insta-kill pits (terrain hazard synergy)
+- **Scenario travel**: next scenario is 5 screens away north. Player can either:
+  - Walk the full distance (towers on intermediate screens engage passing enemies)
+  - Teleport directly to the 6th screen starting point
+  - Strategy: teleport first to set up/replenish/upgrade on screen 6, then let screen 5's towers catch anything that slips through, then slow-push forward
+- **Maseki teleporter** — teleport mined maseki directly to your location instead of hauling it physically
+- **Waypoint system** — set routes for autonomous maseki haulers so they avoid danger and unload at designated storage
+
+### Economy & Progression
+- **Mid-game gacha purchasing** — gacha unlocks available mid-run as a resource sink
+- **Dismantle tower / scrap refund** — break down placed towers for partial resource return (enables pivoting strategies)
+- **Save points** — checkpoints between screens; allow save/load to experiment with strategies
+- **Maseki storage facilities** — buildable storage depots (e.g., on screen 5 or at the entrance of screen 6) to stockpile maseki locally
+- **Hauler workers** — non-combat units that ferry maseki from storage to individual towers; reduces player micro
+
 ## Structural Notes
 
 - **Gemama** is the most depended-on character (6 cross-entity requirements from 4 characters) — forge investment unlocks Nia, Bunnira, Lila, and Serafina simultaneously
