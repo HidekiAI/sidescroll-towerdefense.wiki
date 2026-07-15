@@ -81,6 +81,41 @@ The JSON is parsed at game start to seed the runtime `support_ranks` table. Rank
 
 ---
 
+## Towers
+
+| Parameter | Default | Description |
+|---|---|---|
+| `tower.baseVisibilityRange` | `10` | Base detection range (in game units) |
+| `tower.baseAttackRange` | `8` | Base engagement range (must be ≤ visibility) |
+| `tower.baseGuardRadius` | `12` | Base mobile unit tether radius |
+| `tower.baseFiringRate` | `1.0` | Shots per second |
+| `tower.baseDurability` | `100` | Base hit points |
+| `tower.baseShield` | `0` | Base shield HP (0 = no shield); separate from durability |
+| `tower.shieldRegenPerSec` | `1` | Shield HP regenerated per second out of combat |
+| `tower.baseMasekiCapacity` | `50` | Base ammo/fuel gauge size |
+| `tower.baseMasekiCostPerAction` | `2` | Maseki consumed per shot |
+| `tower.baseDebuffStrength` | `1.0` | Multiplier for poison tick, slow %, sleep duration, burn length |
+| `tower.baseProtection` | `0.0` | Flat damage reduction (0.0 = 0%); can be negative (vulnerability) |
+| `tower.repairCostMult` | `1.0` | Multiplier on base repair maseki cost |
+| `tower.repairTimeMult` | `1.0` | Multiplier on base repair time (per repairer) |
+| `tower.repairerOverhead` | `1.0` | Additional time multiplier per extra repairer beyond the first (1.0 = 2 repairers = 2× time) |
+| `tower.conversionCostMult` | `1.0` | Multiplier on element conversion cost |
+| `tower.extensionSlotPenalty` | `0.2` | Firing rate reduction per extension mounted (0.2 = -20%) |
+| `tower.enemyTakeoverEnabled` | `false` | Whether enemies can capture disabled player towers (overridable per difficulty) |
+| `tower.comboBonusMult` | `1.0` | Multiplier on multi-element combo bonus effects |
+
+### Schema
+
+```sql
+CREATE TABLE towers (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    descriptionID TEXT REFERENCES localization(id)
+);
+```
+
+---
+
 ## Mines & Resources
 
 | Parameter | Default | Description |
@@ -246,6 +281,11 @@ CREATE TABLE gacha (
     descriptionID TEXT REFERENCES localization(id)
 );
 CREATE TABLE mines (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    descriptionID TEXT REFERENCES localization(id)
+);
+CREATE TABLE towers (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
     descriptionID TEXT REFERENCES localization(id)
