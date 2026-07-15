@@ -39,7 +39,7 @@ Parallel branch governing which mining model is available and its upgrade tiers.
 | Pressurized Pipeline | Upgrade conveyor throughput via pressure vessels and chemical seals | Nia (Chemical Stabilization, Toxin Refinement → pressure sealing compounds) |
 | Maseki Teleport Array | Upgrade pipeline to instantaneous teleport; zero travel time | Lila (Barrier Field Lv3) + Bunnira (Capacitor Bank Lv3) |
 
-**Choice point:** Cart Harvester and Pipe Conveyor are mutually exclusive in a given mine (player picks one branch per mine). Rail Harvester and Train Mega-Hauler require the Cart Harvester base. Pressurized Pipeline and Teleporter require the Pipe Conveyor base. A player can run different mines on different models.
+**Upgrading between branches:** Harvester and Conveyor are not permanently locked — a mine on the harvester branch can be converted to conveyor (or vice versa) if the player can afford the conversion cost (maseki + materials + downtime while the old infrastructure is dismantled and the new one built). Conversion cost scales with the current tier — swapping a train mega-hauler to a pressurized pipeline is expensive; swapping a road cart to a basic pipe conveyor is cheap. This lets players pivot as their economy and tactical needs shift. A player can also run different mines on different models simultaneously.
 
 **Cross-deps:** Each node requires the owning character's relevant skill tree level. Rail Harvester requires Gemama Rail Forging Lv2. Train Mega-Hauler requires Bunnira Linear Motor Drive Lv2 + Lila Route Planning Lv2.
 
