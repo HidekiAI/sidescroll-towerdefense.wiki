@@ -1,6 +1,6 @@
 ## Mining & Processing
 
-Regardless of mining model, raw maseki from the mine must pass through a **processing building** (refinery / processing plant) before it can be used by towers, staff, or transport fuel. The processing building has a **storage buffer** with configurable capacity — this is the bottleneck that determines how much raw maseki can accumulate before transport must clear it.
+Regardless of mining model, raw maseki from the mine must pass through a **processing building** (refinery / processing plant) before it can be used by towers, staff, or transport fuel. The processing building has a **storage buffer** with configurable capacity — this is the bottleneck that determines how much raw maseki can accumulate before transport must clear it. The buffer can be upgraded (larger tanks, more silos) to increase capacity, reducing the risk of overflow and extending the window between transport clear-outs.
 
 ### Mining Models
 
