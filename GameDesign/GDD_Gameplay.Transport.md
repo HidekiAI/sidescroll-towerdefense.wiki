@@ -2,7 +2,11 @@
 
 **Tech tiers** (global upgrade path, not character-specific):
 
-1. **Hauler (early)** — basic worker foot-hauls maseki from mine to storage/towers; slow, vulnerable
+1. **Hauler (early)** — basic worker foot-hauls maseki in a sack from mine to storage/towers; slow, low capacity, vulnerable. Carrying capacity upgrades within this tier:
+   - Sack (baseline) — carry 10 maseki per trip
+   - Wheel-barrow — carry 20, slightly faster
+   - 1-man pull cart — carry 40
+   - Beast-pulled cart — carry 80, faster still, beast can defend itself
 2. **Maseki Cart (mid)** — horse/cart vehicle; faster, more capacity, slightly tougher
 3. **Maseki Train (late)** — rail system; high capacity, predictable route, requires track laying
 4. **Linear-Motor Train (advanced)** — frictionless maglev; very fast, silent, energy-efficient
@@ -56,7 +60,10 @@ Parallel branch governing which mining model is available and its upgrade tiers.
 
 | Tier | Fuel Burn | Notes |
 |---|---|---|
-| Hauler | 15% of carried load per trip | Inefficient, but cheap to build |
+| Hauler (sack) | 15% of carried load per trip | Baseline worker |
+| Hauler (wheel-barrow) | 12% | Improved efficiency |
+| Hauler (pull cart) | 10% | |
+| Hauler (beast-pulled) | 8% | Beast feeds itself partly; less maseki overhead |
 | Cart | 10% | |
 | Train | 5% | Economy of scale |
 | Maglev | 2% | |

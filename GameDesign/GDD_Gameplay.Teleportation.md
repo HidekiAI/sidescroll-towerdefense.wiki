@@ -68,6 +68,31 @@ When the next scenario is multiple screens away, the player has strategic option
 
 ## Waypoint System
 
-- Set routes for autonomous maseki haulers so they avoid danger and unload at designated storage
-- Waypoint chains can include: mine → refueling station → storage depot → tower cluster
-- Compatible with [Elara's Logistics](GDD_Skill_Trees.Characters.Elara) for auto-scheduling and route optimization
+Every physical transport mode relies on waypoints — placed nodes along the path that define the route, distance, and stop behavior.
+
+### Mode-Specific Infrastructure
+
+| Mode | Waypoint Type | Behavior |
+|---|---|---|
+| Hauler / Worker | Foot-path waypoints | Sack → wheel-barrow → 1-man pull cart → beast-pulled cart. Initial carrying capacity scales with hauler tier. Waypoints are simple marked ground nodes. |
+| Harvester (road) | Road waypoints | Laid out along the path. Distance between waypoints affects travel time and fuel consumption per segment. Shorter segments = more stops but finer route control. |
+| Harvester (rail) | Rail waypoints / signals | Rail tracks laid as connected waypoint segments. Signals prevent collision if multiple trains share the line. |
+| Conveyor / Pipeline | Conveyor segments / pipe joints | Tracks laid as continuous segments. Each segment has a max throughput; upgrading replaces segments with higher-capacity belts/pipes. |
+| Teleporter | Transceiver / receiver nodes | Each transceiver pair defines a teleport link. Upgrade increases max range between transceivers, reducing the number of hops needed for long distances. |
+
+### Waypoint Distance Upgrades
+
+- **All modes**: base max distance between waypoints is 1 screen. Upgrades (character skill tree nodes) increase max distance to 2 → 4 → unlimited screens.
+- Shorter waypoint segments are more expensive per-screen (more infrastructure nodes) but give finer-grained control over fueling stops and route flexibility.
+- Longer segments reduce infrastructure cost but increase risk — a sapper attack on a single long segment cuts the entire route.
+
+### Fueling Stations at Waypoints
+
+Any waypoint can have a **refueling station** attached. Refueling stations consume maseki from a local buffer and auto-fill passing transports. See [Transport Fuel Economy](GDD_Gameplay.Transport#transport-fuel-economy-maseki-consomes-maseki).
+
+- Placing fueling stations at closer intervals reduces the risk of stranded transports but costs more infrastructure maseki.
+- Strategic placement: fuel stations closer to mines means long-haul trains don't eat their own cargo; fuel stations closer to base means shorter emergency rescue distance.
+
+### Waypoint Chains
+
+Set routes for autonomous transports: mine → refueling station → storage depot → processing building → tower cluster. Compatible with [Elara's Logistics](GDD_Skill_Trees.Characters.Elara) for auto-scheduling and route optimization.
