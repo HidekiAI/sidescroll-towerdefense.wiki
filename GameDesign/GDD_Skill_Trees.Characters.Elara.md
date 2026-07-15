@@ -2,7 +2,7 @@
 
 ---
 
-![](images/CharacterSheets/HeadMaid/Elara%20-%20%E3%82%A8%E3%83%AC%E3%82%A9%E3%83%A9%20%EF%BC%88%E3%83%A1%E3%82%A4%E3%83%89%20%E5%A4%89%E6%8F%9B%20%E3%83%9F%E3%82%B9%E3%83%AA%E3%83%B3%E3%82%B0.png)
+![](images/CharacterSheets/Maids/Elara - エララ （人間 メイド）.png)
 
 ## Elara — Head Maid / Workshop Quartermaster
 

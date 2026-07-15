@@ -2,7 +2,7 @@
 
 ---
 
-![](images/CharacterSheets/BattleMaid/Serafina%20-%20%E3%82%BB%E3%83%A9%E3%83%95%E3%82%A3%E3%83%BC%E3%83%8A%20%EF%BC%88%E3%83%A1%E3%82%A4%E3%83%89%20%E6%88%A6%E9%97%98%20%E3%83%9F%E3%82%B9%E3%83%AA%E3%83%B3%E3%82%B0.png)
+![](images/CharacterSheets/Maids/Seraphina - セラフィナ （人間 メイド戦士）.png)
 
 ## Serafina — Battle Maid / Perimeter Guard
 

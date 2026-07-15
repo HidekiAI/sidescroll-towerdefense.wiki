@@ -2,7 +2,7 @@
 
 ---
 
-![](images/CharacterSheets/DemonLord/Maou-sama.png)
+
 
 ## Maou — Demon Lord (Player Character)
 
