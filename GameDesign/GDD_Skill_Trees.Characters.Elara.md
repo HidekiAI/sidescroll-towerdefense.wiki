@@ -2,7 +2,7 @@
 
 ---
 
-![](images/CharacterSheets/Maids/Elara%20-%20%E3%82%A8%E3%83%A9%E3%83%A9%20%EF%BC%88%E4%BA%BA%E9%96%93%20%E3%83%A1%E3%82%A4%E3%83%89%EF%BC%89.png)
+![](https://raw.githubusercontent.com/wiki/HidekiAI/sidescroll-towerdefense/images/CharacterSheets/Maids/Elara%20-%20%E3%82%A8%E3%83%A9%E3%83%A9%20%EF%BC%88%E4%BA%BA%E9%96%93%20%E3%83%A1%E3%82%A4%E3%83%89%EF%BC%89.png
 
 ## Elara — Head Maid / Workshop Quartermaster
 
