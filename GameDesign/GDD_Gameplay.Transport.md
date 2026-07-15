@@ -42,7 +42,7 @@ Cross-character branch available to Nia, Bunnira, Gemama, and Lila (the 4 core s
 | Cart | 10% | |
 | Train | 5% | Economy of scale |
 | Maglev | 2% | |
-| Teleporter | 1% | Fixed cost per use, not distance-based |
+| Teleporter | Varies | Range × load-mass × generator efficiency; see [Teleporter Cost Model](GDD_Gameplay.Teleportation#teleporter-cost-model) |
 
 ### Gameplay Tension
 
