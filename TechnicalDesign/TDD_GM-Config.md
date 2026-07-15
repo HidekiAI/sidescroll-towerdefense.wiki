@@ -87,6 +87,7 @@ The JSON is parsed at game start to seed the runtime `support_ranks` table. Rank
 |---|---|---|
 | `mine.baseCapacity` | `1000` | Base maseki capacity of a single mine node |
 | `mine.difficultyCapacityMult` | `{"easy": 1.5, "normal": 1.0, "hard": 0.75}` | Capacity multiplier per difficulty (hard has scarcer mines) |
+| `mine.miningLoad` | `10` | Maseki extracted per miner per trip (affects depletion speed; shared mines deplete twice as fast with 2 miners) |
 | `mine.recoveryTurns` | `5` | Number of turns before an exhausted mine begins replenishing |
 | `mine.replenishFraction` | `0.10` | Fraction of original capacity restored after recovery (0.10 = 10%) |
 | `mine.maximumReplenishes` | `unlimited` | Maximum times a mine can replenish before becoming permanently inert (`unlimited` or an integer) |

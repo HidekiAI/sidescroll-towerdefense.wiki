@@ -71,6 +71,8 @@ All mine parameters are tunable via [GM Config](TDD_GM-Config#mines--resources).
 
 #### Co-op Dynamics
 
-- **Shared mine coordination** — both players draw from the same pool. If P1 over-mines the shared mine, P2 suffers. Requires communication and trust (or a分配 agreement).
+- **Shared mine = faster depletion** — both players draw from the same pool, so the shared mine empties roughly twice as fast as an unshared mine. The `mine.miningLoad` config (default 10 maseki per miner per trip) determines how quickly each extract cycle drains the reserve. GMs can tune this to control shared-mine pressure.
+- **Depletion queue (first-come-first-served)** — when the shared mine is exhausted, miners queue. Only one miner extracts per turn while the other waits. This enforces fair sharing: a player who monopolised the mine while it was full will find themselves waiting in line after depletion. Players must coordinate mining schedules or risk idle miners.
+- **Strategic takeaway** — the shared mine is a tempo asset. Early game, both players mine freely and deplete it fast. Mid-game, it becomes a trickle source with turn-taking. Late-game, unshared mines and teleporters matter more.
 - **Division of labor** — P1 might specialise in defending the shared path while P2 pushes the AI's flank. Or both hold their respective unshared mines and pool resources for a joint push.
 - **The AI's 3-mine advantage** means the players cannot win a pure economy war — they must be more efficient (better tech, better coordination, better defense-per-maseki) to overcome the raw income gap.
