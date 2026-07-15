@@ -37,3 +37,42 @@ The total consolidated sum of collected ExP is handed over to the player during 
 
 - **Combat Focus:** Funnel the entire session's accumulated ExP straight into operational frontline towers to rapidly boost their firing speeds and baseline HP.
 - **Infrastructure Focus:** Channel 100% of the map's total ExP into the Forest Architect (Lila) so she can clear structural level barriers and unlock new facility layouts.
+
+---
+
+## Entity Type Leveling Rules
+
+Not all entities gain ExP and level up. The rules differ by entity type:
+
+### Organic Units (Level Up)
+
+Includes: Maou, support specialists, boukensha, and **enemy humanoids** (humans, elves, dwarves, jujin).
+
+- Have HP, MP, INT, STA, ExP.
+- Gain ExP from combat (kills, damage dealt, objectives completed).
+- **Enemy organic units** gain **group ExP** as their convoy destroys towers and traps. The whole convoy shares the ExP pool.
+- On level-up:
+  - HP and MP are **reset to full** (isekai-style full heal on level-up).
+  - All stats (HP max, MP max, INT, etc.) increase automatically per the [Core Attributes Matrix](#core-attributes-matrix).
+- This means an enemy convoy that breaks through multiple screens and destroys several towers will be significantly stronger by the time it reaches the village — a comeback mechanic that punishes leaky defenses.
+
+### Autonomous Vehicles / Machinery (No Level Up)
+
+Includes: ballistas, catapults, trebuchets, tanks, golems, carts, trains, and all enemy siege equipment.
+
+- Have HP and MP (or maseki fuel gauge). Do **not** have INT or STA.
+- **Gain zero ExP.** Cannot level up. Stats are fixed from the moment they leave the factory/manufacturer.
+- Continue to lose HP (from damage) and MP/maseki (from fuel consumption) and cannot naturally regenerate.
+- Can be **repaired** if a repairer is in range — restores HP and refuels maseki.
+- Cannot be upgraded in the field. Any upgrade must be done at the factory/village before deployment.
+- Applies to both player and enemy vehicles.
+
+### Beasts / Tamed Animals (Heal Only, No Level Up)
+
+Includes: warhorses, lesser dragons, wyverns, wilderbeast, fire newts, war mammoths, and all player-side beasts (9-tail fox, fenril, etc.).
+
+- Have HP, MP, and natural INT (for behavior AI). Do **not** gain ExP.
+- Stats are fixed from the moment they leave the farm / beast-training center.
+- **Can be healed** — by healing towers, mage group heals, potions, or repairers (mechanical beasts).
+- Cannot level up or gain new abilities after deployment.
+- Exception: the beast-training center can be upgraded (via support staff skill trees) to produce stronger baseline beasts, but individual beasts never grow.
