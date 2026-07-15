@@ -62,10 +62,12 @@ Two human players share a village and cooperate against an AI opponent.
 
 Mines do **not** permanently deplete. When a mine's maseki reserves are exhausted:
 
-1. The mine enters a **recovery period** lasting N turns (N scales with difficulty: fewer turns on Easy, more on Hard).
-2. After recovery, the mine replenishes to **~10% of its original capacity** — enough to keep it relevant as a trickle source, but never as rich as the initial strike.
+1. The mine enters a **recovery period** lasting N turns (configurable via `mine.recoveryTurns`, default 5).
+2. After recovery, the mine replenishes to a fraction of its original capacity (configurable via `mine.replenishFraction`, default 0.10 = 10%) — enough to keep it relevant as a trickle source, but never as rich as the initial strike.
 3. This prevents economic deadlock: a mined-out mine is never truly dead, just resting. Players must rotate between mines or fight for new ones.
 4. Strategic implication: holding 3 mines (like the AI) means one is always recovering while the other two produce — continuous income. Holding only 1 mine means painful downtime during recovery.
+
+All mine parameters are tunable via [GM Config](TDD_GM-Config#mines--resources).
 
 #### Co-op Dynamics
 
