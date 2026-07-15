@@ -144,6 +144,34 @@ All mobile units are **autonomous** by default (follow AI behavior) but can be m
 
 ---
 
+## Unit Training & Recruitment
+
+### Training Center (University Model)
+
+All disposable non-combat and support units — repairers, thieves, scouts, guards, mercenaries — are trained at a single **Training Center** building in the village.
+
+- **One building, multiple disciplines.** The Training Center functions like a university with parallel faculties. Training archers does not block training thieves — all disciplines run simultaneously.
+- **Apprentice system.** Unit level and skills are derived from the corresponding support character's level and skill tree:
+  - Repairer level = f(Gemama level, Lila level) — better repair speed, cheaper costs
+  - Thief level = f(Serafina level, Elara level) — better trap detection range, faster decommission
+  - Guard/Mercenary level = f(Maou level, Fheem level) — better combat stats, better escort AI
+- **Disposable.** These units gain no ExP, have no persistence, and do not revive. If they die, train more. No named heroes, no attachments.
+- **Cost.** Training consumes maseki + time (parallel, not queued). Higher-level support characters unlock higher-tier apprentices at the Training Center.
+
+### Guild Hall & Boukensha (Gacha Heroes)
+
+For players who want **persistent, named units** that gain ExP, revive on death, and have unique skills, there is the **Guild Hall**.
+
+- Players post a **quest request** at the Guild Hall to hire boukensha (adventurers).
+- Boukensha are obtained via the [gacha system](GDD_Progression-Gacha) — rarities R, SR, SSR, UR.
+- Unlike Training Center units, boukensha:
+  - **Gain ExP** and level up
+  - **Revive on death** (with a cooldown or revival fee)
+  - Have **unique skills** determined by their rarity and type
+  - Are **persistent** across scenarios (unless permanently killed by hardcore rules)
+- Boukensha are assigned to **guard or escort** duty — protecting repairers, scouting with thieves, or leading mercenary squads.
+- **Integration:** a UR boukensha thief paired with a Training Center thief = detection radius bonus. An SSR boukensha guard escorting a repairer = repairer takes reduced damage if attacked.
+
 ## Summary: Tower vs Trap vs Mobile
 
 | Aspect | Tower | Trap | Mobile Weapon |
