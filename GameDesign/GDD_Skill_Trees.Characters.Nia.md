@@ -2,7 +2,7 @@
 
 ---
 
-![](https://raw.githubusercontent.com/wiki/HidekiAI/sidescroll-towerdefense/images/CharacterSheets/Alchemist/Nia%20-%20%E3%83%8B%E3%82%A2%20%EF%BC%88%E4%BA%BA%E9%96%93%20%E9%8C%AC%E9%87%91%E8%A1%93%E5%B8%AB%2B%E7%A7%91%E5%AD%A6%E8%80%85%20%2B%E5%8C%96%E5%AD%A6%E8%80%85%EF%BC%89.png
+![](https://raw.githubusercontent.com/wiki/HidekiAI/sidescroll-towerdefense/images/CharacterSheets/Alchemist/Nia%20-%20%E3%83%8B%E3%82%A2%20%EF%BC%88%E4%BA%BA%E9%96%93%20%E9%8C%AC%E9%87%91%E8%A1%93%E5%B8%AB%2B%E7%A7%91%E5%AD%A6%E8%80%85%20%2B%E5%8C%96%E5%AD%A6%E8%80%85%EF%BC%89.png)
 
 ## Nia — Human Alchemist / Chemist
 
