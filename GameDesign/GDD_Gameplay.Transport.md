@@ -69,6 +69,37 @@ Parallel branch governing which mining model is available and its upgrade tiers.
 | Maglev | 2% | |
 | Teleporter | Varies | Range × load-mass × generator efficiency; see [Teleporter Cost Model](GDD_Gameplay.Teleportation#teleporter-cost-model) |
 
+## Infrastructure Quality (Roads & Tracks)
+
+The surface vehicles travel on directly affects speed, fuel efficiency, and throughput. Upgrading roads and tracks is a parallel investment layer — independent of the vehicles themselves.
+
+### Road Tiers (Affects Haulers, Carts, Harvester Road Vehicles)
+
+| Tier | Surface | Speed Bonus | Fuel Efficiency Bonus | Notes |
+|---|---|---|---|---|
+| 1 | Dirt path | +0% | +0% | Baseline; erodes in rain (slow) |
+| 2 | Gravel | +10% | +5% | Cheap upgrade, moderate durability |
+| 3 | Stone pavers | +25% | +10% | Durable, moderate cost (Gemama stone-cutting) |
+| 4 | Concrete | +40% | +15% | Fast, smooth; requires Lila's Structural Reinforcement |
+| 5 | Asphalt | +50% | +20% | Smoother than concrete; requires Nia's chemical binders |
+
+### Track Tiers (Affects Trains, Rail Harvesters)
+
+| Tier | Track Type | Speed Bonus | Fuel Efficiency Bonus | Propulsion | Notes |
+|---|---|---|---|---|---|
+| 1 | Wooden rail | +0% | +0% | Cable-pulled (stationary engine) | Slow, cheap; cables limit route length |
+| 2 | Iron rail | +20% | +10% | Steam locomotive | Standard rail; requires Gemama Rail Forging |
+| 3 | Steel rail | +40% | +20% | Combustion engine | Faster, more durable; requires Gemama Alloy Smelting |
+| 4 | Hardened alloy rail | +60% | +30% | Electric / diesel | High speed; requires Bunnira copper winding |
+| 5 | Magnetic linear-motor track | +100% | +50% | Maglev (frictionless) | Maximum speed; requires Bunnira Linear Motor Drive + Lila precise surveying |
+
+### Strategic Implications
+
+- **Efficiency of getting maseki to storage is a key gameplay metric.** A concrete road + steel rail network can double or triple effective throughput compared to dirt paths + wooden rails, without building a single new vehicle.
+- Road and track upgrades are **area-of-effect** — upgrading a road segment between mine and processing building speeds every vehicle using that route.
+- Upgrades cost maseki + materials + specialist time (Lila for surveying/paving, Gemama for rail forging, Nia for chemical binders, Bunnira for electrical components).
+- **Layered investment**: vehicles, fuel, and infrastructure are three independent axes. A maglev train on a dirt path is wasted potential; a steam locomotive on a maglev track is also wasted. Players must balance all three.
+
 ### Gameplay Tension
 
 Expand mine → need more transports → transports consume more maseki → less net maseki for towers → need bigger mine or better efficiency tech. Classic Factorio-esque feedback loop.
