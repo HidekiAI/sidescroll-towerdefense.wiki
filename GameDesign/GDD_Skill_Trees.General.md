@@ -1,5 +1,16 @@
 While base attribute points scale entirely via automated level milestones, tactical maneuvers, compound formulas, and defensive blueprinted systems require explicit human assignment via Skill Trees.
 
+### Support Staff Tree Rules
+
+Each support character (Nia, Bunnira, Gemama, Lila, Fheem, Elara, Serafina) has a dedicated skill tree. The following rules apply to all support staff trees:
+
+- **No branch exclusivity:** Sub-branches (C1, C2, C3 under a parent node) are **organizational groupings**, not exclusive paths. The player can invest in C1 nodes, then C3, then return to C2, without any lock. The only restrictions are prerequisite chains (Node X must be LvY before Node Z unlocks).
+- **Contrast with Maou:** The Maou's tree enforces branch exclusivity (the Hidden Loop is required to transcend it). Support staff have no such limitation — they can eventually learn everything in their tree given enough SP.
+- **All nodes accessible simultaneously:** If you have the SP and the prerequisites, every node in the tree is purchasable. There is no "pick one path" constraint.
+- **Cross-entity gates are the only external blockers:** The only thing that can permanently block a support node (beyond SP/prerequisites) is a dependency on another character's skill level that hasn't been met yet.
+
+See [GDD_Skill_Trees.Characters](GDD_Skill_Trees.Characters) for the full tree index, cross-entity dependency map, and per-character links.
+
 ### Unlocking Skills
 
 A skill node becomes available for purchase when all of its prerequisite conditions are met. A node may be locked by multiple gates simultaneously — all must be cleared before it can be bought.
@@ -36,7 +47,7 @@ When a node is locked by any gate, it appears in a distinct visual state so the 
 
 ### Specialist Tech Tree Classifications
 
-Each support character and the Maou has a dedicated skill tree with branches, nodes, costs, and cross-entity dependency gates. See the [GDD_Character-Skill-Trees](GDD_Character-Skill-Trees) index page for links to each character's full tree. Below is a summary of each character's domain:
+Each support character and the Maou has a dedicated skill tree with branches, nodes, costs, and cross-entity dependency gates. See the [GDD_Skill_Trees.Characters](GDD_Skill_Trees.Characters) index page for links to each character's full tree. Below is a summary of each character's domain:
 
 - **The Clockwork Engineer (Bunnira):** Technical paths governing mobile locomotion physics, payload balancing matrix adjustments for heavy catapults, defensive armor layering formulas, and trebuchet tension modifications.
 - **The Human Alchemist (Nia):** Trees covering black powder amplification properties, explosion radius extensions, potion strength scales, chemical compound reactions, and defensive rejuvenation gas metrics.

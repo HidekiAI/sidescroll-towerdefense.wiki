@@ -10,16 +10,16 @@
 | [World Layout](GDD_World-Layout) | Village hub, overworld map, side-scrolling zones + Blueprint 1 ASCII layout |
 | [Character Roster](GDD_Character-Roster) | Support specialists, supporting cast, character art |
 | [RPG Attribute Engine](GDD_RPG-Attribute-Engine) | Stats matrix, leveling, Inverted Global ExP Pool |
-| [Skill Trees](GDD_Skill-Trees) | SP system, respec tax, class evolution, Maou lineage + Blueprint 3 ASCII layout |
-| [Character Skill Trees](GDD_Character-Skill-Trees) | Index of all 8 skill trees with cross-entity dependency map |
-| — [Nia (Alchemist)](GDD_Skill-Tree-Nia) | Potions, Powders, Toxins — healing, explosives, chemical warfare |
-| — [Bunnira (Engineer)](GDD_Skill-Tree-Bunnira) | Clockwork, Lightning, Autonomous Machinery — mobility, energy, golems |
-| — [Gemama (Blacksmith)](GDD_Skill-Tree-Gemama) | Fire Handling, Armor, Ballistics — forging, plating, siege weapons |
-| — [Lila (Architect)](GDD_Skill-Tree-Lila) | Barriers, Fortifications, Deployment — shielding, structures, logistics |
-| — [Fheem (Fairy)](GDD_Skill-Tree-Fheem) | Angel Axis / Devil Axis — protection or offense (mutually exclusive) |
-| — [Elara (Head Maid)](GDD_Skill-Tree-Elara) | Logistics, Efficiency — workshop management, team coordination |
-| — [Serafina (Battle Maid)](GDD_Skill-Tree-Serafina) | Perimeter CQC, Tactical Response — combat guard, alarms, traps |
-| — [Maou (Player)](GDD_Skill-Tree-Maou) | 4 tier-gated branches — personal combat, demon magic, calamity form |
+| [Skill Trees](GDD_Skill_Trees.General) | SP system, respec tax, class evolution, Maou lineage + Blueprint 3 ASCII layout |
+| [Character Skill Trees](GDD_Skill_Trees.Characters) | Index of all 8 skill trees with cross-entity dependency map |
+| — [Nia (Alchemist)](GDD_Skill_Trees.Characters.Nia) | Potions, Powders, Toxins — healing, explosives, chemical warfare |
+| — [Bunnira (Engineer)](GDD_Skill_Trees.Characters.Bunnira) | Clockwork, Lightning, Autonomous Machinery — mobility, energy, golems |
+| — [Gemama (Blacksmith)](GDD_Skill_Trees.Characters.Gemama) | Fire Handling, Armor, Ballistics — forging, plating, siege weapons |
+| — [Lila (Architect)](GDD_Skill_Trees.Characters.Lila) | Barriers, Fortifications, Deployment — shielding, structures, logistics |
+| — [Fheem (Fairy)](GDD_Skill_Trees.Characters.Fheem) | Angel Axis / Devil Axis — protection or offense (mutually exclusive) |
+| — [Elara (Head Maid)](GDD_Skill_Trees.Characters.Elara) | Logistics, Efficiency — workshop management, team coordination |
+| — [Serafina (Battle Maid)](GDD_Skill_Trees.Characters.Serafina) | Perimeter CQC, Tactical Response — combat guard, alarms, traps |
+| — [Maou (Player)](GDD_Skill_Trees.Characters.Maou) | 4 tier-gated branches — personal combat, demon magic, calamity form |
 | [Defense Mechanics](GDD_Defense-Mechanics) | Towers, mobile units, traps, enemies, resources + Blueprint 2 ASCII layout |
 | [Game Loop](GDD_Game-Loop) | Core structural flow, hardcore permadeath rules |
 | [Progression & Gacha](GDD_Progression-Gacha) | Reward system, difficulty scaling, dynamic escalation |

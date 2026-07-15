@@ -1,0 +1,92 @@
+> See [General Rules](GDD_Skill_Trees.General) for general tree rules (non-exclusive sub-branches, SP, respec, visual states). See [Character Index](GDD_Skill_Trees.Characters) for the full tree index and cross-entity dependency map.
+
+---
+
+![](images/CharacterSheets/Architect/Lila%20-%20%E3%83%AA%E3%83%BC%E3%83%A9%20%EF%BC%88%E3%82%A8%E3%83%AB%E3%83%95%E6%97%8F%20%E7%94%9F%E7%89%A9%E5%AD%A6%E8%80%85%20%E5%BB%BA%E7%AF%89%E5%AE%B6%EF%BC%89.png)
+
+## Lila — Elf Architect
+
+**Role:** Barriers, fortifications, and deployment logistics. Designs the physical defense network — tower placement, barrier fields, and the fortress core.
+
+### Tree Overview
+
+```
+Root: Basic Surveying (Free)
+│
+├─ Branch 1: Barriers (Defense Fields & Wards)
+│  ├─ A: Structural Reinforcement [3+1/lv SP]
+│  │  └─ B: Barrier Field [4+2/lv SP] ── Reinforcement Lv3
+│  │     ├─ C1: Reflective Ward [5+2/lv SP, 2 maseki/lv]
+│  │     │  └─ D1: Fortress Core [10 SP, 6 maseki] ── Ward Lv2 → Gemama Alloy Smelting Lv2
+│  │     ├─ C2: Energy Siphon [4+2/lv SP, 1 maseki/lv]
+│  │     │  └─ D2: Mana Battery [8 SP, 4 maseki] ── Siphon Lv2
+│  │     └─ C3: Reinforced Membrane [3+1/lv SP, 1 maseki/lv]
+│  │        └─ D3: Self-Repair [6 SP, 3 maseki] ── Membrane Lv3
+│  │
+├─ Branch 2: Fortifications (Structures & Upgrades)
+│  ├─ A: Construction Mastery [3+1/lv SP]
+│  │  └─ B: Tower Frame [4+2/lv SP, 1 maseki/lv] ── Mastery Lv3
+│  │     ├─ C1: Bulkhead Reinforcement [5+2/lv SP, 2 maseki/lv]
+│  │     │  └─ D1: Grand Blueprint [10 SP, 6 maseki] ── Bulkhead Lv2 [Grand Architect]
+│  │     └─ C2: Quick Assembly [3+1/lv SP]
+│  │        └─ D2: Village Network [8 SP, 4 maseki] ── Quick Lv3 → Elara Workshop Organization Lv3
+│  │
+├─ Branch 3: Deployment (Unit Placement & Routing)
+│  ├─ A: Strategic Positioning [3+1/lv SP]
+│  │  └─ B: Deployment Algorithm [5+2/lv SP] ── Positioning Lv3
+│  │     └─ C: Rally Point [4+2/lv SP] ── Algorithm Lv2
+│  │        └─ D: Emergency Redeploy [8 SP] ── Rally Lv3
+```
+
+### Cost Matrix
+
+| Node | Max Lv | SP | Maseki | Effect | Prerequisites |
+|---|---|---|---|---|---|---|
+| Structural Reinforcement | 5 | 3+1/lv | — | All structure HP increases by 10% per level. Walls, towers, barriers — everything you build lives longer. The bedrock of every defense grid. | Root |
+| Barrier Field | 5 | 4+2/lv | — | Tower augment: the tower projects a barrier that absorbs 10% of incoming damage per level. Every point of barrier HP is damage your towers don't take — essential for keeping expensive siege towers alive through heavy fire. | Structural Reinforcement Lv3 |
+| C1: Reflective Ward | 3 | 5+2/lv | 2/lv | The barrier reflects 20%/35%/50% of absorbed damage back at the attacker. Turns defense into offense — enemies that focus your barrier take their own damage back. Excellent against slow, hard-hitting elites. | Barrier Field Lv3 |
+| D1: Fortress Core | 1 | 10 | 6 | A central structure that extends its barrier field to all towers in range, with an extra 30% damage absorption. One core can shield your entire defensive line. Gemama's alloys are required for the core's structural frame. | Reflective Ward Lv2, → Gemama Alloy Smelting Lv2 |
+| C2: Energy Siphon | 3 | 4+2/lv | 1/lv | The barrier absorbs mana from incoming attacks, granting 1/2/3 SP-equivalent per wave. A passive income of skill points — over a long map this can fund an extra node or two. | Barrier Field Lv3 |
+| D2: Mana Battery | 1 | 8 | 4 | Siphoned energy stores as maseki charge (max 10). Once per wave, you can spend the stored charge to power one maseki ability without consuming from your pool. Excellent for maseki-hungry builds. | Energy Siphon Lv2 |
+| C3: Reinforced Membrane | 3 | 3+1/lv | 1/lv | Barrier HP increases by 30%/60%/100% per level. No special effects, no frills — just a thicker wall. The cheapest maseki cost in the barriers branch, ideal for budget builds that need raw durability. | Barrier Field Lv3 |
+| D3: Self-Repair | 1 | 6 | 3 | When the barrier has taken no damage for 5 seconds, it regenerates 5% of its max HP per second. Keeps your barrier healthy between waves without spending resources on repairs. | Reinforced Membrane Lv3 |
+| Construction Mastery | 5 | 3+1/lv | — | Tower build cost drops by 10% per level and build speed increases by 10% per level. A must-have for early-game economy — cheaper towers means more towers, faster. | Root |
+| Tower Frame | 3 | 4+2/lv | 1/lv | Tower base HP grows by 20% per level, and each level adds support for one additional augment. Augments are what make towers special — more slots = more flexibility. | Construction Mastery Lv3 |
+| C1: Bulkhead Reinforcement | 3 | 5+2/lv | 2/lv | Tower armor increases by 15%/25%/40% per level. Raw defense for structures that sit in the front line and take the heaviest punishment — your ballistas and catapults will thank you. | Tower Frame Lv2 |
+| D1: Grand Blueprint | 1 | 10 | 6 | Towers can equip 2 augments simultaneously instead of 1. This doubles the per-tower value and is the single most powerful upgrade in Lila's tree. Only a Grand Architect (Lv40) can design dual-augment blueprints. | Bulkhead Reinforcement Lv2, [Grand Architect] |
+| C2: Quick Assembly | 3 | 3+1/lv | — | Structure deploy time shrinks by 15%/30%/50% per level. When the wave counter is ticking and you need a tower up NOW, this is the node that lets you build faster than the enemy advances. | Tower Frame Lv2 |
+| D2: Village Network | 1 | 8 | 4 | Towers share ammunition and resources — a fully stocked tower automatically supplies adjacent towers. Creates supply chains that keep your entire line firing without individual restocking. Elara's workshop organization makes the logistics viable. | Quick Assembly Lv3, → Elara Workshop Organization Lv3 |
+| Strategic Positioning | 5 | 3+1/lv | — | Tower placement radius expands by 10% per level, unlocking more tactical positions. Some of the best spots — cliffs, narrows, chokepoint edges — are locked behind higher placement range. | Root |
+| Deployment Algorithm | 3 | 5+2/lv | — | Towers auto-deploy in an optimal rotation pattern, increasing overall efficiency by 15%/25%/40%. Less time spent manually positioning means more time managing the rest of your defense. | Strategic Positioning Lv3 |
+| Rally Point | 3 | 4+2/lv | — | Mobile units gain a +10%/20%/30% speed boost when near their designated rally tower. Keeps your roaming army from drifting out of position when the next wave hits. | Deployment Algorithm Lv2 |
+| Emergency Redeploy | 1 | 8 | — | Once per 3 waves, instantly un-place and re-place one tower during an active wave. A panic button for when you placed a tower in a bad spot or need to adapt mid-wave. | Rally Point Lv3 |
+
+### The Grand Architect Title
+
+Grand Blueprint is gated behind the [Grand Architect] rank (see [General Rules](GDD_Skill_Trees.General) — Title Milestones, requires Lv40). This is the only way to equip two augments on a single tower, dramatically increasing per-tower value at the cost of heavy investment in Lila's progression. Without it, each tower is limited to one augment, forcing the player to build more towers instead.
+
+### Cross-Entity Dependencies
+
+| Node | Requires |
+|---|---|
+| Fortress Core | → Gemama Alloy Smelting Lv2 |
+| Grand Blueprint | [Grand Architect] |
+| Village Network | → Elara Workshop Organization Lv3 |
+
+Also required by:
+
+| Node on other tree | Requires Lila node |
+|---|---|
+| Fheem — Sanctuary | → Lila Barrier Field Lv3 |
+| Serafina — Unbreakable Perimeter | → Lila Fortress Core |
+| Bunnira — Tesla Field | → Lila Barrier Field Lv3 |
+| Bunnira — Siege Automation | → Lila Barrier Lv3 |
+
+### SP Budget
+
+| Category | SP |
+|---|---|
+| Full tree maxed (all sub-branches) | ~165 |
+| Barriers (one path) maxed | ~40–60 |
+| Fortifications (one path) maxed | ~40–50 |
+| Deployment branch maxed | ~40 |
