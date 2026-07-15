@@ -25,11 +25,11 @@ Worker (early)
 - A cart/harvester vehicle parks at the mine and extracts continuously until its internal cargo bay is full, then returns to the processing building to dump.
 - Batch-oriented: fewer trips but each trip delivers a large load (e.g., 100 maseki).
 - Processing building must have enough buffer to accept the full harvester dump. If buffer is near-full, the harvester queues and waits — delaying the next mining cycle.
-- Prerequisites: Cart Framework researched (Bunnira), processing building buffer ≥ harvester cargo capacity.
-- **Upgrade path**: Road-based cart → Rail-based harvester → Train-based mega-hauler. Each tier increases cargo capacity and travel speed, reducing round-trip time and per-trip fuel overhead.
+- Unlocked by [Mining Extraction](GDD_Gameplay.Transport#skill-branch-mining-extraction) → Cart Harvester (Bunnira).
+- **Upgrade path**: Road cart (Bunnira) → Rail harvester (Gemama) → Train mega-hauler (Bunnira + Lila). Each tier increases cargo capacity and travel speed, reducing round-trip time and per-trip fuel overhead.
   - Road cart: smallest capacity, slowest, cheap. Good for short-hop mines near base.
-  - Rail harvester: dedicated rail line between mine and processing building. Faster, larger capacity, but requires track infrastructure.
-  - Train mega-hauler: multi-car train, massive per-trip capacity, fastest over long distances. Requires full rail network and signals to avoid collisions with other trains (fuel trains, unit transports).
+  - Rail harvester: dedicated rail line between mine and processing building. Faster, larger capacity, but requires track infrastructure (Gemama Rail Forging).
+  - Train mega-hauler: multi-car train, massive per-trip capacity, fastest over long distances. Requires full rail network and signals (Lila Route Planning) + Linear Motor Drive (Bunnira).
 - Trade-off vs conveyor: harvester scales via **bigger batches** (C&C model), conveyor scales via **continuous flow** (Factorio model). Harvester is better for long-distance mines (one big trip amortizes travel cost), conveyor is better for close-in high-throughput mines.
 
 #### 3. Conveyor/Pipeline Extraction (Factorio model) — Mid → Endgame
@@ -37,8 +37,8 @@ Worker (early)
 - Automated extractors (pumpjacks, drills) feed raw maseki directly into a pipeline or conveyor belt leading to the processing building.
 - Continuous flow: throughput is limited by belt speed / pipe diameter, not by unit trips.
 - Processing building buffer acts as a surge tank — smooths out flow rate fluctuations. If buffer fills, the extractor backs up and stalls (no waste, but halted production).
-- Prerequisites: Lila's Structural Reinforcement, Gemama's Pipe Forging.
-- **Upgrade path**: Conveyor → Pressurized Pipeline → **Maseki Teleporter** (endgame). Teleporter bypasses all physical transport — maseki arrives at the processing building instantly. See [Teleporter Cost Model](GDD_Gameplay.Teleportation#teleporter-cost-model) — fuel cost still applies but travel time and throughput bottlenecks are eliminated.
+- Unlocked by [Mining Extraction](GDD_Gameplay.Transport#skill-branch-mining-extraction) → Pipe Conveyor (Gemama).
+- **Upgrade path**: Pipe Conveyor (Gemama) → Pressurized Pipeline (Nia) → **Maseki Teleporter** (Lila + Bunnira, endgame). Teleporter bypasses all physical transport — maseki arrives at the processing building instantly. See [Teleporter Cost Model](GDD_Gameplay.Teleportation#teleporter-cost-model) — fuel cost still applies but travel time and throughput bottlenecks are eliminated.
 
 ### Shared Processing in Co-op
 

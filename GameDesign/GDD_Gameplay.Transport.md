@@ -25,6 +25,24 @@ Cross-character branch available to Nia, Bunnira, Gemama, and Lila (the 4 core s
 
 **Cross-deps:** Each node requires the previous tier + the owning character's relevant skill tree level. Teleporter requires Lila Barrier Field Lv3 + Bunnira Capacitor Bank Lv3.
 
+### Skill Branch: Mining Extraction
+
+Parallel branch governing which mining model is available and its upgrade tiers. Owned by the same 4 core support staff:
+
+| Node | Unlock | Owner |
+|---|---|---|
+| Basic Mining | Unlock worker mining (WC3/SC2 model) | Baseline (no prereq) |
+| Cart Harvester | Upgrade to road-based harvester cart (C&C model) | Bunnira (Cart Framework + clockwork coupling) |
+| Rail Harvester | Upgrade harvester to rail-based; dedicated track between mine and processing | Gemama (Rail Forging + ore-grade alloy wheels) |
+| Train Mega-Hauler | Upgrade to multi-car train harvester; massive per-trip capacity | Bunnira (Linear Motor Drive) + Lila (Route Planning for collision-free signaling) |
+| Pipe Conveyor | Unlock conveyor/pipeline extraction (Factorio model); continuous flow | Gemama (Pipe Forging, Conduit Crafting) |
+| Pressurized Pipeline | Upgrade conveyor throughput via pressure vessels and chemical seals | Nia (Chemical Stabilization, Toxin Refinement → pressure sealing compounds) |
+| Maseki Teleport Array | Upgrade pipeline to instantaneous teleport; zero travel time | Lila (Barrier Field Lv3) + Bunnira (Capacitor Bank Lv3) |
+
+**Choice point:** Cart Harvester and Pipe Conveyor are mutually exclusive in a given mine (player picks one branch per mine). Rail Harvester and Train Mega-Hauler require the Cart Harvester base. Pressurized Pipeline and Teleporter require the Pipe Conveyor base. A player can run different mines on different models.
+
+**Cross-deps:** Each node requires the owning character's relevant skill tree level. Rail Harvester requires Gemama Rail Forging Lv2. Train Mega-Hauler requires Bunnira Linear Motor Drive Lv2 + Lila Route Planning Lv2.
+
 ---
 
 ## Transport Fuel Economy (Maseki Consumes Maseki)
