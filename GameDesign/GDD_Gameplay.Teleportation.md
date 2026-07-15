@@ -70,6 +70,8 @@ When the next scenario is multiple screens away, the player has strategic option
 
 Every physical transport mode relies on waypoints — placed nodes along the path that define the route, distance, and stop behavior.
 
+Waypoints are **always unidirectional** (→). There is no bidirectional waypoint link. To create a loop, the final waypoint must connect back to the first via a teleporter, or the path ends and the unit stops at the last waypoint.
+
 ### Autonomous Vehicle Movement Modes
 
 Autonomous vehicles (ballistas, catapults, trebuchets, tanks, golems) move in one of two modes:
@@ -81,13 +83,25 @@ Tied to a tower's guard radius. Two behavior subtypes:
 - **Aggressive**: vehicle pushes to the maximum edge of the guard radius, engaging enemies as far out as possible. Leaves the tower exposed if the vehicle is destroyed at range.
 - **Defensive**: vehicle pulls back close to the tower, only attacking enemies that threaten the tower or itself. Safer but covers less ground.
 
-The tower's guard radius is essentially an **invisible waypoint circle** — the tower's position is the center, and the guard radius is the diameter. Units patrol the circumference or interior based on their behavior subtype.
+The tower's guard radius forms an **invisible waypoint loop** of 4 waypoints arranged around the tower:
+
+```
+        W1 ──→ W2
+         ↑      │
+         │      ↓
+        W4 ←── W3
+```
+
+- W1 and W4 at one end of the diameter; W2 and W3 at the opposite end.
+- Patrol route (always unidirectional): **W1 → W2 → W3 → W4 → W1**.
+- The loop is maintained by having W4 link back to W1 as a final waypoint segment (no teleporter needed — just the natural path connecting last waypoint back to first).
+- Vehicle continuously cycles this loop while in guard mode. Loop diameter expands as guard radius stat is upgraded.
 
 #### 2. Waypoint-Bound (Patrol / Convoy Mode)
 
 Vehicles follow explicit waypoint chains rather than tethering to a single tower.
 
-- **Players**: must place at least 2 waypoints (start + end). The vehicle patrols back and forth along the chain continuously.
+- **Players**: must place at least 2 waypoints (start + end). Since waypoints are unidirectional, the vehicle travels from start to end and stops. To create continuous patrol, chain the last waypoint back to the first via a teleporter link (see [Hybrid Waypoint-Teleporter Loops](#hybrid-waypoint-teleporter-loops)) or set the vehicle to reverse and traverse the chain backward.
 - **Enemies**: the endpoint waypoint is invisible at the player's village. Enemy convoys march toward it automatically.
 - Waypoint chains can route across multiple screens for long-range patrols.
 
