@@ -28,7 +28,7 @@ Each character's tree page has a **Cost Matrix** table. Here is what every colum
 
 - Earned on level up: **3 SP per level** (configurable via `sp.perLevel` in GM Config).
 - SP is spent to purchase and level skill nodes. **It does not regenerate** — spent SP stays spent unless you respec.
-- Example: A node with `3+1/lv` and Max Lv 5 costs 3 + 1 + 1 + 1 + 1 = **7 SP total** to max.
+- Example: A node with `3,+1/lv (7) - L1:3; L2:1; L3:1; L4:1; L5:1` costs 3 SP at Lv1, then 1 SP for each subsequent level — 7 SP total to reach Lv5.
 - Respeccing refunds SP at a tax penalty (default 25%, see Respec Tax below).
 
 #### Maseki (魔石)
