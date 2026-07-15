@@ -11,6 +11,43 @@ Each support character (Nia, Bunnira, Gemama, Lila, Fheem, Elara, Serafina) has 
 
 See [GDD_Skill_Trees.Characters](GDD_Skill_Trees.Characters) for the full tree index, cross-entity dependency map, and per-character links.
 
+### Cost Matrix Reference
+
+Each character's tree page has a **Cost Matrix** table. Here is what every column and notation means:
+
+| Column | Meaning |
+|---|---|
+| **Node** | Name of the skill. Prefixes like `C1:`, `D2:` show the sub-branch hierarchy (C = child of B, D = child of C). |
+| **Max Lv** | Maximum number of levels this node can be raised to. Each level increases the node's effect. |
+| **SP** | Skill Point cost. `3+1/lv` means Lv1 costs 3 SP, then each additional level costs +1 SP (total = base + (maxLv−1) × perLv). A flat `8` is a one-time cost — node has only 1 level. See SP system below. |
+| **Maseki** | Maseki consumed per level of this node. `2/lv` means 2 maseki per level invested. `—` means no maseki cost. See maseki resource below. |
+| **Effect** | Full tooltip description shown on hover in-game. Explains what the node does mechanically and why you'd invest in it. Localization target. |
+| **Prerequisites** | Everything required before this node can be purchased. May include: a parent node at a minimum level, a cross-entity dependency (`→ Character Node LvX`), a title rank (`[Grand Blacksmith]`), or a Maou tier (`[Tier 3]`). |
+
+#### SP (Skill Points)
+
+- Earned on level up: **3 SP per level** (configurable via `sp.perLevel` in GM Config).
+- SP is spent to purchase and level skill nodes. **It does not regenerate** — spent SP stays spent unless you respec.
+- Example: A node with `3+1/lv` and Max Lv 5 costs 3 + 1 + 1 + 1 + 1 = **7 SP total** to max.
+- Respeccing refunds SP at a tax penalty (default 25%, see Respec Tax below).
+
+#### Maseki (魔石)
+
+- Maseki is a **universal power source** harvested from fallen mamono (monster girls). Each defeated mamono drops a maseki with species-variant properties (strength, color, size).
+- It is also **mineable** from maseki deposits found on certain maps — you don't need to defeat enemies to get it.
+- Maseki is consumed by skill nodes that list it in the cost column (`2/lv` per level). It is also used to power autonomous machinery (golems, tanks, unmanned towers) and staff tower augments.
+- All staff roles compete for the **same shared maseki pool**. If Nia spends maseki on Powder Amplification, that maseki is unavailable for Bunnira's Golem Frame.
+- Maseki dropped by fallen mamono can be fed into another autonomous unit, transferring roughly 50% of the predecessor's stats and ExP as "memory".
+
+#### Prerequisite Notation
+
+| Notation | Meaning |
+|---|---|
+| `Healing Potency Lv3` | Parent node must be at least level 3 |
+| `→ Gemama Fire Handling Lv3` | Cross-entity dependency — Gemama must have Fire Handling at level 3 |
+| `[Tier 3]` | Maou must have ascended to tier 3 (下位悪魔レッサーデーモン) |
+| `[Grand Blacksmith]` | The support character must have reached the specified title rank (Lv40) |
+
 ### Unlocking Skills
 
 A skill node becomes available for purchase when all of its prerequisite conditions are met. A node may be locked by multiple gates simultaneously — all must be cleared before it can be bought.
