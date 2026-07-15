@@ -32,9 +32,9 @@ Root: Workshop Organization (Free)
 
 ### Cost Matrix
 
-| Node | Max Lv | SP | Maseki | Effect | Prerequisites |
+| Node | Max Lv | SP | 魔石 | Effect | Prerequisites |
 |---|---|---|---|---|---|
-| Workshop Organization | 5 | 3,+1/lv (7) - L1:3; L2:1; L3:1; L4:1; L5:1 | — | All staff production speed increases by 5% per level within the workshop. Every craftable item — potions, bolts, maseki cores, armor plates — finishes faster. The efficiency backbone of Elara's entire tree. | Root |
+| Workshop Organization | 5 | 3,+1/lv (7) - L1:3; L2:1; L3:1; L4:1; L5:1 | — | All staff production speed increases by 5% per level within the workshop. Every craftable item — potions, bolts, 魔石 cores, armor plates — finishes faster. The efficiency backbone of Elara's entire tree. | Root |
 | Inventory Management | 5 | 3,+1/lv (7) - L1:3; L2:1; L3:1; L4:1; L5:1 | — | Resource storage capacity increases by 20% per level. More storage means fewer trips to refill, more stockpiling between waves, and less waste from overflow. A quiet force multiplier that pays off every single wave. | Root |
 | Supply Chain | 3 | 4,+2/lv (8) - L1:4; L2:2; L3:2 | — | Resources automatically distribute from storage to towers within range. Range grows 20%/30%/50% per level. Automates the tedious job of manually restocking every tower — set it once and forget it. | Inventory Management Lv3 |
 | C1: Shift Scheduling | 3 | 5,+2/lv (9) - L1:5; L2:2; L3:2 | — | Staff work 10%/20%/30% longer before fatigue slows them down. More uptime from every artisan means more output per wave. Bunnira's rapid assembly line is required to handle the increased workflow pace. | Supply Chain Lv2, → Bunnira Rapid Assembly Lv2 |

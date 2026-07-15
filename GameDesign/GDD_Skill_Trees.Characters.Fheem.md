@@ -45,7 +45,7 @@ Root: Fairy Magic (Free)
 
 #### Angel Axis
 
-| Node | Max Lv | SP | Maseki | Effect | Prerequisites |
+| Node | Max Lv | SP | 魔石 | Effect | Prerequisites |
 |---|---|---|---|---|---|
 | Protective Shielding | 5 | 3,+1/lv (7) - L1:3; L2:1; L3:1; L4:1; L5:1 | — | Allies within Fheem's aura take 5% less damage per level of this node. Every point of damage reduction compounds across your entire defensive line — the earlier you invest, the more your towers survive heavy waves. | Angel Root |
 | C1: Restoration Pulse | 3 | 4,+2/lv (8) - L1:4; L2:2; L3:2 | — | Heals allies in the aura for 5%/8%/12% of their max HP every 5 seconds. Sustained healing that keeps your frontline topped up through prolonged engagements. Complements potions but doesn't replace them. | Protective Shielding Lv3 |
@@ -60,7 +60,7 @@ Root: Fairy Magic (Free)
 
 #### Devil Axis
 
-| Node | Max Lv | SP | Maseki | Effect | Prerequisites |
+| Node | Max Lv | SP | 魔石 | Effect | Prerequisites |
 |---|---|---|---|---|---|
 | Dark Influence | 5 | 3,+1/lv (7) - L1:3; L2:1; L3:1; L4:1; L5:1 | — | Enemies within Fheem's aura take 5% more damage per level. The baseline amplifier for the entire Devil axis — without this, your curses and hexes lack the teeth to finish waves efficiently. | Devil Root |
 | C5: Status Hex | 3 | 4,+2/lv (8) - L1:4; L2:2; L3:2 | — | Curses enemies in the aura, reducing all resistances by 5%/10%/15%. Resistance reduction makes every other damage source hit harder — your towers, Nia's poisons, Bunnira's lightning — all benefit. | Dark Influence Lv3 |
@@ -72,7 +72,7 @@ Root: Fairy Magic (Free)
 | C7: Night Shroud | 3 | 4,+2/lv (8) - L1:4; L2:2; L3:2 | — | Enemies in the aura have their vision range reduced by 10%/20%/30%. Blinded enemies can't target your back-line towers as effectively — they shoot at whatever is closest instead of your siege engines. | Shadow Weave Lv3 |
 | D8: Extended Night | 1 | 8 | — | Night Shroud also silences ranged enemies inside the aura, preventing them from firing entirely. Turns a blob of dangerous archers into harmless bystanders — they have to walk into melee range before they can act. | Night Shroud Lv2 |
 | C8: Annihilation Aura | 1 | 10 | — | The aura deals 5% of each enemy's max HP per second as true damage. True damage ignores armor and resistances — this is the ultimate wave-clear tool. Requires Nia's chemical cascade reaction to fuel the aura's devastation. | Shadow Weave Lv3, → Nia Chemical Cascade |
-| D9: Total Annihilation | 1 | 12 | — | Annihilation Aura damage doubles against enemies below 25% HP — an execute threshold that melts wounded enemies before they can retreat or heal. Requires Maou Tier 5 to channel the demonic energy needed for this intensity. | Annihilation Aura Lv2, [Tier 5] |
+| D9: Total Annihilation | 1 | 12 | — | Annihilation Aura damage doubles against enemies below 25% HP — an execute threshold that melts wounded enemies before they can retreat or heal. Requires 魔王 Tier 5 to channel the demonic energy needed for this intensity. | Annihilation Aura Lv2, [Tier 5] |
 
 ### Cross-Entity Dependencies
 

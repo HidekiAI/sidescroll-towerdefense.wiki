@@ -16,34 +16,34 @@ Root: Basic Forge Operation (Free)
 ├─ Branch 1: Fire Handling (Forge & Tooling)
 │  ├─ A: Anvil Temper [3+1/lv SP]
 │  │  └─ B: Alloy Smelting [4+2/lv SP] ── Temper Lv3
-│  │     └─ C: High-Grade Fuel [5+2/lv SP, 1 maseki/lv] ── Alloy Lv2
-│  │        └─ D: Maseki Forging [8 SP, 4 maseki] ── Fuel Lv2 → Nia Basic Toxin Refinement Lv3
+│  │     └─ C: High-Grade Fuel [5+2/lv SP, 1 魔石/lv] ── Alloy Lv2
+│  │        └─ D: 魔石 Forging [8 SP, 4 魔石] ── Fuel Lv2 → Nia Basic Toxin Refinement Lv3
 │  │
 ├─ Branch 2: Armor (Protection & Reinforcement)
 │  ├─ A: Tool Durability [3+1/lv SP]
 │  │  └─ B: Armor Plating [4+2/lv SP] ── Durability Lv3
-│  │     ├─ C1: Diamond Socketing [6+3/lv SP, 2 maseki/lv]
-│  │     │  └─ D1: Masterwork Socket [8 SP, 4 maseki] ── C1 Lv2 [Grand Blacksmith]
-│  │     ├─ C2: Barding Forge [5+2/lv SP, 2 maseki/lv]
-│  │     │  └─ D2: Heavy Barding [8 SP, 4 maseki] ── C2 Lv2
-│  │     └─ C3: Reactive Plating [4+2/lv SP, 1 maseki/lv]
-│  │        └─ D3: Explosive Reactive Armor [8 SP, 4 maseki] ── C3 Lv2
+│  │     ├─ C1: Diamond Socketing [6+3/lv SP, 2 魔石/lv]
+│  │     │  └─ D1: Masterwork Socket [8 SP, 4 魔石] ── C1 Lv2 [Grand Blacksmith]
+│  │     ├─ C2: Barding Forge [5+2/lv SP, 2 魔石/lv]
+│  │     │  └─ D2: Heavy Barding [8 SP, 4 魔石] ── C2 Lv2
+│  │     └─ C3: Reactive Plating [4+2/lv SP, 1 魔石/lv]
+│  │        └─ D3: Explosive Reactive Armor [8 SP, 4 魔石] ── C3 Lv2
 │  │
 ├─ Branch 3: Ballistics (Ranged Weaponry)
-│  ├─ A: Ballista Frame [3+1/lv SP, 1 maseki/lv]
-│  │  └─ B: Ranged Weapon Calibration [5+2/lv SP, 2 maseki/lv] ── Frame Lv3
-│  │     └─ C: Explosive Tip [6+3/lv SP, 3 maseki/lv] ── Calibration Lv2 → Nia Black Powder Base Lv3
-│  │        └─ D: Siege Cannon [10 SP, 6 maseki] ── Explosive Tip Lv2
+│  ├─ A: Ballista Frame [3+1/lv SP, 1 魔石/lv]
+│  │  └─ B: Ranged Weapon Calibration [5+2/lv SP, 2 魔石/lv] ── Frame Lv3
+│  │     └─ C: Explosive Tip [6+3/lv SP, 3 魔石/lv] ── Calibration Lv2 → Nia Black Powder Base Lv3
+│  │        └─ D: Siege Cannon [10 SP, 6 魔石] ── Explosive Tip Lv2
 ```
 
 ### Cost Matrix
 
-| Node | Max Lv | SP | Maseki | Effect | Prerequisites |
+| Node | Max Lv | SP | 魔石 | Effect | Prerequisites |
 |---|---|---|---|---|---|
 | Anvil Temper | 5 | 3,+1/lv (7) - L1:3; L2:1; L3:1; L4:1; L5:1 | — | Every level raises overall forge quality by 10% — your weapons hit harder, your armor absorbs more, and your tools break less often. The foundation skill that every other forge node builds on. | Root |
 | Alloy Smelting | 3 | 4,+2/lv (8) - L1:4; L2:2; L3:2 | — | Alloy strength increases by 15% per level, making armor plating and structural frames tougher. Without this, your high-end equipment has the durability of tin foil. | Anvil Temper Lv3 |
 | High-Grade Fuel | 3 | 5,+2/lv (9) - L1:5; L2:2; L3:2 | 1/lv | Forge production speed increases by 20% per level — more output per pre-wave window. Lets you gear up your entire staff before the first enemy reaches the line. | Alloy Smelting Lv2 |
-| Maseki Forging | 1 | 8 | 4 | Unlocks the ability to work maseki into alloys, granting autonomous units +1 extra augment slot. Nia's toxin refinement is required to stabilize the maseki for forging — raw maseki is too volatile to hammer directly. | High-Grade Fuel Lv2, → Nia Basic Toxin Refinement Lv3 |
+| 魔石 Forging | 1 | 8 | 4 | Unlocks the ability to work 魔石 into alloys, granting autonomous units +1 extra augment slot. Nia's toxin refinement is required to stabilize the 魔石 for forging — raw 魔石 is too volatile to hammer directly. | High-Grade Fuel Lv2, → Nia Basic Toxin Refinement Lv3 |
 | Tool Durability | 5 | 3,+1/lv (7) - L1:3; L2:1; L3:1; L4:1; L5:1 | — | Tools last 15% longer per level, and workshop upgrade costs drop by 5% per level. Saves resources over the long run and is a prerequisite for every other engineer's precision work. | Root |
 | Armor Plating | 5 | 4,+2/lv (12) - L1:4; L2:2; L3:2; L4:2; L5:2 | — | Armor HP increases by 10% per level and armor value by 10% per level. The universal defense upgrade — applies to towers, autonomous units, beasts, and vehicles alike. | Tool Durability Lv3 |
 | C1: Diamond Socketing | 3 | 6,+3/lv (12) - L1:6; L2:3; L3:3 | 2/lv | Cut a gem socket into armor that grants 10%/20%/30% resistances against a chosen element. Pick the element that matches the next wave type — fire for magma maps, ice for frozen maps, etc. | Armor Plating Lv3 |
@@ -61,7 +61,7 @@ Root: Basic Forge Operation (Free)
 
 | Node | Requires |
 |---|---|
-| Maseki Forging | → Nia Basic Toxin Refinement Lv3 |
+| 魔石 Forging | → Nia Basic Toxin Refinement Lv3 |
 | Explosive Tip | → Nia Black Powder Base Lv3 |
 | Masterwork Socket | [Grand Blacksmith] |
 

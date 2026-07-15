@@ -112,7 +112,7 @@ message Observation {
 
 message ActionResult {
     bool success = 1;
-    string error_message = 2;        // human-readable, e.g. "Insufficient maseki"
+    string error_message = 2;        // human-readable, e.g. "Insufficient 魔石"
     int32 reward_delta = 3;          // for ML training — the reward signal for this action
     repeated Event events = 4;       // what happened as a result (tower destroyed, enemy killed, etc.)
 }
@@ -346,7 +346,7 @@ fn compute_reward(action: &Action, pre_state: &GameState, post_state: &GameState
         }
         _ => {
             // Delta rewards: what changed between pre and post state
-            let maseki_gained = post_state.resources.maseki - pre_state.resources.maseki;
+            let maseki_gained = post_state.resources.魔石 - pre_state.resources.魔石;
             let enemies_killed = post_state.stats.enemies_killed - pre_state.stats.enemies_killed;
             let towers_lost = post_state.stats.towers_disabled - pre_state.stats.towers_disabled;
 
@@ -442,9 +442,9 @@ map:
   unused path: 1
 
 win_conditions (checked after each wave):
-  - destroy_hub: Destroy opponent's village hub / Maou
+  - destroy_hub: Destroy opponent's village hub / 魔王
   - mine_control: Control 2+ mines for X consecutive waves (pvp.mineControlWaves, default 5)
-  - score_threshold: First to accumulate Y maseki score (pvp.scoreThreshold, default 10000)
+  - score_threshold: First to accumulate Y 魔石 score (pvp.scoreThreshold, default 10000)
 
 economy_tradeoff:
   mining_investment = maseki_spent_on_drills + haulers + refueling_infrastructure
@@ -541,9 +541,9 @@ Algorithm: MineReplenishment(mine)
 |---|---|---|---|
 | `mine.recoveryTurns` | int | 5 | Turns before depleted mine replenishes |
 | `mine.replenishFraction` | float | 0.10 | Fraction of original capacity restored |
-| `mine.miningLoad` | int | 10 | Maseki per miner per extract cycle |
+| `mine.miningLoad` | int | 10 | 魔石 per miner per extract cycle |
 | `pvp.mineControlWaves` | int | 5 | Consecutive waves needed for mine-control win |
-| `pvp.scoreThreshold` | int | 10000 | Maseki score needed for score-threshold win |
+| `pvp.scoreThreshold` | int | 10000 | 魔石 score needed for score-threshold win |
 | `pvp.takeoverToggleEnabled` | boolean | true | Allow takeover rule toggle in lobby |
 | `coop.aiDifficultyMult` | float | 1.0 | AI difficulty multiplier in co-op |
 | `coop.aiMineCount` | int | 3 | Number of mines AI controls |

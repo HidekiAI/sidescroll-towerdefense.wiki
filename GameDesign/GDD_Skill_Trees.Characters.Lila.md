@@ -16,20 +16,20 @@ Root: Basic Surveying (Free)
 ├─ Branch 1: Barriers (Defense Fields & Wards)
 │  ├─ A: Structural Reinforcement [3+1/lv SP]
 │  │  └─ B: Barrier Field [4+2/lv SP] ── Reinforcement Lv3
-│  │     ├─ C1: Reflective Ward [5+2/lv SP, 2 maseki/lv]
-│  │     │  └─ D1: Fortress Core [10 SP, 6 maseki] ── Ward Lv2 → Gemama Alloy Smelting Lv2
-│  │     ├─ C2: Energy Siphon [4+2/lv SP, 1 maseki/lv]
-│  │     │  └─ D2: Mana Battery [8 SP, 4 maseki] ── Siphon Lv2
-│  │     └─ C3: Reinforced Membrane [3+1/lv SP, 1 maseki/lv]
-│  │        └─ D3: Self-Repair [6 SP, 3 maseki] ── Membrane Lv3
+│  │     ├─ C1: Reflective Ward [5+2/lv SP, 2 魔石/lv]
+│  │     │  └─ D1: Fortress Core [10 SP, 6 魔石] ── Ward Lv2 → Gemama Alloy Smelting Lv2
+│  │     ├─ C2: Energy Siphon [4+2/lv SP, 1 魔石/lv]
+│  │     │  └─ D2: Mana Battery [8 SP, 4 魔石] ── Siphon Lv2
+│  │     └─ C3: Reinforced Membrane [3+1/lv SP, 1 魔石/lv]
+│  │        └─ D3: Self-Repair [6 SP, 3 魔石] ── Membrane Lv3
 │  │
 ├─ Branch 2: Fortifications (Structures & Upgrades)
 │  ├─ A: Construction Mastery [3+1/lv SP]
-│  │  └─ B: Tower Frame [4+2/lv SP, 1 maseki/lv] ── Mastery Lv3
-│  │     ├─ C1: Bulkhead Reinforcement [5+2/lv SP, 2 maseki/lv]
-│  │     │  └─ D1: Grand Blueprint [10 SP, 6 maseki] ── Bulkhead Lv2 [Grand Architect]
+│  │  └─ B: Tower Frame [4+2/lv SP, 1 魔石/lv] ── Mastery Lv3
+│  │     ├─ C1: Bulkhead Reinforcement [5+2/lv SP, 2 魔石/lv]
+│  │     │  └─ D1: Grand Blueprint [10 SP, 6 魔石] ── Bulkhead Lv2 [Grand Architect]
 │  │     └─ C2: Quick Assembly [3+1/lv SP]
-│  │        └─ D2: Village Network [8 SP, 4 maseki] ── Quick Lv3 → Elara Workshop Organization Lv3
+│  │        └─ D2: Village Network [8 SP, 4 魔石] ── Quick Lv3 → Elara Workshop Organization Lv3
 │  │
 ├─ Branch 3: Deployment (Unit Placement & Routing)
 │  ├─ A: Strategic Positioning [3+1/lv SP]
@@ -40,15 +40,15 @@ Root: Basic Surveying (Free)
 
 ### Cost Matrix
 
-| Node | Max Lv | SP | Maseki | Effect | Prerequisites |
+| Node | Max Lv | SP | 魔石 | Effect | Prerequisites |
 |---|---|---|---|---|---|
 | Structural Reinforcement | 5 | 3,+1/lv (7) - L1:3; L2:1; L3:1; L4:1; L5:1 | — | All structure HP increases by 10% per level. Walls, towers, barriers — everything you build lives longer. The bedrock of every defense grid. | Root |
 | Barrier Field | 5 | 4,+2/lv (12) - L1:4; L2:2; L3:2; L4:2; L5:2 | — | Tower augment: the tower projects a barrier that absorbs 10% of incoming damage per level. Every point of barrier HP is damage your towers don't take — essential for keeping expensive siege towers alive through heavy fire. | Structural Reinforcement Lv3 |
 | C1: Reflective Ward | 3 | 5,+2/lv (9) - L1:5; L2:2; L3:2 | 2/lv | The barrier reflects 20%/35%/50% of absorbed damage back at the attacker. Turns defense into offense — enemies that focus your barrier take their own damage back. Excellent against slow, hard-hitting elites. | Barrier Field Lv3 |
 | D1: Fortress Core | 1 | 10 | 6 | A central structure that extends its barrier field to all towers in range, with an extra 30% damage absorption. One core can shield your entire defensive line. Gemama's alloys are required for the core's structural frame. | Reflective Ward Lv2, → Gemama Alloy Smelting Lv2 |
 | C2: Energy Siphon | 3 | 4,+2/lv (8) - L1:4; L2:2; L3:2 | 1/lv | The barrier absorbs mana from incoming attacks, granting 1/2/3 SP-equivalent per wave. A passive income of skill points — over a long map this can fund an extra node or two. | Barrier Field Lv3 |
-| D2: Mana Battery | 1 | 8 | 4 | Siphoned energy stores as maseki charge (max 10). Once per wave, you can spend the stored charge to power one maseki ability without consuming from your pool. Excellent for maseki-hungry builds. | Energy Siphon Lv2 |
-| C3: Reinforced Membrane | 3 | 3,+1/lv (5) - L1:3; L2:1; L3:1 | 1/lv | Barrier HP increases by 30%/60%/100% per level. No special effects, no frills — just a thicker wall. The cheapest maseki cost in the barriers branch, ideal for budget builds that need raw durability. | Barrier Field Lv3 |
+| D2: Mana Battery | 1 | 8 | 4 | Siphoned energy stores as 魔石 charge (max 10). Once per wave, you can spend the stored charge to power one 魔石 ability without consuming from your pool. Excellent for 魔石-hungry builds. | Energy Siphon Lv2 |
+| C3: Reinforced Membrane | 3 | 3,+1/lv (5) - L1:3; L2:1; L3:1 | 1/lv | Barrier HP increases by 30%/60%/100% per level. No special effects, no frills — just a thicker wall. The cheapest 魔石 cost in the barriers branch, ideal for budget builds that need raw durability. | Barrier Field Lv3 |
 | D3: Self-Repair | 1 | 6 | 3 | When the barrier has taken no damage for 5 seconds, it regenerates 5% of its max HP per second. Keeps your barrier healthy between waves without spending resources on repairs. | Reinforced Membrane Lv3 |
 | Construction Mastery | 5 | 3,+1/lv (7) - L1:3; L2:1; L3:1; L4:1; L5:1 | — | Tower build cost drops by 10% per level and build speed increases by 10% per level. A must-have for early-game economy — cheaper towers means more towers, faster. | Root |
 | Tower Frame | 3 | 4,+2/lv (8) - L1:4; L2:2; L3:2 | 1/lv | Tower base HP grows by 20% per level, and each level adds support for one additional augment. Augments are what make towers special — more slots = more flexibility. | Construction Mastery Lv3 |

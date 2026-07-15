@@ -3,10 +3,10 @@
 | Tier | Name | Unlock | Cargo (base) | Speed (base) |
 |---|---|---|---|---|
 | 1 | Hauler | Baseline | 10 → 20 → 40 → 80 | Slow |
-| 2 | Maseki Cart | Cart Framework (Bunnira) | 200 | Medium |
-| 3 | Maseki Train | Rail Forging (Gemama) | 1000 | Fast |
+| 2 | 魔石 Cart | Cart Framework (Bunnira) | 200 | Medium |
+| 3 | 魔石 Train | Rail Forging (Gemama) | 1000 | Fast |
 | 4 | Linear-Motor Train | Linear Motor Drive (Bunnira) | 1000 | Very fast |
-| 5 | Maseki Teleporter | Maseki Teleport Array (Lila + Bunnira) | Instant | Instant |
+| 5 | 魔石 Teleporter | 魔石 Teleport Array (Lila + Bunnira) | Instant | Instant |
 
 ### Hauler Sub-Tiers
 
@@ -67,7 +67,7 @@ Where `fuel_efficiency_savings` = reduced burn from road/track bonuses applied a
 - When a transport's fuel gauge reaches 0 mid-route, it stops and becomes a **blocked entity** on the path.
 - Stranded transports block the slot for other units.
 - Player must send a rescue hauler with emergency fuel (at minimum: enough fuel to reach the nearest refueling station).
-- If the stranded transport is carrying maseki cargo, that cargo is accessible to enemy sappers (they can steal it).
+- If the stranded transport is carrying 魔石 cargo, that cargo is accessible to enemy sappers (they can steal it).
 - If destroyed while stranded, the cargo is lost (no refund).
 
 ## Refueling Stations
@@ -81,7 +81,7 @@ CREATE TABLE refueling_stations (
     maseki_buffer INTEGER DEFAULT 0,
     buffer_capacity INTEGER DEFAULT 500,
     auto_refill_threshold FLOAT DEFAULT 0.2,  -- refill when gauge < 20%
-    refill_rate INTEGER DEFAULT 10  -- maseki per tick transferred to passing transport
+    refill_rate INTEGER DEFAULT 10  -- 魔石 per tick transferred to passing transport
 );
 ```
 
@@ -93,7 +93,7 @@ CREATE TABLE refueling_stations (
 | `transport.haulCapacity.wheelbarrow` | int | 20 | Wheel-barrow carry capacity |
 | `transport.haulCapacity.pullCart` | int | 40 | Pull cart carry capacity |
 | `transport.haulCapacity.beastCart` | int | 80 | Beast-pulled cart carry capacity |
-| `transport.cartCapacity` | int | 200 | Maseki cart carry capacity |
+| `transport.cartCapacity` | int | 200 | 魔石 cart carry capacity |
 | `transport.trainCapacity` | int | 1000 | Train carry capacity |
 | `transport.fuelBurn.haulerSack` | float | 0.15 | Fuel burn fraction |
 | `transport.fuelBurn.haulerWheelbarrow` | float | 0.12 | Fuel burn fraction |
@@ -124,4 +124,4 @@ CREATE TABLE refueling_stations (
 | `transport.trackEfficiency.maglev` | float | 0.50 | Track fuel efficiency bonus |
 | `transport.refuelingStation.bufferCapacity` | int | 500 | Default buffer capacity |
 | `transport.refuelingStation.autoRefillThreshold` | float | 0.20 | Refill when fuel below 20% |
-| `transport.refuelingStation.refillRate` | int | 10 | Maseki per tick transferred |
+| `transport.refuelingStation.refillRate` | int | 10 | 魔石 per tick transferred |

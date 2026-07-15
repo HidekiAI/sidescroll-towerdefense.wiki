@@ -31,7 +31,7 @@ All numeric, mechanical, and progression parameters in SSTD are tweakable by the
 | `exp.globalPoolSharePerClear` | `100` | ExP awarded per scenario clear into the global pool |
 | `exp.buffMaxMultiplier` | `10` | Maximum ExP buff multiplier (e.g. x10) |
 | `exp.maxLevel` | `999` | Hard level cap for all entities |
-| `exp.maxLevelMaou` | `999` | Maou-specific level cap (can differ from general cap) |
+| `exp.maxLevelMaou` | `999` | 魔王-specific level cap (can differ from general cap) |
 | `exp.distributionManual` | `true` | Whether ExP distribution is manual (true) or automatic (false) |
 
 ---
@@ -87,7 +87,7 @@ The JSON is parsed at game start to seed the runtime `support_ranks` table. Rank
 |---|---|---|
 | `waypoint.baseRange` | `32` | Max distance between waypoints in slots (1 screen = 64 slots) |
 | `waypoint.rangeUpgradeSteps` | `[32, 48, 64, 96, 0]` | Upgrade thresholds (0 = unlimited) |
-| `waypoint.maintenanceCostPerWaypoint` | `5` | Maseki consumed per waypoint per maintenance cycle |
+| `waypoint.maintenanceCostPerWaypoint` | `5` | 魔石 consumed per waypoint per maintenance cycle |
 | `waypoint.maintenanceInterval` | `10` | Turns between maintenance cycles |
 
 ### Schema
@@ -114,12 +114,12 @@ CREATE TABLE waypoints (
 | `tower.baseShield` | `0` | Base shield HP (0 = no shield); separate from durability |
 | `tower.shieldRegenPerSec` | `1` | Shield HP regenerated per second out of combat |
 | `tower.baseMasekiCapacity` | `50` | Base ammo/fuel gauge size |
-| `tower.baseMasekiCostPerAction` | `2` | Maseki consumed per shot |
+| `tower.baseMasekiCostPerAction` | `2` | 魔石 consumed per shot |
 | `tower.baseDebuffStrength` | `1.0` | Multiplier for poison tick, slow %, sleep duration, burn length |
 | `tower.baseProtection` | `0.0` | Flat damage reduction (0.0 = 0%); can be negative (vulnerability) |
 | `tower.baseElementAffinity` | `0` | Default element type ID (0 = none) |
 | `tower.shieldBlockPct` | `0.30` | Fraction of incoming damage absorbed by shield |
-| `tower.repairCostMult` | `1.0` | Multiplier on base repair maseki cost |
+| `tower.repairCostMult` | `1.0` | Multiplier on base repair 魔石 cost |
 | `tower.repairTimeMult` | `1.0` | Multiplier on base repair time (per repairer) |
 | `tower.repairerOverhead` | `1.0` | Additional time multiplier per extra repairer beyond the first (1.0 = 2 repairers = 2× time) |
 | `tower.conversionCostMult` | `1.0` | Multiplier on element conversion cost |
@@ -132,8 +132,8 @@ CREATE TABLE waypoints (
 | `tower.upgrade.firingRatePerLevel` | `0.1` | Shots/sec gained per upgrade level |
 | `tower.upgrade.durabilityPerLevel` | `100` | HP gained per upgrade level |
 | `tower.upgrade.shieldPerLevel` | `50` | Shield gained per upgrade level |
-| `tower.upgrade.masekiCapacityPerLevel` | `25` | Maseki gauge gained per upgrade level |
-| `tower.upgrade.masekiCostPerLevel` | `-1` | Maseki cost reduction per level (min 1) |
+| `tower.upgrade.masekiCapacityPerLevel` | `25` | 魔石 gauge gained per upgrade level |
+| `tower.upgrade.masekiCostPerLevel` | `-1` | 魔石 cost reduction per level (min 1) |
 | `tower.upgrade.debuffStrengthPerLevel` | `0.1` | Debuff multiplier gained per upgrade level |
 | `tower.upgrade.protectionPerLevel` | `0.05` | Protection gained per upgrade level (additive) |
 | `tower.upgrade.repairCostPerLevel` | `0.05` | Repair cost reduction per level (fraction) |
@@ -155,9 +155,9 @@ CREATE TABLE towers (
 
 | Parameter | Default | Description |
 |---|---|---|
-| `mine.baseCapacity` | `1000` | Base maseki capacity of a single mine node |
+| `mine.baseCapacity` | `1000` | Base 魔石 capacity of a single mine node |
 | `mine.difficultyCapacityMult` | `{"easy": 1.5, "normal": 1.0, "hard": 0.75}` | Capacity multiplier per difficulty (hard has scarcer mines) |
-| `mine.miningLoad` | `10` | Maseki extracted per miner per trip (affects depletion speed; shared mines deplete twice as fast with 2 miners) |
+| `mine.miningLoad` | `10` | 魔石 extracted per miner per trip (affects depletion speed; shared mines deplete twice as fast with 2 miners) |
 | `mine.recoveryTurns` | `5` | Number of turns before an exhausted mine begins replenishing |
 | `mine.replenishFraction` | `0.10` | Fraction of original capacity restored after recovery (0.10 = 10%) |
 | `mine.maximumReplenishes` | `unlimited` | Maximum times a mine can replenish before becoming permanently inert (`unlimited` or an integer) |
@@ -174,18 +174,18 @@ CREATE TABLE mines (
 
 ---
 
-## Beasts & Maseki
+## Beasts & 魔石
 
 | Parameter | Default | Description |
 |---|---|---|
-| `beast.inheritanceRate` | `0.50` | Fraction of predecessor stats/ExP transferred when a maseki is used to power a new beast |
+| `beast.inheritanceRate` | `0.50` | Fraction of predecessor stats/ExP transferred when a 魔石 is used to power a new beast |
 | `beast.baseMoveSpeed` | `1.0` | Beast movement speed while unhitched (relative to unit baseline) |
 | `beast.hitchedSpeedBonus` | `3.0` | Speed added to attached siege unit while the beast is hitched |
 | `beast.breathCooldown` | `5.0` | Seconds between breath attacks (fire, wind blade, ice fang) |
 | `beast.staminaMax` | `100` | Maximum stamina; drains while hitched, recovers while unhitched |
 | `beast.staminaDrainPerSec` | `2` | Stamina lost per second while hitched |
 | `beast.staminaRecoverPerSec` | `5` | Stamina recovered per second while unhitched |
-| `beast.masekiDropChance` | `1.0` | Probability that a killed mamono drops a maseki (1.0 = always) |
+| `beast.masekiDropChance` | `1.0` | Probability that a killed 魔物 drops a 魔石 (1.0 = always) |
 
 ### Schema
 
@@ -236,7 +236,7 @@ CREATE TABLE beasts_gm (
 | Parameter | Default | Description |
 |---|---|---|
 | `hardcore.supportPermadeath` | `true` | Whether support specialist death triggers Game Over |
-| `hardcore.playerRevives` | `true` | Whether the Maou can revive after falling in battle |
+| `hardcore.playerRevives` | `true` | Whether the 魔王 can revive after falling in battle |
 | `hardcore.midScenarioSave` | `false` | Whether saving is allowed during active combat |
 | `hardcore.revertToCheckpoint` | `true` | Whether failure reverts to last cleared overworld checkpoint |
 
@@ -253,11 +253,11 @@ CREATE TABLE beasts_gm (
 
 ---
 
-## Class Ascension (Maou Lineage)
+## Class Ascension (魔王 Lineage)
 
 | Parameter | Default | Description |
 |---|---|---|
-| `ascension.levelReset` | `true` | Whether Maou level resets to 1 on class evolution |
+| `ascension.levelReset` | `true` | Whether 魔王 level resets to 1 on class evolution |
 | `ascension.tiers` | `["悪魔族デーモン", "下位悪魔レッサーデーモン", "上位悪魔グレーターデーモン", "上位悪魔騎士ディアブルシュバリエ", "上位魔将アークデーモン", "悪魔公デーモンロード", "魔神マジン", "悪魔王デヴィルロード", "金属性悪魔族メタルデーモン"]` | Ordered list of class tier names |
 | `ascension.tierLevelCaps` | `[10, 20, 35, 50, 75, 100, 150, 200, 999]` | Level cap before next ascension is available (index matches tiers) |
 

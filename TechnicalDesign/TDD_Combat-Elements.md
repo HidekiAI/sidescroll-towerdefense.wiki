@@ -34,11 +34,11 @@ protection_reduction:
 
 ```sql
 conversion_cost = base_cost × (1 + abs(tier_new - tier_old) × tier_penalty)
--- base_cost = 50 maseki (configurable: element.conversionBaseCost)
+-- base_cost = 50 魔石 (configurable: element.conversionBaseCost)
 -- tier_penalty = 0.2 per tier difference (configurable: element.conversionTierPenalty)
 
 Example: Converting Fire (tier 4) to Ice (tier 2):
-  cost = 50 × (1 + |2 - 4| × 0.2) = 50 × 1.4 = 70 maseki
+  cost = 50 × (1 + |2 - 4| × 0.2) = 50 × 1.4 = 70 魔石
 ```
 
 ## Multi-Element Combos
@@ -84,7 +84,7 @@ Unlock: each tier requires the corresponding support staff's skill tree node
 ## Extensions (Secondary Weapons)
 
 ```sql
--- Extension does not consume maseki but has reduced stats
+-- Extension does not consume 魔石 but has reduced stats
 extension_damage   = primary_damage × 0.3
 extension_range    = primary_range × 0.5
 extension_firerate = primary_firerate × 0.5
@@ -93,13 +93,13 @@ extension_firerate = primary_firerate × 0.5
 primary_firerate_penalty = 1.0 - (N_extensions × 0.2)
 ```
 
-No maseki cost, but ammo-limited (type-dependent).
+No 魔石 cost, but ammo-limited (type-dependent).
 
 ## GM Config Parameters
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `element.conversionBaseCost` | int | 50 | Base maseki cost for element conversion |
+| `element.conversionBaseCost` | int | 50 | Base 魔石 cost for element conversion |
 | `element.conversionTierPenalty` | float | 0.2 | Additional cost per tier difference |
 | `element.effectiveMultiplier` | float | 1.5 | Damage multiplier when effective |
 | `element.ineffectiveMultiplier` | float | 0.5 | Damage multiplier when ineffective |

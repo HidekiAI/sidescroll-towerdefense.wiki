@@ -11,7 +11,7 @@ GDD_Skill_Trees.General          ← General tree rules (gate types, SP, respec,
    ├─ GDD_Skill_Trees.Characters.Fheem
    ├─ GDD_Skill_Trees.Characters.Elara
    ├─ GDD_Skill_Trees.Characters.Serafina
-   └─ GDD_Skill_Trees.Characters.Maou
+   └─ GDD_Skill_Trees.Characters.魔王
 ```
 
 **Start here** to find a character's tree page. For the general rule system (gate types, visual states, SP mechanics, respec tax, Hidden Loop, cascading dependency resolution), see [GDD_Skill_Trees.General](GDD_Skill_Trees.General).
@@ -29,7 +29,7 @@ GDD_Skill_Trees.General          ← General tree rules (gate types, SP, respec,
 | [Fheem](GDD_Skill_Trees.Characters.Fheem) | Fairy — Angel (protect) / Devil (offense) | Angel Axis, Devil Axis | ~100/axe |
 | [Elara](GDD_Skill_Trees.Characters.Elara) | Head Maid — workshop ops, coordination | Logistics, Efficiency | ~100 (all) |
 | [Serafina](GDD_Skill_Trees.Characters.Serafina) | Battle Maid — CQC, alarms, traps | Perimeter, Tactical | ~100 (all) |
-| [Maou](GDD_Skill_Trees.Characters.Maou) | Demon Lord — personal combat, calamity | 4 tier-gated (T1→T3→T5→T7) | ~200 (all) |
+| [魔王](GDD_Skill_Trees.Characters.Maou) | Demon Lord — personal combat, calamity | 4 tier-gated (T1→T3→T5→T7) | ~200 (all) |
 
 With 3 SP per level and most support staff capping around Level 40–50, the player cannot max every tree — they must choose which characters and which branches to prioritize.
 
@@ -52,7 +52,7 @@ Nodes on one tree that require progress in another tree:
 | Bunnira — Golem Frame | → Nia Basic Toxin Refinement Lv3 |
 | Bunnira — Siege Automation | → Lila Barrier Lv3 |
 | Bunnira — Armored Division | → Gemama Armor Plating Lv3 |
-| Gemama — Maseki Forging | → Nia Basic Toxin Refinement Lv3 |
+| Gemama — 魔石 Forging | → Nia Basic Toxin Refinement Lv3 |
 | Gemama — Explosive Tip | → Nia Black Powder Base Lv3 |
 | Gemama — Masterwork Socket | [Grand Blacksmith] |
 | Lila — Fortress Core | → Gemama Alloy Smelting Lv2 |
@@ -65,7 +65,7 @@ Nodes on one tree that require progress in another tree:
 | Elara — Grand Coordination | → Serafina Guard Radius Lv3 |
 | Serafina — Full Guard | → Gemama Armor Plating Lv3 |
 | Serafina — Unbreakable Perimeter | → Lila Fortress Core |
-| Maou — Tyrant's Might | → Bunnira Storm Generator |
+| 魔王 — Tyrant's Might | → Bunnira Storm Generator |
 
 ---
 
@@ -73,11 +73,11 @@ Nodes on one tree that require progress in another tree:
 
 | Character | All Nodes Maxed | Notes |
 |---|---|---|
-| Nia | ~180 SP | 3 branches, heavy maseki costs on Powders |
+| Nia | ~180 SP | 3 branches, heavy 魔石 costs on Powders |
 | Bunnira | ~175 SP | 3 branches, expensive late nodes in Autonomous |
 | Gemama | ~165 SP | 3 branches, Armor sub-branches add cost |
 | Lila | ~165 SP | 3 branches, Barrier sub-branches add cost |
 | Fheem | ~100 SP | Single axis only (half tree), expensive capstones |
 | Elara | ~100 SP | 2 branches, cheaper nodes |
 | Serafina | ~100 SP | 2 branches, cheaper nodes |
-| Maou | ~200 SP | 4 tier-gated branches, expensive capstones |
+| 魔王 | ~200 SP | 4 tier-gated branches, expensive capstones |

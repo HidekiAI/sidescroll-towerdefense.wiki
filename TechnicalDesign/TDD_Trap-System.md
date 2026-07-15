@@ -53,15 +53,15 @@ Algorithm: DetectTraps(thief_unit, traps_in_range)
 ```sql
 -- Caltrops replenish:
 replenish_cost = base_replenish_cost × (capacity - remaining_uses) / capacity
-  -- Default base_replenish_cost: 5 maseki (trap.caltrops.replenishCost)
+  -- Default base_replenish_cost: 5 魔石 (trap.caltrops.replenishCost)
 
 -- Spike Pit repair:
 repair_cost = base_repair_cost × (3 - remaining_triggers) / 3
-  -- Default base_repair_cost: 15 maseki (trap.spikePit.repairCost)
+  -- Default base_repair_cost: 15 魔石 (trap.spikePit.repairCost)
 
 -- Gas Emitter refuel:
 refuel_cost = base_refuel_cost × (5 - remaining_triggers) / 5
-  -- Default base_refuel_cost: 10 maseki (trap.gasEmitter.refuelCost)
+  -- Default base_refuel_cost: 10 魔石 (trap.gasEmitter.refuelCost)
 
 -- Mine replace:
 replace_cost = mine_cost  (full cost, configurable: trap.mine.buildCost)
@@ -74,15 +74,15 @@ replace_cost = mine_cost  (full cost, configurable: trap.mine.buildCost)
 | `trap.alarm.detectionRange` | int | 10 | Alarm detection range in slots |
 | `trap.mine.damage` | int | 100 | Mine explosion damage |
 | `trap.mine.radius` | int | 3 | Mine explosion radius in slots |
-| `trap.mine.buildCost` | int | 25 | Maseki cost to build mine |
+| `trap.mine.buildCost` | int | 25 | 魔石 cost to build mine |
 | `trap.caltrops.slowPct` | float | 0.30 | Slow percentage |
 | `trap.caltrops.damagePerTick` | int | 5 | Damage per tick |
-| `trap.caltrops.replenishCost` | int | 5 | Maseki per replenish |
+| `trap.caltrops.replenishCost` | int | 5 | 魔石 per replenish |
 | `trap.spikePit.damagePerTick` | int | 15 | Damage per tick while pinned |
 | `trap.spikePit.rootDuration` | float | 3.0 | Root duration in seconds |
-| `trap.spikePit.repairCost` | int | 15 | Maseki to repair after use |
+| `trap.spikePit.repairCost` | int | 15 | 魔石 to repair after use |
 | `trap.gasEmitter.cloudDuration` | float | 5.0 | Gas cloud duration in seconds |
-| `trap.gasEmitter.refuelCost` | int | 10 | Maseki to refuel canister |
+| `trap.gasEmitter.refuelCost` | int | 10 | 魔石 to refuel canister |
 | `trap.poisonMultiplier.baseDamage` | int | 5 | Base poison tick damage |
 | `trap.poisonMultiplier.stepMultiplier` | float | 2.0 | Multiplier per successive application |
 | `trap.poisonMultiplier.maxMultiplier` | int | 128 | Maximum poison multiplier cap |

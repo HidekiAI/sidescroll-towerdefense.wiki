@@ -19,13 +19,13 @@
 | — [Fheem (Fairy)](GDD_Skill_Trees.Characters.Fheem) | Angel Axis / Devil Axis — protection or offense (mutually exclusive) |
 | — [Elara (Head Maid)](GDD_Skill_Trees.Characters.Elara) | Logistics, Efficiency — workshop management, team coordination |
 | — [Serafina (Battle Maid)](GDD_Skill_Trees.Characters.Serafina) | Perimeter CQC, Tactical Response — combat guard, alarms, traps |
-| — [Maou (Player)](GDD_Skill_Trees.Characters.Maou) | 4 tier-gated branches — personal combat, demon magic, calamity form |
+| — [魔王 (Player)](GDD_Skill_Trees.Characters.Maou) | 4 tier-gated branches — personal combat, demon magic, calamity form |
 | [Defense Mechanics](GDD_Defense-Mechanics) | Towers, mobile units, traps, enemies, resources + Blueprint 2 ASCII layout |
 | [Game Loop](GDD_Game-Loop) | Core structural flow, hardcore permadeath rules |
 | [Gameplay Systems](GDD_Gameplay) | Towers, transport, tower reload, hazards, teleportation, multiplayer, economy — sub-page index |
 | [Progression & Gacha](GDD_Progression-Gacha) | Reward system, difficulty scaling, dynamic escalation |
 | [Story](GDD_Story) | Premise, narrative integration of mechanics |
-| [Maou Progression](GDD_Maou-Progression) | Dimensional Item Box, Kantei Appraisal system |
+| [魔王 Progression](GDD_Maou-Progression) | Dimensional Item Box, 鑑定 Appraisal system |
 | [Art Direction](GDD_Art-Direction) | Steampunk-nature blend, Timberborn reference, Lila's dark elf aesthetic, biome palette |
 | [Appendix](GDD_Appendix) | Image asset index tables |
 
@@ -44,5 +44,5 @@
 | [Combat Elements](TDD_Combat-Elements) | 12-element definitions, effectiveness table, 7 multi-element combos, conversion cost formula, element tier system (Lv1–Lv9), extension mechanics |
 | [Trap System](TDD_Trap-System) | 5 trap types with capacities, poison multiplier (2^N), thief detection algorithm, enemy trap rules, refuel/replenish costs |
 | [AI Director](TDD_AI-Director) | Budget-based wave composition, convoy role allocation, speed formula, counter-pick logic, dynamic escalation, roster gating |
-| [Training Center](TDD_Training-Center) | Apprentice level formulas, parallel training, guild hall boukensha integration, revive mechanics per rarity |
+| [Training Center](TDD_Training-Center) | Apprentice level formulas, parallel training, guild hall 冒険者 integration, revive mechanics per rarity |
 | [Multiplayer Modes & Agent Architecture](TDD_Multiplayer-Modes) | Agent-Action gRPC architecture, protobuf service definition, transport layer (TCP/Unix socket/loopback/pipe), HumanAgent client, AIAgent, ML training sandbox, self-play, curriculum learning; PvP/PvE/co-op map configurations |

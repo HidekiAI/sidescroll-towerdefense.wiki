@@ -62,7 +62,7 @@ Algorithm: ClanExP(scenario_end)
 
 Distribution Templates:
   1. Auto-level lowest first
-  2. All to Maou
+  2. All to 魔王
   3. Support specialists only
   4. Beasts & vehicles only
   5. Custom ratio (per-category percentages)
@@ -93,10 +93,10 @@ Enemy organics gain Group ExP as their convoy destroys towers. Shared across the
 | Attribute | Behavior |
 |---|---|
 | HP | Fixed at factory; lost from damage; cannot regenerate naturally |
-| MP/maseki fuel | Fixed; consumed during operation; refueled at stations/repairers |
+| MP/魔石 fuel | Fixed; consumed during operation; refueled at stations/repairers |
 | ExP | Zero. Never gained. |
 | Level | Fixed. Never changes. |
-| Repair | Repairer restores HP and refuels maseki in range |
+| Repair | Repairer restores HP and refuels 魔石 in range |
 | Upgrade | Must be done at factory/village before deployment |
 
 Affected entities: ballistas, catapults, trebuchets, tanks, golems, carts, trains, enemy siege equipment.

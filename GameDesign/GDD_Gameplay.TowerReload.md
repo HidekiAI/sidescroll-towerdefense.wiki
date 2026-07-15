@@ -1,7 +1,7 @@
 ## Gauge-Bar & Reload Mechanic
 
 - **Gauge-bar system**: every tower and defense has a visible ammo/fuel gauge (like a fuel tank in a car). Tower fires until gauge empties, then must be reloaded before it can fire again.
-- **Reload cycle**: hauler/cart/train visits tower and refills its maseki container. Reload time depends on container size vs transport throughput.
+- **Reload cycle**: hauler/cart/train visits tower and refills its 魔石 container. Reload time depends on container size vs transport throughput.
 
 ### Tech Progression
 
@@ -17,7 +17,7 @@ Player must manage reload schedules — a tower running dry mid-wave is a breach
 
 ### Synergies
 
-- Larger containers = less hauler micro but bigger upfront maseki investment.
+- Larger containers = less hauler micro but bigger upfront 魔石 investment.
 - [Elara's Logistics](GDD_Skill_Trees.Characters.Elara) branch can auto-schedule reloads.
 - [Bunnira's Capacitor Bank](GDD_Skill_Trees.Characters.Bunnira) can buffer emergency refills.
 - Refueling station buffers (see [Transport & Logistics](GDD_Gameplay.Transport)) double as emergency tower ammo reserve.

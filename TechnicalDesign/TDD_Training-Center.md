@@ -13,8 +13,8 @@ repairer_level = f(Gemama.level, Lila.level)
 thief_level = f(Serafina.level, Elara.level)
   = floor((Serafina.level + Elara.level) / 2)
 
-guard_merc_level = f(Maou.level, Fheem.level)
-  = floor((Maou.level + Fheem.level) / 2)
+guard_merc_level = f(魔王.level, Fheem.level)
+  = floor((魔王.level + Fheem.level) / 2)
 
 scout_level = f(Elara.level, Serafina.level)
   = floor((Elara.level + Serafina.level) / 2)
@@ -24,8 +24,8 @@ scout_level = f(Elara.level, Serafina.level)
 
 ```sql
 training_cost = base_cost + (level × level_cost_multiplier)
-  -- maseki cost
-  -- base_cost: configurable (trainingCenter.baseCost, default 10 maseki)
+  -- 魔石 cost
+  -- base_cost: configurable (trainingCenter.baseCost, default 10 魔石)
   -- level_cost_multiplier: configurable (trainingCenter.levelCostMult, default 5)
 
 training_time = base_time + (level × level_time_multiplier)
@@ -54,29 +54,29 @@ ALL training center units:
   - Higher support character levels unlock higher-tier apprentices automatically
 ```
 
-## Guild Hall (Boukensha / Gacha)
+## Guild Hall (冒険者 / Gacha)
 
-### Boukensha Properties vs Training Center
+### 冒険者 Properties vs Training Center
 
-| Property | Training Center | Guild Hall (Boukensha) |
+| Property | Training Center | Guild Hall (冒険者) |
 |---|---|---|
 | Persistence | None (die = gone) | Cross-scenario persistent |
 | ExP gain | None | Normal ExP gain, level up |
 | Death | Permanent | Revive (cooldown or fee) |
 | Skills | None (stat-based only) | Unique skills (rarity + type) |
 | Rarity | N/A | R, SR, SSR, UR |
-| Cost | Maseki + time | Gacha pulls (tickets/maseki) |
-| Interaction | Support staff levels determine tier | Boukensha levels + unique abilities |
+| Cost | 魔石 + time | Gacha pulls (tickets/魔石) |
+| Interaction | Support staff levels determine tier | 冒険者 levels + unique abilities |
 
 ### Guild Hall Integration Formulas
 
 ```sql
--- Paired boukensha + training center synergy:
--- IF player has a boukensha thief AND a training center thief on the same team:
+-- Paired 冒険者 + training center synergy:
+-- IF player has a 冒険者 thief AND a training center thief on the same team:
 detection_radius_bonus = boukensha_thief.level × 0.1  (+10% per level)
   -- applied to training center thief's detection radius
 
--- IF player has a boukensha guard escorting a training center repairer:
+-- IF player has a 冒険者 guard escorting a training center repairer:
 repairer_damage_reduction = boukensha_guard.level × 0.05  (-5% damage taken per level)
 ```
 
@@ -88,22 +88,22 @@ revive_cooldown = max(1, base_cooldown - rarity_bonus)  -- in scenarios
 
 -- Alternative: revive fee
 revive_fee = base_fee × (1 + level × 0.1)
-  -- base_fee: configurable (guildHall.reviveBaseFee, default 100 maseki)
+  -- base_fee: configurable (guildHall.reviveBaseFee, default 100 魔石)
 ```
 
 ## GM Config Parameters
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `trainingCenter.baseCost` | int | 10 | Base maseki cost to train a unit |
-| `trainingCenter.levelCostMult` | int | 5 | Extra maseki per level of trainee |
+| `trainingCenter.baseCost` | int | 10 | Base 魔石 cost to train a unit |
+| `trainingCenter.levelCostMult` | int | 5 | Extra 魔石 per level of trainee |
 | `trainingCenter.baseTime` | int | 30 | Base training time in seconds |
 | `trainingCenter.levelTimeMult` | int | 10 | Extra seconds per level of trainee |
 | `trainingCenter.apprenticeLevelDivisor` | int | 2 | Apprentice level = floor(support.level / divisor) |
-| `guildHall.reviveBaseFee` | int | 100 | Base maseki fee for boukensha revive |
+| `guildHall.reviveBaseFee` | int | 100 | Base 魔石 fee for 冒険者 revive |
 | `guildHall.reviveCooldown.R` | int | 5 | Scenarios to wait before revive (R) |
 | `guildHall.reviveCooldown.SR` | int | 3 | Scenarios to wait before revive (SR) |
 | `guildHall.reviveCooldown.SSR` | int | 1 | Scenarios to wait before revive (SSR) |
 | `guildHall.reviveCooldown.UR` | int | 0 | Scenarios to wait before revive (UR) |
-| `guildHall.detectionBonusPerLevel` | float | 0.10 | Detection radius bonus per boukensha level |
-| `guildHall.damageReductionPerLevel` | float | 0.05 | Damage reduction per boukensha escort level |
+| `guildHall.detectionBonusPerLevel` | float | 0.10 | Detection radius bonus per 冒険者 level |
+| `guildHall.damageReductionPerLevel` | float | 0.05 | Damage reduction per 冒険者 escort level |

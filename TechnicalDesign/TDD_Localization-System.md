@@ -22,7 +22,7 @@ The `id` column uses a hierarchical dot-path that mirrors the feature it describ
 |---|---|---|
 | Config tooltips | `{table}.{key}.desc` | `inventory.startingSlots.desc` |
 | UI labels | `ui.{screen}.{element}` | `ui.pause.resumeGame` |
-| Help screen text | `help.{topic}` | `help.kantei.overview` |
+| Help screen text | `help.{topic}` | `help.鑑定.overview` |
 | Hover-text | `hover.{context}.{element}` | `hover.skillTree.respecTax` |
 | Skill tree nodes | `skill.{char}.{node}.label` | `skill.nia.healingPotency.label` |
 | Skill tree descriptions | `skill.{char}.{node}.desc` | `skill.nia.healingPotency.desc` |
@@ -113,7 +113,7 @@ INSERT INTO localization VALUES
 
 -- Help screen text
 INSERT INTO localization VALUES
-('help.kantei.overview',         'Kantei (Appraisal) lets you inspect the detailed status of your support specialists. Higher Maou level reveals more data.', '鑑定を使用すると、サポートスペシャリストの詳細な状態を確認できます。魔王のレベルが高いほど、より多くのデータが表示されます。');
+('help.鑑定.overview',         '鑑定 (Appraisal) lets you inspect the detailed status of your support specialists. Higher 魔王 level reveals more data.', '鑑定を使用すると、サポートスペシャリストの詳細な状態を確認できます。魔王のレベルが高いほど、より多くのデータが表示されます。');
 
 -- Hover-text
 INSERT INTO localization VALUES

@@ -32,7 +32,7 @@ Root: Basic Combat Training (Free)
 
 ### Cost Matrix
 
-| Node | Max Lv | SP | Maseki | Effect | Prerequisites |
+| Node | Max Lv | SP | 魔石 | Effect | Prerequisites |
 |---|---|---|---|---|---|
 | Basic Combat Training | 5 | 3,+1/lv (7) - L1:3; L2:1; L3:1; L4:1; L5:1 | — | Serafina's ATK and DEF each increase by 10% per level. The foundation of her entire kit — without baseline stats, her intercepts and traps lack the power to stop serious threats. | Root |
 | Guard Radius | 5 | 3,+1/lv (7) - L1:3; L2:1; L3:1; L4:1; L5:1 | — | The range at which Serafina protects nearby staff expands by 10% per level. A larger guard radius means she can cover more artisans simultaneously — essential for protecting spread-out workshop positions. | Basic Combat Training Lv3 |

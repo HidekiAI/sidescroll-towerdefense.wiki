@@ -11,7 +11,7 @@ Every tower has these 11 upgradable stats:
 | 5 | Durability | int | Hit points | 500 | `tower.baseDurability` |
 | 6 | Shield | int | Ablative layer above durability | 100 | `tower.baseShield` |
 | 7 | MasekiCapacity | int | Max fuel/ammo gauge | 50 | `tower.baseMasekiCapacity` |
-| 8 | MasekiCostPerAction | int | Maseki consumed per shot/sec | 2 | `tower.baseMasekiCost` |
+| 8 | MasekiCostPerAction | int | 魔石 consumed per shot/sec | 2 | `tower.baseMasekiCost` |
 | 9 | ElementAffinity | int | Element type ID | 0 (none) | `tower.elementAffinity` |
 | 10 | DebuffStrength | float | Poison tick, slow %, sleep duration multiplier | 1.0 | `tower.baseDebuffStrength` |
 | 11 | Protection | float | Damage reduction vs specific element types | 0.0 | `tower.baseProtection` |
@@ -53,7 +53,7 @@ ACTIVE:
   - Fires at enemies in range
   - Applies element effect
   - Commands mobile units in guard radius
-  - Consumes maseki per action
+  - Consumes 魔石 per action
 
 DISABLED (when Durability reaches 0):
   - Stops firing
@@ -109,8 +109,8 @@ repair_time = base_repair_time × N_repairers  -- N repairers = N × base time
 | `tower.baseFiringRate` | float | 1.0 | Base shots per second |
 | `tower.baseDurability` | int | 500 | Base HP |
 | `tower.baseShield` | int | 100 | Base shield HP |
-| `tower.baseMasekiCapacity` | int | 50 | Base maseki gauge |
-| `tower.baseMasekiCost` | int | 2 | Base maseki per shot/second |
+| `tower.baseMasekiCapacity` | int | 50 | Base 魔石 gauge |
+| `tower.baseMasekiCost` | int | 2 | Base 魔石 per shot/second |
 | `tower.baseDebuffStrength` | float | 1.0 | Base debuff multiplier |
 | `tower.baseProtection` | float | 0.0 | Base damage reduction |
 | `tower.shieldBlockPct` | float | 0.30 | Shield blocks this fraction of damage |
@@ -123,8 +123,8 @@ repair_time = base_repair_time × N_repairers  -- N repairers = N × base time
 | `tower.upgrade.firingRatePerLevel` | float | 0.1 | Shots/sec gained per upgrade level |
 | `tower.upgrade.durabilityPerLevel` | int | 100 | HP gained per upgrade level |
 | `tower.upgrade.shieldPerLevel` | int | 50 | Shield gained per upgrade level |
-| `tower.upgrade.masekiCapacityPerLevel` | int | 25 | Maseki gauge gained per upgrade level |
-| `tower.upgrade.masekiCostPerLevel` | int | -1 | Maseki cost reduction per level |
+| `tower.upgrade.masekiCapacityPerLevel` | int | 25 | 魔石 gauge gained per upgrade level |
+| `tower.upgrade.masekiCostPerLevel` | int | -1 | 魔石 cost reduction per level |
 | `tower.upgrade.debuffStrengthPerLevel` | float | 0.1 | Debuff multiplier gained per level |
 | `tower.upgrade.protectionPerLevel` | float | 0.05 | Protection gained per level (additive) |
 | `tower.upgrade.repairCostPerLevel` | float | 0.05 | Repair cost reduction per level (fraction) |

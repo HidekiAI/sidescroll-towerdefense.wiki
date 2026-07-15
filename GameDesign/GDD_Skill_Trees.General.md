@@ -5,7 +5,7 @@ While base attribute points scale entirely via automated level milestones, tacti
 Each support character (Nia, Bunnira, Gemama, Lila, Fheem, Elara, Serafina) has a dedicated skill tree. The following rules apply to all support staff trees:
 
 - **No branch exclusivity:** Sub-branches (C1, C2, C3 under a parent node) are **organizational groupings**, not exclusive paths. The player can invest in C1 nodes, then C3, then return to C2, without any lock. The only restrictions are prerequisite chains (Node X must be LvY before Node Z unlocks).
-- **Contrast with Maou:** The Maou's tree enforces branch exclusivity (the Hidden Loop is required to transcend it). Support staff have no such limitation — they can eventually learn everything in their tree given enough SP.
+- **Contrast with 魔王:** The 魔王's tree enforces branch exclusivity (the Hidden Loop is required to transcend it). Support staff have no such limitation — they can eventually learn everything in their tree given enough SP.
 - **All nodes accessible simultaneously:** If you have the SP and the prerequisites, every node in the tree is purchasable. There is no "pick one path" constraint.
 - **Cross-entity gates are the only external blockers:** The only thing that can permanently block a support node (beyond SP/prerequisites) is a dependency on another character's skill level that hasn't been met yet.
 
@@ -20,9 +20,9 @@ Each character's tree page has a **Cost Matrix** table. Here is what every colum
 | **Node** | Name of the skill. Prefixes like `C1:`, `D2:` show the sub-branch hierarchy (C = child of B, D = child of C). |
 | **Max Lv** | Maximum number of levels this node can be raised to. Each level increases the node's effect. |
 | **SP** | Skill Point cost. `3+1/lv` means Lv1 costs 3 SP, then each additional level costs +1 SP (total = base + (maxLv−1) × perLv). A flat `8` is a one-time cost — node has only 1 level. See SP system below. |
-| **Maseki** | Maseki consumed per level of this node. `2/lv` means 2 maseki per level invested. `—` means no maseki cost. See maseki resource below. |
+| **魔石** | 魔石 consumed per level of this node. `2/lv` means 2 魔石 per level invested. `—` means no 魔石 cost. See 魔石 resource below. |
 | **Effect** | Full tooltip description shown on hover in-game. Explains what the node does mechanically and why you'd invest in it. Localization target. |
-| **Prerequisites** | Everything required before this node can be purchased. May include: a parent node at a minimum level, a cross-entity dependency (`→ Character Node LvX`), a title rank (`[Grand Blacksmith]`), or a Maou tier (`[Tier 3]`). |
+| **Prerequisites** | Everything required before this node can be purchased. May include: a parent node at a minimum level, a cross-entity dependency (`→ Character Node LvX`), a title rank (`[Grand Blacksmith]`), or a 魔王 tier (`[Tier 3]`). |
 
 #### SP (Skill Points)
 
@@ -31,13 +31,13 @@ Each character's tree page has a **Cost Matrix** table. Here is what every colum
 - Example: A node with `3,+1/lv (7) - L1:3; L2:1; L3:1; L4:1; L5:1` costs 3 SP at Lv1, then 1 SP for each subsequent level — 7 SP total to reach Lv5.
 - Respeccing refunds SP at a tax penalty (default 25%, see Respec Tax below).
 
-#### Maseki (魔石)
+#### 魔石 (魔石)
 
-- Maseki is a **universal power source** harvested from fallen mamono (monster girls). Each defeated mamono drops a maseki with species-variant properties (strength, color, size).
-- It is also **mineable** from maseki deposits found on certain maps — you don't need to defeat enemies to get it.
-- Maseki is consumed by skill nodes that list it in the cost column (`2/lv` per level). It is also used to power autonomous machinery (golems, tanks, unmanned towers) and staff tower augments.
-- All staff roles compete for the **same shared maseki pool**. If Nia spends maseki on Powder Amplification, that maseki is unavailable for Bunnira's Golem Frame.
-- Maseki dropped by fallen mamono can be fed into another autonomous unit, transferring roughly 50% of the predecessor's stats and ExP as "memory".
+- 魔石 is a **universal power source** harvested from fallen 魔物 (monster girls). Each defeated 魔物 drops a 魔石 with species-variant properties (strength, color, size).
+- It is also **mineable** from 魔石 deposits found on certain maps — you don't need to defeat enemies to get it.
+- 魔石 is consumed by skill nodes that list it in the cost column (`2/lv` per level). It is also used to power autonomous machinery (golems, tanks, unmanned towers) and staff tower augments.
+- All staff roles compete for the **same shared 魔石 pool**. If Nia spends 魔石 on Powder Amplification, that 魔石 is unavailable for Bunnira's Golem Frame.
+- 魔石 dropped by fallen 魔物 can be fed into another autonomous unit, transferring roughly 50% of the predecessor's stats and ExP as "memory".
 
 #### Prerequisite Notation
 
@@ -45,7 +45,7 @@ Each character's tree page has a **Cost Matrix** table. Here is what every colum
 |---|---|
 | `Healing Potency Lv3` | Parent node must be at least level 3 |
 | `→ Gemama Fire Handling Lv3` | Cross-entity dependency — Gemama must have Fire Handling at level 3 |
-| `[Tier 3]` | Maou must have ascended to tier 3 (下位悪魔レッサーデーモン) |
+| `[Tier 3]` | 魔王 must have ascended to tier 3 (下位悪魔レッサーデーモン) |
 | `[Grand Blacksmith]` | The support character must have reached the specified title rank (Lv40) |
 
 ### Unlocking Skills
@@ -56,7 +56,7 @@ A skill node becomes available for purchase when all of its prerequisite conditi
 |---|---|---|
 | **SP Cost** | Do you have enough unspent Skill Points? | Node costs 5 SP, player holds 8 SP → available. |
 | **Branch Progression** | Have you purchased the parent node in the tree? | Cannot buy Splash Rejuvenation (Node B) without Healing Potency (Node A). |
-| **Tier Requirement** | Is the Maou's ascension tier high enough? | Fireball Cluster (Node D) requires Tier 2 (下位悪魔レッサーデーモン). Node is visible but greyed out with a lock icon and a tooltip: "Requires: 下位悪魔レッサーデーモン". |
+| **Tier Requirement** | Is the 魔王's ascension tier high enough? | Fireball Cluster (Node D) requires Tier 2 (下位悪魔レッサーデーモン). Node is visible but greyed out with a lock icon and a tooltip: "Requires: 下位悪魔レッサーデーモン". |
 | **Scenario Clear** | Has the player defeated a specific enemy or completed a specific map? | Powder Amplification branch remains locked until the Crystal Crawler is defeated. The lock displays the unlock condition: "Defeat the Crystal Crawler in the Magma Fissures." |
 | **Hidden Threshold** | Does a hidden cumulative metric exceed a threshold? | Gear Golem summoning requires 40+ Clockwork affinity — a value that rises as the player invests in Bunnira-related nodes across multiple skill trees. No UI shows this number. |
 | **ExP Bank Saturation** | Has the player accumulated enough banked ExP while capped? | The Hidden Loop path (see below) activates only when the ExP bank passes an undocumented threshold and all nodes in the active branch are maxed. |
@@ -84,7 +84,7 @@ When a node is locked by any gate, it appears in a distinct visual state so the 
 
 ### Specialist Tech Tree Classifications
 
-Each support character and the Maou has a dedicated skill tree with branches, nodes, costs, and cross-entity dependency gates. See the [GDD_Skill_Trees.Characters](GDD_Skill_Trees.Characters) index page for links to each character's full tree. Below is a summary of each character's domain:
+Each support character and the 魔王 has a dedicated skill tree with branches, nodes, costs, and cross-entity dependency gates. See the [GDD_Skill_Trees.Characters](GDD_Skill_Trees.Characters) index page for links to each character's full tree. Below is a summary of each character's domain:
 
 - **The Clockwork Engineer (Bunnira):** Technical paths governing mobile locomotion physics, payload balancing matrix adjustments for heavy catapults, defensive armor layering formulas, and trebuchet tension modifications.
 - **The Human Alchemist (Nia):** Trees covering black powder amplification properties, explosion radius extensions, potion strength scales, chemical compound reactions, and defensive rejuvenation gas metrics.
@@ -96,7 +96,7 @@ Each support character and the Maou has a dedicated skill tree with branches, no
 
 ### Class Evolution & Reincarnation Mechanics
 
-The class system functions as a prestige loop, allowing characters to evolve their forms while retaining core power. When a character resets their class, their level reverts to 1, but base statistics like HP, MP, and INT remain unchanged. For example, a player character may start as Maoh Demon Level 1, evolve to Maoh Arch Demon Level 1, and eventually ascend to Demon Lord Level 1. This system encourages continuous growth, with each evolution tier unlocking higher potential and more specialized skill-tree branches.
+The class system functions as a prestige loop, allowing characters to evolve their forms while retaining core power. When a character resets their class, their level reverts to 1, but base statistics like HP, MP, and INT remain unchanged. For example, a player character may start as 魔王 Demon Level 1, evolve to 魔王 Arch Demon Level 1, and eventually ascend to Demon Lord Level 1. This system encourages continuous growth, with each evolution tier unlocking higher potential and more specialized skill-tree branches.
 
 > **Key clarification:** Level resets to 1. **HP, MP, INT, and all other stats do not reset.** Reaching Level 1 in a new tier means you carry the full weight of every prior tier's accumulated growth. You are never weaker after an ascension — only stronger from the moment you land.
 
@@ -108,18 +108,18 @@ The class system functions as a prestige loop, allowing characters to evolve the
 - **The Head Maid (Elara):** Nodes managing operational facility logistics, workshop cooldown reductions, and resource synthesis speeds.
 - **The Battle Maid (Serafina):** Nodes governing perimeter close-quarters combat, alarm systems, trap coordination, and guard maneuvers to protect fragile support personnel.
 
-### Maou Class Ascension & Lineage Evolution System
+### 魔王 Class Ascension & Lineage Evolution System
 
-While support specialists develop through their distinct trade professions, the Maou progresses through a unique **Lineage Evolution Class System**. This system reflects the physical and magical transformation of the Demon King's core vessel as they absorb the energy of defeated invaders.
+While support specialists develop through their distinct trade professions, the 魔王 progresses through a unique **Lineage Evolution Class System**. This system reflects the physical and magical transformation of the Demon King's core vessel as they absorb the energy of defeated invaders.
 
 #### The Ascension Loop Mechanics
 
-- **The Evolutionary Milestone:** Each ascension tier has a level cap (`ascension.tierLevelCaps`, configurable in GM Config). Upon hitting that cap, the Maou becomes eligible for **Class Ascension** at the central village hub.
+- **The Evolutionary Milestone:** Each ascension tier has a level cap (`ascension.tierLevelCaps`, configurable in GM Config). Upon hitting that cap, the 魔王 becomes eligible for **Class Ascension** at the central village hub.
 - **Ascension Is Optional, Not Automatic:** Reaching the tier cap does not force an ascension. The player may choose to remain at the current tier indefinitely. All existing gameplay — combat, resource gathering, defense waves — continues normally.
 - **ExP Banking While Capped:** Even if the player stays at the tier cap, ExP continues to accumulate into a bank. Nothing is wasted. The bank is applied retroactively upon ascension.
 - **Skill Progression Lock:** Certain high-tier skill tree nodes and skill level increases are gated behind ascension tiers. While the player remains in a lower tier, these nodes appear **greyed out** in the UI — visible but unpurchasable. The ExP bank may be overflowing, but that specific branch cannot be touched until the player ascends and unlocks the tier requirement.
-- **The Level-Floor Reset:** The moment the Maou evolves into a higher class tier, their current character level **resets completely back to Level 1**.
-- **The Geometric ExP Ceiling Reset:** Because the character's numerical level drops back to 1, the geometric ExP ceiling requirement resets to its baseline minimum (configurable via `exp.baseExPToLevel1`). This allows the Maou to level up rapidly during subsequent map encounters, taking full advantage of pooled group experience, the accumulated ExP bank, and ExP buffs (max multiplier configurable via `exp.buffMaxMultiplier`).
+- **The Level-Floor Reset:** The moment the 魔王 evolves into a higher class tier, their current character level **resets completely back to Level 1**.
+- **The Geometric ExP Ceiling Reset:** Because the character's numerical level drops back to 1, the geometric ExP ceiling requirement resets to its baseline minimum (configurable via `exp.baseExPToLevel1`). This allows the 魔王 to level up rapidly during subsequent map encounters, taking full advantage of pooled group experience, the accumulated ExP bank, and ExP buffs (max multiplier configurable via `exp.buffMaxMultiplier`).
 
 #### Stat Persistence & Over-Soul Growth
 
@@ -153,7 +153,7 @@ This philosophy applies broadly:
 | **ExP Bank Overflow** | Stay capped for 20 extra maps → ascend → instantly jump 15 levels | "You weren't slacking off — you were stockpiling momentum." |
 | **Cross-Tier Skill Weaving** | Unlock a skill at tier 3, respec to tier 2, skill stays but can't be re-purchased if lost | "You learned the technique. Forgetting it is a choice." |
 
-The message to the player is clear: **you are the Maou. Cheating the system is part of your lineage.** If you find a way to break the rules, that's not a bug — it's a discovery.
+The message to the player is clear: **you are the 魔王. Cheating the system is part of your lineage.** If you find a way to break the rules, that's not a bug — it's a discovery.
 
 #### Design Intent: The 2-Steps-Forward-1-Step-Back Juggling
 
@@ -162,7 +162,7 @@ Beyond emergent exploits, the tier + skill + respec system is deliberately desig
 | Scenario | Requirement | Payoff |
 |---|---|---|
 | **The Crystal Crawler** appears only while you are in **Tier 3 (上位悪魔グレーターデーモン)** and have invested in **Branch 2: Powder Amplification**. | Be at Tier 3 + allocate SP to the Powder branch. | Defeating it drops a **Catalyst Shard** — a permanent material that, once consumed, doubles ExP gain for the next two ascension cycles. |
-| **The Gear Golem** is only summoned when your **Clockwork affinity** (a hidden metric tied to specific Engineer skill nodes) exceeds 40. | Invest heavily in Bunnira's Clockwork branch. | Beating it unlocks a workshop upgrade for Bunnira that halves all future respec tax rates for the Maou. |
+| **The Gear Golem** is only summoned when your **Clockwork affinity** (a hidden metric tied to specific Engineer skill nodes) exceeds 40. | Invest heavily in Bunnira's Clockwork branch. | Beating it unlocks a workshop upgrade for Bunnira that halves all future respec tax rates for the 魔王. |
 | **The Phantom Knight** fleet invades only when the player has NOT ascended for 10+ maps while capped. | Stay capped and delay ascension. | Clearing this invasion grants a unique **ExP Bank booster** that increases the bank's retention rate from 100% to 150% (you gain extra ExP upon banking). |
 
 The pattern repeats:
@@ -185,7 +185,7 @@ When every node in the current branch is fully maxed and the ExP bank has swolle
 
 Continue pushing. Max that second branch too. Then a third. The system was never designed to handle someone who simply refused to tier-up. Each branch you fully saturate lowers the SP cost of the next, creating a compounding unlock cascade.
 
-And then, eventually — if the player has the patience to stay on one tier through dozens of maps, maxing branch after branch after branch — every single skill branch in that tier becomes ungreyed. The one-branch "life path" restriction collapses. The Maou, by sheer stubborn refusal to evolve, has mastered every path available at that tier simultaneously.
+And then, eventually — if the player has the patience to stay on one tier through dozens of maps, maxing branch after branch after branch — every single skill branch in that tier becomes ungreyed. The one-branch "life path" restriction collapses. The 魔王, by sheer stubborn refusal to evolve, has mastered every path available at that tier simultaneously.
 
 But there is a wall. The tier itself still has a ceiling — you cannot push further without ascending. Once every branch and sub-branch and sub-sub-branch in the current tier is fully saturated, there are simply no more nodes to buy. The ExP bank continues to swell, but nothing left on this tier will accept it. The only way forward is through the ascension gate.
 
@@ -193,18 +193,18 @@ The beauty is that the player carries every maxed branch forward. When they asce
 
 #### Cascading Dependency Webs
 
-Cross-entity gates (highlighted above) multiply the complexity: a single skill node on the catapult may depend on Gemama's Fire Handling level, which itself may depend on Gemama's Anvil Temper node, which may depend on the Maou's Tier 2 ascension. The same catapult node could simultaneously require Nia's Powder Amplification branch for the explosive payload. This means a skill tree is no longer a neat hierarchy — it is a **directed acyclic graph spanning multiple entity trees**, where unlocking a single late-game node can require tracing a chain of prerequisites across the blacksmith, the alchemist, the maids, and the Maou's own ascension tier.
+Cross-entity gates (highlighted above) multiply the complexity: a single skill node on the catapult may depend on Gemama's Fire Handling level, which itself may depend on Gemama's Anvil Temper node, which may depend on the 魔王's Tier 2 ascension. The same catapult node could simultaneously require Nia's Powder Amplification branch for the explosive payload. This means a skill tree is no longer a neat hierarchy — it is a **directed acyclic graph spanning multiple entity trees**, where unlocking a single late-game node can require tracing a chain of prerequisites across the blacksmith, the alchemist, the maids, and the 魔王's own ascension tier.
 
 Such interdependencies demand careful technical planning at the data layer:
 
 - **Dependency resolution engine:** A directed-graph solver that walks each node's prerequisite list (entity + skill + level) and returns the current lock state — not just for one node but for the entire forest of trees.
 - **Cross-entity lookup at runtime:** The skill tree UI must query skill levels across different entity records (e.g. "is Gemama's Fire Handling ≥ 3?") rather than only checking Boolean purchase flags on the current tree.
 - **Circular dependency guards:** The resolver must detect and reject cycles — Gemama's Fire Handling cannot depend on Catapult Fireball if Catapult Fireball already depends on Gemama's Fire Handling.
-- **Visual diagnostic layer:** When a node is locked by a cross-entity dependency, the tooltip should show the broken link in the chain — not just "Requires: Gemama — Fire Handling Lv.3", but ideally a traceable path: "Catapult Fireball → Gemama Fire Handling → Gemama Anvil Temper → Maou Tier 2". This is a significant UX engineering challenge.
+- **Visual diagnostic layer:** When a node is locked by a cross-entity dependency, the tooltip should show the broken link in the chain — not just "Requires: Gemama — Fire Handling Lv.3", but ideally a traceable path: "Catapult Fireball → Gemama Fire Handling → Gemama Anvil Temper → 魔王 Tier 2". This is a significant UX engineering challenge.
 
 The result is a yarn-ball of dependencies that makes each investment decision feel consequential — touching one thread pulls on half a dozen others. A dedicated dependency-graph service (see [TDD_Skill-Dependency-Graph](TDD_Skill-Dependency-Graph)) is recommended to manage this at scale.
 
-> _There is a rumour among the village artisans. They speak of the Maou who stayed. Who looked at the open gate to the next form and simply... did not walk through. Day after day. Wave after wave. Until the skill trees themselves seemed to give up and lay every branch bare. "Maybe," Lila mutters while adjusting blueprints, "maybe you don't need to become greater. Maybe you just need to become more."_
+> _There is a rumour among the village artisans. They speak of the 魔王 who stayed. Who looked at the open gate to the next form and simply... did not walk through. Day after day. Wave after wave. Until the skill trees themselves seemed to give up and lay every branch bare. "Maybe," Lila mutters while adjusting blueprints, "maybe you don't need to become greater. Maybe you just need to become more."_
 
 This is not documented in any help screen. No tooltip hints at it. The only clue is a single idle line from Lila that plays if the player has remained on the same tier for an abnormally long time — and only if the ExP bank exceeds a hidden threshold. The rest is left for the player to discover, share, and mythologise.
 
@@ -222,8 +222,8 @@ To maintain a rigid operational boundary between the player character and the AI
 +---------------------------+----------------------------+
 ```
 
-- **Class (Exclusive to the Maou / Player Character):**
-- Defines the biological and magical evolutionary lineage tier of the player (e.g., _Maou Demon_ ──► _Maho Arch Demon_).
+- **Class (Exclusive to the 魔王 / Player Character):**
+- Defines the biological and magical evolutionary lineage tier of the player (e.g., _Maou Demon_ ──► _Maou Arch Demon_).
 - Governs the cyclical leveling loop where numerical levels intentionally collapse back to Level 1 upon ascension while permanently hoarding and stacking raw attribute pools.
 - **Profession (Exclusive to the Support Staff / Artisans):**
     - Defines a permanent, un-resettable lifestyle trade and vocational workspace role (Lila as the _Architect_, Nia as the _Alchemist_, etc.).

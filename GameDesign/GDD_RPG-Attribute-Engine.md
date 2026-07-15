@@ -53,10 +53,10 @@ Clan ExP is a **village-wide pool** accumulated over the entire scenario (across
 | Template | Behavior |
 |---|---|
 | **Auto-level lowest first** | Distributes Clan ExP to the lowest-level entities first, promoting them until all ExP is spent or all entities are equalized |
-| **All to player (Maou)** | Funnels 100% of Clan ExP into the Maou |
+| **All to player (魔王)** | Funnels 100% of Clan ExP into the 魔王 |
 | **Support specialists only** | Distributes only among Lila, Gemama, Bunnira, Nia, Elara, Serafina, Fheem |
 | **Beasts & vehicles only** | Distributes only among beasts, golems, and autonomous vehicles |
-| **Custom ratio** | Player sets percentages per category (e.g., 40% supports, 30% Maou, 20% towers, 10% beasts) |
+| **Custom ratio** | Player sets percentages per category (e.g., 40% supports, 30% 魔王, 20% towers, 10% beasts) |
 | **Manual** | Per-entity allocation for fine control |
 
 - Clan ExP is the strategic resource for long-term progression. Radius and group ExP handle immediate field growth; Clan ExP lets the player correct weak points and invest in village infrastructure.
@@ -69,7 +69,7 @@ Not all entities gain ExP and level up. The rules differ by entity type:
 
 ### Organic Units (Level Up)
 
-Includes: Maou, support specialists, boukensha, and **enemy humanoids** (humans, elves, dwarves, jujin).
+Includes: 魔王, support specialists, 冒険者, and **enemy humanoids** (humans, elves, dwarves, 獣人).
 
 - Have HP, MP, INT, STA, ExP.
 - Gain ExP from combat (kills, damage dealt, objectives completed).
@@ -83,10 +83,10 @@ Includes: Maou, support specialists, boukensha, and **enemy humanoids** (humans,
 
 Includes: ballistas, catapults, trebuchets, tanks, golems, carts, trains, and all enemy siege equipment.
 
-- Have HP and MP (or maseki fuel gauge). Do **not** have INT or STA.
+- Have HP and MP (or 魔石 fuel gauge). Do **not** have INT or STA.
 - **Gain zero ExP.** Cannot level up. Stats are fixed from the moment they leave the factory/manufacturer.
-- Continue to lose HP (from damage) and MP/maseki (from fuel consumption) and cannot naturally regenerate.
-- Can be **repaired** if a repairer is in range — restores HP and refuels maseki.
+- Continue to lose HP (from damage) and MP/魔石 (from fuel consumption) and cannot naturally regenerate.
+- Can be **repaired** if a repairer is in range — restores HP and refuels 魔石.
 - Cannot be upgraded in the field. Any upgrade must be done at the factory/village before deployment.
 - Applies to both player and enemy vehicles.
 

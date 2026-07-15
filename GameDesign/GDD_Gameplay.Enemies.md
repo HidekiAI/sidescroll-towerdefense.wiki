@@ -50,7 +50,7 @@ An off-screen AI director composes convoys based on:
 
 ## Enemy Factions & Races
 
-The enemy is the **anti-Maou human alliance** — kingdoms, guilds, and crusaders who refuse to accept a peaceful demon lord. They are exclusively humanoid races and human-tamed beasts. No mamono, no majin.
+The enemy is the **anti-魔王 human alliance** — kingdoms, guilds, and crusaders who refuse to accept a peaceful demon lord. They are exclusively humanoid races and human-tamed beasts. No 魔物, no 魔神.
 
 ### Humanoid Races
 
@@ -59,8 +59,8 @@ The enemy is the **anti-Maou human alliance** — kingdoms, guilds, and crusader
 | **Human** | All roles (vanguard, mage, siege, healer) | Most versatile, most common |
 | **Elf** | Archer, mage, scout | High accuracy, magic affinity, low HP |
 | **Dwarf** | Vanguard, siege engineer, blacksmith | High HP, slow, resistant to magic |
-| **Jujin (usagi-zoku)** | Flanker, thief, scout | Rabbit-eared; very fast, low HP, high evasion |
-| **Jujin (neko-zoku)** | Flanker, assassin, thief | Cat-eared; night vision, climb terrain, critical hits |
+| **獣人 (兎族)** | Flanker, thief, scout | Rabbit-eared; very fast, low HP, high evasion |
+| **獣人 (猫族)** | Flanker, assassin, thief | Cat-eared; night vision, climb terrain, critical hits |
 
 ### Tamed Beasts
 
@@ -78,9 +78,9 @@ Beasts under human control. Limited to species a human army could reasonably tam
 
 ### What Is NOT in the Enemy Roster
 
-The following are **Maou-gun exclusive** — only a demon lord can command them:
+The following are **魔王軍 exclusive** — only a demon lord can command them:
 
-- Dark elves (defected to Maou's side)
+- Dark elves (defected to 魔王's side)
 - Majin (demon people)
 - Seirei (spirits)
 - Orcs and Ogres (bound by demon pacts)
@@ -92,14 +92,14 @@ The following are **Maou-gun exclusive** — only a demon lord can command them:
 
 ## Faction Comparison
 
-| Aspect | Maou-gun (Player) | Anti-Maou Alliance (Enemy) |
+| Aspect | 魔王軍 (Player) | Anti-魔王 Alliance (Enemy) |
 |---|---|---|
-| **Races** | Dark elf, majin, seirei, orc, ogre, beastfolk | Human, elf, dwarf, jujin |
-| **Beasts** | Nine-tail fox, fenril, greater dragons, mamono | Lesser dragons, wyverns, wilderbeast, fire newts, war mammoths |
-| **Magic** | Demon magic, seirei pact magic, maseki-infused | Holy magic, elemental magic, rune craft |
+| **Races** | Dark elf, 魔神, 精霊, orc, ogre, beastfolk | Human, elf, dwarf, 獣人 |
+| **Beasts** | Nine-tail fox, fenril, greater dragons, 魔物 | Lesser dragons, wyverns, wilderbeast, fire newts, war mammoths |
+| **Magic** | Demon magic, 精霊 pact magic, 魔石-infused | Holy magic, elemental magic, rune craft |
 | **Tech** | Steampunk × nature-magic hybrid | Traditional medieval siege (catapults, trebuchets, battering rams) |
 | **Morale** | Defending home (higher morale) | Attacking foreign land (lower morale, but zealot bonuses) |
-| **Commander** | Maou (player) | Human king / Holy church / Hero party |
+| **Commander** | 魔王 (player) | Human king / Holy church / Hero party |
 
 ---
 

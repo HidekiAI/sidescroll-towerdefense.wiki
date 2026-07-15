@@ -1,4 +1,4 @@
-> The skill system in SSTD models every node, prerequisite, entity grant, and rank across all characters and the Maou in a unified relational schema. This design document defines the complete data model, the dependency resolver algorithm, and the UI traceable-chain display.
+> The skill system in SSTD models every node, prerequisite, entity grant, and rank across all characters and the 魔王 in a unified relational schema. This design document defines the complete data model, the dependency resolver algorithm, and the UI traceable-chain display.
 
 ---
 
@@ -6,7 +6,7 @@
 
 ### Entity Registry
 
-Every skill-capable entity — support staff, the Maou, and structures (e.g. catapults as skill-bearing entities) — lives in a single `entities` table.
+Every skill-capable entity — support staff, the 魔王, and structures (e.g. catapults as skill-bearing entities) — lives in a single `entities` table.
 
 ```sql
 CREATE TABLE entities (
@@ -14,7 +14,7 @@ CREATE TABLE entities (
     key         TEXT NOT NULL UNIQUE,   -- 'gemama', 'nia', 'lila', 'bunnira',
                                         -- 'fheem', 'elara', 'serafina',
                                         -- 'maou', 'catapult', 'trebuchet'
-    name_id     TEXT NOT NULL REFERENCES localization(id),  -- localization key, e.g. 'entity.gemama.name' → "Gemama" / "グレマ" / "ゲママ"
+    name_id     TEXT NOT NULL REFERENCES localization(id),  -- localization key, e.g. 'entity.gemama.name' → "Gemama" / "ゲママ"
     entity_type TEXT NOT NULL CHECK (entity_type IN (
         'support_staff', 'player', 'structure'
     )),
@@ -44,7 +44,7 @@ CREATE TABLE skill_category_grants (
 );
 ```
 
-A category grant can be rank-gated: Gemama's `masterwork_forging` sub-category is only visible once she reaches `Master Blacksmith`. For the Maou, `min_rank_id` is always NULL (Maou has no profession ranks — uses tier gating on nodes instead).
+A category grant can be rank-gated: Gemama's `masterwork_forging` sub-category is only visible once she reaches `Master Blacksmith`. For the 魔王, `min_rank_id` is always NULL (魔王 has no profession ranks — uses tier gating on nodes instead).
 
 ### Skill Nodes
 
@@ -81,7 +81,7 @@ CREATE TABLE skill_node_prerequisites (
     prereq_type       TEXT NOT NULL CHECK (prereq_type IN (
         'sp_cost',              -- base_sp_cost from skill_nodes
         'branch_progression',   -- parent node → ref_node
-        'tier_requirement',     -- Maou ascension tier → req_value
+        'tier_requirement',     -- 魔王 ascension tier → req_value
         'scenario_clear',       -- scenario beaten → ref_scenario
         'hidden_threshold',     -- hidden metric → threshold_key + req_value
         'exp_bank_saturation',  -- banked ExP → req_value
@@ -103,7 +103,7 @@ CREATE TABLE skill_node_prerequisites (
 );
 ```
 
-**`rank_requirement`** is the new gate for title milestones — the entity must hold a rank with id >= `req_value` before the node can be purchased. This is separate from `tier_requirement` (which applies exclusively to the Maou's ascension tiers).
+**`rank_requirement`** is the new gate for title milestones — the entity must hold a rank with id >= `req_value` before the node can be purchased. This is separate from `tier_requirement` (which applies exclusively to the 魔王's ascension tiers).
 
 ### Support Staff Ranks (Title Milestones)
 
@@ -139,7 +139,7 @@ CREATE TABLE entity_skill_states (
 
 `level` tracks the current skill level (0 = not owned). `purchased` is a convenience flag — `level > 0` implies purchased, but having both allows queries like "which nodes are purchased but not leveled" during design debugging.
 
-### Maou State (for tier + ExP bank lookups)
+### 魔王 State (for tier + ExP bank lookups)
 
 ```sql
 CREATE TABLE maou_state (
@@ -290,7 +290,7 @@ INSERT INTO skill_nodes (entity_id, category_id, node_key, display_name_id, desc
 | Nia | [GDD_Skill_Trees.Characters.Nia](../GameDesign/GDD_Skill_Trees.Characters.Nia) | 17 |
 | Serafina | [GDD_Skill_Trees.Characters.Serafina](../GameDesign/GDD_Skill_Trees.Characters.Serafina) | 13 |
 
-These files contain the complete cost matrices (Max Lv, SP formula, Maseki cost, Effect, Prerequisites) for every node. The data should be migrated into the `skill_nodes` and `skill_node_prerequisites` tables at implementation time.
+These files contain the complete cost matrices (Max Lv, SP formula, 魔石 cost, Effect, Prerequisites) for every node. The data should be migrated into the `skill_nodes` and `skill_node_prerequisites` tables at implementation time.
 
 ### Cross-Entity Dependency Map
 
@@ -308,22 +308,22 @@ The following is the complete dependency web across all entities (rows = source 
 | Gemama | Rail Forging | Bunnira | Cart Framework | 1 |
 | Gemama | Pipe Forging | Nia | Chemical Stabilization | 1 |
 | Gemama | Alloy Smelting | Bunnira | Copper Winding | 2 |
-| Gemama | Maseki Teleport Array | Lila | Barrier Field Lv3 | 3 |
-| Gemama | Maseki Teleport Array | Bunnira | Capacitor Bank Lv3 | 3 |
+| Gemama | 魔石 Teleport Array | Lila | Barrier Field Lv3 | 3 |
+| Gemama | 魔石 Teleport Array | Bunnira | Capacitor Bank Lv3 | 3 |
 | Nia | Chemical Preservation | Gemama | Pipe Forging | 1 |
 | Nia | Pressure Sealing | Gemama | Conduit Crafting | 1 |
 | Nia | Toxin Refinement → Poison Smoke | Gemama | Fire Handling | 2 |
-| Nia | Maseki Teleport Array | Lila | Barrier Field Lv3 | 3 |
-| Nia | Maseki Teleport Array | Bunnira | Capacitor Bank Lv3 | 3 |
+| Nia | 魔石 Teleport Array | Lila | Barrier Field Lv3 | 3 |
+| Nia | 魔石 Teleport Array | Bunnira | Capacitor Bank Lv3 | 3 |
 | Lila | Route Planning | Bunnira | Cart Framework | 1 |
 | Lila | Structural Reinforcement | Gemama | Stone Cutting | 2 |
 | Lila | Barrier Field Lv3 | Bunnira | Capacitor Bank Lv3 | 3 |
 | Lila | Phase Modulation | Bunnira | Capacitor Bank | 1 |
 | Lila | Deployment Speed | Serafina | Perimeter Protocols | 2 |
-| Maou | (All T3+ nodes) | Lila | Barrier Field Lv3 | 3 |
-| Maou | (All T3+ nodes) | Bunnira | Capacitor Bank Lv3 | 3 |
-| Maou | (All T5+ nodes) | Gemama | Alloy Smelting Lv3 | 3 |
-| Maou | (All T7+ nodes) | Nia | Chemical Stabilization Lv5 | 5 |
+| 魔王 | (All T3+ nodes) | Lila | Barrier Field Lv3 | 3 |
+| 魔王 | (All T3+ nodes) | Bunnira | Capacitor Bank Lv3 | 3 |
+| 魔王 | (All T5+ nodes) | Gemama | Alloy Smelting Lv3 | 3 |
+| 魔王 | (All T7+ nodes) | Nia | Chemical Stabilization Lv5 | 5 |
 | Fheem | (Angel nodes) | Lila | Structural Reinforcement | 1 |
 | Fheem | (Devil nodes) | Nia | Toxin Refinement | 1 |
 | Elara | Auto-scheduling | Lila | Route Planning | 1 |
@@ -492,7 +492,7 @@ The user-facing information must be digestible at a glance. Every locked node us
 |        ├─ Gemama: Anvil Temper Lv.1 (missing)        |
 |        └─ Branch progression — buy Anvil Temper      |
 |                                                      |
-|   └─ Maou Tier 2 (satisfied ✓)                      |
+|   └─ 魔王 Tier 2 (satisfied ✓)                      |
 +------------------------------------------------------+
 ```
 

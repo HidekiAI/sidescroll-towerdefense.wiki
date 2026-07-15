@@ -22,8 +22,8 @@ Every tower has the following stats, all upgradeable:
 | **Firing Rate** | Shots per interval; upgradeable |
 | **Durability** | Hit points; when depleted the tower is **disabled** (not destroyed) |
 | **Shield** | Separate ablative layer above durability; regenerates over time or via repairer |
-| **Maseki Capacity** | Maximum fuel/ammo gauge; larger = more shots before reload |
-| **Maseki Cost Per Action** | Maseki consumed per shot or per second of continuous fire |
+| **魔石 Capacity** | Maximum fuel/ammo gauge; larger = more shots before reload |
+| **魔石 Cost Per Action** | 魔石 consumed per shot or per second of continuous fire |
 | **Element Affinity** | Determines damage type and status effects |
 | **Debuff Strength** | Poison tick, slow %, sleep duration, burn length — per element |
 | **Protection** | Damage reduction vs specific element types (e.g., fire resistance) |
@@ -74,7 +74,7 @@ Base attack elements a tower can be built or converted to:
 
 ### Conversions
 
-A tower's element can be **converted** to another element at a cost (maseki + materials + downtime). Examples:
+A tower's element can be **converted** to another element at a cost (魔石 + materials + downtime). Examples:
 - Fire → Ice (replace furnace with cryo-chamber)
 - Boulders → Laser (mechanical to optical)
 - Poison → Acid (chemical retooling)
@@ -101,8 +101,8 @@ Each combo requires a specific upgrade node in the relevant support staff's skil
 
 Extensions are **secondary weapon systems** mounted on a tower operating on a separate resource pool:
 
-- **Example**: Archer platform on a boulder-throwing tower. When the tower's maseki runs empty, the archer continues firing (infinite arrows, no maseki cost) at greatly reduced damage and range.
-- Extensions do not consume maseki but have their own limitations (ammo type, range, damage).
+- **Example**: Archer platform on a boulder-throwing tower. When the tower's 魔石 runs empty, the archer continues firing (infinite arrows, no 魔石 cost) at greatly reduced damage and range.
+- Extensions do not consume 魔石 but have their own limitations (ammo type, range, damage).
 - A tower can have multiple extensions, but each reduces the primary weapon's firing rate (crew distraction).
 - Extensions are unlocked via support staff skill trees (Gemama for weapon mounts, Bunnira for clockwork auxiliary arms).
 
@@ -116,11 +116,11 @@ Extensions are **secondary weapon systems** mounted on a tower operating on a se
 | Firing Rate | Shots per interval | Bunnira (gears, clockwork) |
 | Durability | Hit points | Gemama (armor, reinforcement) |
 | Shield | Ablative layer | Lila (barrier) |
-| Maseki Capacity | Fuel gauge size | Bunnira (capacitor/reservoir) |
-| Maseki Cost Per Action | Fuel efficiency | Bunnira + Nia (efficiency tuning) |
+| 魔石 Capacity | Fuel gauge size | Bunnira (capacitor/reservoir) |
+| 魔石 Cost Per Action | Fuel efficiency | Bunnira + Nia (efficiency tuning) |
 | Debuff Strength | Poison/sleep/fatigue ticks | Nia (chemical refinement) |
 | Protection | Damage type resistance | Gemama (plating) + Lila (barrier tuning) |
-| Repair Cost | Maseki + materials to repair | Gemama (salvage efficiency) |
+| Repair Cost | 魔石 + materials to repair | Gemama (salvage efficiency) |
 | Repair Speed | Time per repair unit | Gemama (tool refinement) + Training Center level |
 | Conversions | Element swap cost | Skill tree investment |
 | Multi-element combos | Bonus effect multiplier | Cross-character skill synergy |
@@ -187,7 +187,7 @@ Element strength is divided into tiers (e.g., Poison Lv1–Lv9). Higher tiers in
 - Each trap has a **capacity** — number of uses before it needs refueling, repair, or replenishment.
 - Example: a caltrop trap might have capacity 10 (10 enemies trigger it before it's scattered and needs resetting).
 - Traps can be **refueled** (for chemical/gas traps), **repaired** (for mechanical traps like spike pits), or **replenished** (for consumable traps like caltrops).
-- Trap replenishment consumes maseki and sometimes specific materials (chemicals for gas traps, metal for spike traps).
+- Trap replenishment consumes 魔石 and sometimes specific materials (chemicals for gas traps, metal for spike traps).
 
 ### Trap Types
 
@@ -256,23 +256,23 @@ All disposable non-combat and support units — repairers, thieves, scouts, guar
 - **Apprentice system.** Unit level and skills are derived from the corresponding support character's level and skill tree:
   - Repairer level = f(Gemama level, Lila level) — better repair speed, cheaper costs
   - Thief level = f(Serafina level, Elara level) — better trap detection range, faster decommission
-  - Guard/Mercenary level = f(Maou level, Fheem level) — better combat stats, better escort AI
+  - Guard/Mercenary level = f(魔王 level, Fheem level) — better combat stats, better escort AI
 - **Disposable.** These units gain no ExP, have no persistence, and do not revive. If they die, train more. No named heroes, no attachments.
-- **Cost.** Training consumes maseki + time (parallel, not queued). Higher-level support characters unlock higher-tier apprentices at the Training Center.
+- **Cost.** Training consumes 魔石 + time (parallel, not queued). Higher-level support characters unlock higher-tier apprentices at the Training Center.
 
-### Guild Hall & Boukensha (Gacha Heroes)
+### Guild Hall & 冒険者 (Gacha Heroes)
 
 For players who want **persistent, named units** that gain ExP, revive on death, and have unique skills, there is the **Guild Hall**.
 
-- Players post a **quest request** at the Guild Hall to hire boukensha (adventurers).
-- Boukensha are obtained via the [gacha system](GDD_Progression-Gacha) — rarities R, SR, SSR, UR.
-- Unlike Training Center units, boukensha:
+- Players post a **quest request** at the Guild Hall to hire 冒険者 (adventurers).
+- 冒険者 are obtained via the [gacha system](GDD_Progression-Gacha) — rarities R, SR, SSR, UR.
+- Unlike Training Center units, 冒険者:
   - **Gain ExP** and level up
   - **Revive on death** (with a cooldown or revival fee)
   - Have **unique skills** determined by their rarity and type
   - Are **persistent** across scenarios (unless permanently killed by hardcore rules)
-- Boukensha are assigned to **guard or escort** duty — protecting repairers, scouting with thieves, or leading mercenary squads.
-- **Integration:** a UR boukensha thief paired with a Training Center thief = detection radius bonus. An SSR boukensha guard escorting a repairer = repairer takes reduced damage if attacked.
+- 冒険者 are assigned to **guard or escort** duty — protecting repairers, scouting with thieves, or leading mercenary squads.
+- **Integration:** a UR 冒険者 thief paired with a Training Center thief = detection radius bonus. An SSR 冒険者 guard escorting a repairer = repairer takes reduced damage if attacked.
 
 ## Summary: Tower vs Trap vs Mobile
 
@@ -281,5 +281,5 @@ For players who want **persistent, named units** that gain ExP, revive on death,
 | Purpose | Defense, element emission, unit command | Area denial, detection, debuff | Offense, siege, breakthrough |
 | Permanent | Yes (disabled, not destroyed) | No (consumed/destroyed) | Yes (can be destroyed) |
 | Captureable | Yes (by repairer) | No | No |
-| Needs refuel/reload | Ammo gauge | Capacity-based | Fuel (maseki) |
+| Needs refuel/reload | Ammo gauge | Capacity-based | Fuel (魔石) |
 | Detection | Always visible | Hidden (thief needed) | Always visible |

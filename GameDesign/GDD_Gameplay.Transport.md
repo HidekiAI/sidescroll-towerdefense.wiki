@@ -1,16 +1,16 @@
-## Maseki Transport Progression
+## 魔石 Transport Progression
 
 **Tech tiers** (global upgrade path, not character-specific):
 
-1. **Hauler (early)** — basic worker foot-hauls maseki in a sack from mine to storage/towers; slow, low capacity, vulnerable. Carrying capacity upgrades within this tier:
-   - Sack (baseline) — carry 10 maseki per trip
+1. **Hauler (early)** — basic worker foot-hauls 魔石 in a sack from mine to storage/towers; slow, low capacity, vulnerable. Carrying capacity upgrades within this tier:
+   - Sack (baseline) — carry 10 魔石 per trip
    - Wheel-barrow — carry 20, slightly faster
    - 1-man pull cart — carry 40
    - Beast-pulled cart — carry 80, faster still, beast can defend itself
-2. **Maseki Cart (mid)** — horse/cart vehicle; faster, more capacity, slightly tougher
-3. **Maseki Train (late)** — rail system; high capacity, predictable route, requires track laying
+2. **魔石 Cart (mid)** — horse/cart vehicle; faster, more capacity, slightly tougher
+3. **魔石 Train (late)** — rail system; high capacity, predictable route, requires track laying
 4. **Linear-Motor Train (advanced)** — frictionless maglev; very fast, silent, energy-efficient
-5. **Maseki Teleporter (endgame)** — instantaneous point-to-point maseki transfer; no travel time, no risk
+5. **魔石 Teleporter (endgame)** — instantaneous point-to-point 魔石 transfer; no travel time, no risk
 
 ### Skill Branch: Logistics Transport
 
@@ -18,13 +18,13 @@ Cross-character branch available to Nia, Bunnira, Gemama, and Lila (the 4 core s
 
 | Node | Unlock | Owner |
 |---|---|---|
-| Basic Hauling | Unlock hauler unit | Nia (chemical preservation for en-route maseki) |
-| Cart Framework | Unlock maseki cart + track waypoints | Bunnira (clockwork axle, gear coupling) |
+| Basic Hauling | Unlock hauler unit | Nia (chemical preservation for en-route 魔石) |
+| Cart Framework | Unlock 魔石 cart + track waypoints | Bunnira (clockwork axle, gear coupling) |
 | Rail Forging | Unlock train rails + locomotive | Gemama (rail steel, forged wheels) |
 | Route Planning | Unlock optimized routes, waypoint chains, auto-scheduling | Lila (surveying, structural reinforcement for bridges/trestles) |
 | Linear Motor Drive | Upgrade train to frictionless maglev | Bunnira (copper winding, capacitor bank tech) |
-| Maseki Teleport Array | Unlock instantaneous teleporter pads | Lila (barrier field phase modulation) + Bunnira (capacitor discharge) |
-| Maseki Preservation | Reduces maseki decay/loss during transport | Nia (toxin refinement → stabilization compounds) |
+| 魔石 Teleport Array | Unlock instantaneous teleporter pads | Lila (barrier field phase modulation) + Bunnira (capacitor discharge) |
+| 魔石 Preservation | Reduces 魔石 decay/loss during transport | Nia (toxin refinement → stabilization compounds) |
 | Armored Hauler | Hauler/cart gains armor vs sapper attacks | Gemama (armor plating) |
 
 **Cross-deps:** Each node requires the previous tier + the owning character's relevant skill tree level. Teleporter requires Lila Barrier Field Lv3 + Bunnira Capacitor Bank Lv3.
@@ -41,20 +41,20 @@ Parallel branch governing which mining model is available and its upgrade tiers.
 | Train Mega-Hauler | Upgrade to multi-car train harvester; massive per-trip capacity | Bunnira (Linear Motor Drive) + Lila (Route Planning for collision-free signaling) |
 | Pipe Conveyor | Unlock conveyor/pipeline extraction (Factorio model); continuous flow | Gemama (Pipe Forging, Conduit Crafting) |
 | Pressurized Pipeline | Upgrade conveyor throughput via pressure vessels and chemical seals | Nia (Chemical Stabilization, Toxin Refinement → pressure sealing compounds) |
-| Maseki Teleport Array | Upgrade pipeline to instantaneous teleport; zero travel time | Lila (Barrier Field Lv3) + Bunnira (Capacitor Bank Lv3) |
+| 魔石 Teleport Array | Upgrade pipeline to instantaneous teleport; zero travel time | Lila (Barrier Field Lv3) + Bunnira (Capacitor Bank Lv3) |
 
-**Upgrading between branches:** Harvester and Conveyor are not permanently locked — a mine on the harvester branch can be converted to conveyor (or vice versa) if the player can afford the conversion cost (maseki + materials + downtime while the old infrastructure is dismantled and the new one built). Conversion cost scales with the current tier — swapping a train mega-hauler to a pressurized pipeline is expensive; swapping a road cart to a basic pipe conveyor is cheap. This lets players pivot as their economy and tactical needs shift. A player can also run different mines on different models simultaneously.
+**Upgrading between branches:** Harvester and Conveyor are not permanently locked — a mine on the harvester branch can be converted to conveyor (or vice versa) if the player can afford the conversion cost (魔石 + materials + downtime while the old infrastructure is dismantled and the new one built). Conversion cost scales with the current tier — swapping a train mega-hauler to a pressurized pipeline is expensive; swapping a road cart to a basic pipe conveyor is cheap. This lets players pivot as their economy and tactical needs shift. A player can also run different mines on different models simultaneously.
 
 **Cross-deps:** Each node requires the owning character's relevant skill tree level. Rail Harvester requires Gemama Rail Forging Lv2. Train Mega-Hauler requires Bunnira Linear Motor Drive Lv2 + Lila Route Planning Lv2.
 
 ---
 
-## Transport Fuel Economy (Maseki Consumes Maseki)
+## Transport Fuel Economy (魔石 Consumes 魔石)
 
-- **Transports burn maseki to move**: haulers, carts, trains, and even teleporter arrays consume a portion of their carried maseki as fuel. A train hauling 100 maseki might burn 10 getting from mine to base — net delivery is 90.
+- **Transports burn 魔石 to move**: haulers, carts, trains, and even teleporter arrays consume a portion of their carried 魔石 as fuel. A train hauling 100 魔石 might burn 10 getting from mine to base — net delivery is 90.
 - **Stranded transports**: if a transport runs out of fuel mid-route, it stops in place. Stranded carts/trains block tracks and become targets for sappers. Player must send a rescue hauler with emergency fuel or risk losing the shipment + the vehicle.
-- **Refueling stations**: unlockable structures placed along transport routes. Transports auto-dock and refill a small reserve tank from a local maseki buffer. Stations need their own maseki stockpile delivered by lower-tier transports (turtles all the way down).
-- **Railroad still needs fuel**: even the advanced linear-motor train and teleporter array consume maseki — teleporter might use maseki as a phase-conduction medium (low consumption but still non-zero). No truly free transport; the cost just shrinks per unit moved as tech advances.
+- **Refueling stations**: unlockable structures placed along transport routes. Transports auto-dock and refill a small reserve tank from a local 魔石 buffer. Stations need their own 魔石 stockpile delivered by lower-tier transports (turtles all the way down).
+- **Railroad still needs fuel**: even the advanced linear-motor train and teleporter array consume 魔石 — teleporter might use 魔石 as a phase-conduction medium (low consumption but still non-zero). No truly free transport; the cost just shrinks per unit moved as tech advances.
 
 ### Tier Fuel Efficiency
 
@@ -63,7 +63,7 @@ Parallel branch governing which mining model is available and its upgrade tiers.
 | Hauler (sack) | 15% of carried load per trip | Baseline worker |
 | Hauler (wheel-barrow) | 12% | Improved efficiency |
 | Hauler (pull cart) | 10% | |
-| Hauler (beast-pulled) | 8% | Beast feeds itself partly; less maseki overhead |
+| Hauler (beast-pulled) | 8% | Beast feeds itself partly; less 魔石 overhead |
 | Cart | 10% | |
 | Train | 5% | Economy of scale |
 | Maglev | 2% | |
@@ -95,14 +95,14 @@ The surface vehicles travel on directly affects speed, fuel efficiency, and thro
 
 ### Strategic Implications
 
-- **Efficiency of getting maseki to storage is a key gameplay metric.** A concrete road + steel rail network can double or triple effective throughput compared to dirt paths + wooden rails, without building a single new vehicle.
+- **Efficiency of getting 魔石 to storage is a key gameplay metric.** A concrete road + steel rail network can double or triple effective throughput compared to dirt paths + wooden rails, without building a single new vehicle.
 - Road and track upgrades are **area-of-effect** — upgrading a road segment between mine and processing building speeds every vehicle using that route.
-- Upgrades cost maseki + materials + specialist time (Lila for surveying/paving, Gemama for rail forging, Nia for chemical binders, Bunnira for electrical components).
+- Upgrades cost 魔石 + materials + specialist time (Lila for surveying/paving, Gemama for rail forging, Nia for chemical binders, Bunnira for electrical components).
 - **Layered investment**: vehicles, fuel, and infrastructure are three independent axes. A maglev train on a dirt path is wasted potential; a steam locomotive on a maglev track is also wasted. Players must balance all three.
 
 ### Gameplay Tension
 
-Expand mine → need more transports → transports consume more maseki → less net maseki for towers → need bigger mine or better efficiency tech. Classic Factorio-esque feedback loop.
+Expand mine → need more transports → transports consume more 魔石 → less net 魔石 for towers → need bigger mine or better efficiency tech. Classic Factorio-esque feedback loop.
 
 ### Emergent Strategies
 

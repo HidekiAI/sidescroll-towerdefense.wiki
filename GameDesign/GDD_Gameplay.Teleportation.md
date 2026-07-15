@@ -4,13 +4,13 @@ Player-placed teleporters linking screens; instant travel between connected poin
 
 ### Teleporter Cost Model
 
-Teleporting is **not free** — each pad requires a generator that consumes mass amounts of power + maseki fuel. Teleport cost is governed by three independent upgrade axes:
+Teleporting is **not free** — each pad requires a generator that consumes mass amounts of power + 魔石 fuel. Teleport cost is governed by three independent upgrade axes:
 
 #### 1. Generator (Power + Fuel Burn)
 
 - Each teleporter pad needs an attached generator building.
-- Generator consumes maseki as fuel to charge the teleport. The base burn rate is proportional to the **mass** of what is teleported and the **range**.
-- Generator tier upgrades reduce fuel consumption per unit-mass-per-unit-distance but require more advanced materials (higher-tier maseki, Gemama-forged conduits).
+- Generator consumes 魔石 as fuel to charge the teleport. The base burn rate is proportional to the **mass** of what is teleported and the **range**.
+- Generator tier upgrades reduce fuel consumption per unit-mass-per-unit-distance but require more advanced materials (higher-tier 魔石, Gemama-forged conduits).
 
 #### 2. Range (Transmitter Distance)
 
@@ -21,10 +21,10 @@ Teleporting is **not free** — each pad requires a generator that consumes mass
 
 #### 3. Load Capacity (Throughput Per Tick)
 
-- Receiver/transceiver has a max load per teleport event: 10 maseki base → 50 → 200 → unlimited.
+- Receiver/transceiver has a max load per teleport event: 10 魔石 base → 50 → 200 → unlimited.
 - Capacity upgrades require larger receiver rings (Gemama forging) and stabilized phase coils (Bunnira).
-- Teleporting a full hauler's load (100 maseki) in one shot requires high-capacity receiver; otherwise the hauler must make multiple micro-teleports (each incurring its own fuel cost).
-- Overloading the receiver (exceeding capacity) causes a phase bleed — partial maseki loss or damage to the pad.
+- Teleporting a full hauler's load (100 魔石) in one shot requires high-capacity receiver; otherwise the hauler must make multiple micro-teleports (each incurring its own fuel cost).
+- Overloading the receiver (exceeding capacity) causes a phase bleed — partial 魔石 loss or damage to the pad.
 
 #### 4. Unit Type (Receiver Aperture Size)
 
@@ -47,15 +47,15 @@ Not just raw mass — the teleporter's receiver aperture physically limits what 
 fuel_cost = base_rate × load_mass × range_multiplier ÷ generator_efficiency
 ```
 
-- `load_mass`: units of maseki being teleported
+- `load_mass`: units of 魔石 being teleported
 - `range_multiplier`: 1× (adjacent screen), 2× (2 screens), 4× (4 screens), 8× (global)
 - `generator_efficiency`: 1.0 (base), improves with upgrades toward 0.1
-- Result: teleporting 100 maseki across 4 screens on a base generator = `1 × 100 × 4 ÷ 1.0 = 400` fuel cost (uneconomical). Upgraded generator at 0.1 efficiency: `1 × 100 × 4 ÷ 0.1 = 40` — viable only with investment.
+- Result: teleporting 100 魔石 across 4 screens on a base generator = `1 × 100 × 4 ÷ 1.0 = 400` fuel cost (uneconomical). Upgraded generator at 0.1 efficiency: `1 × 100 × 4 ÷ 0.1 = 40` — viable only with investment.
 
 ### Offensive / Utility Uses
 
 - **Enemy pit teleporters** — teleport enemies into insta-kill pits (terrain hazard synergy with [Hazards & Terrain](GDD_Gameplay.Hazards)); generator still needs fuel per enemy teleported
-- **Maseki teleporter** — teleport mined maseki directly to your location instead of hauling it physically (endgame transport tier; see [Transport & Logistics](GDD_Gameplay.Transport))
+- **魔石 teleporter** — teleport mined 魔石 directly to your location instead of hauling it physically (endgame transport tier; see [Transport & Logistics](GDD_Gameplay.Transport))
 - **Rapid response** — teleport defensive units between screens to handle breakthrough threats; unit mass sets the fuel cost
 
 ## Multi-Screen Scenario Travel
@@ -120,7 +120,7 @@ The world is divided into **slots**. A standard screen is **64 slots wide**.
 
 ### Waypoint Maintenance
 
-Each waypoint requires periodic **battery maseki delivery** to remain active. Haulers must visit waypoints on a maintenance route to replenish them.
+Each waypoint requires periodic **battery 魔石 delivery** to remain active. Haulers must visit waypoints on a maintenance route to replenish them.
 
 - More waypoints = more maintenance trips = more hauler workload.
 - Upgrading waypoint range reduces the number of waypoints, reducing maintenance burden — a key strategic reason to invest in range upgrades beyond patrol coverage.
@@ -128,9 +128,9 @@ Each waypoint requires periodic **battery maseki delivery** to remain active. Ha
 
 ### Fueling Stations at Waypoints
 
-Any waypoint can have a **refueling station** attached. Refueling stations consume maseki from a local buffer and auto-fill passing transports. See [Transport Fuel Economy](GDD_Gameplay.Transport#transport-fuel-economy-maseki-consomes-maseki).
+Any waypoint can have a **refueling station** attached. Refueling stations consume 魔石 from a local buffer and auto-fill passing transports. See [Transport Fuel Economy](GDD_Gameplay.Transport#transport-fuel-economy-魔石-consomes-魔石).
 
-- Placing fueling stations at closer intervals reduces the risk of stranded transports but costs more infrastructure maseki.
+- Placing fueling stations at closer intervals reduces the risk of stranded transports but costs more infrastructure 魔石.
 - Strategic placement: fuel stations closer to mines means long-haul trains don't eat their own cargo; fuel stations closer to base means shorter emergency rescue distance.
 
 ### Waypoint Chains

@@ -7,7 +7,7 @@ fuel_cost = base_rate × load_mass × range_multiplier ÷ generator_efficiency
 | Variable | Description | Default |
 |---|---|---|
 | `base_rate` | Fuel consumed per unit-mass-per-unit-distance | 1.0 (configurable via `teleporter.baseRate`) |
-| `load_mass` | Maseki units being teleported | Per event |
+| `load_mass` | 魔石 units being teleported | Per event |
 | `range_multiplier` | Distance penalty | See Range Tiers |
 | `generator_efficiency` | Fuel efficiency (lower = better) | 1.0 base, improves toward 0.1 |
 
@@ -22,7 +22,7 @@ fuel_cost = base_rate × load_mass × range_multiplier ÷ generator_efficiency
 
 ### Load Capacity Tiers
 
-| Tier | Max Maseki Per Event | Unlock Condition |
+| Tier | Max 魔石 Per Event | Unlock Condition |
 |---|---|---|
 | 1 | 10 | Base receiver |
 | 2 | 50 | Gemama Large Forging Lv2 + Bunnira Stable Coil Lv2 |
@@ -38,7 +38,7 @@ fuel_cost = base_rate × load_mass × range_multiplier ÷ generator_efficiency
 | 3 (Chassis) | Catapults, ballista platforms, golems, ogre haulers | Gemama Forge Lv3 + Bunnira Frame Lv4 |
 | 4 (Colossal) | Tanks, trebuchets, giant golems, dragon-class beasts | Requires 3 synchronized receivers on target screen |
 
-Overload: exceeding load capacity causes phase bleed — partial maseki loss or pad damage. Formula:
+Overload: exceeding load capacity causes phase bleed — partial 魔石 loss or pad damage. Formula:
 
 ```sql
 phase_bleed_pct = (excess_mass / load_capacity) × 100
@@ -94,9 +94,9 @@ Route(A → C) via bridge B:
 | `teleporter.rangeMultiplier.global` | float | 8.0 | Unlimited-range teleport multiplier |
 | `teleporter.generatorEfficiency.base` | float | 1.0 | Starting generator efficiency |
 | `teleporter.generatorEfficiency.max` | float | 0.1 | Best possible efficiency |
-| `teleporter.loadCapacity.tier1` | int | 10 | Tier 1 max maseki per event |
-| `teleporter.loadCapacity.tier2` | int | 50 | Tier 2 max maseki per event |
-| `teleporter.loadCapacity.tier3` | int | 200 | Tier 3 max maseki per event |
+| `teleporter.loadCapacity.tier1` | int | 10 | Tier 1 max 魔石 per event |
+| `teleporter.loadCapacity.tier2` | int | 50 | Tier 2 max 魔石 per event |
+| `teleporter.loadCapacity.tier3` | int | 200 | Tier 3 max 魔石 per event |
 | `teleporter.loadCapacity.tier4` | int | 2147483647 | Tier 4 (effectively unlimited) |
 | `teleporter.apertureTier2Requirement` | string | "Lila Barrier Field Lv2 + Bunnira Clockwork Lv3" | Unlock condition for aperture tier 2 |
 | `teleporter.apertureTier3Requirement` | string | "Gemama Forge Lv3 + Bunnira Frame Lv4" | Unlock condition for aperture tier 3 |

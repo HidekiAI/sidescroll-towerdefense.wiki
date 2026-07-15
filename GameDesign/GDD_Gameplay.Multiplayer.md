@@ -1,6 +1,6 @@
 ## Single-Player
 
-- Village has **1 path** leading to the maseki mine.
+- Village has **1 path** leading to the 魔石 mine.
 - Linear progression: defend the single path as you push deeper toward the mine.
 - All resources and attention focus on one front. Simpler logistics, no split-attention pressure.
 
@@ -11,16 +11,16 @@
 #### Map Layout
 
 - The village has **4 cardinal paths**.
-- **3 of the 4 paths** lead to maseki mines — one per player plus a contested central mine.
+- **3 of the 4 paths** lead to 魔石 mines — one per player plus a contested central mine.
 - Each player starts on their own path with access to one guaranteed mine.
 - The third (central) mine is accessible by both players — contestable, often the first flashpoint.
 
 #### The Mining-Defense Trade-off
 
-Maseki is finite per mine per wave cycle. Players must decide how aggressively to mine:
+魔石 is finite per mine per wave cycle. Players must decide how aggressively to mine:
 
-- **Thrifty / Frugal mining** — extract slowly, leave more maseki in the ground for later, spend less on mining infrastructure. Frees budget for defense and unit production.
-- **Over-mining** — strip the mine quickly for short-term wealth, but mining infrastructure costs maseki (drills, haulers, refueling). Every maseki spent on mining is a maseki **not** spent on towers, units, or upgrades. Over-invest in mining and you have no army — your opponent walks through your defenses unopposed.
+- **Thrifty / Frugal mining** — extract slowly, leave more 魔石 in the ground for later, spend less on mining infrastructure. Frees budget for defense and unit production.
+- **Over-mining** — strip the mine quickly for short-term wealth, but mining infrastructure costs 魔石 (drills, haulers, refueling). Every 魔石 spent on mining is a 魔石 **not** spent on towers, units, or upgrades. Over-invest in mining and you have no army — your opponent walks through your defenses unopposed.
 
 The tension: mine just enough to fund a strong military, but not so much that your military is hollow.
 
@@ -34,9 +34,9 @@ The tension: mine just enough to fund a strong military, but not so much that yo
 
 #### Win Condition Options (TBD)
 
-- Destroy opponent's village hub / Maou
+- Destroy opponent's village hub / 魔王
 - Control both mines for X consecutive waves
-- Accumulate a maseki score threshold while denying opponent
+- Accumulate a 魔石 score threshold while denying opponent
 
 #### Strategic Considerations
 
@@ -60,7 +60,7 @@ Two human players share a village and cooperate against an AI opponent.
 
 #### Mine Replenishment (All Modes)
 
-Mines do **not** permanently deplete. When a mine's maseki reserves are exhausted:
+Mines do **not** permanently deplete. When a mine's 魔石 reserves are exhausted:
 
 1. The mine enters a **recovery period** lasting N turns (configurable via `mine.recoveryTurns`, default 5).
 2. After recovery, the mine replenishes to a fraction of its original capacity (configurable via `mine.replenishFraction`, default 0.10 = 10%) — enough to keep it relevant as a trickle source, but never as rich as the initial strike.
@@ -71,8 +71,8 @@ All mine parameters are tunable via [GM Config](TDD_GM-Config#mines--resources).
 
 #### Co-op Dynamics
 
-- **Shared mine = faster depletion** — both players draw from the same pool, so the shared mine empties roughly twice as fast as an unshared mine. The `mine.miningLoad` config (default 10 maseki per miner per trip) determines how quickly each extract cycle drains the reserve. GMs can tune this to control shared-mine pressure.
+- **Shared mine = faster depletion** — both players draw from the same pool, so the shared mine empties roughly twice as fast as an unshared mine. The `mine.miningLoad` config (default 10 魔石 per miner per trip) determines how quickly each extract cycle drains the reserve. GMs can tune this to control shared-mine pressure.
 - **Depletion queue (first-come-first-served)** — when the shared mine is exhausted, miners queue. Only one miner extracts per turn while the other waits. This enforces fair sharing: a player who monopolised the mine while it was full will find themselves waiting in line after depletion. Players must coordinate mining schedules or risk idle miners.
 - **Strategic takeaway** — the shared mine is a tempo asset. Early game, both players mine freely and deplete it fast. Mid-game, it becomes a trickle source with turn-taking. Late-game, unshared mines and teleporters matter more.
 - **Division of labor** — P1 might specialise in defending the shared path while P2 pushes the AI's flank. Or both hold their respective unshared mines and pool resources for a joint push.
-- **The AI's 3-mine advantage** means the players cannot win a pure economy war — they must be more efficient (better tech, better coordination, better defense-per-maseki) to overcome the raw income gap.
+- **The AI's 3-mine advantage** means the players cannot win a pure economy war — they must be more efficient (better tech, better coordination, better defense-per-魔石) to overcome the raw income gap.
