@@ -33,6 +33,16 @@
 
 | Page | Description |
 |------|-------------|
-| [GM Config](TDD_GM-Config) | All tunable parameters: inventory, ExP, difficulty, respec, gacha, ascension (SQLite3 schema) |
+| [GM Config](TDD_GM-Config) | Master parameter registry: inventory, ExP, towers, mines, beasts, difficulty, respec, gacha, ascension (SQLite3 schema) |
 | [Localization System](TDD_Localization-System) | Multi-language text pipeline: config tooltips, help screens, hover-text, UI, dialogue (SQLite3 + locale fallback) |
-| [Skill Dependency Graph](TDD_Skill-Dependency-Graph) | Unified SQLite3 schema, dependency resolver algorithm, cross-entity prerequisite engine, support staff rank/title milestone system, UI traceable-chain tooltip |
+| [Skill Dependency Graph](TDD_Skill-Dependency-Graph) | Unified SQLite3 schema, dependency resolver algorithm, cross-entity prerequisite engine, support staff rank/title milestone system, UI traceable-chain tooltip; cross-entity dependency map |
+| [Waypoint System](TDD_Waypoint-System) | Slot constraint, invisible-waypoint paired entity, guard radius loop, waypoint SQL schema |
+| [Teleporter Network](TDD_Teleporter-Network) | Cost formula, range/load/aperture tiers, network topology (bidirectional/unidirectional/bridge/endpoint), bridge routing, hybrid loops, spaghetti prevention |
+| [Transport Infrastructure](TDD_Transport-Infrastructure) | Tech tiers, hauler sub-tiers, fuel economy table, road/track tiers, combined speed formula, refueling stations, stranded recovery |
+| [ExP System](TDD_ExP-System) | 3-tier distribution (radius/group/clan), entity type leveling rules (organic/autonomous/beast), banking rules, distribution templates |
+| [Tower Stats](TDD_Tower-Stats) | 11-stat table with defaults, upgrade axes per level, 3-range constraint, state machine (active/disabled/repaired/captured), shield mechanics, repair formulas |
+| [Combat Elements](TDD_Combat-Elements) | 12-element definitions, effectiveness table, 7 multi-element combos, conversion cost formula, element tier system (Lv1–Lv9), extension mechanics |
+| [Trap System](TDD_Trap-System) | 5 trap types with capacities, poison multiplier (2^N), thief detection algorithm, enemy trap rules, refuel/replenish costs |
+| [AI Director](TDD_AI-Director) | Budget-based wave composition, convoy role allocation, speed formula, counter-pick logic, dynamic escalation, roster gating |
+| [Training Center](TDD_Training-Center) | Apprentice level formulas, parallel training, guild hall boukensha integration, revive mechanics per rarity |
+| [Multiplayer Modes & Agent Architecture](TDD_Multiplayer-Modes) | Agent-Action gRPC architecture, protobuf service definition, transport layer (TCP/Unix socket/loopback/pipe), HumanAgent client, AIAgent, ML training sandbox, self-play, curriculum learning; PvP/PvE/co-op map configurations |
