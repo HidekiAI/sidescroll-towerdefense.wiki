@@ -64,4 +64,4 @@ This layout visualizes the tactical management mode where players coordinate bas
 - **The Four Highways:** Wide cobblestone roads leading directly out to the map borders. The **West Highway** shows glowing activation symbols indicating an operational, active front line.
 - **Specialist Sub-Stations:** The 4 support buildings are spaced cleanly around the corners, showcasing structural identifiers matching their heights and trade kits (Lila's blueprints, Gemama's gems, Bunnira's clockwork gears, Nia's distillation test tubes).
 
-![](images/gameplay/village.png)
+![](../images/gameplay/village.png)
