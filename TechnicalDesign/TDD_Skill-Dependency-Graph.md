@@ -559,3 +559,17 @@ INSERT INTO support_ranks_gm (entity_key, rank_key, level_threshold, description
 ```
 
 See the [GM Config](TDD_GM-Config) page for the general config storage approach.
+
+---
+
+## Designer Workflow
+
+For a step-by-step guide on adding new skill nodes, branches, and dependencies, see [TDD_Skill-Designer-Guide.md](./TDD_Skill-Designer-Guide.md). That document provides:
+
+- Complete SQL examples with natural key references
+- Prerequisite type reference table  
+- Validation checklist
+- Runtime effect implementation patterns
+- Template files and validation tools
+
+The companion files `skill-validator.sh` and `skill-template.sql` in this directory provide practical tools for designers to validate and create new skill definitions.

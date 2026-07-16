@@ -35,6 +35,8 @@
 |------|-------------|
 | [GM Config](TDD_GM-Config) | Master parameter registry: inventory, ExP, towers, mines, beasts, difficulty, respec, gacha, ascension (SQLite3 schema) |
 | [Localization System](TDD_Localization-System) | Multi-language text pipeline: config tooltips, help screens, hover-text, UI, dialogue (SQLite3 + locale fallback) |
+| [Skill Designer Templating](TDD_Skill-Designer-Templating) | Evolution from CLI → TUI → Web UI for 5-minute skill creation; interactive templates, validation, export |
+| [Skill Designer Guide](TDD_Skill-Designer-Guide) | Step-by-step guide for adding new skill nodes, branches, and dependencies; complete workflow from SQL inserts to runtime effects |
 | [Skill Dependency Graph](TDD_Skill-Dependency-Graph) | Unified SQLite3 schema, dependency resolver algorithm, cross-entity prerequisite engine, support staff rank/title milestone system, UI traceable-chain tooltip; cross-entity dependency map |
 | [Waypoint System](TDD_Waypoint-System) | Slot constraint, invisible-waypoint paired entity, guard radius loop, waypoint SQL schema |
 | [Teleporter Network](TDD_Teleporter-Network) | Cost formula, range/load/aperture tiers, network topology (bidirectional/unidirectional/bridge/endpoint), bridge routing, hybrid loops, spaghetti prevention |

@@ -2,21 +2,47 @@ All numeric, mechanical, and progression parameters in SSTD are tweakable by the
 
 > The config system is designed so the GM can adjust pacing, difficulty, and capacity curves without touching game code. Want a quick Level-10 cap campaign with tight inventory? Change  and . Prefer a degenerate infinite-hoarding sandbox? Crank the weight-per-slot curve. Everything below is a default — none of it is hard-coded.
 
+### Factory Defaults and Reset Mechanism
+
+Every config table includes a `default_value` column that stores the original factory default. This enables:
+
+1. **Reset to Factory Defaults**: Players can restore all config values to original settings
+2. **Safe Experimentation**: GMs can tweak values knowing they can always revert
+3. **Preset Management**: Store multiple configuration presets
+
+**Reset SQL**:
+```sql
+-- Reset all config values to factory defaults
+UPDATE inventory SET value = default_value;
+UPDATE exp SET value = default_value;
+UPDATE sp SET value = default_value;
+-- ... repeat for all config tables
+
+-- Reset specific table
+UPDATE towers SET value = default_value WHERE key LIKE 'range%';
+```
+
+**Initialization Pattern**: When inserting config values, set `default_value` equal to the initial `value`:
+```sql
+INSERT INTO inventory (key, value, default_value, descriptionID) VALUES
+    ('startingSlots', '8', '8', 'inventory.startingSlots.desc');
+```
+
 ---
 
 ## Inventory (Dimensional Item Box)
 
 | Parameter | Default | Description |
 |---|---|---|
-|  |  | Base slot count at Level 1 |
-|  |  | Levels at which slot count increases |
-|  |  | Slots granted at each threshold (index matches above) |
-|  |  | KG each slot can hold at Level 1 |
-|  |  | Multiplier applied to weight-per-slot per level (e.g. Level 2 = 20kg, Level 3 = 40kg, etc.) |
-|  |  | KG a fully occupied bag weighs (nested as a slot in the parent bag) |
-|  |  | KG an empty bag weighs |
-|  |  | Maximum recursive bag depth ( or an integer) |
-|  |  | Whether a global item search UI is available |
+| startingSlots | 8 | Base slot count at Level 1 |
+| slotLevelThresholds | 5,10,15,20 | Levels at which slot count increases |
+| slotIncrements | 1,2,3,4 | Slots granted at each threshold (index matches above) |
+| baseWeightPerSlot | 10 | KG each slot can hold at Level 1 |
+| weightMultiplierPerLevel | 2 | Multiplier applied to weight-per-slot per level (e.g. Level 2 = 20kg, Level 3 = 40kg, etc.) |
+| bagWeightFull | 5 | KG a fully occupied bag weighs (nested as a slot in the parent bag) |
+| bagWeightEmpty | 1 | KG an empty bag weighs |
+| maxBagDepth | 3 | Maximum recursive bag depth (0 or an integer) |
+| globalItemSearch | true | Whether a global item search UI is available |
 
 ---
 
@@ -65,17 +91,24 @@ Support staff rank thresholds are configurable per entity, allowing GMs to adjus
 CREATE TABLE support_ranks_gm (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,           -- JSON array of rank objects
-    descriptionID TEXT REFERENCES localization(id)
+    default_value TEXT NOT NULL,   -- Default JSON value for reset
+    descriptionID TEXT REFERENCES localization(id),
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 ```
 
 ### Example Rows
 
 ```sql
-INSERT INTO support_ranks_gm (key, value, descriptionID) VALUES
-    ('gemama', '[{"rank":"blacksmith","level":1},{"rank":"master_blacksmith","level":20},{"rank":"grand_blacksmith","level":40}]',
-     'support_ranks.gemama.desc');
+INSERT INTO support_ranks_gm (key, value, default_value, descriptionID, updated_at) VALUES
+    ('gemama', 
+     '[{"rank":"blacksmith","level":1},{"rank":"master_blacksmith","level":20},{"rank":"grand_blacksmith","level":40}]',
+     '[{"rank":"blacksmith","level":1},{"rank":"master_blacksmith","level":20},{"rank":"grand_blacksmith","level":40}]',
+     'support_ranks.gemama.desc',
+     CURRENT_TIMESTAMP);
 ```
+
+**Note:** The `default_value` should be set to the same initial value as `value`. This allows resetting to factory defaults.
 
 The JSON is parsed at game start to seed the runtime  table. Ranks are read-only during gameplay — a GM who changes thresholds mid-save must trigger a rank recalculation for the affected entity.
 
@@ -96,7 +129,8 @@ The JSON is parsed at game start to seed the runtime  table. Ranks are read-only
 CREATE TABLE waypoints (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
-    descriptionID TEXT REFERENCES localization(id)
+    default_value TEXT NOT NULL,
+    descriptionID TEXT REFERENCES localization(id),
 );
 ```
 
@@ -145,7 +179,8 @@ CREATE TABLE waypoints (
 CREATE TABLE towers (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
-    descriptionID TEXT REFERENCES localization(id)
+    descriptionID TEXT REFERENCES localization(id),
+    default_value TEXT NOT NULL,
 );
 ```
 
@@ -168,7 +203,8 @@ CREATE TABLE towers (
 CREATE TABLE mines (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
-    descriptionID TEXT REFERENCES localization(id)
+    descriptionID TEXT REFERENCES localization(id),
+    default_value TEXT NOT NULL,
 );
 ```
 
@@ -193,7 +229,8 @@ CREATE TABLE mines (
 CREATE TABLE beasts_gm (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
-    descriptionID TEXT REFERENCES localization(id)
+    descriptionID TEXT REFERENCES localization(id),
+    default_value TEXT NOT NULL,
 );
 ```
 
@@ -300,133 +337,159 @@ CREATE TABLE inventory (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
     descriptionID TEXT REFERENCES localization(id),
+    default_value TEXT NOT NULL,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE exp (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
-    descriptionID TEXT REFERENCES localization(id)
+    descriptionID TEXT REFERENCES localization(id),
+    default_value TEXT NOT NULL,
 );
 CREATE TABLE sp (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
-    descriptionID TEXT REFERENCES localization(id)
+    descriptionID TEXT REFERENCES localization(id),
+    default_value TEXT NOT NULL,
 );
 CREATE TABLE respec (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
-    descriptionID TEXT REFERENCES localization(id)
+    descriptionID TEXT REFERENCES localization(id),
+    default_value TEXT NOT NULL,
 );
 CREATE TABLE difficulty (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
-    descriptionID TEXT REFERENCES localization(id)
+    descriptionID TEXT REFERENCES localization(id),
+    default_value TEXT NOT NULL,
 );
 CREATE TABLE hardcore (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
-    descriptionID TEXT REFERENCES localization(id)
+    descriptionID TEXT REFERENCES localization(id),
+    default_value TEXT NOT NULL,
 );
 CREATE TABLE gacha (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
-    descriptionID TEXT REFERENCES localization(id)
+    descriptionID TEXT REFERENCES localization(id),
+    default_value TEXT NOT NULL,
 );
 CREATE TABLE mines (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
-    descriptionID TEXT REFERENCES localization(id)
+    descriptionID TEXT REFERENCES localization(id),
+    default_value TEXT NOT NULL,
 );
 CREATE TABLE towers (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
-    descriptionID TEXT REFERENCES localization(id)
+    descriptionID TEXT REFERENCES localization(id),
+    default_value TEXT NOT NULL,
 );
 CREATE TABLE ascension (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
-    descriptionID TEXT REFERENCES localization(id)
+    descriptionID TEXT REFERENCES localization(id),
+    default_value TEXT NOT NULL,
 );
 CREATE TABLE teleporter_pads (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
-    descriptionID TEXT REFERENCES localization(id)
+    descriptionID TEXT REFERENCES localization(id),
+    default_value TEXT NOT NULL,
 );
 CREATE TABLE teleporter_links (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
-    descriptionID TEXT REFERENCES localization(id)
+    descriptionID TEXT REFERENCES localization(id),
+    default_value TEXT NOT NULL,
 );
 CREATE TABLE transport_tiers (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
-    descriptionID TEXT REFERENCES localization(id)
+    descriptionID TEXT REFERENCES localization(id),
+    default_value TEXT NOT NULL,
 );
 CREATE TABLE transport_fuel (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
-    descriptionID TEXT REFERENCES localization(id)
+    descriptionID TEXT REFERENCES localization(id),
+    default_value TEXT NOT NULL,
 );
 CREATE TABLE road_tiers (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
-    descriptionID TEXT REFERENCES localization(id)
+    descriptionID TEXT REFERENCES localization(id),
+    default_value TEXT NOT NULL,
 );
 CREATE TABLE track_tiers (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
-    descriptionID TEXT REFERENCES localization(id)
+    descriptionID TEXT REFERENCES localization(id),
+    default_value TEXT NOT NULL,
 );
 CREATE TABLE refueling_stations (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
-    descriptionID TEXT REFERENCES localization(id)
+    descriptionID TEXT REFERENCES localization(id),
+    default_value TEXT NOT NULL,
 );
 CREATE TABLE trap_types (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
-    descriptionID TEXT REFERENCES localization(id)
+    descriptionID TEXT REFERENCES localization(id),
+    default_value TEXT NOT NULL,
 );
 CREATE TABLE poison_multipler (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
-    descriptionID TEXT REFERENCES localization(id)
+    descriptionID TEXT REFERENCES localization(id),
+    default_value TEXT NOT NULL,
 );
 CREATE TABLE ai_director (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
-    descriptionID TEXT REFERENCES localization(id)
+    descriptionID TEXT REFERENCES localization(id),
+    default_value TEXT NOT NULL,
 );
 CREATE TABLE training_center (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
-    descriptionID TEXT REFERENCES localization(id)
+    descriptionID TEXT REFERENCES localization(id),
+    default_value TEXT NOT NULL,
 );
 CREATE TABLE guild_hall (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
-    descriptionID TEXT REFERENCES localization(id)
+    descriptionID TEXT REFERENCES localization(id),
+    default_value TEXT NOT NULL,
 );
 CREATE TABLE element_types (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
-    descriptionID TEXT REFERENCES localization(id)
+    descriptionID TEXT REFERENCES localization(id),
+    default_value TEXT NOT NULL,
 );
 CREATE TABLE combos (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
-    descriptionID TEXT REFERENCES localization(id)
+    descriptionID TEXT REFERENCES localization(id),
+    default_value TEXT NOT NULL,
 );
 CREATE TABLE exp_tiers (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
-    descriptionID TEXT REFERENCES localization(id)
+    descriptionID TEXT REFERENCES localization(id),
+    default_value TEXT NOT NULL,
 );
 CREATE TABLE multiplayer_modes (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
-    descriptionID TEXT REFERENCES localization(id)
+    descriptionID TEXT REFERENCES localization(id),
+    default_value TEXT NOT NULL,
 );
 ```
 
@@ -434,18 +497,19 @@ CREATE TABLE multiplayer_modes (
 
 ```sql
 -- Config values reference localization IDs (see Localization-System page)
-INSERT INTO inventory (key, value, descriptionID) VALUES
-    ('startingSlots', '8', 'inventory.startingSlots.desc'),
-    ('startingWeightPerSlot', '10', 'inventory.startingWeightPerSlot.desc'),
-    ('weightPerSlotLevelScale', '2.0', 'inventory.weightPerSlotLevelScale.desc');
+-- Note: default_value is set equal to initial value for factory reset capability
+INSERT INTO inventory (key, value, default_value, descriptionID) VALUES
+    ('startingSlots', '8', '8', 'inventory.startingSlots.desc'),
+    ('startingWeightPerSlot', '10', '10', 'inventory.startingWeightPerSlot.desc'),
+    ('weightPerSlotLevelScale', '2.0', '2.0', 'inventory.weightPerSlotLevelScale.desc');
 
-INSERT INTO respec (key, value, descriptionID) VALUES
-    ('taxRate', '0.25', 'respec.taxRate.desc'),
-    ('buffSanitization', 'true', 'respec.buffSanitization.desc');
+INSERT INTO respec (key, value, default_value, descriptionID) VALUES
+    ('taxRate', '0.25', '0.25', 'respec.taxRate.desc'),
+    ('buffSanitization', 'true', 'true', 'respec.buffSanitization.desc');
 
-INSERT INTO ascension (key, value, descriptionID) VALUES
-    ('tierLevelCaps', '10,20,35,50,75,100,150,200,999', 'ascension.tierLevelCaps.desc'),
-    ('tiers', '悪魔族デーモン,下位悪魔レッサーデーモン,上位悪魔グレーターデーモン,上位悪魔騎士ディアブルシュバリエ,上位魔将アークデーモン,悪魔公デーモンロード,魔神マジン,悪魔王デヴィルロード,金属性悪魔族メタルデーモン', 'ascension.tiers.desc');
+INSERT INTO ascension (key, value, default_value, descriptionID) VALUES
+    ('tierLevelCaps', '10,20,35,50,75,100,150,200,999', '10,20,35,50,75,100,150,200,999', 'ascension.tierLevelCaps.desc'),
+    ('tiers', '悪魔族デーモン,下位悪魔レッサーデーモン,上位悪魔グレーターデーモン,上位悪魔騎士ディアブルシュバリエ,上位魔将アークデーモン,悪魔公デーモンロード,魔神マジン,悪魔王デヴィルロード,金属性悪魔族メタルデーモン', '悪魔族デーモン,下位悪魔レッサーデーモン,上位悪魔グレーターデーモン,上位悪魔騎士ディアブルシュバリエ,上位魔将アークデーモン,悪魔公デーモンロード,魔神マジン,悪魔王デヴィルロード,金属性悪魔族メタルデーモン', 'ascension.tiers.desc');
 ```
 
 Joining against the  table at runtime resolves descriptions in the player's locale. See the [Localization System](TDD_Localization-System) page for the full schema, seed data examples, and locale fallback behavior.
