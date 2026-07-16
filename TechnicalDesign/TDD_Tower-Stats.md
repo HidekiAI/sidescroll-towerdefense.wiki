@@ -4,17 +4,17 @@ Every tower has these 11 upgradable stats:
 
 | # | Stat | Type | Description | Default | Config Key |
 |---|---|---|---|---|---|
-| 1 | AttackRange | int (slots) | Max engagement distance | 8 |  |
-| 2 | VisibilityRange | int (slots) | Max detection distance (≥ AttackRange) | 10 |  |
-| 3 | GuardRadius | int (slots) | Mobile unit tether radius | 12 |  |
-| 4 | FiringRate | float (shots/sec) | Shots per second | 1.0 |  |
-| 5 | Durability | int | Hit points | 500 |  |
-| 6 | Shield | int | Ablative layer above durability | 100 |  |
-| 7 | MasekiCapacity | int | Max fuel/ammo gauge | 50 |  |
-| 8 | MasekiCostPerAction | int | 魔石 consumed per shot/sec | 2 |  |
-| 9 | ElementAffinity | int | Element type ID | 0 (none) |  |
-| 10 | DebuffStrength | float | Poison tick, slow %, sleep duration multiplier | 1.0 |  |
-| 11 | Protection | float | Damage reduction vs specific element types | 0.0 |  |
+| 1 | AttackRange | int (slots) | Max engagement distance | 8 | `attackRange` |
+| 2 | VisibilityRange | int (slots) | Max detection distance (≥ AttackRange) | 10 | `visionRange` |
+| 3 | GuardRadius | int (slots) | Mobile unit tether radius | 12 | `guardRadius` |
+| 4 | FiringRate | float (shots/sec) | Shots per second | 1.0 | `firingRate` |
+| 5 | Durability | int | Hit points | 500 | `hitPoints` |
+| 6 | Shield | int | Ablative layer above durability | 100 | `shieldHP` |
+| 7 | MasekiCapacity | int | Max fuel/ammo gauge | 50 | `ammoCapacity` |
+| 8 | MasekiCostPerAction | int | 魔石 consumed per shot/sec | 2 | `manaCostPerShot` |
+| 9 | ElementAffinity | int | Element type ID | 0 (none) | `elementAffinity` |
+| 10 | DebuffStrength | float | Poison tick, slow %, sleep duration multiplier | 1.0 | `debuffMultiplier` |
+| 11 | Protection | float | Damage reduction vs specific element types | 0.0 | `protection` |
 
 ## Range System
 
@@ -29,18 +29,18 @@ GuardRadius is independent (no constraint vs AttackRange or VisibilityRange)
 
 | Axis | Per-Level Improvement | Owner | Config Key |
 |---|---|---|---|
-| AttackRange | +2 slots | リラ |  |
-| VisibilityRange | +2 slots | リラ + バニラ |  |
-| GuardRadius | +3 slots | リラ |  |
-| FiringRate | +0.1 shots/sec | バニラ |  |
-| Durability | +100 HP | ゲママ |  |
-| Shield | +50 | リラ |  |
-| MasekiCapacity | +25 | バニラ |  |
-| MasekiCostPerAction | -1 (min 1) | バニラ + ニア |  |
-| DebuffStrength | +0.1 | ニア |  |
-| Protection | +0.05 (additive) | ゲママ + リラ |  |
-| RepairCost | -5% per level | ゲママ |  |
-| RepairSpeed | -10% time per level | ゲママ + Training Center |  |
+| AttackRange | +2 slots | リラ | `rangePerLevel` |
+| VisibilityRange | +2 slots | リラ + バニラ | `visionPerLevel` |
+| GuardRadius | +3 slots | リラ | `guardRadiusPerLevel` |
+| FiringRate | +0.1 shots/sec | バニラ | `attackSpeedPerLevel` |
+| Durability | +100 HP | ゲママ | `damagePerLevel` |
+| Shield | +50 | リラ | `shieldPerLevel` |
+| MasekiCapacity | +25 | バニラ | `ammoPerLevel` |
+| MasekiCostPerAction | -1 (min 1) | バニラ + ニア | `costReductionPerLevel` |
+| DebuffStrength | +0.1 | ニア | `debuffPerLevel` |
+| Protection | +0.05 (additive) | ゲママ + リラ | `protectionPerLevel` |
+| RepairCost | -5% per level | ゲママ | `repairCostReductionPerLevel` |
+| RepairSpeed | -10% time per level | ゲママ + Training Center | `repairTimeReductionPerLevel` |
 
 ## Tower State Machine
 
@@ -99,33 +99,37 @@ repair_time = base_repair_time × N_repairers  -- N repairers = N × base time
 | Capture traps | No | Traps must be destroyed or decommissioned |
 | Capture teleporter pads | Same as towers | Follows same difficulty/rules as tower capture |
 
+<a id="gm-config"></a>
 ## GM Config Parameters
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-|  | int | 8 | Base attack range in slots |
-|  | int | 10 | Base visibility range in slots |
-|  | int | 12 | Base guard radius in slots |
-|  | float | 1.0 | Base shots per second |
-|  | int | 500 | Base HP |
-|  | int | 100 | Base shield HP |
-|  | int | 50 | Base 魔石 gauge |
-|  | int | 2 | Base 魔石 per shot/second |
-|  | float | 1.0 | Base debuff multiplier |
-|  | float | 0.0 | Base damage reduction |
-|  | float | 0.30 | Shield blocks this fraction of damage |
-|  | int | 5 | Shield regen per second out of combat |
-|  | int | 1 | N repairers = N × base time |
-|  | boolean | false | Can enemies capture player towers? |
-|  | int | 2 | Slots gained per upgrade level |
-|  | int | 2 | Slots gained per upgrade level |
-|  | int | 3 | Slots gained per upgrade level |
-|  | float | 0.1 | Shots/sec gained per upgrade level |
-|  | int | 100 | HP gained per upgrade level |
-|  | int | 50 | Shield gained per upgrade level |
-|  | int | 25 | 魔石 gauge gained per upgrade level |
-|  | int | -1 | 魔石 cost reduction per level |
-|  | float | 0.1 | Debuff multiplier gained per level |
-|  | float | 0.05 | Protection gained per level (additive) |
-|  | float | 0.05 | Repair cost reduction per level (fraction) |
-|  | float | 0.10 | Repair time reduction per level (fraction) |
+| `attackRange` | int | 8 | Base attack range in slots |
+| `visionRange` | int | 10 | Base visibility range in slots |
+| `guardRadius` | int | 12 | Base guard radius in slots |
+| `baseAttackSpeed` | float | 1.0 | Base shots per second |
+| `hitPoints` | int | 500 | Base HP |
+| `shieldHP` | int | 100 | Base shield HP |
+| `ammoCapacity` | int | 50 | Base 魔石 gauge |
+| `manaCostPerShot` | int | 2 | Base 魔石 per shot/second |
+| `debuffMultiplier` | float | 1.0 | Base debuff multiplier |
+| `protection` | float | 0.0 | Base damage reduction |
+| `shieldBlockPct` | float | 0.30 | Shield blocks this fraction of damage |
+| `shieldRegenPerSec` | int | 5 | Shield regen per second out of combat |
+| `repairerCount` | int | 1 | N repairers = N × base time |
+| `enemyCaptureEnabled` | boolean | false | Can enemies capture player towers? |
+| `rangePerLevel` | int | 2 | Slots gained per upgrade level |
+| `visionPerLevel` | int | 2 | Slots gained per upgrade level |
+| `guardRadiusPerLevel` | int | 3 | Slots gained per upgrade level |
+| `attackSpeedPerLevel` | float | 0.1 | Shots/sec gained per upgrade level |
+| `damagePerLevel` | int | 100 | HP gained per upgrade level |
+| `shieldPerLevel` | int | 50 | Shield gained per upgrade level |
+| `ammoPerLevel` | int | 25 | 魔石 gauge gained per upgrade level |
+| `costReductionPerLevel` | int | -1 | 魔石 cost reduction per level |
+| `debuffPerLevel` | float | 0.1 | Debuff multiplier gained per level |
+| `protectionPerLevel` | float | 0.05 | Protection gained per level (additive) |
+| `repairCostReductionPerLevel` | float | 0.05 | Repair cost reduction per level (fraction) |
+| `repairTimeReductionPerLevel` | float | 0.10 | Repair time reduction per level (fraction) |
+
+<a id="per-tower-modifiers"></a>
+## Per-Tower Modifiers

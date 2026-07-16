@@ -91,19 +91,20 @@ revive_fee = base_fee × (1 + level × 0.1)
   -- base_fee: configurable (guildHall.reviveBaseFee, default 100 魔石)
 ```
 
+<a id="gm-config"></a>
 ## GM Config Parameters
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-|  | int | 10 | Base 魔石 cost to train a unit |
-|  | int | 5 | Extra 魔石 per level of trainee |
-|  | int | 30 | Base training time in seconds |
-|  | int | 10 | Extra seconds per level of trainee |
-|  | int | 2 | Apprentice level = floor(support.level / divisor) |
-|  | int | 100 | Base 魔石 fee for 冒険者 revive |
-|  | int | 5 | Scenarios to wait before revive (R) |
-|  | int | 3 | Scenarios to wait before revive (SR) |
-|  | int | 1 | Scenarios to wait before revive (SSR) |
-|  | int | 0 | Scenarios to wait before revive (UR) |
-|  | float | 0.10 | Detection radius bonus per 冒険者 level |
-|  | float | 0.05 | Damage reduction per 冒険者 escort level |
+| training_baseCost | int | 10 | Base 魔石 cost to train a unit |
+| training_levelCostMult | int | 5 | Extra 魔石 per level of trainee |
+| training_baseTime | int | 30 | Base training time in seconds |
+| training_levelTimeMult | int | 10 | Extra seconds per level of trainee |
+| training_levelDivisor | int | 2 | Apprentice level = floor(support.level / divisor) |
+| training_guildReviveBaseFee | int | 100 | Base 魔石 fee for 冒険者 revive |
+| training_guildReviveCooldownR | int | 5 | Scenarios to wait before revive (R) |
+| training_guildReviveCooldownSR | int | 3 | Scenarios to wait before revive (SR) |
+| training_guildReviveCooldownSSR | int | 1 | Scenarios to wait before revive (SSR) |
+| training_guildReviveCooldownUR | int | 0 | Scenarios to wait before revive (UR) |
+| training_detectionRadiusBonusPerLevel | float | 0.10 | Detection radius bonus per 冒険者 level |
+| training_damageReductionPerEscortLevel | float | 0.05 | Damage reduction per 冒険者 escort level |

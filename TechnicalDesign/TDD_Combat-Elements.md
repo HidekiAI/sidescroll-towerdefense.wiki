@@ -95,20 +95,21 @@ primary_firerate_penalty = 1.0 - (N_extensions × 0.2)
 
 No 魔石 cost, but ammo-limited (type-dependent).
 
+<a id="gm-config"></a>
 ## GM Config Parameters
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-|  | int | 50 | Base 魔石 cost for element conversion |
-|  | float | 0.2 | Additional cost per tier difference |
-|  | float | 1.5 | Damage multiplier when effective |
-|  | float | 0.5 | Damage multiplier when ineffective |
-|  | float | 1.0 | Time window (seconds) for combo trigger |
-|  | float | 1.5 | Damage multiplier |
-|  | float | 1.3 | Damage multiplier |
-|  | int | 3 | Extra burn duration turns |
-|  | float | 1.5 | Slow duration multiplier |
-|  | float | 1.4 | Armor reduction multiplier |
-|  | float | 1.3 | AoE radius multiplier |
-|  | float | 1.4 | AoE splash multiplier |
-|  | float | 0.2 | Bonus multiplier per combo tier |
+| element_conversionBaseCost | int | 50 | Base 魔石 cost for element conversion |
+| element_conversionTierPenalty | float | 0.2 | Additional cost per tier difference |
+| element_effectiveMultiplier | float | 1.5 | Damage multiplier when effective |
+| element_ineffectiveMultiplier | float | 0.5 | Damage multiplier when ineffective |
+| element_comboTriggerWindow | float | 1.0 | Time window (seconds) for combo trigger |
+| element_comboElectrocutionDmg | float | 1.5 | Damage multiplier |
+| element_comboFirestormDmg | float | 1.3 | Damage multiplier |
+| element_comboNapalmExtraTurns | int | 3 | Extra burn duration turns |
+| element_comboFlashFreezeMult | float | 1.5 | Slow duration multiplier |
+| element_comboCorrosionMult | float | 1.4 | Armor reduction multiplier |
+| element_comboToxicCloudMult | float | 1.3 | AoE radius multiplier |
+| element_comboShrapnelMult | float | 1.4 | AoE splash multiplier |
+| element_comboTierMultiplier | float | 0.2 | Bonus multiplier per combo tier |

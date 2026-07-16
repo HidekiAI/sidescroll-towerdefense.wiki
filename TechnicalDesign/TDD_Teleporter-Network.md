@@ -6,10 +6,10 @@ fuel_cost = base_rate × load_mass × range_multiplier ÷ generator_efficiency
 
 | Variable | Description | Default |
 |---|---|---|
-|  | Fuel consumed per unit-mass-per-unit-distance | 1.0 (configurable via ) |
-|  | 魔石 units being teleported | Per event |
-|  | Distance penalty | See Range Tiers |
-|  | Fuel efficiency (lower = better) | 1.0 base, improves toward 0.1 |
+| baseFuelCost | Fuel consumed per unit-mass-per-unit-distance | 1.0 (configurable via ) |
+| loadMassMultiplier | 魔石 units being teleported | Per event |
+| rangeMultiplier | Distance penalty | See Range Tiers |
+| generatorEfficiency | Fuel efficiency (lower = better) | 1.0 base, improves toward 0.1 |
 
 ### Range Tiers & Multipliers
 
@@ -83,25 +83,27 @@ Route(A → C) via bridge B:
 5. **Named waypoints**: pads can be labelled ("Mine Express", "Tower Cluster C").
 6. **Bridge collapse**: pure-relay bridges can be visually collapsed into a ghost link between the two real endpoints.
 
+<a id="gm-config"></a>
+
 ## GM Config Parameters
 
 | Key | Type | Default | Description |
-|---|---|---|---|
-|  | float | 1.0 | Base fuel cost per unit-mass per unit-distance |
-|  | float | 1.0 | Multiplier for adjacent-screen teleport |
-|  | float | 2.0 | 2-screen teleport multiplier |
-|  | float | 4.0 | 4-screen teleport multiplier |
-|  | float | 8.0 | Unlimited-range teleport multiplier |
-|  | float | 1.0 | Starting generator efficiency |
-|  | float | 0.1 | Best possible efficiency |
-|  | int | 10 | Tier 1 max 魔石 per event |
-|  | int | 50 | Tier 2 max 魔石 per event |
-|  | int | 200 | Tier 3 max 魔石 per event |
-|  | int | 2147483647 | Tier 4 (effectively unlimited) |
-|  | string | "リラ Barrier Field Lv2 + バニラ Clockwork Lv3" | Unlock condition for aperture tier 2 |
-|  | string | "ゲママ Forge Lv3 + バニラ Frame Lv4" | Unlock condition for aperture tier 3 |
-|  | string | "multi_pad_sync:3" | Requires 3 synchronized receivers |
-|  | boolean | true | Auto-detect teleporter-waypoint slot sharing |
+|---|---|---|---|---|
+| tp_baseFuelCost | float | 1.0 | Base fuel cost per unit-mass per unit-distance |
+| tp_rangeMultiplierT1 | float | 1.0 | Multiplier for adjacent-screen teleport |
+| tp_rangeMultiplierT2 | float | 2.0 | 2-screen teleport multiplier |
+| tp_rangeMultiplierT3 | float | 4.0 | 4-screen teleport multiplier |
+| tp_rangeMultiplierT4 | float | 8.0 | Unlimited-range teleport multiplier |
+| tp_maxEfficiency | float | 1.0 | Starting generator efficiency |
+| tp_minEfficiency | float | 0.1 | Best possible efficiency |
+| tp_loadCapacityT1 | int | 10 | Tier 1 max 魔石 per event |
+| tp_loadCapacityT2 | int | 50 | Tier 2 max 魔石 per event |
+| tp_loadCapacityT3 | int | 200 | Tier 3 max 魔石 per event |
+| tp_loadCapacityT4 | int | 2147483647 | Tier 4 (effectively unlimited) |
+| tp_apertureConditionT2 | string | "リラ Barrier Field Lv2 + バニラ Clockwork Lv3" | Unlock condition for aperture tier 2 |
+| tp_apertureConditionT3 | string | "ゲママ Forge Lv3 + バニラ Frame Lv4" | Unlock condition for aperture tier 3 |
+| tp_apertureSyncCount | string | "multi_pad_sync:3" | Requires 3 synchronized receivers |
+| tp_autoDetectSharing | boolean | true | Auto-detect teleporter-waypoint slot sharing |
 
 ## SQL Tables
 

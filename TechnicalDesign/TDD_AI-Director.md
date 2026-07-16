@@ -125,22 +125,28 @@ Enemy roster availability is gated by distance:
 | 5-7 | Lesser dragons, wyverns, catapults, ogre mercs |
 | 8+ | War mammoths, full siege train, hero-class units |
 
+<a id="gm-config"></a>
 ## GM Config Parameters
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-|  | int | 100 | Base budget for wave composition |
-|  | float | 0.7 | Easy difficulty multiplier |
-|  | float | 1.0 | Normal difficulty multiplier |
-|  | float | 1.4 | Hard difficulty multiplier |
-|  | float | 0.2 | Budget increase per screen from village |
-|  | float | 0.1 | Budget increase per wave number |
-|  | float | 0.2 | Enemy HP increase per screen |
-|  | float | 0.2 | Enemy damage increase per screen |
-|  | float | 0.2 | Enemy ExP share increase per screen |
-|  | int | 3 | Waves wiped before escalation |
-|  | float | 0.35 | Fraction of budget for vanguard |
-|  | float | 0.25 | Fraction of budget for line |
-|  | float | 0.25 | Fraction of budget for rear |
-|  | float | 0.15 | Fraction of budget for flankers |
-|  | int | 3 | Min tower count to trigger counter-pick |
+| ai_baseEnemyPoints | int | 100 | Base budget for wave composition |
+| ai_easyMultiplier | float | 0.7 | Easy difficulty multiplier |
+| ai_normalMultiplier | float | 1.0 | Normal difficulty multiplier |
+| ai_hardMultiplier | float | 1.4 | Hard difficulty multiplier |
+| ai_budgetPerScreen | float | 0.2 | Budget increase per screen from village |
+| ai_budgetPerWave | float | 0.1 | Budget increase per wave number |
+| ai_hpPerScreen | float | 0.2 | Enemy HP increase per screen |
+| ai_damagePerScreen | float | 0.2 | Enemy damage increase per screen |
+| ai_expPerScreen | float | 0.2 | Enemy ExP share increase per screen |
+| ai_escalationWipeThreshold | int | 3 | Waves wiped before escalation |
+| ai_budgetVanguardFraction | float | 0.35 | Fraction of budget for vanguard |
+| ai_budgetLineFraction | float | 0.25 | Fraction of budget for line |
+| ai_budgetRearFraction | float | 0.25 | Fraction of budget for rear |
+| ai_budgetFlankerFraction | float | 0.15 | Fraction of budget for flankers |
+| ai_counterPickThreshold | int | 3 | Min tower count to trigger counter-pick |
+
+<a id="beast-config"></a>
+## Beasts & 魔石 Config
+
+<!-- TODO: Add beast-related config parameters here -->

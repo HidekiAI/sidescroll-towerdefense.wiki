@@ -67,25 +67,26 @@ refuel_cost = base_refuel_cost × (5 - remaining_triggers) / 5
 replace_cost = mine_cost  (full cost, configurable: trap.mine.buildCost)
 ```
 
+<a id="gm-config"></a>
 ## GM Config Parameters
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-|  | int | 10 | Alarm detection range in slots |
-|  | int | 100 | Mine explosion damage |
-|  | int | 3 | Mine explosion radius in slots |
-|  | int | 25 | 魔石 cost to build mine |
-|  | float | 0.30 | Slow percentage |
-|  | int | 5 | Damage per tick |
-|  | int | 5 | 魔石 per replenish |
-|  | int | 15 | Damage per tick while pinned |
-|  | float | 3.0 | Root duration in seconds |
-|  | int | 15 | 魔石 to repair after use |
-|  | float | 5.0 | Gas cloud duration in seconds |
-|  | int | 10 | 魔石 to refuel canister |
-|  | int | 5 | Base poison tick damage |
-|  | float | 2.0 | Multiplier per successive application |
-|  | int | 128 | Maximum poison multiplier cap |
-|  | int | 60 | Ticks before poison stack resets |
-|  | int | 8 | Base trap detection radius in slots |
-|  | string | "f(セラフィナ.lv, エララ.lv)" | Formula: level = average of セラフィナ and エララ levels |
+| trap_alarmDetectionRange | int | 10 | Alarm detection range in slots |
+| trap_mineExplosionDamage | int | 100 | Mine explosion damage |
+| trap_mineExplosionRadius | int | 3 | Mine explosion radius in slots |
+| trap_mineBuildCost | int | 25 | 魔石 cost to build mine |
+| trap_caltropsSlowPct | float | 0.30 | Slow percentage |
+| trap_caltropsDamagePerTick | int | 5 | Damage per tick |
+| trap_caltropsReplenishCost | int | 5 | 魔石 per replenish |
+| trap_spikePitDamagePerTick | int | 15 | Damage per tick while pinned |
+| trap_spikePitRootDuration | float | 3.0 | Root duration in seconds |
+| trap_spikePitRepairCost | int | 15 | 魔石 to repair after use |
+| trap_gasEmitterCloudDuration | float | 5.0 | Gas cloud duration in seconds |
+| trap_gasEmitterRefuelCost | int | 10 | 魔石 to refuel canister |
+| trap_poisonBaseDamage | int | 5 | Base poison tick damage |
+| trap_poisonMultiplier | float | 2.0 | Multiplier per successive application |
+| trap_poisonMaxMultiplier | int | 128 | Maximum poison multiplier cap |
+| trap_poisonDecayTicks | int | 60 | Ticks before poison stack resets |
+| trap_baseDetectionRadius | int | 8 | Base trap detection radius in slots |
+| trap_detectionLevelFormula | string | "f(セラフィナ.lv, エララ.lv)" | Formula: level = average of セラフィナ and エララ levels |

@@ -10,10 +10,10 @@ exp_to_level(N) = base_exp × N^geometric_exponent
 
 | Source | ExP Value | Config Key |
 |---|---|---|
-| Per tower kill | +1 |  |
-| Per scenario clear | +100 |  |
-| Per enemy kill (by ally) | +1 |  |
-| Scenario completion bonus | +50 per screen past first |  |
+| Per tower kill | +1 | `xpPerTowerKill` |
+| Per scenario clear | +100 | `xpPerScenarioClear` |
+| Per enemy kill (by ally) | +1 | `xpPerEnemyKill` |
+| Scenario completion bonus | +50 per screen past first | `xpCompletionBonus` |
 
 ## Three-Tier Distribution Model
 
@@ -114,19 +114,21 @@ Affected entities: ballistas, catapults, trebuchets, tanks, golems, carts, train
 
 Affected entities: warhorses, lesser dragons, wyverns, wilderbeast, fire newts, war mammoths, player-side beasts (9-tail fox, fenril, etc.).
 
+<a id="gm-config"></a>
+
 ## GM Config Parameters
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-|  | int | 100 | ExP required for Level 1→2 |
-|  | float | 1.5 | ExP ceiling growth exponent |
-|  | int | 1 | ExP per tower kill |
-|  | int | 100 | ExP per scenario clear |
-|  | int | 10 | Max ExP buff multiplier |
-|  | int | 1 | Default ExP radius in screens |
-|  | int | 1 | Max 1 level-up per ExP event |
-|  | int | 50 | Flat bonus for group objective completion |
-|  | int | 2 | Max distance in slots for group share |
-|  | float | 0.8 | Clan ExP multiplier for Easy |
-|  | float | 1.0 | Clan ExP multiplier for Normal |
-|  | float | 1.2 | Clan ExP multiplier for Hard |
+| `baseXP` | int | 100 | ExP required for Level 1→2 |
+| `xpMultiplierPerLevel` | float | 1.5 | ExP ceiling growth exponent |
+| `xpPerTowerKill` | int | 1 | ExP per tower kill |
+| `xpPerScenarioClear` | int | 100 | ExP per scenario clear |
+| `maxXPMultiplier` | int | 10 | Max ExP buff multiplier |
+| `xpShareRadius` | int | 1 | Default ExP radius in screens |
+| `maxLevelUpsPerSource` | int | 1 | Max 1 level-up per ExP event |
+| `xpFlatBonus` | int | 50 | Flat bonus for group objective completion |
+| `formationShareRadius` | int | 2 | Max distance in slots for group share |
+| `difficultyExPMultiplierEasy` | float | 0.8 | Clan ExP multiplier for Easy |
+| `difficultyExPMultiplierNormal` | float | 1.0 | Clan ExP multiplier for Normal |
+| `difficultyExPMultiplierHard` | float | 1.2 | Clan ExP multiplier for Hard |

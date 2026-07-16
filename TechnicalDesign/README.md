@@ -4,35 +4,38 @@ This directory contains the Technical Design Documents (TDDs) for SSTD.
 
 ## Tools
 
-generate.sh - Creates SQL templates for new skill trees
-validate.sh - Validates SQL syntax and checks for errors
+- `generate.sh` — Generates SQL templates for new skill trees
+- `validate.sh` — Validates SQL syntax and checks for errors
 
-## Core Documents
+## Index
 
-1. TDD_Skill-Dependency-Graph.md - Main schema and algorithm
-2. TDD_Skill-Designer-Guide.md - Workflow for adding new skills  
-3. TDD_Skill-Designer-Templating.md - Evolution roadmap
-4. TDD_GM-Config.md - Parameter registry with default_value
-5. TDD_Localization-System.md - Multi-language text
-6. TDD_ExP-System.md - Experience distribution
-7. TDD_Tower-Stats.md - Tower mechanics
-8. TDD_Teleporter-Network.md - Teleporter routing
-9. TDD_Transport-Infrastructure.md - Tech tiers
-10. TDD_Combat-Elements.md - Element system
-11. TDD_Trap-System.md - Trap types
-12. TDD_AI-Director.md - Wave composition
-13. TDD_Multiplayer-Modes.md - Agent architecture
-14. TDD_Training-Center.md - Apprentice leveling
-15. TDD_Waypoint-System.md - Slot constraints
+| # | Document | Covers |
+|---|---|---|
+| 1 | [`TDD_Skill-Dependency-Graph`](TDD_Skill-Dependency-Graph) | Main schema, algorithm, SP config, rank config |
+| 2 | [`TDD_Skill-Designer-Guide`](TDD_Skill-Designer-Guide) | Workflow for adding new skills |
+| 3 | [`TDD_Skill-Designer-Templating`](TDD_Skill-Designer-Templating) | Evolution roadmap, CLI → TUI → Web |
+| 4 | [`TDD_GM-Config`](TDD_GM-Config) | Master index, override system, per-system links |
+| 5 | [`TDD_Localization-System`](TDD_Localization-System) | Multi-language text, ID conventions |
+| 6 | [`TDD_ExP-System`](TDD_ExP-System) | Experience distribution, GM config |
+| 7 | [`TDD_Tower-Stats`](TDD_Tower-Stats) | Base stats, upgrade axes, per-tower modifiers |
+| 8 | [`TDD_Teleporter-Network`](TDD_Teleporter-Network) | Cost formula, range/load/aperture tiers |
+| 9 | [`TDD_Transport-Infrastructure`](TDD_Transport-Infrastructure) | Hauler tiers, fuel economy, roads/tracks |
+| 10 | [`TDD_Combat-Elements`](TDD_Combat-Elements) | Element definitions, effectiveness, combos |
+| 11 | [`TDD_Trap-System`](TDD_Trap-System) | Trap types, poison, thief detection |
+| 12 | [`TDD_AI-Director`](TDD_AI-Director) | Wave composition, beast config |
+| 13 | [`TDD_Multiplayer-Modes`](TDD_Multiplayer-Modes) | Agent architecture, hardcore, ascension |
+| 14 | [`TDD_Training-Center`](TDD_Training-Center) | Apprentice leveling, guild hall |
+| 15 | [`TDD_Waypoint-System`](TDD_Waypoint-System) | Slot constraints, guard radius |
 
 ## Design Principles
 
-- Data-driven: All in SQLite
-- Natural keys: Reference by key not id
-- Subquery pattern: (SELECT id FROM ... WHERE key = 'name')
-- Validation first
-- Factory defaults: default_value column for reset
+- **Data-driven**: All in SQLite tables, no hardcoded numbers
+- **Natural keys**: Reference by `key` not numeric `id`
+- **Subquery pattern**: `(SELECT id FROM ... WHERE key = 'name')`
+- **Override system**: Presets layer on top without altering originals
+- **Factory defaults**: `default_value` column for one-click reset
+- **Per-instance modifiers**: Multipliers/buffs instead of cloning configs
 
 ## Related
 
-See GameDesign/ directory for character skill trees.
+See `GameDesign/` directory for character skill trees and GDDs.

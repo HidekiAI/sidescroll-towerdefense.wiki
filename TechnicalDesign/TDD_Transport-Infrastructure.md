@@ -85,43 +85,45 @@ CREATE TABLE refueling_stations (
 );
 ```
 
+<a id="gm-config"></a>
+
 ## GM Config Parameters
 
 | Key | Type | Default | Description |
-|---|---|---|---|
-|  | int | 10 | Sack carry capacity |
-|  | int | 20 | Wheel-barrow carry capacity |
-|  | int | 40 | Pull cart carry capacity |
-|  | int | 80 | Beast-pulled cart carry capacity |
-|  | int | 200 | 魔石 cart carry capacity |
-|  | int | 1000 | Train carry capacity |
-|  | float | 0.15 | Fuel burn fraction |
-|  | float | 0.12 | Fuel burn fraction |
-|  | float | 0.10 | Fuel burn fraction |
-|  | float | 0.08 | Fuel burn fraction |
-|  | float | 0.10 | Fuel burn fraction |
-|  | float | 0.05 | Fuel burn fraction |
-|  | float | 0.02 | Fuel burn fraction |
-|  | float | 0.0 | Road speed bonus (0=0%) |
-|  | float | 0.10 | Road speed bonus |
-|  | float | 0.25 | Road speed bonus |
-|  | float | 0.40 | Road speed bonus |
-|  | float | 0.50 | Road speed bonus |
-|  | float | 0.0 | Road fuel efficiency bonus |
-|  | float | 0.05 | Road fuel efficiency bonus |
-|  | float | 0.10 | Road fuel efficiency bonus |
-|  | float | 0.15 | Road fuel efficiency bonus |
-|  | float | 0.20 | Road fuel efficiency bonus |
-|  | float | 0.0 | Track speed bonus |
-|  | float | 0.20 | Track speed bonus |
-|  | float | 0.40 | Track speed bonus |
-|  | float | 0.60 | Track speed bonus |
-|  | float | 1.00 | Track speed bonus |
-|  | float | 0.0 | Track fuel efficiency bonus |
-|  | float | 0.10 | Track fuel efficiency bonus |
-|  | float | 0.20 | Track fuel efficiency bonus |
-|  | float | 0.30 | Track fuel efficiency bonus |
-|  | float | 0.50 | Track fuel efficiency bonus |
-|  | int | 500 | Default buffer capacity |
-|  | float | 0.20 | Refill when fuel below 20% |
-|  | int | 10 | 魔石 per tick transferred |
+|---|---|---|---|---|
+| hauler_capacity_t1 | int | 10 | Sack carry capacity |
+| hauler_capacity_t2 | int | 20 | Wheel-barrow carry capacity |
+| hauler_capacity_t3 | int | 40 | Pull cart carry capacity |
+| hauler_capacity_t4 | int | 80 | Beast-pulled cart carry capacity |
+| hauler_capacity_t5 | int | 200 | 魔石 cart carry capacity |
+| hauler_capacity_t6 | int | 1000 | Train carry capacity |
+| fuel_burn_t1 | float | 0.15 | Fuel burn fraction |
+| fuel_burn_t2 | float | 0.12 | Fuel burn fraction |
+| fuel_burn_t3 | float | 0.10 | Fuel burn fraction |
+| fuel_burn_t4 | float | 0.08 | Fuel burn fraction |
+| fuel_burn_t5 | float | 0.10 | Fuel burn fraction |
+| fuel_burn_t6 | float | 0.05 | Fuel burn fraction |
+| fuel_burn_maglev | float | 0.02 | Fuel burn fraction |
+| road_speed_bonus_t1 | float | 0.0 | Road speed bonus (0=0%) |
+| road_speed_bonus_t2 | float | 0.10 | Road speed bonus |
+| road_speed_bonus_t3 | float | 0.25 | Road speed bonus |
+| road_speed_bonus_t4 | float | 0.40 | Road speed bonus |
+| road_speed_bonus_t5 | float | 0.50 | Road speed bonus |
+| road_fuel_bonus_t1 | float | 0.0 | Road fuel efficiency bonus |
+| road_fuel_bonus_t2 | float | 0.05 | Road fuel efficiency bonus |
+| road_fuel_bonus_t3 | float | 0.10 | Road fuel efficiency bonus |
+| road_fuel_bonus_t4 | float | 0.15 | Road fuel efficiency bonus |
+| road_fuel_bonus_t5 | float | 0.20 | Road fuel efficiency bonus |
+| track_speed_bonus_t1 | float | 0.0 | Track speed bonus |
+| track_speed_bonus_t2 | float | 0.20 | Track speed bonus |
+| track_speed_bonus_t3 | float | 0.40 | Track speed bonus |
+| track_speed_bonus_t4 | float | 0.60 | Track speed bonus |
+| track_speed_bonus_t5 | float | 1.00 | Track speed bonus |
+| track_fuel_bonus_t1 | float | 0.0 | Track fuel efficiency bonus |
+| track_fuel_bonus_t2 | float | 0.10 | Track fuel efficiency bonus |
+| track_fuel_bonus_t3 | float | 0.20 | Track fuel efficiency bonus |
+| track_fuel_bonus_t4 | float | 0.30 | Track fuel efficiency bonus |
+| track_fuel_bonus_t5 | float | 0.50 | Track fuel efficiency bonus |
+| refuel_station_capacity | int | 500 | Default buffer capacity |
+| refuel_rate | float | 0.20 | Refill when fuel below 20% |
+| refuel_range | int | 10 | 魔石 per tick transferred |

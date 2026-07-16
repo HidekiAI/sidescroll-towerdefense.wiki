@@ -20,8 +20,8 @@ Every participant — human player, AI co-op partner, AI opponent, ML training a
      ▼               ▼                   ▼
 ┌────────────┐ ┌────────────┐  ┌──────────────────┐
 │ HumanAgent │ │  AIAgent   │  │    MlAgent       │
-│ (client)   │ │  (client)  │  │  (Python client) │
-│ kb/mouse→  │ │ script→    │  │  PyTorch→        │
+│ (client)   │ │  (client)  │  │  (Rust client  ) │
+│ kb/mouse→  │ │ script→    │  │  candle→                │
 │ gRPC action│ │ gRPC action│  │  gRPC action     │
 └────────────┘ └────────────┘  └──────────────────┘
 ```
@@ -535,19 +535,30 @@ Algorithm: MineReplenishment(mine)
         mine.state = 'active'
 ```
 
+<a id="gm-config"></a>
 ## GM Config Parameters
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-|  | int | 5 | Turns before depleted mine replenishes |
-|  | float | 0.10 | Fraction of original capacity restored |
-|  | int | 10 | 魔石 per miner per extract cycle |
-|  | int | 5 | Consecutive waves needed for mine-control win |
-|  | int | 10000 | 魔石 score needed for score-threshold win |
-|  | boolean | true | Allow takeover rule toggle in lobby |
-|  | float | 1.0 | AI difficulty multiplier in co-op |
-|  | int | 3 | Number of mines AI controls |
-|  | int | 10 | Max queued actions per agent per tick |
-|  | float | -0.1 | Reward penalty for invalid action (ML) |
-|  | string | "feature_vector" | Observation encoding format |
-|  | int | 10000 | Max steps per training episode |
+| mp_recoveryTurns | int | 5 | Turns before depleted mine replenishes |
+| mp_replenishFraction | float | 0.10 | Fraction of original capacity restored |
+| mp_miningLoad | int | 10 | 魔石 per miner per extract cycle |
+| mp_mineControlWaves | int | 5 | Consecutive waves needed for mine-control win |
+| mp_scoreThreshold | int | 10000 | 魔石 score needed for score-threshold win |
+| mp_takeoverToggle | boolean | true | Allow takeover rule toggle in lobby |
+| mp_coopAiDifficultyMult | float | 1.0 | AI difficulty multiplier in co-op |
+| mp_coopAiMineCount | int | 3 | Number of mines AI controls |
+| mp_maxQueuedActions | int | 10 | Max queued actions per agent per tick |
+| mp_invalidActionPenalty | float | -0.1 | Reward penalty for invalid action (ML) |
+| mp_obsEncodingFormat | string | "feature_vector" | Observation encoding format |
+| mp_maxStepsPerEpisode | int | 10000 | Max steps per training episode |
+
+<a id="hardcore-config"></a>
+## Hardcore Rules
+
+<!-- TODO: Add hardcore mode config parameters here -->
+
+<a id="ascension-config"></a>
+## Class Ascension (魔王 Lineage)
+
+<!-- TODO: Add ascension config parameters here -->

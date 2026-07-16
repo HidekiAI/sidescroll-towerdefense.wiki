@@ -20,19 +20,19 @@ The  column uses a hierarchical dot-path that mirrors the feature it describes:
 
 | Category | id pattern | Example |
 |---|---|---|
-| Config tooltips |  |  |
-| UI labels |  |  |
-| Help screen text |  |  |
-| Hover-text |  |  |
-| Skill tree nodes |  |  |
-| Skill tree descriptions |  |  |
-| Character names |  |  |
-| Character bios |  |  |
-| Item names |  |  |
-| Item descriptions |  |  |
-| Enemy names |  |  |
-| Dialogue |  |  |
-| Tutorial hints |  |  |
+| Config tooltips | `<domain>.<key>.desc` | `inventory.startingSlots.desc` |
+| UI labels | `<domain>.<key>.label` | `inventory.startingSlots.label` |
+| Help screen text | `help.<topic>.<section>` | `help.inventory.overview` |
+| Hover-text | `hover.<entity>.<key>` | `hover.tower.attackRange` |
+| Skill tree nodes | `skill.<entity>.<node>.name` | `skill.bunnira.clockwork.name` |
+| Skill tree descriptions | `skill.<entity>.<node>.desc` | `skill.bunnira.clockwork.desc` |
+| Character names | `entity.<key>.name` | `entity.bunnira.name` |
+| Character bios | `entity.<key>.bio` | `entity.bunnira.bio` |
+| Item names | `item.<key>.name` | `item.iron_ore.name` |
+| Item descriptions | `item.<key>.desc` | `item.iron_ore.desc` |
+| Enemy names | `enemy.<key>.name` | `enemy.goblin.name` |
+| Dialogue | `dialogue.<scene>.<line>` | `dialogue.intro.gm_welcome` |
+| Tutorial hints | `tutorial.<topic>.<step>` | `tutorial.inventory.first_slot` |
 
 ## Relationship with GM Config
 

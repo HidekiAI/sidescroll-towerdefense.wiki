@@ -11,7 +11,7 @@
 
 ### Phase 2: Interactive CLI (Next)
 **Goal:** Designers answer questions, system generates SQL
-**Tools:** Interactive bash/Python scripts with prompts
+**Tools:** Interactive CLI scripts with prompts
 **Time to add new skill:** ~10 minutes (minimal SQL knowledge)
 
 ### Phase 3: TUI (Terminal UI)
@@ -217,23 +217,24 @@ templates:
 
 ### Smart Defaults Engine
 
-```python
-def suggest_sp_cost(node_type, similarity_to_existing=None):
-    """Suggest SP costs based on node type and similar skills."""
-    base_costs = {
-        'foundation': {'base': 3, 'per_level': 1},
-        'intermediate': {'base': 4, 'per_level': 2},
-        'advanced': {'base': 8, 'per_level': 0},
-        'master': {'base': 12, 'per_level': 0}
+```rust
+fn suggest_sp_cost(node_type: &str, similarity_to_existing: Option<&[SkillNode]>) -> SpCost {
+    let base_costs = HashMap::from([
+        ("foundation",   SpCost { base: 3, per_level: 1 }),
+        ("intermediate", SpCost { base: 4, per_level: 2 }),
+        ("advanced",     SpCost { base: 8, per_level: 0 }),
+        ("master",       SpCost { base: 12, per_level: 0 }),
+    ]);
+
+    if let Some(similar) = similarity_to_existing {
+        let similar_skills = find_similar_skills(node_type);
+        if !similar_skills.is_empty() {
+            return weighted_average(&similar_skills);
+        }
     }
-    
-    if similarity_to_existing:
-        # Find similar existing skills and average their costs
-        similar = find_similar_skills(node_type)
-        if similar:
-            return weighted_average(similar)
-    
-    return base_costs[node_type]
+
+    *base_costs.get(node_type).unwrap_or(&SpCost { base: 3, per_level: 1 })
+}
 ```
 
 ---
@@ -492,23 +493,28 @@ INSERT INTO sp (key, value, default_value, descriptionID) VALUES
 ```
 
 ### 4. Testing Framework
-```python
-# Auto-generated test suite
-def test_time_mage_skills():
-    """Generated test for time_mage skill tree."""
-    
-    # Verify entity exists
-    assert entity_exists('time_mage')
-    
-    # Verify all prerequisites resolvable
-    for node in get_skill_nodes('time_mage'):
-        assert prerequisites_resolvable(node)
-    
-    # Verify no circular dependencies
-    assert not has_circular_dependencies('time_mage')
-    
-    # Verify cost calculations
-    assert calculate_total_sp('time_mage') <= 200  # Balance constraint
+```rust
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_time_mage_skills() {
+        // Verify entity exists
+        assert!(entity_exists("time_mage"));
+
+        // Verify all prerequisites resolvable
+        for node in get_skill_nodes("time_mage") {
+            assert!(prerequisites_resolvable(&node));
+        }
+
+        // Verify no circular dependencies
+        assert!(!has_circular_dependencies("time_mage"));
+
+        // Verify cost calculations
+        assert!(calculate_total_sp("time_mage") <= 200); // Balance constraint
+    }
+}
 ```
 
 ---
