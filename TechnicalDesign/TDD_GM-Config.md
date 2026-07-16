@@ -50,24 +50,24 @@ INSERT INTO inventory (key, value, default_value, descriptionID) VALUES
 
 | Parameter | Default | Description |
 |---|---|---|
-|  |  | ExP required to reach Level 1 from Level 0 |
-|  |  | ExP required to reach Level 2 from Level 1 |
-|  |  | Each level's ExP ceiling is multiplied by this factor over the previous |
-|  |  | ExP awarded per tower/unit kill into the global pool |
-|  |  | ExP awarded per scenario clear into the global pool |
-|  |  | Maximum ExP buff multiplier (e.g. x10) |
-|  |  | Hard level cap for all entities |
-|  |  | 魔王-specific level cap (can differ from general cap) |
-|  |  | Whether ExP distribution is manual (true) or automatic (false) |
+| baseXP | 100 | ExP required to reach Level 1 from Level 0 |
+| level1XP | 200 | ExP required to reach Level 2 from Level 1 |
+| xpMultiplierPerLevel | 1.5 | Each level's ExP ceiling is multiplied by this factor over the previous |
+| xpPerKill | 10 | ExP awarded per tower/unit kill into the global pool |
+| xpPerScenario | 100 | ExP awarded per scenario clear into the global pool |
+| maxXPMultiplier | 10 | Maximum ExP buff multiplier (e.g. x10) |
+| hardLevelCap | 100 | Hard level cap for all entities |
+| maouLevelCap | 200 | 魔王-specific level cap (can differ from general cap) |
+| manualDistribution | true | Whether ExP distribution is manual (true) or automatic (false) |
 
 ---
 
 | Parameter | Default | Description |
 |---|---|---|
-|  |  | Skill Points awarded per level-up |
-|  |  | Fraction of SP forfeited on branch dissolution (25%) |
-|  |  | Fraction of SP refunded (1 - taxRate) |
-|  |  | Whether stat buffs from dissolved nodes are stripped on respec |
+| spPerLevel | 3 | Skill Points awarded per level-up |
+| taxRate | 0.25 | Fraction of SP forfeited on branch dissolution (25%) |
+| refundRate | 0.75 | Fraction of SP refunded (1 - taxRate) |
+| buffSanitization | true | Whether stat buffs from dissolved nodes are stripped on respec |
 
 ---
 
@@ -77,13 +77,13 @@ Support staff rank thresholds are configurable per entity, allowing GMs to adjus
 
 | Parameter | Default | Description |
 |---|---|---|
-|  |  | ゲママ's rank progression thresholds |
-|  |  | ニア's rank thresholds |
-|  |  | リラ's rank thresholds |
-|  |  | バニラ's rank thresholds |
-|  |  | フィーム's rank thresholds |
-|  |  | エララ's rank thresholds |
-|  |  | セラフィナ's rank thresholds |
+| gemama | 10,25,50,75,100 | ゲママ's rank progression thresholds |
+| nia | 10,25,50,75,100 | ニア's rank thresholds |
+| lila | 10,25,50,75,100 | リラ's rank thresholds |
+| bunnira | 10,25,50,75,100 | バニラ's rank thresholds |
+| feemu | 10,25,50,75,100 | フィーム's rank thresholds |
+| elara | 10,25,50,75,100 | エララ's rank thresholds |
+| serafina | 10,25,50,75,100 | セラフィナ's rank thresholds |
 
 ### Schema
 
@@ -118,10 +118,10 @@ The JSON is parsed at game start to seed the runtime  table. Ranks are read-only
 
 | Parameter | Default | Description |
 |---|---|---|
-|  |  | Max distance between waypoints in slots (1 screen = 64 slots) |
-|  |  | Upgrade thresholds (0 = unlimited) |
-|  |  | 魔石 consumed per waypoint per maintenance cycle |
-|  |  | Turns between maintenance cycles |
+| waypointActivationCost | 50 | SP cost to activate a new waypoint |
+| waypointRecallCost | 10 | SP cost to recall to a waypoint |
+| maxWaypoints | 20 | Maximum number of waypoints that can be active |
+| waypointCooldown | 60 | Cooldown in seconds between waypoint uses |
 
 ### Schema
 
@@ -140,38 +140,38 @@ CREATE TABLE waypoints (
 
 | Parameter | Default | Description |
 |---|---|---|
-|  |  | Base detection range (in game units) |
-|  |  | Base engagement range (must be ≤ visibility) |
-|  |  | Base mobile unit tether radius |
-|  |  | Shots per second |
-|  |  | Base hit points |
-|  |  | Base shield HP (0 = no shield); separate from durability |
-|  |  | Shield HP regenerated per second out of combat |
-|  |  | Base ammo/fuel gauge size |
-|  |  | 魔石 consumed per shot |
-|  |  | Multiplier for poison tick, slow %, sleep duration, burn length |
-|  |  | Flat damage reduction (0.0 = 0%); can be negative (vulnerability) |
-|  |  | Default element type ID (0 = none) |
-|  |  | Fraction of incoming damage absorbed by shield |
-|  |  | Multiplier on base repair 魔石 cost |
-|  |  | Multiplier on base repair time (per repairer) |
-|  |  | Additional time multiplier per extra repairer beyond the first (1.0 = 2 repairers = 2× time) |
-|  |  | Multiplier on element conversion cost |
-|  |  | Firing rate reduction per extension mounted (0.2 = -20%) |
-|  |  | Whether enemies can capture disabled player towers (overridable per difficulty) |
-|  |  | Multiplier on multi-element combo bonus effects |
-|  |  | Attack range slots gained per upgrade level |
-|  |  | Visibility range slots gained per upgrade level |
-|  |  | Guard radius slots gained per upgrade level |
-|  |  | Shots/sec gained per upgrade level |
-|  |  | HP gained per upgrade level |
-|  |  | Shield gained per upgrade level |
-|  |  | 魔石 gauge gained per upgrade level |
-|  |  | 魔石 cost reduction per level (min 1) |
-|  |  | Debuff multiplier gained per upgrade level |
-|  |  | Protection gained per upgrade level (additive) |
-|  |  | Repair cost reduction per level (fraction) |
-|  |  | Repair time reduction per level (fraction) |
+| baseDetectionRange | 100 | Base detection range (in game units) |
+| baseEngagementRange | 90 | Base engagement range (must be ≤ visibility) |
+| baseGuardRadius | 50 | Base mobile unit tether radius |
+| baseAttackSpeed | 1.0 | Shots per second |
+| baseHP | 500 | Base hit points |
+| baseShieldHP | 0 | Base shield HP (0 = no shield); separate from durability |
+| shieldRegenPerSec | 5 | Shield HP regenerated per second out of combat |
+| baseAmmo | 100 | Base ammo/fuel gauge size |
+| manaCostPerShot | 1 | 魔石 consumed per shot |
+| debuffMultiplier | 1.0 | Multiplier for poison tick, slow %, sleep duration, burn length |
+| protection | 0.0 | Flat damage reduction (0.0 = 0%); can be negative (vulnerability) |
+| defaultElement | 0 | Default element type ID (0 = none) |
+| shieldAbsorption | 0.5 | Fraction of incoming damage absorbed by shield |
+| repairCostMultiplier | 1.0 | Multiplier on base repair 魔石 cost |
+| repairTimeMultiplier | 1.0 | Multiplier on base repair time (per repairer) |
+| extraRepairerPenalty | 1.0 | Additional time multiplier per extra repairer beyond the first (1.0 = 2 repairers = 2× time) |
+| elementConversionCost | 1.5 | Multiplier on element conversion cost |
+| extensionFireRatePenalty | 0.2 | Firing rate reduction per extension mounted (0.2 = -20%) |
+| enemyCaptureEnabled | true | Whether enemies can capture disabled player towers (overridable per difficulty) |
+| comboBonusMultiplier | 1.0 | Multiplier on multi-element combo bonus effects |
+| rangePerLevel | 10 | Attack range slots gained per upgrade level |
+| visionPerLevel | 10 | Visibility range slots gained per upgrade level |
+| guardRadiusPerLevel | 5 | Guard radius slots gained per upgrade level |
+| attackSpeedPerLevel | 0.1 | Shots/sec gained per upgrade level |
+| hpPerLevel | 50 | HP gained per upgrade level |
+| shieldPerLevel | 10 | Shield gained per upgrade level |
+| ammoPerLevel | 10 | 魔石 gauge gained per upgrade level |
+| manaCostReductionPerLevel | 0.1 | 魔石 cost reduction per level (min 1) |
+| debuffPerLevel | 0.1 | Debuff multiplier gained per upgrade level |
+| protectionPerLevel | 0.05 | Protection gained per upgrade level (additive) |
+| repairCostReductionPerLevel | 0.05 | Repair cost reduction per level (fraction) |
+| repairTimeReductionPerLevel | 0.05 | Repair time reduction per level (fraction) |
 
 ### Schema
 
@@ -190,12 +190,12 @@ CREATE TABLE towers (
 
 | Parameter | Default | Description |
 |---|---|---|
-|  |  | Base 魔石 capacity of a single mine node |
-|  |  | Capacity multiplier per difficulty (hard has scarcer mines) |
-|  |  | 魔石 extracted per miner per trip (affects depletion speed; shared mines deplete twice as fast with 2 miners) |
-|  |  | Number of turns before an exhausted mine begins replenishing |
-|  |  | Fraction of original capacity restored after recovery (0.10 = 10%) |
-|  |  | Maximum times a mine can replenish before becoming permanently inert ( or an integer) |
+| maxResourcesPerMine | 1000 | Base 魔石 capacity of a single mine node |
+| difficultyCapacityMultiplier | 1.0 | Capacity multiplier per difficulty (hard has scarcer mines) |
+| resourceExtractedPerTrip | 10 | 魔石 extracted per miner per trip (affects depletion speed; shared mines deplete twice as fast with 2 miners) |
+| replenishDelayTurns | 5 | Number of turns before an exhausted mine begins replenishing |
+| replenishFraction | 0.10 | Fraction of original capacity restored after recovery (0.10 = 10%) |
+| maxReplenishCount | 3 | Maximum times a mine can replenish before becoming permanently inert ( or an integer) |
 
 ### Schema
 
@@ -214,14 +214,14 @@ CREATE TABLE mines (
 
 | Parameter | Default | Description |
 |---|---|---|
-|  |  | Fraction of predecessor stats/ExP transferred when a 魔石 is used to power a new beast |
-|  |  | Beast movement speed while unhitched (relative to unit baseline) |
-|  |  | Speed added to attached siege unit while the beast is hitched |
-|  |  | Seconds between breath attacks (fire, wind blade, ice fang) |
-|  |  | Maximum stamina; drains while hitched, recovers while unhitched |
-|  |  | Stamina lost per second while hitched |
-|  |  | Stamina recovered per second while unhitched |
-|  |  | Probability that a killed 魔物 drops a 魔石 (1.0 = always) |
+| statTransferFraction | 0.5 | Fraction of predecessor stats/ExP transferred when a 魔石 is used to power a new beast |
+| unhitchedSpeed | 1.0 | Beast movement speed while unhitched (relative to unit baseline) |
+| hitchedSpeedBonus | 0.5 | Speed added to attached siege unit while the beast is hitched |
+| breathAttackCooldown | 5 | Seconds between breath attacks (fire, wind blade, ice fang) |
+| maxStamina | 100 | Maximum stamina; drains while hitched, recovers while unhitched |
+| staminaDrainPerSec | 2 | Stamina lost per second while hitched |
+| staminaRegenPerSec | 5 | Stamina recovered per second while unhitched |
+| crystalDropRate | 0.3 | Probability that a killed 魔物 drops a 魔石 (1.0 = always) |
 
 ### Schema
 
@@ -240,31 +240,31 @@ CREATE TABLE beasts_gm (
 
 | Parameter | Default | Description |
 |---|---|---|
-|  |  | Rare item drop rate on Easy |
-|  |  | Super Rare drop rate on Easy |
-|  |  | SSR drop rate on Easy |
-|  |  | UR drop rate on Easy |
-|  |  | Enemy HP multiplier on Easy |
-|  |  | Enemy MP multiplier on Easy |
-|  |  | Enemy SP multiplier on Easy |
-|  |  | Whether enemies level up mid-path on Easy |
-|  |  | |
-|  |  | |
-|  |  | |
-|  |  | |
-|  |  | |
-|  |  | |
-|  |  | |
-|  |  | |
-|  |  | |
-|  |  | |
-|  |  | |
-|  |  | |
-|  |  | |
-|  |  | |
-|  |  | |
-|  |  | |
-|  |  | ExP a patrolling enemy gains per screen traversed toward the village |
+| rareDropRateEasy | 0.15 | Rare item drop rate on Easy |
+| superRareDropRateEasy | 0.05 | Super Rare drop rate on Easy |
+| ssrDropRateEasy | 0.01 | SSR drop rate on Easy |
+| urDropRateEasy | 0.001 | UR drop rate on Easy |
+| enemyHpMultiplierEasy | 0.8 | Enemy HP multiplier on Easy |
+| enemyMpMultiplierEasy | 0.8 | Enemy MP multiplier on Easy |
+| enemySpMultiplierEasy | 0.8 | Enemy SP multiplier on Easy |
+| enemyLevelUpEnabledEasy | false | Whether enemies level up mid-path on Easy |
+| rareDropRateNormal | 0.10 | |
+| superRareDropRateNormal | 0.03 | |
+| ssrDropRateNormal | 0.005 | |
+| urDropRateNormal | 0.0005 | |
+| enemyHpMultiplierNormal | 1.0 | |
+| enemyMpMultiplierNormal | 1.0 | |
+| enemySpMultiplierNormal | 1.0 | |
+| enemyLevelUpEnabledNormal | false | |
+| rareDropRateHard | 0.05 | |
+| superRareDropRateHard | 0.01 | |
+| ssrDropRateHard | 0.002 | |
+| urDropRateHard | 0.0001 | |
+| enemyHpMultiplierHard | 1.5 | |
+| enemyMpMultiplierHard | 1.5 | |
+| enemySpMultiplierHard | 1.5 | |
+| enemyLevelUpEnabledHard | true | |
+| patrolExpPerScreen | 10 | ExP a patrolling enemy gains per screen traversed toward the village |
 
 ---
 
@@ -272,10 +272,10 @@ CREATE TABLE beasts_gm (
 
 | Parameter | Default | Description |
 |---|---|---|
-|  |  | Whether support specialist death triggers Game Over |
-|  |  | Whether the 魔王 can revive after falling in battle |
-|  |  | Whether saving is allowed during active combat |
-|  |  | Whether failure reverts to last cleared overworld checkpoint |
+| permadeath | false | Whether support specialist death triggers Game Over |
+| maouReviveEnabled | true | Whether the 魔王 can revive after falling in battle |
+| noSaveInCombat | true | Whether saving is allowed during active combat |
+| revertOnFailure | true | Whether failure reverts to last cleared overworld checkpoint |
 
 ---
 
@@ -283,10 +283,10 @@ CREATE TABLE beasts_gm (
 
 | Parameter | Default | Description |
 |---|---|---|
-|  |  | Highest rarity tier present in the pool (, , , ) |
-|  |  | Number of pulls without SSR/UR before pity forces a drop |
-|  |  | Rarity forced by pity trigger |
-|  |  | Whether real-money purchases are enabled |
+| highestRarityTier | SSR,UR | Highest rarity tier present in the pool (R, SR, SSR, UR) |
+| pityCounter | 90 | Number of pulls without SSR/UR before pity forces a drop |
+| pityForcedRarity | SSR | Rarity forced by pity trigger |
+| realMoneyPurchases | false | Whether real-money purchases are enabled |
 
 ---
 
@@ -294,9 +294,9 @@ CREATE TABLE beasts_gm (
 
 | Parameter | Default | Description |
 |---|---|---|
-|  |  | Whether 魔王 level resets to 1 on class evolution |
-|  |  | Ordered list of class tier names |
-|  |  | Level cap before next ascension is available (index matches tiers) |
+| resetLevelOnAscension | true | Whether 魔王 level resets to 1 on class evolution |
+| tiers | 悪魔族デーモン,下位悪魔レッサーデーモン,上位悪魔グレーターデーモン,上位悪魔騎士ディアブルシュバリエ,上位魔将アークデーモン,悪魔公デーモンロード,魔神マジン,悪魔王デヴィルロード,金属性悪魔族メタルデーモン | Ordered list of class tier names |
+| tierLevelCaps | 10,20,35,50,75,100,150,200,999 | Level cap before next ascension is available (index matches tiers) |
 
 ---
 
