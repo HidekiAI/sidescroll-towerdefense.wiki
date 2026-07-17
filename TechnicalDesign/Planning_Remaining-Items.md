@@ -2,56 +2,64 @@
 
 Date: 2026-07-17
 
+---
+
 ## 1. trap_detectionLevelFormula
 
-**Current:** `string | "f(セラフィナ.lv, エララ.lv)"`
+**What it is:** A GM Config parameter that defines how trap detection level is calculated.
 
-**Problem:** Formula stored as opaque string. If formula syntax changes, no compile-time check.
+**Current value:**
+```sql
+trap_detectionLevelFormula | string | "f(セラフィナ.lv, エララ.lv)"
+```
 
-**Options:**
+**The issue:** The value is a formula string. If someone mistypes `セラフィナ` as `セラフィナ`, or changes the function signature, there's no validation until runtime.
 
-| Approach | Pros | Cons |
+**Why it exists:** The detection formula averages two character levels. The formula engine parses it at runtime like a spreadsheet expression.
+
+### Options
+
+| Choice | What changes | Effort |
 |---|---|---|
-| A. Keep as formula string | Simple, GM-editable, no schema change | No validation, typo = silent bug |
-| B. Enum table of formula tokens | Type-safe references | Over-engineered for one formula |
-| C. Structured columns | Explicit `entity1_key`, `entity2_key`, `operator` | Rigid, can't express complex formulas |
+| **A. Keep as formula string** | Nothing. GM can edit the formula directly in config. | Zero |
+| **B. Structured columns** | Replace with `entity1_key TEXT`, `entity2_key TEXT`, `operator TEXT`. Clean but rigid — can't express `floor(avg(...))` or weighted formulas. | Low |
+| **C. Enum table of formula templates** | Table with predefined formulas like `avg_two_entities`, `sum_three_entities`. GM picks from a list. | Medium |
+| **D. Validate at load time** | Keep as string, but add a SQL CHECK constraint or app-layer parser that rejects invalid formulas on config load. | Low |
 
-**Recommendation:** Option A (keep as-is). This is a single formula, not a list of options. The formula engine parses it at runtime — equivalent to a spreadsheet formula. Changing it to a table adds complexity with no real benefit.
+**My take:** Option A or D. The formula is a single expression — not a list of choices. Option B is too rigid. Option C is over-engineered for one formula. If you want safety, D adds a validation step without changing the data model.
 
-**Decision needed:** Yes/No
+**Your pick:** A / B / C / D
 
 ---
 
 ## 2. tp_apertureSyncCount
 
-**Current:** `string | "multi_pad_sync:3"`
+**What it is:** A GM Config parameter that defines how many teleporter pads must be synchronized to open an aperture tier 4 (Colossal) gate.
 
-**Problem:** Encoding a config intent as a string. The `3` is the actual value; the prefix is namespace noise.
+**Current value:**
+```sql
+tp_apertureSyncCount | string | "multi_pad_sync:3"
+```
 
-**Options:**
+**The issue:** Two pieces of information stuffed into one string — the sync type (`multi_pad_sync`) and the count (`3`). The type prefix is namespace noise; the actual configurable value is just the number.
 
-| Approach | Pros | Cons |
+### Options
+
+| Choice | What changes | Effort |
 |---|---|---|
-| A. Keep as encoding string | Single config row | Two semantics in one value |
-| B. Split into two keys | Clean separation | Two config rows |
-| C. Replace with int + enum | Type-safe, clear intent | Adds enum table for one value |
+| **A. Keep as encoding string** | Nothing. Single config row, but two semantics in one value. | Zero |
+| **B. Split into two keys** | `tp_apertureSyncType = "multi_pad_sync"` + `tp_apertureSyncCount = 3`. Clean, no enum needed. | Zero |
+| **C. Enum table** | `aperture_sync_types` table with rows like `('multi_pad_sync', 'Requires N synchronized pads')`. FK reference. | Low |
 
-**Recommendation:** Option B — split into two keys:
+**My take:** Option B. The type is currently hardcoded to `multi_pad_sync` anyway. Splitting gives you a clean `int` for the count and a `string` for the type. No enum needed — there's only one sync type in the game.
 
-| Key | Type | Default | Description |
-|---|---|---|---|
-| tp_apertureSyncType | string | "multi_pad_sync" | Sync type identifier |
-| tp_apertureSyncCount | int | 3 | Number of synchronized receivers required |
-
-Simple, no enum needed, clear intent.
-
-**Decision needed:** Yes/No
+**Your pick:** A / B / C
 
 ---
 
 ## 3. TDD_Skill Python References
 
-**Current:** Tooling scripts reference `.py` files:
+**What it is:** The Skill Designer Templating TDD references Python scripts for validation:
 
 ```
 ├── validators/
@@ -60,22 +68,37 @@ Simple, no enum needed, clear intent.
 │   └── detect_cycles.py
 ```
 
-**Problem:** AGENTS.md rules prefer Rust. But these are CLI tooling scripts, not game engine code.
+**The issue:** AGENTS.md rules prefer Rust. But these are CLI tooling scripts — not game engine code. The validators are simple: run SQL queries against the game.db to check FK integrity and detect cycles.
 
-**Options:**
+### What each validator actually does
 
-| Approach | Pros | Cons |
+| Script | Purpose | Complexity |
 |---|---|---|
-| A. Keep as Python | Python is fine for CLI tooling, fast to prototype | Inconsistent with Rust preference |
-| B. Rewrite as Rust binaries | Consistent with language priority | Over-engineered for validation scripts |
-| C. Rewrite as shell scripts | Zero dependencies, simple | Limited parsing capabilities |
-| D. Rename to `.sh` with inline logic | Shell for simple checks, Rust for complex | Hybrid approach |
+| `check_references.py` | Run 6-8 SQL queries checking FK integrity (skill_nodes → entities, prerequisites → skill_nodes, etc.) | Trivial |
+| `validate_prerequisites.py` | Check that `branch_progression` has `ref_node`, `cross_entity_skill` has `ref_entity` + `ref_node` + `req_value`, etc. | Trivial |
+| `detect_cycles.py` | Recursive CTE query to detect circular dependencies in the prerequisite graph | Trivial |
 
-**Recommendation:** Option C — rewrite as shell scripts using `sqlite3` CLI. The validators are:
-1. `check_references` — SQL query checking FK integrity
-2. `validate_prerequisites` — SQL query checking for cycles
-3. `detect_cycles` — same as above, different name
+All three are `sqlite3 game.db "SELECT ..."` wrapped in a shell script.
 
-All three can be done with `sqlite3 game.db "SELECT ..."` in shell. No Python needed.
+### Options
 
-**Decision needed:** Yes/No
+| Choice | What changes | Effort |
+|---|---|---|
+| **A. Keep as Python** | Nothing. Python is available on all target dev machines. | Zero |
+| **B. Rewrite as Rust binaries** | Consistent with language priority. But requires `rusqlite` crate, `cargo build`, binary distribution. | Medium |
+| **C. Rewrite as shell scripts** | Replace with `.sh` files using `sqlite3` CLI. Zero dependencies, copy-paste portable. | Low |
+| **D. Hybrid: shell for simple, Rust for complex** | Shell for FK checks, Rust for cycle detection (recursive CTE). | Medium |
+
+**My take:** Option C. These are 3 simple SQL queries — shell + `sqlite3` is the right tool. Rust would be overkill. Python works but adds an unnecessary dependency.
+
+**Your pick:** A / B / C / D
+
+---
+
+## Summary
+
+| Item | My Pick | Your Pick |
+|---|---|---|
+| 1. trap_detectionLevelFormula | A or D | _ |
+| 2. tp_apertureSyncCount | B | _ |
+| 3. TDD_Skill Python | C | _ |
