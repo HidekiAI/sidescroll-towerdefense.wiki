@@ -129,6 +129,35 @@ INSERT INTO localization VALUES
 ('dialogue.nia.intro',           'Oh, you''re finally awake. I''ve been experimenting with a new gunpowder formula. Want to see?', 'あら、やっと起きたのね。新しい火薬の配合を実験してたところよ。見てみたい？');
 ```
 
+## Language Enum Table
+
+Instead of a CSV list, available languages are stored in a proper enum table:
+
+```sql
+CREATE TABLE languages (
+    id          INTEGER PRIMARY KEY,
+    key         TEXT NOT NULL UNIQUE,          -- 'en', 'jp', 'fr', 'ko', 'zh', 'es'
+    column_name TEXT NOT NULL UNIQUE,          -- matches the column in localization table
+    display_name TEXT NOT NULL,                -- 'English', '日本語', 'Français', etc.
+    sort_order  INTEGER NOT NULL DEFAULT 0,
+    is_active   BOOLEAN NOT NULL DEFAULT 1    -- toggle languages without deleting
+);
+
+INSERT INTO languages (key, column_name, display_name, sort_order, is_active) VALUES
+    ('en', 'en', 'English',    0, 1),
+    ('jp', 'jp', '日本語',     1, 1),
+    ('fr', 'fr', 'Français',   2, 0),  -- not yet translated
+    ('ko', 'ko', '한국어',     3, 0),
+    ('zh', 'zh', '中文',       4, 0),
+    ('es', 'es', 'Español',    5, 0);
+```
+
+To add a new language:
+1. `ALTER TABLE localization ADD COLUMN <lang> TEXT DEFAULT NULL;`
+2. `INSERT INTO languages (key, column_name, display_name, sort_order, is_active) VALUES ('<lang>', '<lang>', '<Display Name>', N, 1);`
+
+The game client reads `languages` at boot to know which locale columns are valid targets.
+
 ## Config
 
 The system is entirely data-driven — no code changes are needed to add a language, update a tooltip, or rewrite a line of dialogue. The  table is read at game boot and cached for the session; changes take effect on next restart (or immediately if the game supports hot-reload of the DB).
@@ -138,9 +167,8 @@ The system is entirely data-driven — no code changes are needed to add a langu
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| loc_defaultLanguage | string | "en" | Default game language |
-| loc_availableLanguages | string | "en,jp" | Comma-separated list of available languages |
+| loc_defaultLanguage | string | "en" | Default game language (references languages.key) |
 | loc_autoDetectLanguage | boolean | true | Auto-detect system language on first launch |
-| loc_fallbackLanguage | string | "en" | Fallback language if key is NULL in requested locale |
+| loc_fallbackLanguage | string | "en" | Fallback language if key is NULL in requested locale (references languages.key) |
 | loc_enableHotReload | boolean | false | Allow localization changes without game restart |
 | loc_cacheDuration | int | 3600 | Seconds to cache localization data in memory |
