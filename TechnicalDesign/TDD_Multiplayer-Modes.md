@@ -573,16 +573,36 @@ Algorithm: MineReplenishment(mine)
 <a id="ascension-config"></a>
 ## Class Ascension (魔王 Lineage)
 
+### Lineage Tier Enum Table
+
+```sql
+CREATE TABLE lineage_tiers (
+    id              INTEGER PRIMARY KEY,
+    key             TEXT NOT NULL UNIQUE,          -- 'tier_1', 'tier_2', 'tier_3'
+    display_name_id TEXT NOT NULL REFERENCES localization(id),
+    tier_number     INTEGER NOT NULL UNIQUE,       -- 1, 2, 3
+    level_required  INTEGER NOT NULL,              -- level threshold to unlock this tier
+    attack_bonus    FLOAT NOT NULL DEFAULT 0.0,    -- fractional bonus, e.g. 0.1 = +10%
+    defense_bonus   FLOAT NOT NULL DEFAULT 0.0,
+    all_stats_bonus FLOAT NOT NULL DEFAULT 0.0
+);
+
+INSERT INTO lineage_tiers (key, display_name_id, tier_number, level_required, attack_bonus, defense_bonus, all_stats_bonus) VALUES
+    ('tier_1', 'lineage.tier_1.name', 1, 50,  0.10, 0.00, 0.00),
+    ('tier_2', 'lineage.tier_2.name', 2, 100, 0.00, 0.20, 0.00),
+    ('tier_3', 'lineage.tier_3.name', 3, 150, 0.00, 0.00, 0.30);
+```
+
+### GM Config Parameters
+
 | Key | Type | Default | Description |
 |---|---|---|---|
 | ascension_threshold | int | 50 | Level threshold for class ascension |
 | ascension_cost | int | 10000 | Gold cost for ascension |
 | max_ascensions | int | 3 | Maximum number of ascensions per class |
 | ascension_power_multiplier | float | 2.0 | Power multiplier after each ascension |
-| lineage_tier_requirements | string | "50,100,150" | Level requirements for each lineage tier |
-| lineage_bonus_per_tier | string | "+10% attack,+20% defense,+30% all stats" | Bonus granted at each lineage tier |
 | lineage_respec_cost | int | 5000 | Cost to respec lineage path |
 | lineage_lock_after_choice | boolean | true | Whether lineage path becomes locked after selection |
 | lineage_specialization_bonus | float | 1.5 | Multiplier for specialized lineage paths |
 
-Ascension allows characters to evolve beyond their base class, unlocking lineage-specific abilities and stat boosts.
+Ascension allows characters to evolve beyond their base class, unlocking lineage-specific abilities and stat boosts. Tier bonuses are read from the `lineage_tiers` enum table, not CSV strings.
