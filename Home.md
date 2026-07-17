@@ -2,6 +2,8 @@
 
 ## Wiki Index
 
+- **[TODO](TODO.md)** — Open items, design decisions, and task tracker
+
 ### Game Design
 
 | Page | Description |

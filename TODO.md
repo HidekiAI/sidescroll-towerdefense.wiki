@@ -1,0 +1,70 @@
+# TODO
+
+Open items tracked across the SSTD wiki. Each item has a status, priority, and link to its planning/design doc.
+
+## How to use
+
+- Pick an item, change status to `in_progress`, do the work, change to `done`
+- Items are grouped by area, not by urgency — prioritize as you see fit
+
+---
+
+## Design Decisions (Pending)
+
+| # | Item | Status | Doc | Notes |
+|---|---|---|---|---|
+| D1 | `trap_detectionLevelFormula` — keep as formula string or validate at load? | `pending` | [Planning](Planning_Remaining-Items.md#1-trap_detectionlevelformula) | Options A/D |
+| D2 | `tp_apertureSyncCount` — split into two keys? | `pending` | [Planning](Planning_Remaining-Items.md#2-tp_aperturesynccount) | Option B recommended |
+| D3 | TDD_Skill Python → shell scripts? | `pending` | [Planning](Planning_Remaining-Items.md#3-tdd_skill-python-references) | Option C recommended, scripts drafted in ~/tmp/sstd-tools/ |
+
+---
+
+## Schema & Data (Completed)
+
+| # | Item | Status | Commit |
+|---|---|---|---|
+| S1 | Override table schema + presets (Easy/Hell/PvP) | `done` | `dceff37` |
+| S2 | Gacha.Rarity enum table (`gacha_rarities`) | `done` | `dceff37` |
+| S3 | Lineage tiers enum table (`lineage_tiers`) | `done` | `e4dcee5` |
+| S4 | Languages enum table (`languages`) | `done` | `2b185a6` |
+| S5 | Death penalties enum table (`death_penalties`) | `done` | `e483a39` |
+| S6 | Tower 1-slot occupation rule documented | `done` | `dceff37` |
+| S7 | Tower modifier system (multiply/add/replace) documented | `done` | `dceff37` |
+| S8 | Zero CSV strings in config tables | `done` | `e483a39` |
+
+---
+
+## GM Config (Completed)
+
+| # | Item | Status | Commit |
+|---|---|---|---|
+| G1 | Per-System Config Index with bidirectional GDD links | `done` | `dceff37` |
+| G2 | AI Director beast-config parameters (10 keys) | `done` | `dceff37` |
+| G3 | Multiplayer hardcore-config parameters (11 keys) | `done` | `dceff37` |
+| G4 | Localization GM Config section (5 keys) | `done` | `dceff37` |
+| G5 | Waypoint System GM Config section (8 keys) | `done` | `e483a39` |
+| G6 | slotWidthInPixels / slotHeightInPixels config | `done` | `dceff37` |
+
+---
+
+## Tooling
+
+| # | Item | Status | Notes |
+|---|---|---|---|
+| T1 | Shell validators drafted | `done` | In `~/tmp/sstd-tools/validators/` |
+| T2 | Shell validators moved to wiki repo | `pending` | Move from ~/tmp to TechnicalDesign/tools/ |
+| T3 | validate.sh / generate.sh updates | `pending` | Update existing scripts to use new shell validators |
+
+---
+
+## Future Work (Not Yet Started)
+
+| # | Item | Status | Notes |
+|---|---|---|---|
+| F1 | Gacha rarity references in other tables (use `rarity_id` FK) | `pending` | Training Center uses rarity enum — verify FK |
+| F2 | Skill dependency WHERE clause vs Rust fn — already resolved (SQL pseudocode) | `done` | Resolver is SQL-based, documented in TDD_Skill-Dependency-Graph |
+| F3 | Teleporter variable values — already has defaults | `done` | All keys have defaults in GM Config table |
+
+---
+
+*Last updated: 2026-07-17*
