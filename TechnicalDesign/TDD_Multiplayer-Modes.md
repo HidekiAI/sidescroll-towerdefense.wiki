@@ -556,9 +556,33 @@ Algorithm: MineReplenishment(mine)
 <a id="hardcore-config"></a>
 ## Hardcore Rules
 
-<!-- TODO: Add hardcore mode config parameters here -->
+| Key | Type | Default | Description |
+|---|---|---|---|
+| hc_permadeath | boolean | false | Character death is permanent (no revive) |
+| hc_singleSave | boolean | true | Only one save slot allowed |
+| hc_ironman | boolean | false | No reloading from save after death |
+| hc_noPause | boolean | false | Pausing disabled during combat |
+| hc_saveOnExit | boolean | true | Auto-save when exiting to overworld |
+| hc_deathPenalty | string | "exp_loss" | Penalty on death: "exp_loss", "gold_loss", "item_loss", "full_reset" |
+| hc_deathExpLossPct | float | 0.25 | Fraction of ExP lost on death (if deathPenalty = exp_loss) |
+| hc_deathGoldLossPct | float | 0.50 | Fraction of gold lost on death (if deathPenalty = gold_loss) |
+| hc_noRetreat | boolean | false | Cannot abandon a scenario mid-wave |
+| hc_limitedHealing | boolean | false | Healing items/towers have reduced effectiveness |
+| hc_healingReduction | float | 0.5 | Healing effectiveness multiplier (if limitedHealing = true) |
 
 <a id="ascension-config"></a>
 ## Class Ascension (魔王 Lineage)
 
-<!-- TODO: Add ascension config parameters here -->
+| Key | Type | Default | Description |
+|---|---|---|---|
+| ascension_threshold | int | 50 | Level threshold for class ascension |
+| ascension_cost | int | 10000 | Gold cost for ascension |
+| max_ascensions | int | 3 | Maximum number of ascensions per class |
+| ascension_power_multiplier | float | 2.0 | Power multiplier after each ascension |
+| lineage_tier_requirements | string | "50,100,150" | Level requirements for each lineage tier |
+| lineage_bonus_per_tier | string | "+10% attack,+20% defense,+30% all stats" | Bonus granted at each lineage tier |
+| lineage_respec_cost | int | 5000 | Cost to respec lineage path |
+| lineage_lock_after_choice | boolean | true | Whether lineage path becomes locked after selection |
+| lineage_specialization_bonus | float | 1.5 | Multiplier for specialized lineage paths |
+
+Ascension allows characters to evolve beyond their base class, unlocking lineage-specific abilities and stat boosts.

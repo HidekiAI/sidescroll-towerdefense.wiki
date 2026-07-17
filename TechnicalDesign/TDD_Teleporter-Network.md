@@ -88,7 +88,7 @@ Route(A → C) via bridge B:
 ## GM Config Parameters
 
 | Key | Type | Default | Description |
-|---|---|---|---|---|
+|---|---|---|---|
 | tp_baseFuelCost | float | 1.0 | Base fuel cost per unit-mass per unit-distance |
 | tp_rangeMultiplierT1 | float | 1.0 | Multiplier for adjacent-screen teleport |
 | tp_rangeMultiplierT2 | float | 2.0 | 2-screen teleport multiplier |

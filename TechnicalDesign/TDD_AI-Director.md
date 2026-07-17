@@ -149,4 +149,15 @@ Enemy roster availability is gated by distance:
 <a id="beast-config"></a>
 ## Beasts & 魔石 Config
 
-<!-- TODO: Add beast-related config parameters here -->
+| Key | Type | Default | Description |
+|---|---|---|---|
+| ai_beastSpawnRate | float | 0.2 | Chance per tick for a beast to spawn (0–1) |
+| ai_crystalDropRate | float | 0.3 | Chance a beast drops a crystal on defeat |
+| ai_crystalPowerBase | int | 50 | Base power value for crystals |
+| ai_crystalPowerVariance | int | 100 | Random power variance for crystals |
+| ai_beastRespawnTime | int | 300 | Seconds for beasts to respawn after defeat |
+| ai_maxBeastsPerScreen | int | 5 | Max concurrent beasts on a single screen |
+| ai_beastLevelScaling | float | 1.1 | Beast level multiplier per screen distance |
+| ai_beastHPMultiplier | float | 1.0 | Global beast HP multiplier |
+| ai_beastDamageMultiplier | float | 1.0 | Global beast damage multiplier |
+| ai_crystalShardDrop | int | 3 | Base crystal shards dropped per kill |

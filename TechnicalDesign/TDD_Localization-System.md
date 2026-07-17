@@ -132,3 +132,15 @@ INSERT INTO localization VALUES
 ## Config
 
 The system is entirely data-driven — no code changes are needed to add a language, update a tooltip, or rewrite a line of dialogue. The  table is read at game boot and cached for the session; changes take effect on next restart (or immediately if the game supports hot-reload of the DB).
+
+<a id="gm-config"></a>
+## GM Config Parameters
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| loc_defaultLanguage | string | "en" | Default game language |
+| loc_availableLanguages | string | "en,jp" | Comma-separated list of available languages |
+| loc_autoDetectLanguage | boolean | true | Auto-detect system language on first launch |
+| loc_fallbackLanguage | string | "en" | Fallback language if key is NULL in requested locale |
+| loc_enableHotReload | boolean | false | Allow localization changes without game restart |
+| loc_cacheDuration | int | 3600 | Seconds to cache localization data in memory |

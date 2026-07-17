@@ -79,26 +79,26 @@ Each subsystem TDD below has a **GM Config** section with its full parameter tab
 
 | System | Config TDD Section | Design Doc |
 |---|---|---|
-| Inventory (Dimensional Item Box) | [TDD_ItemBox](#) _(planned)_ | [GDD_ItemBox](#) _(planned)_ |
-| Experience & Leveling | [`TDD_ExP-System#gm-config`](TDD_ExP-System#gm-config) | — |
-| Skill Points & Respec | [`TDD_Skill-Dependency-Graph#sp-config`](TDD_Skill-Dependency-Graph#sp-config) | — |
-| Support Staff Ranks | [`TDD_Skill-Dependency-Graph#support-ranks-config`](TDD_Skill-Dependency-Graph#support-ranks-config) | — |
+| Inventory (Dimensional Item Box) | [`TDD_Maou-Progression#dimensional-item-box`](TDD_Maou-Progression#dimensional-item-box) | [GDD_Maou-Progression](../GameDesign/GDD_Maou-Progression) |
+| Experience & Leveling | [`TDD_ExP-System#gm-config`](TDD_ExP-System#gm-config) | [GDD_RPG-Attribute-Engine](../GameDesign/GDD_RPG-Attribute-Engine) |
+| Skill Points & Respec | [`TDD_Skill-Dependency-Graph#gm-config`](TDD_Skill-Dependency-Graph#gm-config) | [GDD_Skill_Trees.General](../GameDesign/GDD_Skill_Trees.General) |
+| Support Staff Ranks | [`TDD_Skill-Dependency-Graph#support-ranks-config`](TDD_Skill-Dependency-Graph#support-ranks-config) | [GDD_Skill_Trees.Characters](../GameDesign/GDD_Skill_Trees.Characters) |
 | Waypoints | [`TDD_Waypoint-System#gm-config`](TDD_Waypoint-System#gm-config) | — |
-| Towers (base stats) | [`TDD_Tower-Stats#gm-config`](TDD_Tower-Stats#gm-config) | — |
-| Towers (per-instance modifiers) | [`TDD_Tower-Stats#per-tower-modifiers`](TDD_Tower-Stats#per-tower-modifiers) | — |
-| Mines & Resources | [`TDD_Transport-Infrastructure#mines-config`](TDD_Transport-Infrastructure#mines-config) | — |
-| Beasts & 魔石 | [`TDD_AI-Director#beast-config`](TDD_AI-Director#beast-config) | — |
-| Difficulty & Loot | [`TDD_Tower-Stats#difficulty-config`](TDD_Tower-Stats#difficulty-config) | — |
-| Hardcore Rules | [`TDD_Multiplayer-Modes#hardcore-config`](TDD_Multiplayer-Modes#hardcore-config) | — |
-| Gacha | [`TDD_Progression-Gacha#gm-config`](TDD_Progression-Gacha#gm-config) | [GDD_Progression-Gacha](../GameDesign/GDD_Progression-Gacha) |
-| Class Ascension (魔王 Lineage) | [`TDD_Multiplayer-Modes#ascension-config`](TDD_Multiplayer-Modes#ascension-config) | — |
-| Teleporter Network | [`TDD_Teleporter-Network#gm-config`](TDD_Teleporter-Network#gm-config) | — |
-| Transport Infrastructure | [`TDD_Transport-Infrastructure#gm-config`](TDD_Transport-Infrastructure#gm-config) | — |
-| Combat Elements & Combos | [`TDD_Combat-Elements#gm-config`](TDD_Combat-Elements#gm-config) | — |
-| Trap System | [`TDD_Trap-System#gm-config`](TDD_Trap-System#gm-config) | — |
-| AI Director | [`TDD_AI-Director#gm-config`](TDD_AI-Director#gm-config) | — |
+| Towers (base stats) | [`TDD_Tower-Stats#gm-config`](TDD_Tower-Stats#gm-config) | [GDD_Gameplay.Towers](../GameDesign/GDD_Gameplay.Towers) |
+| Towers (per-instance modifiers) | [`TDD_Tower-Stats#per-tower-modifiers`](TDD_Tower-Stats#per-tower-modifiers) | [GDD_Defense-Mechanics](../GameDesign/GDD_Defense-Mechanics) |
+| Mines & Resources | [`TDD_Transport-Infrastructure#mines-config`](TDD_Transport-Infrastructure#mines-config) | [GDD_Gameplay.Economy](../GameDesign/GDD_Gameplay.Economy) |
+| Beasts & 魔石 | [`TDD_AI-Director#beast-config`](TDD_AI-Director#beast-config) | [GDD_Gameplay.Enemies](../GameDesign/GDD_Gameplay.Enemies) |
+| Difficulty & Loot | [`TDD_Tower-Stats#difficulty-config`](TDD_Tower-Stats#difficulty-config) | [GDD_Progression-Gacha](../GameDesign/GDD_Progression-Gacha) |
+| Hardcore Rules | [`TDD_Multiplayer-Modes#hardcore-config`](TDD_Multiplayer-Modes#hardcore-config) | [GDD_Game-Loop](../GameDesign/GDD_Game-Loop) |
+| Gacha | [`TDD_Training-Center#gm-config`](TDD_Training-Center#gm-config) | [GDD_Progression-Gacha](../GameDesign/GDD_Progression-Gacha) |
+| Class Ascension (魔王 Lineage) | [`TDD_Multiplayer-Modes#ascension-config`](TDD_Multiplayer-Modes#ascension-config) | [GDD_Skill_Trees.Characters.Maou](../GameDesign/GDD_Skill_Trees.Characters.Maou) |
+| Teleporter Network | [`TDD_Teleporter-Network#gm-config`](TDD_Teleporter-Network#gm-config) | [GDD_Gameplay.Teleportation](../GameDesign/GDD_Gameplay.Teleportation) |
+| Transport Infrastructure | [`TDD_Transport-Infrastructure#gm-config`](TDD_Transport-Infrastructure#gm-config) | [GDD_Gameplay.Transport](../GameDesign/GDD_Gameplay.Transport) |
+| Combat Elements & Combos | [`TDD_Combat-Elements#gm-config`](TDD_Combat-Elements#gm-config) | [GDD_Combat-Elements](#) _(planned)_ |
+| Trap System | [`TDD_Trap-System#gm-config`](TDD_Trap-System#gm-config) | [GDD_Defense-Mechanics](../GameDesign/GDD_Defense-Mechanics) |
+| AI Director | [`TDD_AI-Director#gm-config`](TDD_AI-Director#gm-config) | [GDD_Gameplay.Enemies](../GameDesign/GDD_Gameplay.Enemies) |
 | Training Center & Guild Hall | [`TDD_Training-Center#gm-config`](TDD_Training-Center#gm-config) | — |
-| Multiplayer Modes | [`TDD_Multiplayer-Modes#gm-config`](TDD_Multiplayer-Modes#gm-config) | — |
+| Multiplayer Modes | [`TDD_Multiplayer-Modes#gm-config`](TDD_Multiplayer-Modes#gm-config) | [GDD_Gameplay.Multiplayer](../GameDesign/GDD_Gameplay.Multiplayer) |
 | Localization | [`TDD_Localization-System#gm-config`](TDD_Localization-System#gm-config) | — |
 
 ---
@@ -175,15 +175,28 @@ UPDATE exp_config SET value = default_value;
 
 ---
 
-## Per-Tower Modifiers (Not Cloning)
+## Tower Slot Occupation Rules
 
-When a tower is instantiated, it does **not** clone the entire attribute set. Instead:
+Every tower occupies **exactly 1 slot**. No tower upgrades or expansions increase its footprint. This is a hard constraint:
 
-1. Read base values from `tower_config`
+```
+tower.footprint_slots = 1  (always, for all tower types, all upgrade levels)
+```
+
+Multi-slot expansion is explicitly disallowed because:
+- Adjacent towers would be blocked from placement
+- Upgrade paths could invalidate neighboring tower positions
+- Pathfinding around towers would become unpredictable
+
+### Tower Upgrade System (Modifiers, Not Cloning)
+
+When a tower is instantiated, it does **not** clone the entire attribute set from config. Instead:
+
+1. Read base values from `<domain>_config`
 2. Apply any active override
-3. Apply per-instance modifiers from `tower_modifiers`
+3. Apply per-instance modifiers from `<domain>_modifiers`
 
-This means 50 identical towers share the same config row; only their modifiers (buffs, upgrades, debuffs) create rows.
+This means 50 identical Ballista towers share the same config row; only their modifiers (buffs, upgrades, debuffs) create rows.
 
 ```sql
 -- Tower #5 shares config with all Ballista towers
@@ -191,7 +204,29 @@ This means 50 identical towers share the same config row; only their modifiers (
 INSERT INTO tower_modifiers (instance_id, key, operator, value, source) VALUES
     (5, 'baseDamage', 'multiply', '1.5', 'upgrade'),
     (5, 'attackSpeed', 'add', '0.2', 'buff_haste');
+
+-- Resolution for Tower #5's effective damage:
+-- effective_damage = config.baseDamage × 1.5 (from upgrade modifier)
 ```
+
+### Modifier Operators
+
+| Operator | Behavior | Example |
+|---|---|---|
+| `multiply` | `base × value` | `baseDamage × 1.5` = 50% more damage |
+| `add` | `base + value` | `attackRange + 2` = 2 extra slots |
+| `replace` | `value` | `elementAffinity = 3` (force Fire element) |
+
+### Resolution Order
+
+```
+value = config.default_value
+  → overridden by config_override_values (if active)
+    → overridden by <domain>_modifiers (if instance_id matches)
+      → final runtime value
+```
+
+If multiple modifiers target the same key, they apply in order: `multiply` before `add` before `replace`.
 
 ---
 
