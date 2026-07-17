@@ -556,6 +556,26 @@ Algorithm: MineReplenishment(mine)
 <a id="hardcore-config"></a>
 ## Hardcore Rules
 
+### Death Penalty Enum Table
+
+```sql
+CREATE TABLE death_penalties (
+    id          INTEGER PRIMARY KEY,
+    key         TEXT NOT NULL UNIQUE,          -- 'exp_loss', 'gold_loss', 'item_loss', 'full_reset'
+    display_name TEXT NOT NULL,
+    description TEXT NOT NULL,
+    sort_order  INTEGER NOT NULL DEFAULT 0
+);
+
+INSERT INTO death_penalties (key, display_name, description, sort_order) VALUES
+    ('exp_loss',    'Experience Loss',    'Lose a fraction of banked ExP', 0),
+    ('gold_loss',   'Gold Loss',          'Lose a fraction of gold', 1),
+    ('item_loss',   'Item Loss',          'Lose items from inventory', 2),
+    ('full_reset',  'Full Reset',         'Reset to last save (ironman = permadeath)', 3);
+```
+
+### GM Config Parameters
+
 | Key | Type | Default | Description |
 |---|---|---|---|
 | hc_permadeath | boolean | false | Character death is permanent (no revive) |
@@ -563,7 +583,7 @@ Algorithm: MineReplenishment(mine)
 | hc_ironman | boolean | false | No reloading from save after death |
 | hc_noPause | boolean | false | Pausing disabled during combat |
 | hc_saveOnExit | boolean | true | Auto-save when exiting to overworld |
-| hc_deathPenalty | string | "exp_loss" | Penalty on death: "exp_loss", "gold_loss", "item_loss", "full_reset" |
+| hc_deathPenalty | int | 1 | FK → death_penalties.id (default: gold_loss) |
 | hc_deathExpLossPct | float | 0.25 | Fraction of ExP lost on death (if deathPenalty = exp_loss) |
 | hc_deathGoldLossPct | float | 0.50 | Fraction of gold lost on death (if deathPenalty = gold_loss) |
 | hc_noRetreat | boolean | false | Cannot abandon a scenario mid-wave |

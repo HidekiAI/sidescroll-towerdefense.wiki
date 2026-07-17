@@ -39,3 +39,17 @@ CREATE TABLE waypoints (
 ```
 
 - Routing logic treats WI as a single hop: when a unit reaches WI1, it is routed through the internal W1a→W2a path automatically, then W2b→W1b to complete the loop. The unit never sees the internal waypoints — they are resolved at the routing layer.
+
+<a id="gm-config"></a>
+## GM Config Parameters
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| wp_maxWaypointsPerTower | int | 2 | Waypoints auto-created per tower (guard radius loop) |
+| wp_maintenanceInterval | int | 600 | Seconds between maintenance cycles |
+| wp_maintenanceCost | int | 5 | 魔石 per maintenance cycle per waypoint |
+| wp_decayRate | float | 0.01 | Durability lost per tick when unmaintained |
+| wp_autoLinkRange | int | 5 | Max distance (slots) for auto-linking new waypoints |
+| wp_maxLinksPerWaypoint | int | 4 | Max outgoing links from a single waypoint |
+| wp_sharedSlotAllowed | boolean | true | Allow waypoint + teleporter pad on same slot |
+| wp_invisibleWaypointEnabled | boolean | true | Enable auto-created invisible waypoints for guard loops |
