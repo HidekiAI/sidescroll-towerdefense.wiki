@@ -24,9 +24,19 @@ Overworld Map
     │   │   └── Scrolling left/right reveals adjacent screens
     │   │   │
     │   │   └── Tile (atomic unit)
-    │   │       ├── Terrain type, elevation, occupier
+    │   │       ├── Terrain type, elevation
     │   │       ├── Walkable? Buildable?
-    │   │       └── Size of one entity slot
+    │   │       ├── Surface (ice, mud, conveyor)
+    │   │       ├── Hazard (lava, spikes, poison)
+    │   │       ├── Destructible terrain? (HP, on_destroy)
+    │   │       ├── Zone (no_build, safe, spawn)
+    │   │       └── Occupier set at runtime from entity spatial index
+    │   │
+    │   │   Entity Layer (autonomous game objects)
+    │   │       ├── Towers, Enemies, Mines, Teleporter pads
+    │   │       ├── Waypoints, Gates, Switches, Pressure plates
+    │   │       ├── Stored as entity_instances with behaviors
+    │   │       └── Queried via PerceptionService (spatial index)
     │   │
     │   └── Screen+1 (next chunk)
     │
@@ -97,9 +107,29 @@ message TerrainRow {
 message TerrainTile {
   string terrain_type = 1;           // "ground", "wall", "air", "water", "spikes", "bridge", "tarpit"
   int32 elevation = 2;               // height offset from base (0 = flat)
-  int64 occupier_id = 3;             // entity_instances.id if occupied, 0 if empty
-  bool is_walkable = 4;              // can entities path through this tile?
-  bool is_buildable = 5;             // can towers be placed on this tile?
+  
+  // Movement (static, from editor)
+  bool is_walkable = 3;              // can entities path through this tile?
+  bool is_buildable = 4;             // can towers be placed on this tile?
+  string surface = 5;                // "normal", "ice", "mud", "conveyor_left", "conveyor_right"
+  float speed_modifier = 6;          // 1.0 = normal, 0.5 = half speed, 2.0 = double
+  
+  // Hazards (static, from editor)
+  string hazard = 7;                 // "none", "lava", "spikes", "poison", "void", "pit"
+  int32 hazard_damage = 8;           // damage per tick (0 if no hazard)
+  string hazard_effect = 9;          // "burn", "poison", "stun", "instant_kill"
+  
+  // Destructible terrain (static, from editor — cracked wall, breakable floor)
+  bool is_damageable = 10;           // tile can be destroyed by abilities (bomb, charge, etc.)
+  int32 damageable_hp = 11;          // HP if damageable (0 = indestructible)
+  string on_destroy = 12;            // "none", "collapse", "reveal_passage", "flood"
+  
+  // Zoning (static, from editor)
+  string zone = 13;                  // "normal", "no_build", "safe_zone", "spawn_zone", "pvp_zone"
+  string zone_rules = 14;            // JSONC of zone-specific rules
+  
+  // Runtime-only (populated from entity spatial index at load — not in static SQLite3)
+  int64 occupier_id = 15;            // entity_instances.id if occupied, 0 if empty
 }
 
 message Bounds {
@@ -108,6 +138,65 @@ message Bounds {
   int32 min_y = 3;
   int32 max_y = 4;
 }
+```
+
+---
+
+## Entities on the Map (Autonomous Game Objects)
+
+All interactive game objects are **entity_instances** with behaviors — the tile grid stores terrain properties only.
+
+| Game Object | Stored As | Behavior | Lifecycle |
+|-------------|-----------|----------|-----------|
+| **Tower** | `entity_instances` | `"attack"`, `"trap_layer"` | Editor-placed (static SQLite3) |
+| **Enemy** | `entity_instances` | `"patrol"`, `"chase"`, `"spawner"` | Runtime-spawned (memory only) |
+| **Teleporter pad** | `entity_instances` | `"teleporter"` | Editor-placed (static SQLite3) |
+| **Mine** | `entity_instances` | `"detonate_on_proximity"` | Behavior-spawned (memory only) |
+| **Waypoint** | `entity_instances` | `"waypoint"` | Editor-placed (static SQLite3) |
+| **Gate / Door** | `entity_instances` | `"locked"`, `"openable"` | Editor-placed (static SQLite3) |
+| **Switch / Lever** | `entity_instances` | `"switch"` (links `obstacle_ref`) | Editor-placed (static SQLite3) |
+| **Pressure plate** | `entity_instances` | `"pressure_plate"` | Editor-placed (static SQLite3) |
+| **Crate / Barrel** | `entity_instances` | `"breakable"`, `"loot"` | Editor-placed (static SQLite3) |
+
+The engine maintains a **spatial index** (quadtree / grid bucket) mapping world coordinates → entity IDs. This index:
+
+- Populates `TerrainTile.occupier_id` at scenario load
+- Updated on create/destroy/move via `EntityService`
+- Queried by `PerceptionService.GetEntitiesAtPosition()` (LoS-filtered for non-GM agents)
+- Never serialized — rebuilt from entity_instances on load
+
+### Instance Placement Workflow (Editor)
+
+```
+Editor paints a tile: terrain_type = "ground", is_walkable = true
+Editor places an entity on that tile:
+  → entity_instances row: { type: "teleporter", world_x: 105, world_y: 7, ... }
+  → No change to tile data — terrain and entities are separate layers
+```
+
+### Instance Placement Workflow (Runtime — Behavior-Spawned)
+
+```
+Tower ability "Deploy Mine" triggers:
+  → EntityService.CreateEntity({type: "proximity_mine", template: mine_def, x: 110, y: 8})
+  → Returns entity_instance with id = 42
+  → BehaviorService.SetBehavior(42, "detonate_on_proximity", {radius: 2, damage: 50})
+  → Spatial index updated: tile (110, 8).occupier_id = 42
+```
+
+### gRPC Queries
+
+```protobuf
+// PerceptionService — entities as autonomous objects
+rpc GetEntitiesAtPosition(WorldPosition) returns (repeated EntityInstance);
+rpc GetEntitiesByType(EntityTypeRequest) returns (repeated EntityInstance);
+rpc GetEntitiesWithBehavior(BehaviorQuery) returns (repeated EntityInstance);
+rpc FindNearestEntity(FindNearestRequest) returns (EntityInstance);
+
+// EntityService — lifecycle
+rpc CreateEntity(CreateEntityRequest) returns (EntityInstance);    // runtime placement
+rpc DestroyEntity(EntityId) returns (Empty);
+rpc MoveEntity(MoveEntityRequest) returns (Empty);                  // updates spatial index
 ```
 
 ---
@@ -414,7 +503,7 @@ The save file is tiny — just a map of **which doors are open**. The building i
 These query RPCs live on **PerceptionService** and **MetaService** — available to any agent (human, AI, editor):
 
 ```protobuf
-// PerceptionService extensions
+// PerceptionService — terrain queries
 rpc GetOverworldMap(Empty) returns (OverworldMap);
 rpc GetScenarioInfo(ScenarioRequest) returns (ScenarioDefinition);
 rpc GetScreenInfo(GetScreenRequest) returns (Screen);
@@ -424,8 +513,16 @@ rpc GetTileAtWorldPos(WorldPosRequest) returns (TerrainTile);
 rpc GetTilesInWorldRect(WorldRectRequest) returns (repeated TerrainRow);
 rpc CheckClearance(ClearanceRequest) returns (ClearanceResult);
 
+// PerceptionService — entity queries (autonomous game objects)
+rpc GetEntitiesAtPosition(WorldPosRequest) returns (repeated EntityInstance);
+rpc GetEntitiesInRange(RangeRequest) returns (EntityList);
+rpc GetEntitiesByType(EntityTypeRequest) returns (repeated EntityInstance);
+rpc GetEntitiesWithBehavior(BehaviorQuery) returns (repeated EntityInstance);
+rpc FindNearestEntity(FindNearestRequest) returns (EntityInstance);
+
 // MetaService extensions
 rpc GetEntityDefDimensions(Empty) returns (repeated EntityDefDimension);
+```
 
 message GetScreenRequest {
   int32 scenario_id = 1;
