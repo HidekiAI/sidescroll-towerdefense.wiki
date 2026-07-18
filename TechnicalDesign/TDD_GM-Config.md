@@ -106,20 +106,22 @@ Each subsystem TDD below has a **GM Config** section with its full parameter tab
 
 ## Data Format Convention
 
-> **Static = SQLite3, Dynamic = JSONC**
+> **Static = SQLite3, Dynamic = JSONC, Transient = Memory**
 
-| Data Type | Format | Reason |
-|-----------|--------|--------|
-| Config templates | `.sqlite3` | Read-only at runtime, optimized for queries |
-| Enum/lookup tables | `.sqlite3` | Constants, never change at runtime |
-| Override presets | `.sqlite3` | Pre-defined scenarios (Easy/Hell/PvP) |
-| Save game state | `.jsonc` | Human-readable, diffable, schema-flexible |
-| Instance data | `.jsonc` | Positions, modifiers, HP/MP (changes frequently) |
-| Scenario config | `.jsonc` | Per-scenario tweaks (e.g., "Speed Cart Challenge") |
+| Data Type | Format | Persisted? | Reason |
+|-----------|--------|------------|--------|
+| Config templates | `.sqlite3` | Yes | Read-only at runtime, never changes |
+| Enum/lookup tables | `.sqlite3` | Yes | Constants, never change at runtime |
+| Override presets | `.sqlite3` | Yes | Pre-defined scenarios (Easy/Hell/PvP) |
+| Scenario progression | `.jsonc` | Yes | Which scenarios are completed, skill points, inventory |
+| Instance data | Memory | **No** | Positions, modifiers, HP/MP — transient, crash = restart |
+| Session state | Memory | **No** | Current wave, active buffs — not persisted |
 
-**Rule of thumb:** If it's defined before the game starts and never changes → SQLite3. If it changes during gameplay and needs to be saved → JSONC.
+**Rule of thumb:** If it's defined before the game starts → SQLite3. If it tracks permanent progression → JSONC. If it's current gameplay state → Memory (not saved).
 
-See [TDD_Entity-Instance-System D14](TDD_Entity-Instance-System#design-decisions) for full rationale.
+**Hardcore rule:** Crash or quit mid-scenario = restart from beginning. Only scenario completion is recorded.
+
+See [TDD_Entity-Instance-System D14-D15](TDD_Entity-Instance-System#design-decisions) for full rationale.
 
 ---
 
