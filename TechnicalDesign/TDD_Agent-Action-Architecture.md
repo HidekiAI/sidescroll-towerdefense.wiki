@@ -112,9 +112,9 @@ An **Action** is a logical message from an agent to the engine. How it arrives (
 | **Directive** | BehaviorService | Persistent (until replaced) | Set behavior rules |
 | **Informational** | PerceptionService, MetaService | Instant | Query state |
 
-### Actions as MCP Tools
+### Actions as MCP Tools (Analogy)
 
-Our gRPC Actions are structurally identical to **MCP (Model Context Protocol) Tools**:
+Our gRPC Actions are structurally analogous to **MCP (Model Context Protocol) Tools**:
 
 ```
 MCP Tool                   Our gRPC Action
@@ -125,16 +125,36 @@ inputSchema (JSON Schema)  protobuf PlaceTowerRequest
 output (JSON Schema)       protobuf EntityResult
 ```
 
-This means the gRPC service registry **is** a tool registry — any agent (Lua script, LLM, human UI) discovers available actions through the same interface:
+> **⚠️ Analogy, not practice.** MCP has a practical limit of ~100 tools per prompt because every tool definition is sent to the LLM. Our gRPC surface may exceed that. The solution is **scoped tool discovery** (skills), not a flat global list.
+
+#### Scoped Tool Discovery (Skills)
+
+Instead of one global `ListAvailableTools`, tools are grouped into **skills** — the agent only loads tools relevant to its current context:
+
+| Context | Skills Loaded | Example Tools |
+|---------|---------------|---------------|
+| **Controlling a player** | `player` | `InspectEntity`, `PlaceTower`, `SetWaypoint` |
+| **Editing terrain** | `editor_terrain` | `SetTerrain`, `PaintRegion`, `GetScreenInfo` |
+| **Assembling scenarios** | `editor_scenario` | `ValidateStitch`, `GetScreenPalette`, `AssembleScenario` |
+| **Tuning difficulty** | `config` | `GetConfig`, `SetConfigParam`, `GetWaveStats` |
+| **Admin / GM** | `admin` | `ForceWave`, `OverrideEntity`, `GetEngineState` |
 
 ```protobuf
 service MetaService {
-  // Tool discovery — returns all gRPC actions as MCP-style tool definitions
-  rpc ListAvailableTools(Empty) returns (ToolList);
+  // Returns only the tools relevant to the agent's current context
+  rpc GetContextualTools(ContextRequest) returns (ToolList);
+}
+
+message ContextRequest {
+  string agent_id = 1;
+  string current_context = 2;    // "player_control", "editor_terrain", "editor_scenario", "config", "admin", "chat"
+  map<string, string> hints = 3; // optional scope narrowing (e.g. {"screen_number": "3"})
 }
 
 message ToolList {
   repeated ToolDefinition tools = 1;
+  string context = 2;            // echoes back the context for verification
+  int32 remaining = 3;           // hints at other available skills ("4 more skills available")
 }
 
 message ToolDefinition {
@@ -147,15 +167,7 @@ message ToolDefinition {
 }
 ```
 
-#### Implications
-
-| Implication | What It Means |
-|-------------|---------------|
-| **Every RPC needs a description** | The proto comment serves as the LLM's tool description — must be clear, complete, and actionable |
-| **Tool discovery is a gRPC call** | AI agent calls `ListAvailableTools` to learn what it can do — no hardcoded knowledge |
-| **Lua/scripting uses same tools** | Lua scripts call the same gRPC actions, not a separate API |
-| **New actions = new tools** | Adding a gRPC RPC automatically adds a tool — no separate registration |
-| **Deprecation = tool removal** | Remove the RPC, tool disappears |
+The AI agent discovers tools gradually — it starts with `player` skills, then requests `editor_terrain` when the conversation shifts to terrain editing. This keeps each prompt well under the 100-tool limit while still exposing the full API breadth across a session.
 
 ```sql
 CREATE TABLE action_log (
