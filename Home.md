@@ -49,6 +49,7 @@
 | [Combat Elements](TDD_Combat-Elements) | 12-element definitions, effectiveness table, 7 multi-element combos, conversion cost formula, element tier system (Lv1–Lv9), extension mechanics |
 | [Trap System](TDD_Trap-System) | 5 trap types with capacities, poison multiplier (2^N), thief detection algorithm, enemy trap rules, refuel/replenish costs |
 | [AI Director](TDD_AI-Director) | Budget-based wave composition, convoy role allocation, speed formula, counter-pick logic, dynamic escalation, roster gating |
+| [Agent-Action Architecture](TDD_Agent-Action-Architecture) | gRPC service-aligned action system: EntityService, BehaviorService, PerceptionService, MetaService, ConfigService, CameraService, AdminService |
 | [Training Center](TDD_Training-Center) | Apprentice level formulas, parallel training, guild hall 冒険者 integration, revive mechanics per rarity |
 | [Multiplayer Modes & Agent Architecture](TDD_Multiplayer-Modes) | Agent-Action gRPC architecture, protobuf service definition, transport layer (TCP/Unix socket/loopback/pipe), HumanAgent client, AIAgent, ML training sandbox, self-play, curriculum learning; PvP/PvE/co-op map configurations |
 | [Enum & Lookup Tables](TDD_Enum-Tables) | All enum/lookup tables: ownership_types, entity_state_types, config_domains, modifier_categories, modifier_operations, modifier_sources, entity_classes, entity_types, prereq_types, link_types, value_types |

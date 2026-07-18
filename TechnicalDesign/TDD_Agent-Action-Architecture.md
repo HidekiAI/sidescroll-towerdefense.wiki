@@ -1,0 +1,733 @@
+# TDD: Agent-Action Architecture
+
+> This document defines the unified action system through which all agents (human players, AI agents, and the GM) perceive, decide, and affect the game world via gRPC services.
+
+---
+
+## Problem Statement
+
+SSTD has multiple types of agents that need to interact with the game engine:
+
+1. **Human players** — click towers, issue commands, see rendered camera view
+2. **AI agents (LLM)** — control players via gRPC, act indistinguishably from humans
+3. **AI Director** — composes enemy waves autonomously
+4. **GM** — observes all players, switches camera views
+
+Each agent sends **actions** — messages that change state or behavior, or query state. To model these cleanly for implementation, actions are organized by **gRPC service boundary**, where each service shares auth scope, rate limits, and LoS policy.
+
+The goal: **a unified gRPC API where any agent can issue any authorized action, and the engine resolves it consistently regardless of source.**
+
+---
+
+## Architecture Overview
+
+<details><summary>PlantUML Source</summary>
+
+```plantuml
+@startuml
+skinparam packageStyle rectangle
+
+package "Agents" {
+  [Human Player] as HP
+  [AI Agent (LLM)] as AIA
+  [AI Director] as AID
+  [Game Master] as GM
+}
+
+package "gRPC Services" {
+  [EntityService] as ES
+  [BehaviorService] as BS
+  [PerceptionService] as PS
+  [MetaService] as MS
+  [ConfigService] as CS
+  [CameraService] as CAS
+  [AdminService] as ADS
+}
+
+package "Engine" {
+  [Entity Resolver] as ER
+  [Directive Manager] as DM
+  [Behavior System] as BEH
+  [AI Director Engine] as ADE
+}
+
+HP --> ES : PlaceTower, Sell
+HP --> BS : SetTargetPriority
+HP --> PS : InspectEntity
+
+AIA --> ES : PlaceTower
+AIA --> BS : SetWaypoint
+AIA --> PS : InspectEntity
+AIA --> CS : SetConfigParam
+
+GM --> CAS : SwitchCamera
+GM --> ADS : ForceWave
+
+AID --> ADE : ComposeWave (internal)
+
+ES --> ER : resolve
+BS --> DM : attach directive
+DM --> BEH : per-frame eval
+
+@enduml
+```
+
+</details>
+
+---
+
+## gRPC Service Reference
+
+| # | Service | Auth | Rate Limit | LoS | Description |
+|---|---------|------|------------|-----|-------------|
+| 1 | **EntityService** | Player-level | 10/s | Yes | Create/modify/destroy entities |
+| 2 | **BehaviorService** | Player-level | 10/s | Yes | Set behavior rules on entities |
+| 3 | **PerceptionService** | Player-level | 50/s | Yes | Query game state through agent's camera |
+| 4 | **MetaService** | Player-level | 50/s | No | Global state, stats, available actions |
+| 5 | **ConfigService** | Agent-level | 10/s | No | Tune AI Director and config parameters |
+| 6 | **CameraService** | Agent-level | 10/s | N/A | Switch and query camera views |
+| 7 | **AdminService** | GM-only | 100/s | No | Admin commands, debugging |
+
+### What Is an Action?
+
+An **Action** is any gRPC call from an agent to the engine. All actions are logged.
+
+| Conceptual Category | gRPC Service | Duration | Effect |
+|---------------------|-------------|----------|--------|
+| **Operational** | EntityService | Instant | Create/modify/destroy state |
+| **Directive** | BehaviorService | Persistent (until replaced) | Set behavior rules |
+| **Informational** | PerceptionService, MetaService | Instant | Query state |
+
+### Action Log
+
+```sql
+CREATE TABLE action_log (
+    id            INTEGER PRIMARY KEY,
+    agent_id      TEXT NOT NULL,
+    agent_type    TEXT NOT NULL,
+    service_name  TEXT NOT NULL,       -- "EntityService", "BehaviorService", etc.
+    rpc_name      TEXT NOT NULL,       -- "PlaceTower", "SetTargetPriority", etc.
+    params        TEXT NOT NULL,       -- JSONC
+    timestamp     INTEGER NOT NULL,
+    session_id    TEXT NOT NULL,
+    success       BOOLEAN NOT NULL,
+    error_msg     TEXT
+);
+```
+
+### Logging Levels
+
+| Level | Services Logged | Use Case |
+|-------|----------------|----------|
+| **Minimal** | EntityService, BehaviorService | Production |
+| **Normal** | + ConfigService, AdminService | Debug balance |
+| **Verbose** | + PerceptionService, MetaService, CameraService | AI agent debugging |
+
+---
+
+## 1. EntityService
+
+Create, modify, and destroy entities on the game grid. All actions are **instant** and **stateful**.
+
+### Auth
+
+- **Player-level** — agent must own the player slot
+- **GM override** — AdminService can bypass
+
+### Rate Limit
+
+- **10/s per agent** — matches human click speed
+
+### LoS
+
+- **Yes** — entity must be visible to agent's camera
+- LoS check for `PlaceTower` is implicit: the target slot must be on-screen
+
+### Proto
+
+```protobuf
+service EntityService {
+  // Create
+  rpc PlaceTower(PlaceTowerRequest) returns (EntityResult);
+  rpc SpawnUnit(UnitRequest) returns (EntityResult);        // AI Director only
+  
+  // Modify
+  rpc UpgradeEntity(UpgradeRequest) returns (EntityResult);
+  rpc RepairEntity(RepairRequest) returns (EntityResult);
+  
+  // Destroy
+  rpc SellEntity(SellRequest) returns (ActionResult);
+  rpc DismantleEntity(DismantleRequest) returns (ActionResult);
+}
+
+message PlaceTowerRequest {
+  string tower_type = 1;        // "arrow", "cannon", "ice", etc.
+  int32 slot_x = 2;
+  int32 slot_y = 3;
+  map<string, string> options = 4;  // e.g., {"flip_y": "true"}
+}
+
+message EntityResult {
+  bool success = 1;
+  int64 instance_id = 2;        // assigned entity_instances.id
+  string error_msg = 3;
+  int64 action_id = 4;          // for audit correlation
+}
+```
+
+### Lifecycle
+
+```
+1. Agent sends PlaceTower(arrow, 5, 3)
+2. Engine validates: budget check, slot occupancy, cooldown
+3. Engine creates entity_instance with:
+   - entity_def_id = ballista
+   - slot_x = 5, slot_y = 3
+   - owner_id = player.1
+   - state_id = active
+4. Engine deducts resources
+5. Returns EntityResult { success: true, instance_id: 42 }
+```
+
+---
+
+## 2. BehaviorService
+
+Set **persistent behavior rules** on entities. The engine evaluates them per-frame — the agent sets the rule once and the behavior system applies it continuously.
+
+### Auth
+
+- **Player-level** — agent must own the entity's player slot
+
+### Rate Limit
+
+- **10/s per agent**
+
+### LoS
+
+- **Yes** — target entity must be visible to agent's camera
+
+### Proto
+
+```protobuf
+service BehaviorService {
+  // Target selection
+  rpc SetTargetPriority(TargetPriorityRequest) returns (ActionResult);
+  rpc SetTargetFilter(TargetFilterRequest) returns (ActionResult);
+  
+  // Movement
+  rpc SetWaypoint(WaypointRequest) returns (ActionResult);
+  rpc SetPatrolRoute(PatrolRouteRequest) returns (ActionResult);
+  rpc ClearWaypoints(EntityRequest) returns (ActionResult);
+  
+  // Stance / strategy
+  rpc SetStance(StanceRequest) returns (ActionResult);
+  rpc SetStrategy(StrategyRequest) returns (ActionResult);
+  
+  // Read current behavior config
+  rpc GetBehaviorConfig(EntityRequest) returns (BehaviorConfig);
+}
+
+message TargetPriorityRequest {
+  int64 instance_id = 1;
+  enum Mode {
+    NEAREST = 0;
+    WEAKEST = 1;
+    STRONGEST = 2;
+    CLOSEST_TO_BASE = 3;
+    PLAYER_MARKED = 4;   // human manually selects target
+  }
+  Mode mode = 2;
+}
+
+message WaypointRequest {
+  int64 instance_id = 1;
+  int32 target_x = 2;
+  int32 target_y = 3;
+  bool queue = 4;           // if true, add to patrol route
+}
+
+message StanceRequest {
+  int64 instance_id = 1;
+  enum Stance {
+    AGGRESSIVE = 0;    // pursue enemies within LoS
+    DEFENSIVE = 1;     // hold position, fire at range
+    HOLD = 2;          // don't fire, don't move
+    RETREAT = 3;       // move toward base
+  }
+  Stance stance = 2;
+}
+```
+
+### How Directives Work
+
+Directives store **behavior_config** on the entity (in memory, not persisted to DB — D15: no mid-scenario saves):
+
+```
+Entity "Ballista #42" (in memory)
+├── behavior_config: {
+│     "target_priority": "weakest_in_range",
+│     "stance": "hold_position",
+│     "waypoints": [{"x": 10, "y": 5}]
+│   }
+├── Per-frame evaluation:
+│   1. Read stance: hold_position → don't move
+│   2. Read target_priority: weakest → scan enemies in range
+│   3. Pick enemy with lowest HP → fire
+```
+
+### Directive Options
+
+| Option | Storage | Debug | CPU | AI Usability |
+|--------|---------|-------|-----|--------------|
+| **A: Behavior Script** (Recommended) | behavior_config in memory | Inspectable via `GetBehaviorConfig` | Read config per frame | Set once, persistent |
+| **B: Transient Command** | Command queue, drained per frame | No trace | No-op outside commands | Must re-issue every frame |
+
+---
+
+## 3. PerceptionService
+
+Query game state through the agent's **camera view**. All responses are LoS-filtered — the agent cannot see entities outside its camera.
+
+### Auth
+
+- **Player-level** — agent sees only its own camera view
+
+### Rate Limit
+
+- **50/s per agent** — informational actions are fast
+
+### LoS
+
+- **Yes** — all entity queries are filtered by camera bounds + entity visibility
+
+### Proto
+
+```protobuf
+service PerceptionService {
+  // Entity queries (LoS filtered)
+  rpc InspectEntity(InspectRequest) returns (EntityInfo);
+  rpc ListVisibleEntities(ListVisibleRequest) returns (EntityList);
+  rpc GetEntitiesInRange(RangeRequest) returns (EntityList);
+  
+  // Environment queries (LoS filtered)
+  rpc GetTerrainInfo(TerrainRequest) returns (TerrainInfo);
+  rpc GetSlotOccupancy(SlotRequest) returns (SlotInfo);
+  
+  // Meta queries (no LoS filter — always available)
+  rpc GetAvailableActions(AvailableActionsRequest) returns (ActionList);
+}
+
+message InspectRequest {
+  int64 instance_id = 1;
+}
+
+message EntityInfo {
+  int64 instance_id = 1;
+  string entity_type = 2;         // "tower.arrow", "enemy.ogre"
+  int32 slot_x = 3;
+  int32 slot_y = 4;
+  int32 current_hp = 5;
+  int32 max_hp = 6;
+  string owner = 7;               // "player.1", "enemy"
+  string state = 8;               // "active", "disabled", "destroyed"
+  map<string, string> stats = 9;  // resolved attribute values
+  BehaviorConfig behavior = 10;   // current directives
+  int32 shield_hp = 11;           // if shielded
+  repeated string elements = 12;  // element types
+}
+```
+
+### LoS Filtering Rules
+
+```
+Agent's Camera View
+├── Entity fully within camera + no occlusion → full EntityInfo
+├── Entity partially visible → full EntityInfo (camera is authoritative)
+├── Entity occluded by terrain → partial info (position only, HP hidden)
+└── Entity outside camera → return empty (not error)
+```
+
+---
+
+## 4. MetaService
+
+Global game state queries that are **not** LoS-filtered. These provide meta-information about the current match.
+
+### Auth
+
+- **Player-level**
+
+### Rate Limit
+
+- **50/s per agent**
+
+### LoS
+
+- **No** — global state, always available
+
+### Proto
+
+```protobuf
+service MetaService {
+  rpc GetGameState(Empty) returns (GameState);
+  rpc GetWaveStats(WaveStatsRequest) returns (WaveStats);
+  rpc GetWaveHistory(WaveHistoryRequest) returns (WaveHistory);
+  rpc GetLeaderboard(Empty) returns (Leaderboard);
+}
+
+message GameState {
+  int32 current_wave = 1;
+  int32 total_waves = 2;
+  string phase = 3;               // "building", "wave_active", "wave_complete"
+  int32 player_resources = 4;
+  int32 player_lives = 5;
+  float difficulty_multiplier = 6;
+  int32 enemies_alive = 7;
+}
+
+message WaveStats {
+  int32 wave_number = 1;
+  int32 total_enemies = 2;
+  int32 enemies_killed = 3;
+  int32 enemies_survived = 4;
+  int32 towers_lost = 5;
+  int32 damage_taken = 6;
+  int32 resources_gained = 7;
+  float survival_rate = 8;
+}
+```
+
+---
+
+## 5. ConfigService
+
+Tune the AI Director and other config parameters at runtime. These are **runtime overrides** — not persisted to SQLite3. Exported to JSONC for designer review.
+
+### Auth
+
+- **Agent-level** — any connected agent (human, AI, debug console)
+- Rationale: Config tuning is a meta-activity, not a gameplay action
+
+### Rate Limit
+
+- **10/s per agent**
+
+### LoS
+
+- **No** — config parameters are not spatial
+
+### Proto
+
+```protobuf
+service ConfigService {
+  // Read current configuration (SQLite3 defaults + runtime overrides)
+  rpc GetConfig(Empty) returns (ConfigSnapshot);
+  rpc GetConfigParam(ConfigParamRequest) returns (ConfigParamValue);
+  
+  // Set runtime override (not persisted to SQLite3)
+  rpc SetConfigParam(SetConfigParamRequest) returns (ConfigParamResult);
+  
+  // Export all overrides to JSONC for designer review
+  rpc ExportOverrides(Empty) returns (ExportResult);
+  
+  // AI Director specific
+  rpc GetAIDirectorConfig(Empty) returns (AIDirectorConfig);
+  rpc SetAIDirectorParam(SetAIDirectorParamRequest) returns (ConfigParamResult);
+}
+
+message SetConfigParamRequest {
+  string domain = 1;    // "ai_director", "difficulty", "tower.ballista"
+  string key = 2;       // "baseEnemyPoints", "attackRange"
+  string value = 3;     // always string; engine parses by domain schema
+}
+
+message ConfigSnapshot {
+  map<string, string> defaults = 1;     // from SQLite3
+  map<string, string> overrides = 2;    // runtime diffs
+}
+
+message ExportResult {
+  string jsonc_content = 1;             // complete override file
+  int32 override_count = 2;
+}
+```
+
+### Tunable AI Director Parameters
+
+See [TDD_AI-Director.md](TDD_AI-Director.md#ai-agent-integration) for the full parameter table. Key parameters:
+
+| Key | Type | Default | AI Agent Suggestion |
+|-----|------|---------|---------------------|
+| `ai_baseEnemyPoints` | int | 100 | "Increase to 120 — player clearing waves too easily" |
+| `ai_budgetVanguardFraction` | float | 0.35 | "Reduce to 0.25 — too many tanks" |
+| `ai_counterPickThreshold` | int | 3 | "Lower to 2 — player spams ice" |
+| `ai_escalationWipeThreshold` | int | 3 | "Increase to 5 — escalation too frequent" |
+
+### AI Agent Tuning Workflow
+
+```
+1. Agent observes: "Wave 5 had 90% survival — too easy"
+2. Agent calls GetConfig() → reads ai_baseEnemyPoints = 100
+3. Agent calls SetConfigParam('ai_director', 'baseEnemyPoints', '130')
+4. Player plays wave 6 — agent monitors via MetaService.GetWaveStats()
+5. If balanced → agent calls ExportOverrides() → generates JSONC
+6. Designer reviews JSONC → updates SQLite3 config
+```
+
+---
+
+## 6. CameraService
+
+Control which camera view the agent sees. Affects PerceptionService — responses are filtered by the current camera.
+
+### Auth
+
+- **Agent-level**
+
+### Rate Limit
+
+- **10/s per agent**
+
+### Proto
+
+```protobuf
+service CameraService {
+  rpc GetCameraView(Empty) returns (CameraView);
+  rpc SwitchCamera(SwitchCameraRequest) returns (CameraView);
+  rpc ListAvailableCameras(Empty) returns (CameraList);
+}
+
+message SwitchCameraRequest {
+  string target = 1;      // "player.1", "player.2", "gm", "ai.3"
+}
+
+message CameraView {
+  string camera_id = 1;
+  string perspective = 2;   // "player", "gm", "ai"
+  Bounds viewport = 3;       // what's visible on screen
+  string owner = 4;          // which player this camera belongs to
+}
+
+message Bounds {
+  int32 min_x = 1;
+  int32 max_x = 2;
+  int32 min_y = 3;
+  int32 max_y = 4;
+}
+```
+
+### Camera Types
+
+| Camera | LoS Applied | Used By | View |
+|--------|-------------|---------|------|
+| **Player Camera** | Yes | Human player, AI agent (when controlling) | Same as game render |
+| **GM Camera** | No | GM observer | Overhead view, all entities |
+
+### Camera Switching (GM)
+
+```
+GM workflow:
+1. SwitchCamera("player.1") → PerceptionService now returns player.1's view
+2. SwitchCamera("player.2") → same, for player.2
+3. SwitchCamera("gm")       → overhead view, no LoS filter
+```
+
+---
+
+## 7. AdminService
+
+GM-only administrative commands. Bypasses normal auth, LoS, and rate limits.
+
+### Auth
+
+- **GM-only** — requires GM credentials
+
+### Rate Limit
+
+- **100/s per agent**
+
+### LoS
+
+- **No**
+
+### Proto
+
+```protobuf
+service AdminService {
+  rpc ForceWave(ForceWaveRequest) returns (ActionResult);
+  rpc PauseGame(Empty) returns (ActionResult);
+  rpc ResumeGame(Empty) returns (ActionResult);
+  rpc OverrideEntity(OverrideEntityRequest) returns (EntityResult);
+  rpc SetPlayerResource(SetResourceRequest) returns (ActionResult);
+  rpc InjectWaveUnit(InjectUnitRequest) returns (EntityResult);
+  rpc GetEngineState(Empty) returns (EngineState);
+}
+```
+
+---
+
+## Agent Types
+
+### Human Player
+
+| UI Interaction | gRPC Call |
+|----------------|-----------|
+| Click on tower | `PerceptionService.InspectEntity` |
+| Click "Place Tower" button | `EntityService.PlaceTower` |
+| Right-click enemy | `PerceptionService.InspectEntity` |
+| Drag waypoint marker | `BehaviorService.SetWaypoint` |
+| Right-click → "Target Priority" | `BehaviorService.SetTargetPriority` |
+| Open settings → Difficulty | `ConfigService.SetConfigParam` |
+
+Human actions are **internally converted to gRPC calls** — the same API as AI agents.
+
+### AI Agent (LLM)
+
+| gRPC Call | Purpose |
+|-----------|---------|
+| `PerceptionService.InspectEntity(42)` | Get tower HP/stats (like human clicking) |
+| `EntityService.PlaceTower("arrow", 5, 3)` | Place tower (like human clicking button) |
+| `BehaviorService.SetWaypoint(2, 10, 5)` | Command unit movement |
+| `ConfigService.SetConfigParam(...)` | Tune difficulty |
+| `MetaService.GetWaveStats(5)` | Observe wave outcome |
+
+The AI agent **is identical to a human player** from the engine's perspective. EvE feels like PvE.
+
+### AI Director (Enemy Wave Composer)
+
+The AI Director does **not** use the gRPC action interface. It has its own dedicated system:
+
+```
+AI Director
+├── Inputs: wave history, player composition, difficulty
+├── Process: ComposeWave() algorithm (see TDD_AI-Director.md)
+├── Output: convoy manifest (which units, how many, what buffs)
+└── Manifest → Engine: "spawn these units" via internal call
+```
+
+### Game Master (GM)
+
+| gRPC Call | Purpose |
+|-----------|---------|
+| `CameraService.SwitchCamera("player.1")` | See player.1's view |
+| `CameraService.SwitchCamera("gm")` | Overhead view |
+| `AdminService.ForceWave(6)` | Skip to wave 6 |
+| `AdminService.OverrideEntity(42, "hp", "9999")` | Cheat |
+
+---
+
+## Action Conflict Resolution
+
+| Scenario | Resolution |
+|----------|------------|
+| Human & AI both try to control same player | **Owner lock** — one agent per player slot |
+| Human places tower, AI tries same slot | **First-come, first-served** — occupancy check rejects |
+| AI sets Stance(aggressive), human sets Stance(defensive) | **Last-write-wins** — directive replaced |
+| Two AI agents set same entity's stance | **Last-write-wins** — agents should coordinate |
+
+### Permission Rules
+
+```
+Entity owner determines action permissions:
+- Owned entity: full control (owner's agents)
+- Other's entity: read-only via PerceptionService
+- GM: full control + override on any entity
+```
+
+---
+
+## Performance Considerations
+
+### PerceptionService Cost
+
+```
+Query: InspectEntity(42)
+1. Auth check: O(1)
+2. Camera bounds check: O(1)
+3. LoS occlusion check: O(1) — spatial hash lookup
+4. Resolve entity stats: O(modifiers) — typically <10
+5. Serialize response: O(stats count)
+
+Total: < 0.1ms per query
+50 queries/sec × 0.1ms = 5ms CPU — negligible
+```
+
+### BehaviorService Evaluation Cost
+
+```
+Per entity per frame:
+- Read behavior_config: O(1)
+- Evaluate target priority: O(enemies_in_range)
+- Pathfinding (if moving): O(path)
+
+100 entities × 10 enemies in range = 1000 checks/frame
+Well within budget.
+```
+
+### Rate Limits
+
+```
+Service         Limit    Why
+Perception      50/s     Read-only, stateless
+Entity          10/s     Matches human click speed
+Behavior        10/s     Same as Entity
+Meta            50/s     Read-only, no LoS
+Config          10/s     Deliberate changes
+Camera          10/s     Deliberate switches
+Admin           100/s    GM debugging
+```
+
+---
+
+## Open Questions
+
+### Q8: Should AI agents have perfect information or LoS?
+
+| Option | Pros | Cons |
+|--------|------|------|
+| **A: Perfect info** | Simpler, better AI decisions | Unrealistic, AI has unfair advantage |
+| **B: LoS (Recommended)** | Realistic, matches human play | LoS cost, suboptimal AI decisions |
+| **C: LoS + extras** | Balanced | Confusing mental model |
+
+### Q9: Should PerceptionService queries be logged?
+
+| Option | Pros | Cons |
+|--------|------|------|
+| **A: Log all** | Full audit trail | Storage cost |
+| **B: Operational only (Recommended)** | Clean, actionable | Misses query patterns |
+| **C: Configurable** | Best of both | Schema complexity |
+
+### Q10: AI takeover — seamless or explicit?
+
+| Option | Description |
+|--------|-------------|
+| **A: Seamless** | AI controls player, human sees nothing unusual |
+| **B: Explicit (Recommended)** | UI shows "AI controlling player" badge |
+| **C: Hybrid** | AI suggests, human confirms |
+
+### Q11: Directives — behavior script or transient command?
+
+| Option | Description |
+|--------|-------------|
+| **A: Behavior script (Recommended)** | behavior_config stored in memory, evaluated per frame |
+| **B: Transient command** | One-shot, must re-issue each frame |
+
+### Q12: Multi-agent conflict resolution?
+
+| Option | Description |
+|--------|-------------|
+| **A: Owner lock** | One agent per player slot at a time |
+| **B: Last-write-wins** | Conflicting directives replace |
+| **C: Priority queue** | GM > AI > Human |
+
+---
+
+## Next Steps
+
+1. Decide Q8–Q12 (LoS, logging, takeover, directives, conflicts)
+2. Implement gRPC service stubs for all 7 services
+3. Implement LoS filter in PerceptionService
+4. Implement behavior_config in entity memory
+5. Wire human UI events → gRPC calls
+6. Implement action_log with configurable levels

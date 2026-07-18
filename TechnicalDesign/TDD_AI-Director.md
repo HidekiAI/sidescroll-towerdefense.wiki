@@ -166,53 +166,48 @@ Enemy roster availability is gated by distance:
 
 ## AI Agent Integration
 
-> The AI Director's parameters can be tuned by an external AI agent (LLM) via gRPC API.
+> The AI Director's parameters can be tuned by an external AI agent (LLM) via **ConfigService** (see [TDD_Agent-Action-Architecture.md](TDD_Agent-Action-Architecture.md#5-configservice)).
 
 ### Tunable Parameters for AI Agent
 
 The AI Agent can observe wave outcomes and suggest adjustments to these parameters:
 
-| Parameter | What Agent Observes | Suggestion Logic |
-|-----------|-------------------|------------------|
-| `ai_baseEnemyPoints` | Wave survival rate | If >80% survive → increase; if <30% survive → decrease |
-| `ai_budgetVanguardFraction` | Tank-to-damage ratio | If too many tanks → reduce vanguard fraction |
-| `ai_counterPickThreshold` | Player element spam | If player spams one element → lower threshold |
-| `ai_escalationWipeThreshold` | Difficulty spikes | If escalation too frequent → increase threshold |
+| Parameter | Type | Default | What Agent Observes | Suggestion Logic |
+|-----------|------|---------|---------------------|------------------|
+| `ai_baseEnemyPoints` | int | 100 | Wave survival rate | If >80% survive → increase; if <30% → decrease |
+| `ai_budgetVanguardFraction` | float | 0.35 | Tank-to-damage ratio | Too many tanks → reduce vanguard |
+| `ai_counterPickThreshold` | int | 3 | Player element spam | Spamming one element → lower threshold |
+| `ai_escalationWipeThreshold` | int | 3 | Difficulty spikes | Escalation too frequent → increase threshold |
 
-### gRPC API for AI Director Tuning
+### gRPC API (via ConfigService)
 
 ```protobuf
-service AIDirectorTuning {
-  // Read current parameters
-  rpc GetConfig(Empty) returns (AIDirectorConfig);
-  
-  // Set a single parameter (runtime override)
-  rpc SetConfigParam(SetConfigParamRequest) returns (ConfigParamResult);
-  
-  // Get wave outcome metrics
-  rpc GetWaveStats(WaveStatsRequest) returns (WaveStats);
-  
-  // Export all overrides to JSONC
-  rpc ExportOverrides(Empty) returns (ExportResult);
-}
+// Defined in ConfigService (TDD_Agent-Action-Architecture)
+rpc GetConfig(Empty) returns (ConfigSnapshot);
+rpc SetConfigParam(SetConfigParamRequest) returns (ConfigParamResult);
+rpc GetAIDirectorConfig(Empty) returns (AIDirectorConfig);
+rpc SetAIDirectorParam(SetAIDirectorParamRequest) returns (ConfigParamResult);
+rpc ExportOverrides(Empty) returns (ExportResult);
+
+// Wave metrics via MetaService (TDD_Agent-Action-Architecture)
+rpc GetWaveStats(WaveStatsRequest) returns (WaveStats);  // MetaService
 ```
 
 ### AI Agent Workflow
 
 ```
-1. Agent observes: "Wave 5 had 90% survival — too easy"
-2. Agent calls GetConfig() → reads ai_baseEnemyPoints = 100
-3. Agent suggests: "Increase ai_baseEnemyPoints to 130"
-4. Agent calls SetConfigParam('ai_baseEnemyPoints', '130')
-5. Player plays wave 6 — agent monitors outcome
-6. If balanced → agent calls ExportOverrides() → generates JSONC
-7. Designer reviews JSONC → updates SQLite3 config
+1. Agent calls MetaService.GetWaveStats(5) → 90% survival
+2. Agent calls ConfigService.GetAIDirectorConfig() → ai_baseEnemyPoints = 100
+3. Agent calls ConfigService.SetAIDirectorParam('baseEnemyPoints', '130')
+4. Player plays wave 6 — agent calls MetaService.GetWaveStats(6)
+5. If balanced → agent calls ConfigService.ExportOverrides() → JSONC
+6. Designer reviews JSONC → updates SQLite3 config
 ```
 
-### Why Not Edit SQLite3 Directly?
+### Why ConfigService Instead of Direct SQLite3 Edits?
 
 | Approach | Problem |
 |----------|---------|
 | Edit .sqlite3 during gameplay | Requires reload, breaks state |
 | Cheat engine / memory editing | Undetectable, no audit trail |
-| **gRPC API** | Clean, logged, exportable, auditable |
+| **ConfigService (gRPC)** | Clean, logged, exportable, auditable |

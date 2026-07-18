@@ -278,139 +278,22 @@ The AI Director (enemy wave composer) has tunable parameters that the AI Agent c
 
 ## Topic: Agent-Action Architecture
 
-> **Status:** Open — awaiting decision
+> **Status:** Superseded by [TDD_Agent-Action-Architecture.md](TDD_Agent-Action-Architecture.md)
 > **Date:** 2026-07-18
-> **Context:** How AI agents perceive and act in the game world
 
-### Core Concepts
+The Agent-Action Architecture has moved to a standalone TDD organized by **gRPC service boundary**:
 
-| Concept | Definition | Example |
-|---------|-----------|---------|
-| **Perception** | What an agent can observe | "I see a tower at (10,3) with 50 HP" |
-| **Action** | What an agent can do | Place tower, query info, command unit |
-| **Agent** | Entity that perceives and acts | Human player, AI agent, GM observer |
-| **LoS** | Line-of-Sight visibility rules | Tower sees 8 slots, enemy sees 3 slots |
+| Service | Actions | Auth | Rate | LoS |
+|---------|---------|------|------|-----|
+| **EntityService** | PlaceTower, SellEntity, UpgradeEntity | Player | 10/s | Yes |
+| **BehaviorService** | SetTargetPriority, SetWaypoint, SetStance | Player | 10/s | Yes |
+| **PerceptionService** | InspectEntity, ListVisible, GetTerrainInfo | Player | 50/s | Yes |
+| **MetaService** | GetGameState, GetWaveStats | Player | 50/s | No |
+| **ConfigService** | SetConfigParam, ExportOverrides | Agent | 10/s | No |
+| **CameraService** | SwitchCamera, GetCameraView | Agent | 10/s | N/A |
+| **AdminService** | ForceWave, OverrideEntity | GM | 100/s | No |
 
-### Actions Include Queries
-
-> **Key insight:** gRPC queries ARE actions. "Give me info about that tower" is an action of type `inspect`.
-
-| Action Type | Description | Example |
-|-------------|-------------|---------|
-| **Informational** | Query game state | `InspectEntity(x, y)`, `GetWaveStats(wave_id)` |
-| **Operational** | Modify game state | `PlaceTower(type, x, y)`, `UpgradeSkill(node_id)` |
-| **Strategic** | High-level commands | `SetDifficulty(level)`, `PauseWave()` |
-
-### AI Agent Takes Over Player
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│  HUMAN PLAYER                                               │
-│  - Sees game via camera view                                │
-│  - Clicks on towers, issues commands                        │
-│  - Actions go through gRPC (even if human doesn't know it)  │
-└─────────────────────────────────────────────────────────────┘
-                            │
-                            ▼
-┌─────────────────────────────────────────────────────────────┐
-│  gRPC API (Unified Interface)                               │
-│  - Same API for human and AI                                │
-│  - Human: UI triggers gRPC calls                            │
-│  - AI: LLM triggers gRPC calls                              │
-│  - Enemy cannot distinguish human from AI                   │
-└─────────────────────────────────────────────────────────────┘
-                            │
-                            ▼
-┌─────────────────────────────────────────────────────────────┐
-│  AI AGENT (LLM)                                             │
-│  - Takes over player's control                              │
-│  - Sees same camera view as human                           │
-│  - Issues same gRPC commands as human                       │
-│  - EvE feels like PvE — enemy doesn't know it's AI          │
-└─────────────────────────────────────────────────────────────┘
-```
-
-### Camera Views
-
-| View | Perspective | Used By |
-|------|-------------|---------|
-| **Player Camera** | What the player sees | Human player, AI agent (when controlling player) |
-| **GM Camera** | Overview of all players | Game Master, spectator mode |
-| **AI Camera** | What AI agent "sees" | AI agent (for debugging, optional) |
-
-**GM can switch between cameras** to see each player's view, including AI-controlled players.
-
-### LoS and Perception
-
-Entities have Line-of-Sight (LoS) that determines what they can observe:
-
-```
-tower.ballista:
-  - LoS: 8 slots (can see enemies within 8 slots)
-  - Sees: enemy position, HP, element
-  - Doesn't see: enemy intent, future actions
-
-enemy.ogre:
-  - LoS: 3 slots (can see towers within 3 slots)
-  - Sees: tower position, HP, firing rate
-  - Doesn't see: tower upgrades, skill tree
-```
-
-**Question:** Should LoS apply to AI agents? Or do AI agents have perfect information?
-
-| Option | Pros | Cons |
-|--------|------|------|
-| **AI has perfect info** | Simpler to implement, fair for debugging | Unrealistic, AI has advantage |
-| **AI has LoS** | Realistic, matches human player | More complex, CPU cost for LoS calculations |
-| **AI has LoS + extras** | Balanced — LoS for game, extras for meta-analysis | Middle ground |
-
-### gRPC API for Perception
-
-```protobuf
-service GamePerception {
-  // Informational actions (queries)
-  rpc InspectEntity(InspectRequest) returns (EntityInfo);
-  rpc GetWaveStats(WaveStatsRequest) returns (WaveStats);
-  rpc GetGameState(Empty) returns (GameState);
-  
-  // Operational actions (commands)
-  rpc PlaceTower(PlaceTowerRequest) returns (ActionResult);
-  rpc UpgradeSkill(UpgradeSkillRequest) returns (ActionResult);
-  rpc SellEntity(SellEntityRequest) returns (ActionResult);
-  
-  // Camera control
-  rpc GetCameraView(CameraRequest) returns (CameraView);
-  rpc SwitchCamera(SwitchCameraRequest) returns (CameraView);
-}
-```
-
-### Performance Concerns
-
-LoS calculations for many entities can be expensive. Options:
-
-| Approach | Description |
-|----------|-------------|
-| **Time-sliced** | Calculate LoS for subset of entities each frame |
-| **Event-driven** | Recalculate LoS only when entities move |
-| **Spatial hashing** | Use grid to speed up proximity queries |
-| **AI agent LoS** | AI agent queries game state directly (no LoS) |
-
-### Open Questions
-
-**Q8: Should AI agents have perfect information or LoS?**
-- Option A: Perfect info (simpler, unfair)
-- Option B: LoS (realistic, complex)
-- Option C: LoS + meta-analysis (balanced)
-
-**Q9: Should gRPC queries be logged?**
-- Option A: Log all queries (audit trail, storage cost)
-- Option B: Log only operational actions (less noise)
-- Option C: Configurable logging level
-
-**Q10: How to handle AI agent taking over player?**
-- Option A: Seamless handoff (AI controls player invisibly)
-- Option B: Explicit takeover (player sees "AI taking control")
-- Option C: Hybrid (AI suggests, player confirms)
+See [TDD_Agent-Action-Architecture.md](TDD_Agent-Action-Architecture.md) for full proto definitions, lifecycle descriptions, performance analysis, and open questions Q8–Q12.
 
 ### Open Questions
 

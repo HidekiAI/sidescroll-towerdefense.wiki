@@ -79,7 +79,7 @@ Open items tracked across the SSTD wiki. Each item has a status, priority, and l
 |---|-------|--------|-----|
 | DD1 | Entity Instance Override System — modifier immutability vs scenario overrides | `open` | [Discussion](TechnicalDesign/Discussion_Entity-Instance-Overrides.md) |
 | DD2 | SQLite3 integrity & AI Agent gRPC API | `open` | [Discussion](TechnicalDesign/Discussion_Entity-Instance-Overrides.md#topic-sqlite3-integrity--ai-agent-integration) |
-| DD3 | Agent-Action Architecture — perception, actions, LoS, camera views | `open` | [Discussion](TechnicalDesign/Discussion_Entity-Instance-Overrides.md#topic-agent-action-architecture) |
+| DD3 | Agent-Action Architecture — 7 gRPC services, perception, LoS, camera views | `open` | [TDD](TechnicalDesign/TDD_Agent-Action-Architecture.md) |
 
 ---
 
