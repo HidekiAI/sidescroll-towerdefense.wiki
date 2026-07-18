@@ -112,7 +112,50 @@ An **Action** is a logical message from an agent to the engine. How it arrives (
 | **Directive** | BehaviorService | Persistent (until replaced) | Set behavior rules |
 | **Informational** | PerceptionService, MetaService | Instant | Query state |
 
-### Action Log
+### Actions as MCP Tools
+
+Our gRPC Actions are structurally identical to **MCP (Model Context Protocol) Tools**:
+
+```
+MCP Tool                   Our gRPC Action
+─────────────              ────────────────
+name = "place_tower"       EntityService.PlaceTower
+description (string)       Proto comment + doc string
+inputSchema (JSON Schema)  protobuf PlaceTowerRequest
+output (JSON Schema)       protobuf EntityResult
+```
+
+This means the gRPC service registry **is** a tool registry — any agent (Lua script, LLM, human UI) discovers available actions through the same interface:
+
+```protobuf
+service MetaService {
+  // Tool discovery — returns all gRPC actions as MCP-style tool definitions
+  rpc ListAvailableTools(Empty) returns (ToolList);
+}
+
+message ToolList {
+  repeated ToolDefinition tools = 1;
+}
+
+message ToolDefinition {
+  string name = 1;                // "EntityService.PlaceTower"
+  string description = 2;         // "Place a tower on the grid at world coordinates..."
+  string input_schema = 3;        // JSON Schema of the request message
+  string output_schema = 4;       // JSON Schema of the response message
+  repeated string requires = 5;   // auth scopes needed: "player", "editor", "gm"
+  bool los_filtered = 6;          // does this tool respect Line-of-Sight?
+}
+```
+
+#### Implications
+
+| Implication | What It Means |
+|-------------|---------------|
+| **Every RPC needs a description** | The proto comment serves as the LLM's tool description — must be clear, complete, and actionable |
+| **Tool discovery is a gRPC call** | AI agent calls `ListAvailableTools` to learn what it can do — no hardcoded knowledge |
+| **Lua/scripting uses same tools** | Lua scripts call the same gRPC actions, not a separate API |
+| **New actions = new tools** | Adding a gRPC RPC automatically adds a tool — no separate registration |
+| **Deprecation = tool removal** | Remove the RPC, tool disappears |
 
 ```sql
 CREATE TABLE action_log (
