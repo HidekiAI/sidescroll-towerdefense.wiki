@@ -269,21 +269,46 @@ CREATE TABLE entity_instances (
     slot_x          INTEGER,                       -- grid X (NULL if mobile/off-grid)
     slot_y          INTEGER,                       -- grid Y (NULL if mobile/off-grid)
     flip_y          BOOLEAN DEFAULT 0,             -- ceiling-mounted towers
-    state           TEXT DEFAULT 'active',         -- 'active', 'disabled', 'destroyed', 'captured'
-    owner           TEXT DEFAULT 'player',         -- 'player', 'enemy', 'neutral'
+    state           TEXT NOT NULL DEFAULT 'active', -- 'active', 'disabled', 'destroyed', 'captured'
+    is_active       BOOLEAN NOT NULL DEFAULT 1,    -- lifecycle flag (soft delete)
+    owner           TEXT NOT NULL DEFAULT 'player', -- 'player', 'enemy', 'neutral'
     spawned_at      DATETIME DEFAULT CURRENT_TIMESTAMP,
-    expires_at      DATETIME                       -- NULL = permanent
+    expires_at      DATETIME,                      -- NULL = permanent
+    captured_at     DATETIME,                      -- when ownership transferred
+    captured_from   TEXT                           -- previous owner ('player', 'enemy', 'neutral')
 );
 ```
+
+> **`state` vs `is_active`:** These are independent dimensions.
+> - `state` = gameplay status: is the tower functional, disabled, destroyed, or captured?
+> - `is_active` = lifecycle: is this instance still relevant to the game world?
+>
+> A destroyed tower has `state='destroyed'` but `is_active=1` — it's physically present, blocks paths, and can be repaired or captured. An expired projectile has `state='destroyed'` and `is_active=0` — it's gone. Deactivating (`is_active=0`) is for cleanup; changing `state` is for gameplay.
 
 #### Example Rows
 
 ```sql
-INSERT INTO entity_instances (instance_key, entity_def_id, slot_x, slot_y, flip_y, state, owner) VALUES
-('tower#31', (SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), 10, 3, 0, 'active', 'player'),
-('tower#32', (SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), 12, 3, 0, 'active', 'player'),
-('enemy#102',(SELECT id FROM entity_defs WHERE entity_key = 'enemy.ogre'),     NULL, NULL, 0, 'active', 'enemy'),
-('trap#55',  (SELECT id FROM entity_defs WHERE entity_key = 'trap.mine'),      8, 5, 0, 'active', 'player');
+INSERT INTO entity_instances (instance_key, entity_def_id, slot_x, slot_y, flip_y, state, is_active, owner) VALUES
+('tower#31', (SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), 10, 3, 0, 'active',    1, 'player'),
+('tower#32', (SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), 12, 3, 0, 'active',    1, 'player'),
+('enemy#102',(SELECT id FROM entity_defs WHERE entity_key = 'enemy.ogre'),     NULL, NULL, 0, 'active', 1, 'enemy'),
+('trap#55',  (SELECT id FROM entity_defs WHERE entity_key = 'trap.mine'),      8, 5, 0, 'active',     1, 'player');
+
+-- Tower #31 is destroyed but still physically present (repairable, capturable)
+UPDATE entity_instances SET state = 'destroyed' WHERE instance_key = 'tower#31';
+
+-- Projectile expired — deactivate for cleanup
+UPDATE entity_instances SET is_active = 0 WHERE instance_key = 'projectile#204';
+
+-- Enemy captures disabled player tower (Hard mode)
+UPDATE entity_instances
+SET state = 'captured', owner = 'enemy', captured_at = datetime('now'), captured_from = 'player'
+WHERE instance_key = 'tower#32' AND state = 'disabled';
+
+-- Player reclaims captured tower
+UPDATE entity_instances
+SET state = 'active', owner = 'player', captured_at = NULL, captured_from = NULL
+WHERE instance_key = 'tower#32';
 ```
 
 ### Instance Modifiers
@@ -296,6 +321,7 @@ CREATE TABLE instance_modifiers (
     instance_id     INTEGER NOT NULL REFERENCES entity_instances(id),
     modifier_def_id INTEGER NOT NULL REFERENCES modifier_defs(id),
     source          TEXT,                          -- 'upgrade', 'buff', 'debuff', 'trait', 'environment'
+    is_active       BOOLEAN NOT NULL DEFAULT 1,    -- lifecycle flag (soft delete)
     applied_at      DATETIME DEFAULT CURRENT_TIMESTAMP,
     expires_at      DATETIME                      -- NULL = permanent
 );
@@ -337,6 +363,7 @@ SELECT
 FROM instance_modifiers im
 JOIN modifier_defs md ON im.modifier_def_id = md.id
 WHERE im.instance_id = :instance_id
+  AND im.is_active = 1
   AND (im.expires_at IS NULL OR im.expires_at > datetime('now'))
 GROUP BY im.instance_id, im.modifier_def_id;
 ```
@@ -378,7 +405,7 @@ When multiple modifiers target the same attribute on the same instance:
 
 ```
 1. Collect all active instance_modifiers where modifier_def.category matches the attribute's category
-   (exclude rows where expires_at < now)
+   (exclude rows where is_active = 0 OR expires_at < now)
 2. Group by modifier_def_id to get effective_stacks = COUNT(*)
 3. Sort by: modifier_defs.priority ASC, MIN(instance_modifiers.id) ASC
    (lower priority first; same priority = first-applied wins)
@@ -571,13 +598,14 @@ entity_def_modifier_slots for tower.ballista:
 -- Before inserting into instance_modifiers:
 -- 1. Check modifier_def.category exists in entity_def_modifier_slots for this entity_def
 -- 2. Check current active stacks < modifier_def.max_stacks
--- 3. Check instance is in 'active' state
+-- 3. Check instance is active and in a valid state
 
 -- Pseudocode
 WITH current_stacks AS (
     SELECT COUNT(*) AS cnt
     FROM instance_modifiers im
     WHERE im.instance_id = :instance_id
+      AND im.is_active = 1
       AND im.modifier_def_id = (SELECT id FROM modifier_defs WHERE modifier_key = :modifier_key)
       AND (im.expires_at IS NULL OR im.expires_at > datetime('now'))
 )
@@ -588,6 +616,7 @@ SELECT CASE
           AND edms.category = md.category
     )
      AND COALESCE(cs.cnt, 0) < md.max_stacks
+     AND ei.is_active = 1
      AND ei.state = 'active'
     THEN 'allowed'
     ELSE 'rejected'
@@ -602,34 +631,57 @@ WHERE ei.instance_key = :instance_key;
 
 ## Cleanup & Garbage Collection
 
-### Expired Modifiers
+All cleanup uses **soft deletes** (`is_active = 0`) during active gameplay. Hard deletes happen only during idle periods (between waves) to avoid mid-combat write churn.
+
+### Step 1: Soft-Deactivate (during gameplay)
+
+Run every tick or on state change:
 
 ```sql
--- Run periodically (every tick or every second)
-DELETE FROM instance_modifiers
-WHERE expires_at IS NOT NULL AND expires_at < datetime('now');
+-- Expired modifiers → deactivate
+UPDATE instance_modifiers SET is_active = 0
+WHERE is_active = 1
+  AND expires_at IS NOT NULL AND expires_at < datetime('now');
+
+-- Expired transient instances (projectiles, temporary effects) → deactivate
+UPDATE entity_instances SET is_active = 0
+WHERE is_active = 1
+  AND expires_at IS NOT NULL AND expires_at < datetime('now');
+
+-- Deactivated instance's modifiers → cascade deactivate
+UPDATE instance_modifiers SET is_active = 0
+WHERE is_active = 1
+  AND instance_id IN (SELECT id FROM entity_instances WHERE is_active = 0);
 ```
 
-### Destroyed Instances
+### Step 2: Hard Delete (between waves, during idle)
 
-When an instance's `state` transitions to `'destroyed'`:
+Run once when wave ends or game is paused:
 
 ```sql
--- Remove all modifiers for destroyed entities
-DELETE FROM instance_modifiers
-WHERE instance_id IN (SELECT id FROM entity_instances WHERE state = 'destroyed');
+-- Remove deactivated modifiers (already soft-deleted, safe to hard-delete)
+DELETE FROM instance_modifiers WHERE is_active = 0;
 
--- Optionally remove the instance itself (or keep for death animation)
--- DELETE FROM entity_instances WHERE state = 'destroyed' AND expires_at < datetime('now');
+-- Remove deactivated instances (projectiles, expired effects)
+-- NOTE: Do NOT hard-delete destroyed towers — they stay for repair/capture
+DELETE FROM entity_instances WHERE is_active = 0 AND state != 'destroyed';
+
+-- Clean up status rows for deleted instances
+DELETE FROM instance_status
+WHERE instance_id NOT IN (SELECT id FROM entity_instances);
 ```
 
-### Expired Instances
+### State Lifecycle Summary
 
-```sql
--- Remove transient entities (projectiles, temporary buffs on entities)
-DELETE FROM entity_instances
-WHERE expires_at IS NOT NULL AND expires_at < datetime('now');
-```
+| Event | `state` | `is_active` | Notes |
+|---|---|---|---|
+| Tower placed | `active` | `1` | Normal operation |
+| Tower HP reaches 0 | `disabled` | `1` | Still present, repairable |
+| Tower destroyed (overflow damage) | `destroyed` | `1` | Physically present, capturable |
+| Enemy captures disabled tower | `captured` | `1` | Ownership transferred |
+| Player reclaims captured tower | `active` | `1` | Ownership restored |
+| Projectile expires | `destroyed` | `0` | Soft-deleted, hard-cleaned between waves |
+| Buff expires | — | `0` on modifier row | Modifier deactivated, cleaned between waves |
 
 ---
 
@@ -646,6 +698,8 @@ WHERE expires_at IS NOT NULL AND expires_at < datetime('now');
 | D7 | Entity class hierarchy drives attribute validation | Stationary entities must have slot_x/slot_y. Organic entities must have INT/STA. Vehicles must not. |
 | D8 | Multiple rows per modifier instead of stacks column | Per-stack expiry enables granular strategic decisions (guard 1 leaves, guard 2 stays). Effective stacks = COUNT(*). |
 | D9 | Position lives in game engine memory, not DB | Position is frame-by-frame runtime data. Write amplification for zero benefit. Save game only on quest/scenario completion — engine serializes positions to save file if needed, but DB doesn't carry that weight. |
+| D10 | Soft deletes with `is_active` flag | All cleanup uses `is_active = 0` during gameplay; hard deletes only between waves during idle. Prevents mid-combat write churn. Destroyed towers keep `is_active = 1` because they're physically present and repairable/capturable. |
+| D11 | Ownership transfer via `captured_at` + `captured_from` | Enables capture/reclaim audit trail. `state = 'captured'` + `owner = 'enemy'` = enemy holds tower. Player can reclaim by sending repairer. Per GDD_Gameplay.Towers, enemy capture only on Hard mode. |
 
 ---
 
