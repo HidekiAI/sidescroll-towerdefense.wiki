@@ -25,6 +25,8 @@ skinparam packageStyle rectangle
 
 package "Layer 1: Config Templates (GM-Config)" {
   [entity_defs] as ED
+  [entity_def_attributes] as EDA
+  [entity_def_modifier_slots] as EDMS
   [modifier_defs] as MD
   [attribute_defs] as AD
 }
@@ -40,6 +42,8 @@ package "Layer 3: Runtime Resolution" {
 }
 
 ED --> R : base attributes
+EDA --> R : default values
+EDMS --> R : slot categories + priority
 MD --> R : modifier definitions
 AD --> R : attribute metadata
 EI --> R : instance identity
@@ -76,7 +80,6 @@ CREATE TABLE entity_defs (
     entity_key      TEXT NOT NULL UNIQUE,         -- 'tower.ballista', 'trap.mine', 'enemy.ogre'
     entity_class    TEXT NOT NULL,                 -- 'stationary', 'mobile', 'organic', 'trap'
     config_domain   TEXT NOT NULL,                 -- 'tower', 'trap', 'enemy', 'beast'
-    modifier_slots  JSON,                          -- which modifier categories this entity accepts
     created_at      DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 ```
@@ -94,13 +97,28 @@ CREATE TABLE entity_def_attributes (
 );
 ```
 
+### Entity Modifier Slots (Normalized)
+
+Which modifier categories an entity type can receive, with per-category priority for resolution ordering. This prevents invalid modifier assignments and controls category-level composition order.
+
+```sql
+CREATE TABLE entity_def_modifier_slots (
+    entity_def_id   INTEGER NOT NULL REFERENCES entity_defs(id),
+    category        TEXT NOT NULL,                  -- 'defense', 'speed', 'status', 'element'
+    priority        INTEGER DEFAULT 100,           -- category-level sort order (lower = applied first)
+    PRIMARY KEY (entity_def_id, category)
+);
+```
+
+> **Why priority on slots?** A tower might want defense modifiers resolved before speed modifiers. A hero might want status before defense. This gives designers control over category-level ordering without touching individual modifier priorities.
+
 #### Example: entity_defs rows
 
 ```sql
-INSERT INTO entity_defs (entity_key, entity_class, config_domain, modifier_slots) VALUES
-('tower.ballista', 'stationary', 'tower', '["defense", "speed", "status", "element"]'),
-('enemy.ogre',     'organic',    'enemy', '["buff", "debuff", "status"]'),
-('trap.mine',      'trap',       'trap',  '["damage", "radius"]');
+INSERT INTO entity_defs (entity_key, entity_class, config_domain) VALUES
+('tower.ballista', 'stationary', 'tower'),
+('enemy.ogre',     'organic',    'enemy'),
+('trap.mine',      'trap',       'trap');
 ```
 
 #### Example: entity_def_attributes rows
@@ -134,6 +152,24 @@ INSERT INTO entity_def_attributes (entity_def_id, attribute_key, default_value) 
 ((SELECT id FROM entity_defs WHERE entity_key = 'trap.mine'), 'radius',          '2'),
 ((SELECT id FROM entity_defs WHERE entity_key = 'trap.mine'), 'capacity',        '1'),
 ((SELECT id FROM entity_defs WHERE entity_key = 'trap.mine'), 'detectionRadius', '3');
+
+-- tower.ballista modifier slots (defense resolved first, then speed, status, element)
+INSERT INTO entity_def_modifier_slots (entity_def_id, category, priority) VALUES
+((SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), 'defense',  100),
+((SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), 'speed',    200),
+((SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), 'status',   300),
+((SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), 'element',  400);
+
+-- enemy.ogre modifier slots (buff first, then debuff, status)
+INSERT INTO entity_def_modifier_slots (entity_def_id, category, priority) VALUES
+((SELECT id FROM entity_defs WHERE entity_key = 'enemy.ogre'), 'buff',    100),
+((SELECT id FROM entity_defs WHERE entity_key = 'enemy.ogre'), 'debuff',  200),
+((SELECT id FROM entity_defs WHERE entity_key = 'enemy.ogre'), 'status',  300);
+
+-- trap.mine modifier slots (damage, then radius)
+INSERT INTO entity_def_modifier_slots (entity_def_id, category, priority) VALUES
+((SELECT id FROM entity_defs WHERE entity_key = 'trap.mine'), 'damage',  100),
+((SELECT id FROM entity_defs WHERE entity_key = 'trap.mine'), 'radius',  200);
 ```
 
 ### Attribute Definitions
@@ -489,7 +525,7 @@ note right: instance_key = "tower#31"\nslot_x = 10, slot_y = 3\nstate = 'active'
 note right: current_hp = 500 (base)\ncurrent_mp = 50 (base)
 
 :Check for auto-applied modifiers;
-note right: Does "tower.ballista"\nhave any modifier_slots\nthat auto-apply?
+note right: Does "tower.ballista"\nhave any entity_def_modifier_slots\nthat auto-apply?
 
 if (auto-modifiers exist?) then (yes)
   :Insert instance_modifiers rows;
@@ -509,35 +545,33 @@ stop
 
 ## Modifier Slot System
 
-The `modifier_slots` JSON in `entity_defs` defines which **categories** of modifiers an entity can receive. This prevents invalid modifier assignments.
+The `entity_def_modifier_slots` junction table defines which **categories** of modifiers an entity type can receive, and in what order. This prevents invalid modifier assignments and controls category-level composition order.
 
-```json
-// tower.ballista modifier_slots
-["defense", "speed", "status", "element"]
-
-// This means:
-// - modifier.defense.* can be applied to this tower ✓
-// - modifier.speed.* can be applied to this tower ✓
-// - modifier.element.* can be applied to this tower ✓
-// - modifier.debuff.* CANNOT be applied (not in slots) ✗
+```
+entity_def_modifier_slots for tower.ballista:
+  defense  (priority=100)  → modifier.defense.* ✓
+  speed    (priority=200)  → modifier.speed.* ✓
+  status   (priority=300)  → modifier.status.* ✓
+  element  (priority=400)  → modifier.element.* ✓
+  debuff                ✗  → NOT in slots, rejected
 ```
 
 ### Slot Assignment Rules
 
-| Entity Class | Allowed Modifier Slots |
+| Entity Class | Allowed Modifier Slots (priority) |
 |---|---|
-| `stationary.tower` | `defense`, `speed`, `status`, `element` |
-| `stationary.trap` | `damage`, `radius`, `status` |
-| `mobile.vehicle` | `speed`, `defense`, `element` |
-| `mobile.beast` | `speed`, `defense`, `status`, `element` |
-| `organic.hero` | `all` (heroes can receive any modifier) |
-| `organic.enemy` | `buff`, `debuff`, `status` |
+| `stationary.tower` | `defense(100)`, `speed(200)`, `status(300)`, `element(400)` |
+| `stationary.trap` | `damage(100)`, `radius(200)`, `status(300)` |
+| `mobile.vehicle` | `speed(100)`, `defense(200)`, `element(300)` |
+| `mobile.beast` | `speed(100)`, `defense(200)`, `status(300)`, `element(400)` |
+| `organic.hero` | `all` (heroes can receive any modifier — slots are per-entity_def) |
+| `organic.enemy` | `buff(100)`, `debuff(200)`, `status(300)` |
 
 ### Validation on Modifier Application
 
 ```sql
 -- Before inserting into instance_modifiers:
--- 1. Check modifier_def.category is in entity_def.modifier_slots
+-- 1. Check modifier_def.category exists in entity_def_modifier_slots for this entity_def
 -- 2. Check current active stacks < modifier_def.max_stacks
 -- 3. Check instance is in 'active' state
 
@@ -550,14 +584,17 @@ WITH current_stacks AS (
       AND (im.expires_at IS NULL OR im.expires_at > datetime('now'))
 )
 SELECT CASE
-    WHEN ed.modifier_slots LIKE '%' || md.category || '%'
+    WHEN EXISTS (
+        SELECT 1 FROM entity_def_modifier_slots edms
+        WHERE edms.entity_def_id = ei.entity_def_id
+          AND edms.category = md.category
+    )
      AND COALESCE(cs.cnt, 0) < md.max_stacks
      AND ei.state = 'active'
     THEN 'allowed'
     ELSE 'rejected'
 END
-FROM entity_defs ed
-JOIN entity_instances ei ON ei.entity_def_id = ed.id
+FROM entity_instances ei
 JOIN modifier_defs md ON md.modifier_key = :modifier_key
 LEFT JOIN current_stacks cs
 WHERE ei.instance_key = :instance_key;
@@ -605,7 +642,7 @@ WHERE expires_at IS NOT NULL AND expires_at < datetime('now');
 | D1 | No `value` column on config tables | Configs are templates; values live in `entity_def_attributes.default_value`. Overrides set values, not config rows. |
 | D2 | No `updated_at` on config tables | Configs don't change at runtime. Only `instance_modifiers` change, and they have `applied_at`. |
 | D3 | Modifiers are generic, not per-entity | `modifier.defense.hero.moral` works for towers, catapults, and walls. One modifier definition, many instance assignments. |
-| D4 | `modifier_slots` as JSON array on entity_def | Prevents invalid modifier assignments without a junction table. Simple, queryable, extensible. |
+| D4 | `entity_def_modifier_slots` as normalized junction table | Prevents invalid modifier assignments, enforces FK integrity, and provides per-category priority for resolution ordering. |
 | D5 | `instance_status` separate from modifiers | Current HP/MP are mutable state, not deltas. Separating them avoids conflating "what I am" with "what was applied to me." |
 | D6 | Composition order: multiply → add → replace | Deterministic, predictable. Multiply first scales the base, add adjusts, replace overrides. |
 | D7 | Entity class hierarchy drives attribute validation | Stationary entities must have slot_x/slot_y. Organic entities must have INT/STA. Vehicles must not. |
