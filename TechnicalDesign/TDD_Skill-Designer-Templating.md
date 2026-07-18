@@ -207,7 +207,7 @@ defaults:
     
 validations:
   node_key_pattern: "^[a-z_]+\\.[a-z_]+$"
-  max_name_length: [-PERSON_NAME]  localization_prefix: "skill.{entity}.{node}"
+  max_name_length: 60  localization_prefix: "skill.{entity}.{node}"
   
 templates:
   entity_setup: "templates/entity_setup.sql.j2"
