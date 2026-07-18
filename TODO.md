@@ -27,6 +27,7 @@ Open items tracked across the SSTD wiki. Each item has a status, priority, and l
 | D18 | needsAttention event-driven wakeup — resets nextTurn to NOW | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System.md#runtime-update-model) | Events: damage, aggro, env, switch, gRPC |
 | D19 | Entity caps: 500 world, 100 scenario, 30 screen, 50 player | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System.md#runtime-update-model) | Hard caps for CPU budget |
 | D20 | 30 entities/frame max, off-screen capped at 10 | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System.md#runtime-update-model) | Remaining deferred to next frame |
+| D21 | Entity FSMs use direct PerceptionHandle, not gRPC | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System.md#entity-perception-dual-interface) | One engine impl, two callers — zero-cost for entities |
 
 ---
 

@@ -438,6 +438,8 @@ Entity "Ballista #42" (in memory)
 
 Query game state through the agent's **camera view**. All responses are LoS-filtered — the agent cannot see entities outside its camera.
 
+> **Dual interface:** The gRPC endpoints below wrap engine-internal functions. Entity autonomous FSMs call the identical functions directly via `PerceptionHandle` (zero-cost, no serialization). See [TDD_Entity-Instance-System Entity Perception](TDD_Entity-Instance-System#entity-perception-dual-interface) for details.
+
 ### Auth
 
 - **Player-level** — agent sees only its own camera view
@@ -458,6 +460,9 @@ service PerceptionService {
   rpc InspectEntity(InspectRequest) returns (EntityInfo);
   rpc ListVisibleEntities(ListVisibleRequest) returns (EntityList);
   rpc GetEntitiesInRange(RangeRequest) returns (EntityList);
+  rpc GetVisibleAllies(EntityRangeRequest) returns (EntityList);       // same owner in range
+  rpc GetVisibleEnemies(EntityRangeRequest) returns (EntityList);     // different owner in range
+  rpc GetNearestVisibleEnemy(EntityRangeRequest) returns (EntityInfo); // single nearest
   
   // Environment queries (LoS filtered)
   rpc GetTerrainInfo(TerrainRequest) returns (TerrainInfo);
@@ -465,6 +470,17 @@ service PerceptionService {
   
   // Meta queries (no LoS filter — always available)
   rpc GetAvailableActions(AvailableActionsRequest) returns (ActionList);
+}
+
+message EntityRangeRequest {
+  int64 entity_id = 1;           // "from this entity's perspective"
+  float range = 2;               // sight radius in world units
+  bool los_required = 3;         // true = check line-of-sight, false = raw distance
+}
+
+message EntityList {
+  repeated EntityInfo entities = 1;
+  int32 total_count = 2;
 }
 
 message InspectRequest {

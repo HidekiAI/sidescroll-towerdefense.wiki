@@ -980,7 +980,90 @@ message EntityCapacities {
 
 Exceeding a limit blocks further entity creation and raises a system event. The AI agent sees this via `MetaService.GetEntityCapacities()`.
 
-## Design Decisions
+---
+
+## Entity Perception (Dual Interface)
+
+Entity autonomous FSMs need to perceive their environment — but they **do not call gRPC**. Instead, they receive a direct engine-internal **PerceptionHandle** that wraps the spatial index:
+
+```
+Entity FSM (hardcoded C/Rust)
+  └── PerceptionHandle (direct function ptr → spatial index)
+       ├── get_visible_entities(range, los)  → Vec<EntityInfo>
+       ├── get_visible_allies(range, los)    → Vec<EntityInfo>
+       ├── get_visible_enemies(range, los)   → Vec<EntityInfo>
+       ├── get_nearest_enemy(range, los)     → Option<EntityInfo>
+       ├── get_tile_at(x, y)                 → TerrainTile
+       └── check_los(from, to)               → bool
+```
+
+Every perception function available to entity FSMs is **identically mirrored** as a gRPC endpoint on `PerceptionService`. This ensures:
+
+| Aspect | Entity FSM (Engine Internal) | AI Agent (gRPC) |
+|--------|------------------------------|-----------------|
+| **Interface** | `PerceptionHandle` (function ptr) | `PerceptionService` (gRPC stub) |
+| **Serialization** | None — zero-cost | Protobuf serialize/deserialize |
+| **Latency** | Nanoseconds | Microseconds (loopback) |
+| **LoS filter** | Same engine function | Same engine function |
+| **Rate limit** | None (engine governs per-tick budget) | 50/s per agent |
+| **Available queries** | Identical set | Identical set |
+
+### How an Entity FSM Uses Perception
+
+```
+Entity "tower.arrow" turn fires:
+
+1. Engine calls tower.on_tick(perception_handle, delta)
+2. FSM calls perception_handle.get_visible_enemies(attack_range=8, los=true)
+   → Engine queries spatial index within 8-unit radius
+   → Filters by owner != self.owner
+   → Checks LoS from tower position to each enemy position
+   → Returns Vec<EntityInfo>: [{id: 42, hp: 100, x: 110, y: 8}, ...]
+3. FSM picks nearest enemy: id=42
+4. FSM calls entity_service.fire_at(id=42)  (direct engine call, not gRPC)
+5. Engine creates projectile entity, sets nextTurn delay
+```
+
+### Queries Available (Both Interfaces)
+
+```protobuf
+// Agent: PerceptionService gRPC
+// Entity: PerceptionHandle direct call
+
+// Filtered queries (by owner)
+rpc GetVisibleAllies(EntityRangeRequest) returns (EntityList);    // same owner
+rpc GetVisibleEnemies(EntityRangeRequest) returns (EntityList);   // different owner
+rpc GetNearestVisibleEnemy(EntityRangeRequest) returns (EntityInfo);
+
+// Raw queries (all entities in range, caller filters)
+rpc GetEntitiesInRange(RangeRequest) returns (EntityList);
+rpc InspectEntity(InspectRequest) returns (EntityInfo);
+
+// Terrain
+rpc GetTerrainInfo(TerrainRequest) returns (TerrainInfo);
+rpc CheckLineOfSight(LosRequest) returns (bool);
+
+message EntityRangeRequest {
+  int64 entity_id = 1;    // "from this entity's perspective"
+  float range = 2;        // sight radius in world units
+  bool los_required = 3;  // true = check LoS, false = raw distance
+}
+```
+
+### Why Not gRPC for Entities?
+
+| Reason | Detail |
+|--------|--------|
+| **CPU cost** | 500 entities × protobuf serialize/deserialize per frame = GC thrash, alloc pressure |
+| **Latency** | Synchronous gRPC stalls entity processing; async adds complexity for no benefit |
+| **Simplicity** | Entity FSM is a direct function call — same code path, no transport layer |
+| **Uniformity** | The engine function behind the gRPC handler IS the same function exposed to entity FSMs — one implementation, two callers |
+
+### Design Rule
+
+**A3 (revised)**: Entity FSMs use direct engine calls via `PerceptionHandle`. The gRPC `PerceptionService` wraps the same engine functions for remote agents. There is exactly one implementation of each perception query — shared between entity FSMs and gRPC handlers.
+
+---
 
 | # | Decision | Rationale |
 |---|---|---|
@@ -1004,6 +1087,7 @@ Exceeding a limit blocks further entity creation and raises a system event. The 
 | D18 | needsAttention event-driven wakeup — resets nextTurn to NOW | Events: damage taken, aggro range entered, environmental hazard, switch flip, gRPC action targeting. Ensures combat resolves immediately regardless of turn schedule. |
 | D19 | Entity caps: 500 world, 100 per scenario, 30 per screen, 50 player-deployed | Hard caps prevent memory DoS. Entity creation blocks until slot frees. Caps are constants (not config) for CPU budget guarantee. |
 | D20 | 30 entities processed per frame max; off-screen capped at 10 | Remaining entities deferred to next frame. Ensures ~16ms budget on slow CPU. Off-screen processing only handles needsAttention and slow patrol updates. |
+| D21 | Entity FSMs use direct engine calls via PerceptionHandle, not gRPC | gRPC PerceptionService wraps identical engine functions. One implementation, two callers — zero-cost for entities, serialized for agents. |
 
 ---
 
