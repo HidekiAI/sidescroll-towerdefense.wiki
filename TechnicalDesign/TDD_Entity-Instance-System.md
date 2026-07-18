@@ -81,13 +81,15 @@ R --> RV
 
 Each entity type has a **template row** in `entity_defs`. This is the blueprint — never cloned, always referenced.
 
+> **Enum FK pattern:** All TEXT columns that represent fixed sets (entity_class, config_domain, state, owner, etc.) are replaced with INTEGER FK references to enum tables. See [TDD_Enum-Tables](TDD_Enum-Tables) for full schema.
+
 ```sql
 CREATE TABLE entity_defs (
-    id              INTEGER PRIMARY KEY,
-    entity_key      TEXT NOT NULL UNIQUE,         -- 'tower.ballista', 'trap.mine', 'enemy.ogre'
-    entity_class    TEXT NOT NULL,                 -- 'stationary', 'mobile', 'organic', 'trap'
-    config_domain   TEXT NOT NULL,                 -- 'tower', 'trap', 'enemy', 'beast'
-    created_at      DATETIME DEFAULT CURRENT_TIMESTAMP
+    id                INTEGER PRIMARY KEY,
+    entity_key        TEXT NOT NULL UNIQUE,              -- 'tower.ballista', 'trap.mine', 'enemy.ogre'
+    entity_class_id   INTEGER NOT NULL REFERENCES entity_classes(id),  -- ENUM: stationary, mobile, organic, trap, composite
+    config_domain_id  INTEGER REFERENCES config_domains(id),           -- ENUM: tower, trap, enemy, beast, etc.
+    created_at        DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 ```
 
@@ -111,9 +113,9 @@ Which modifier categories an entity type can receive, with per-category priority
 ```sql
 CREATE TABLE entity_def_modifier_slots (
     entity_def_id   INTEGER NOT NULL REFERENCES entity_defs(id),
-    category        TEXT NOT NULL,                  -- 'defense', 'speed', 'status', 'element'
+    category_id     INTEGER NOT NULL REFERENCES modifier_categories(id),  -- ENUM: defense, speed, status, element, etc.
     priority        INTEGER DEFAULT 100,           -- category-level sort order (lower = applied first)
-    PRIMARY KEY (entity_def_id, category)
+    PRIMARY KEY (entity_def_id, category_id)
 );
 ```
 
@@ -122,10 +124,10 @@ CREATE TABLE entity_def_modifier_slots (
 #### Example: entity_defs rows
 
 ```sql
-INSERT INTO entity_defs (entity_key, entity_class, config_domain) VALUES
-('tower.ballista', 'stationary', 'tower'),
-('enemy.ogre',     'organic',    'enemy'),
-('trap.mine',      'trap',       'trap');
+INSERT INTO entity_defs (entity_key, entity_class_id, config_domain_id) VALUES
+('tower.ballista', (SELECT id FROM entity_classes WHERE key = 'stationary'), (SELECT id FROM config_domains WHERE key = 'tower')),
+('enemy.ogre',     (SELECT id FROM entity_classes WHERE key = 'organic'),    (SELECT id FROM config_domains WHERE key = 'enemy')),
+('trap.mine',      (SELECT id FROM entity_classes WHERE key = 'trap'),       (SELECT id FROM config_domains WHERE key = 'trap'));
 ```
 
 #### Example: entity_def_attributes rows
@@ -161,22 +163,22 @@ INSERT INTO entity_def_attributes (entity_def_id, attribute_key, default_value) 
 ((SELECT id FROM entity_defs WHERE entity_key = 'trap.mine'), 'detectionRadius', '3');
 
 -- tower.ballista modifier slots (defense resolved first, then speed, status, element)
-INSERT INTO entity_def_modifier_slots (entity_def_id, category, priority) VALUES
-((SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), 'defense',  100),
-((SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), 'speed',    200),
-((SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), 'status',   300),
-((SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), 'element',  400);
+INSERT INTO entity_def_modifier_slots (entity_def_id, category_id, priority) VALUES
+((SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), (SELECT id FROM modifier_categories WHERE key = 'defense'),  100),
+((SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), (SELECT id FROM modifier_categories WHERE key = 'speed'),    200),
+((SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), (SELECT id FROM modifier_categories WHERE key = 'status'),   300),
+((SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), (SELECT id FROM modifier_categories WHERE key = 'element'),  400);
 
 -- enemy.ogre modifier slots (buff first, then debuff, status)
-INSERT INTO entity_def_modifier_slots (entity_def_id, category, priority) VALUES
-((SELECT id FROM entity_defs WHERE entity_key = 'enemy.ogre'), 'buff',    100),
-((SELECT id FROM entity_defs WHERE entity_key = 'enemy.ogre'), 'debuff',  200),
-((SELECT id FROM entity_defs WHERE entity_key = 'enemy.ogre'), 'status',  300);
+INSERT INTO entity_def_modifier_slots (entity_def_id, category_id, priority) VALUES
+((SELECT id FROM entity_defs WHERE entity_key = 'enemy.ogre'), (SELECT id FROM modifier_categories WHERE key = 'buff'),    100),
+((SELECT id FROM entity_defs WHERE entity_key = 'enemy.ogre'), (SELECT id FROM modifier_categories WHERE key = 'debuff'),  200),
+((SELECT id FROM entity_defs WHERE entity_key = 'enemy.ogre'), (SELECT id FROM modifier_categories WHERE key = 'status'),  300);
 
 -- trap.mine modifier slots (damage, then radius)
-INSERT INTO entity_def_modifier_slots (entity_def_id, category, priority) VALUES
-((SELECT id FROM entity_defs WHERE entity_key = 'trap.mine'), 'damage',  100),
-((SELECT id FROM entity_defs WHERE entity_key = 'trap.mine'), 'radius',  200);
+INSERT INTO entity_def_modifier_slots (entity_def_id, category_id, priority) VALUES
+((SELECT id FROM entity_defs WHERE entity_key = 'trap.mine'), (SELECT id FROM modifier_categories WHERE key = 'damage'),  100),
+((SELECT id FROM entity_defs WHERE entity_key = 'trap.mine'), (SELECT id FROM modifier_categories WHERE key = 'radius'),  200);
 ```
 
 ### Attribute Definitions
@@ -186,11 +188,11 @@ Attributes are metadata about what each config key means, its type, and valid ra
 ```sql
 CREATE TABLE attribute_defs (
     id              INTEGER PRIMARY KEY,
-    attribute_key   TEXT NOT NULL UNIQUE,          -- 'attackRange', 'hitPoints'
-    value_type      TEXT NOT NULL CHECK(value_type IN ('int', 'float', 'bool', 'enum')),
+    attribute_key   TEXT NOT NULL UNIQUE,                    -- 'attackRange', 'hitPoints'
+    value_type_id   INTEGER NOT NULL REFERENCES value_types(id),  -- ENUM: int, float, bool, enum
     min_value       REAL,
     max_value       REAL,
-    unit            TEXT,                          -- 'slots', 'hp', 'shots/sec', NULL
+    unit            TEXT,                                    -- 'slots', 'hp', 'shots/sec', NULL
     description_id  TEXT REFERENCES localization(id)
 );
 ```
@@ -198,13 +200,13 @@ CREATE TABLE attribute_defs (
 #### Example Rows
 
 ```sql
-INSERT INTO attribute_defs (attribute_key, value_type, min_value, max_value, unit) VALUES
-('attackRange',     'int',   1,    64,   'slots'),
-('visionRange',     'int',   1,    64,   'slots'),
-('guardRadius',     'int',   1,    64,   'slots'),
-('firingRate',      'float', 0.1,  10.0, 'shots/sec'),
-('hitPoints',       'int',   1,    9999, 'hp'),
-('shieldHP',        'int',   0,    9999, 'hp'),
+INSERT INTO attribute_defs (attribute_key, value_type_id, min_value, max_value, unit) VALUES
+('attackRange',     (SELECT id FROM value_types WHERE key = 'int'),   1,    64,   'slots'),
+('visionRange',     (SELECT id FROM value_types WHERE key = 'int'),   1,    64,   'slots'),
+('guardRadius',     (SELECT id FROM value_types WHERE key = 'int'),   1,    64,   'slots'),
+('firingRate',      (SELECT id FROM value_types WHERE key = 'float'), 0.1,  10.0, 'shots/sec'),
+('hitPoints',       (SELECT id FROM value_types WHERE key = 'int'),   1,    9999, 'hp'),
+('shieldHP',        (SELECT id FROM value_types WHERE key = 'int'),   0,    9999, 'hp'),
 ('ammoCapacity',    'int',   1,    9999, NULL),
 ('manaCostPerShot', 'int',   1,    100,  NULL),
 ('elementAffinity', 'int',   0,    12,   NULL),
@@ -224,13 +226,13 @@ Modifiers are **generic, reusable** — a single modifier can apply to multiple 
 ```sql
 CREATE TABLE modifier_defs (
     id              INTEGER PRIMARY KEY,
-    modifier_key    TEXT NOT NULL UNIQUE,           -- 'modifier.defense.hero.moral'
-    category        TEXT NOT NULL,                  -- 'defense', 'speed', 'status', 'element'
-    operation       TEXT NOT NULL CHECK(operation IN ('add', 'multiply', 'replace')),
-    base_value      REAL NOT NULL,                 -- value per stack
-    priority        INTEGER DEFAULT 100,           -- sort order within same operation (lower = first)
-    max_stacks      INTEGER DEFAULT 1,             -- how many times this can stack
-    duration_sec    INTEGER,                       -- NULL = permanent until removed
+    modifier_key    TEXT NOT NULL UNIQUE,                     -- 'modifier.defense.hero.moral'
+    category_id     INTEGER NOT NULL REFERENCES modifier_categories(id),  -- ENUM: defense, speed, status, element, etc.
+    operation_id    INTEGER NOT NULL REFERENCES modifier_operations(id),   -- ENUM: add, multiply, replace
+    base_value      REAL NOT NULL,                           -- value per stack
+    priority        INTEGER DEFAULT 100,                     -- sort order within same operation (lower = first)
+    max_stacks      INTEGER DEFAULT 1,                       -- how many times this can stack
+    duration_sec    INTEGER,                                 -- NULL = permanent until removed
     description_id  TEXT REFERENCES localization(id)
 );
 ```
@@ -238,13 +240,13 @@ CREATE TABLE modifier_defs (
 #### Example Rows
 
 ```sql
-INSERT INTO modifier_defs (modifier_key, category, operation, base_value, priority, max_stacks, duration_sec) VALUES
-('modifier.defense.hero.moral',      'defense', 'add',      1,    100, 5,   NULL),
-('modifier.defense.iron_wall',       'defense', 'multiply', 1.5,  200, 1,   NULL),
-('modifier.speed.global.haste',      'speed',   'add',      2,    100, 3,   30),
-('modifier.status.poison.tick',      'status',  'add',      5,    100, 10,  20),
-('modifier.element.fire.ignite',     'element', 'replace',  1,    100, 1,   15),
-('modifier.debuff.weakness.strike',  'status',  'multiply', 0.8,  200, 3,   25);
+INSERT INTO modifier_defs (modifier_key, category_id, operation_id, base_value, priority, max_stacks, duration_sec) VALUES
+('modifier.defense.hero.moral',      (SELECT id FROM modifier_categories WHERE key = 'defense'), (SELECT id FROM modifier_operations WHERE key = 'add'),      1,    100, 5,   NULL),
+('modifier.defense.iron_wall',       (SELECT id FROM modifier_categories WHERE key = 'defense'), (SELECT id FROM modifier_operations WHERE key = 'multiply'), 1.5,  200, 1,   NULL),
+('modifier.speed.global.haste',      (SELECT id FROM modifier_categories WHERE key = 'speed'),   (SELECT id FROM modifier_operations WHERE key = 'add'),      2,    100, 3,   30),
+('modifier.status.poison.tick',      (SELECT id FROM modifier_categories WHERE key = 'status'),  (SELECT id FROM modifier_operations WHERE key = 'add'),      5,    100, 10,  20),
+('modifier.element.fire.ignite',     (SELECT id FROM modifier_categories WHERE key = 'element'), (SELECT id FROM modifier_operations WHERE key = 'replace'),  1,    100, 1,   15),
+('modifier.debuff.weakness.strike',  (SELECT id FROM modifier_categories WHERE key = 'status'),  (SELECT id FROM modifier_operations WHERE key = 'multiply'), 0.8,  200, 3,   25);
 ```
 
 #### Modifier Key Namespace
@@ -268,21 +270,23 @@ modifier.debuff.weakness.strike    (weakness debuff)
 
 When an entity is placed in the world, an **instance row** is created. This stores only the identity and position — not the attribute values (those are resolved at runtime).
 
+> **Ownership FK:** `owner_id` and `captured_from_id` reference `ownership_types(id)` — an enum table with values like `player.1`, `player.2`, `enemy`, `neutral`. This enables multiplayer ownership tracking.
+
 ```sql
 CREATE TABLE entity_instances (
-    id              INTEGER PRIMARY KEY,
-    instance_key    TEXT NOT NULL UNIQUE,           -- 'tower#31', 'enemy#102', 'trap#55'
-    entity_def_id   INTEGER NOT NULL REFERENCES entity_defs(id),
-    slot_x          INTEGER,                       -- grid X (NULL if mobile/off-grid)
-    slot_y          INTEGER,                       -- grid Y (NULL if mobile/off-grid)
-    flip_y          BOOLEAN DEFAULT 0,             -- ceiling-mounted towers
-    state           TEXT NOT NULL DEFAULT 'active', -- 'active', 'disabled', 'destroyed'
-    is_active       BOOLEAN NOT NULL DEFAULT 1,    -- lifecycle flag (soft delete)
-    owner           TEXT NOT NULL DEFAULT 'player', -- 'player', 'enemy', 'neutral' (source of truth for ExP, targeting)
-    spawned_at      DATETIME DEFAULT CURRENT_TIMESTAMP,
-    expires_at      DATETIME,                      -- NULL = permanent
-    captured_at     DATETIME,                      -- when ownership transferred
-    captured_from   TEXT                           -- previous owner ('player', 'enemy', 'neutral')
+    id                INTEGER PRIMARY KEY,
+    instance_key      TEXT NOT NULL UNIQUE,                    -- 'tower#31', 'enemy#102', 'trap#55'
+    entity_def_id     INTEGER NOT NULL REFERENCES entity_defs(id),
+    slot_x            INTEGER,                                 -- grid X (NULL if mobile/off-grid)
+    slot_y            INTEGER,                                 -- grid Y (NULL if mobile/off-grid)
+    flip_y            BOOLEAN DEFAULT 0,                       -- ceiling-mounted towers
+    state_id          INTEGER NOT NULL REFERENCES entity_state_types(id),  -- ENUM: active, disabled, destroyed
+    is_active         BOOLEAN NOT NULL DEFAULT 1,              -- lifecycle flag (soft delete)
+    owner_id          INTEGER NOT NULL REFERENCES ownership_types(id),     -- ENUM: player.1, player.2, enemy, neutral
+    spawned_at        DATETIME DEFAULT CURRENT_TIMESTAMP,
+    expires_at        DATETIME,                                -- NULL = permanent
+    captured_at       DATETIME,                                -- when ownership transferred
+    captured_from_id  INTEGER REFERENCES ownership_types(id)   -- ENUM: previous owner
 );
 ```
 
@@ -295,14 +299,14 @@ CREATE TABLE entity_instances (
 #### Example Rows
 
 ```sql
-INSERT INTO entity_instances (instance_key, entity_def_id, slot_x, slot_y, flip_y, state, is_active, owner) VALUES
-('tower#31', (SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), 10, 3, 0, 'active',    1, 'player'),
-('tower#32', (SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), 12, 3, 0, 'active',    1, 'player'),
-('enemy#102',(SELECT id FROM entity_defs WHERE entity_key = 'enemy.ogre'),     NULL, NULL, 0, 'active', 1, 'enemy'),
-('trap#55',  (SELECT id FROM entity_defs WHERE entity_key = 'trap.mine'),      8, 5, 0, 'active',     1, 'player');
+INSERT INTO entity_instances (instance_key, entity_def_id, slot_x, slot_y, flip_y, state_id, is_active, owner_id) VALUES
+('tower#31', (SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), 10, 3, 0, (SELECT id FROM entity_state_types WHERE key = 'active'),    1, (SELECT id FROM ownership_types WHERE key = 'player.1')),
+('tower#32', (SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), 12, 3, 0, (SELECT id FROM entity_state_types WHERE key = 'active'),    1, (SELECT id FROM ownership_types WHERE key = 'player.1')),
+('enemy#102',(SELECT id FROM entity_defs WHERE entity_key = 'enemy.ogre'),     NULL, NULL, 0, (SELECT id FROM entity_state_types WHERE key = 'active'), 1, (SELECT id FROM ownership_types WHERE key = 'enemy')),
+('trap#55',  (SELECT id FROM entity_defs WHERE entity_key = 'trap.mine'),      8, 5, 0, (SELECT id FROM entity_state_types WHERE key = 'active'),     1, (SELECT id FROM ownership_types WHERE key = 'player.1'));
 
 -- Tower #31 is destroyed but still physically present (repairable)
-UPDATE entity_instances SET state = 'destroyed' WHERE instance_key = 'tower#31';
+UPDATE entity_instances SET state_id = (SELECT id FROM entity_state_types WHERE key = 'destroyed') WHERE instance_key = 'tower#31';
 
 -- Projectile expired — deactivate for cleanup
 UPDATE entity_instances SET is_active = 0 WHERE instance_key = 'projectile#204';
@@ -310,16 +314,22 @@ UPDATE entity_instances SET is_active = 0 WHERE instance_key = 'projectile#204';
 -- Enemy repairs disabled player tower (Hard mode) — ownership transfers
 -- Tower goes back to 'active' state, but owner changes to 'enemy'
 UPDATE entity_instances
-SET state = 'active', owner = 'enemy', captured_at = datetime('now'), captured_from = 'player'
-WHERE instance_key = 'tower#32' AND state = 'disabled';
+SET state_id = (SELECT id FROM entity_state_types WHERE key = 'active'),
+    owner_id = (SELECT id FROM ownership_types WHERE key = 'enemy'),
+    captured_at = datetime('now'),
+    captured_from_id = (SELECT id FROM ownership_types WHERE key = 'player.1')
+WHERE instance_key = 'tower#32' AND state_id = (SELECT id FROM entity_state_types WHERE key = 'disabled');
 
 -- Player reclaims enemy-held tower — ownership restored
 UPDATE entity_instances
-SET state = 'active', owner = 'player', captured_at = NULL, captured_from = NULL
-WHERE instance_key = 'tower#32' AND owner = 'enemy';
+SET state_id = (SELECT id FROM entity_state_types WHERE key = 'active'),
+    owner_id = (SELECT id FROM ownership_types WHERE key = 'player.1'),
+    captured_at = NULL,
+    captured_from_id = NULL
+WHERE instance_key = 'tower#32' AND owner_id = (SELECT id FROM ownership_types WHERE key = 'enemy');
 
 -- Query all player-owned entities (for ExP distribution, targeting, etc.)
-SELECT * FROM entity_instances WHERE owner = 'player' AND is_active = 1;
+SELECT * FROM entity_instances WHERE owner_id = (SELECT id FROM ownership_types WHERE key = 'player.1') AND is_active = 1;
 ```
 
 ### Instance Modifiers
@@ -331,7 +341,7 @@ CREATE TABLE instance_modifiers (
     id              INTEGER PRIMARY KEY,
     instance_id     INTEGER NOT NULL REFERENCES entity_instances(id),
     modifier_def_id INTEGER NOT NULL REFERENCES modifier_defs(id),
-    source          TEXT,                          -- 'upgrade', 'buff', 'debuff', 'trait', 'environment'
+    source_id       INTEGER NOT NULL REFERENCES modifier_sources(id),  -- ENUM: upgrade, buff, debuff, trait, environment, scenario
     is_active       BOOLEAN NOT NULL DEFAULT 1,    -- lifecycle flag (soft delete)
     applied_at      DATETIME DEFAULT CURRENT_TIMESTAMP,
     expires_at      DATETIME                      -- NULL = permanent
@@ -344,22 +354,22 @@ CREATE TABLE instance_modifiers (
 
 ```sql
 -- Tower #31 has moral +3 from 3 guards (each with independent expiry)
-INSERT INTO instance_modifiers (instance_id, modifier_def_id, source, expires_at) VALUES
-(31, (SELECT id FROM modifier_defs WHERE modifier_key = 'modifier.defense.hero.moral'), 'guard_1', datetime('now', '+30 seconds')),
-(31, (SELECT id FROM modifier_defs WHERE modifier_key = 'modifier.defense.hero.moral'), 'guard_2', datetime('now', '+45 seconds')),
-(31, (SELECT id FROM modifier_defs WHERE modifier_key = 'modifier.defense.hero.moral'), 'guard_3', NULL);
+INSERT INTO instance_modifiers (instance_id, modifier_def_id, source_id, expires_at) VALUES
+(31, (SELECT id FROM modifier_defs WHERE modifier_key = 'modifier.defense.hero.moral'), (SELECT id FROM modifier_sources WHERE key = 'environment'), datetime('now', '+30 seconds')),
+(31, (SELECT id FROM modifier_defs WHERE modifier_key = 'modifier.defense.hero.moral'), (SELECT id FROM modifier_sources WHERE key = 'environment'), datetime('now', '+45 seconds')),
+(31, (SELECT id FROM modifier_defs WHERE modifier_key = 'modifier.defense.hero.moral'), (SELECT id FROM modifier_sources WHERE key = 'environment'), NULL);
 
 -- Tower #31 also has a haste buff
-INSERT INTO instance_modifiers (instance_id, modifier_def_id, source, expires_at) VALUES
-(31, (SELECT id FROM modifier_defs WHERE modifier_key = 'modifier.speed.global.haste'), 'buff', datetime('now', '+30 seconds'));
+INSERT INTO instance_modifiers (instance_id, modifier_def_id, source_id, expires_at) VALUES
+(31, (SELECT id FROM modifier_defs WHERE modifier_key = 'modifier.speed.global.haste'), (SELECT id FROM modifier_sources WHERE key = 'buff'), datetime('now', '+30 seconds'));
 
 -- Enemy #102 has poison DoT ticking (5 stacks from 5 different poison sources)
-INSERT INTO instance_modifiers (instance_id, modifier_def_id, source, expires_at) VALUES
-(102, (SELECT id FROM modifier_defs WHERE modifier_key = 'modifier.status.poison.tick'), 'poison_tower_1', datetime('now', '+20 seconds')),
-(102, (SELECT id FROM modifier_defs WHERE modifier_key = 'modifier.status.poison.tick'), 'poison_tower_2', datetime('now', '+20 seconds')),
-(102, (SELECT id FROM modifier_defs WHERE modifier_key = 'modifier.status.poison.tick'), 'poison_tower_3', datetime('now', '+20 seconds')),
-(102, (SELECT id FROM modifier_defs WHERE modifier_key = 'modifier.status.poison.tick'), 'poison_trap_1', datetime('now', '+20 seconds')),
-(102, (SELECT id FROM modifier_defs WHERE modifier_key = 'modifier.status.poison.tick'), 'poison_trap_2', datetime('now', '+20 seconds'));
+INSERT INTO instance_modifiers (instance_id, modifier_def_id, source_id, expires_at) VALUES
+(102, (SELECT id FROM modifier_defs WHERE modifier_key = 'modifier.status.poison.tick'), (SELECT id FROM modifier_sources WHERE key = 'environment'), datetime('now', '+20 seconds')),
+(102, (SELECT id FROM modifier_defs WHERE modifier_key = 'modifier.status.poison.tick'), (SELECT id FROM modifier_sources WHERE key = 'environment'), datetime('now', '+20 seconds')),
+(102, (SELECT id FROM modifier_defs WHERE modifier_key = 'modifier.status.poison.tick'), (SELECT id FROM modifier_sources WHERE key = 'environment'), datetime('now', '+20 seconds')),
+(102, (SELECT id FROM modifier_defs WHERE modifier_key = 'modifier.status.poison.tick'), (SELECT id FROM modifier_sources WHERE key = 'environment'), datetime('now', '+20 seconds')),
+(102, (SELECT id FROM modifier_defs WHERE modifier_key = 'modifier.status.poison.tick'), (SELECT id FROM modifier_sources WHERE key = 'environment'), datetime('now', '+20 seconds'));
 ```
 
 #### Effective Stacks Calculation
@@ -613,7 +623,7 @@ entity_def_modifier_slots for tower.ballista:
 
 ```sql
 -- Before inserting into instance_modifiers:
--- 1. Check modifier_def.category exists in entity_def_modifier_slots for this entity_def
+-- 1. Check modifier_def.category_id exists in entity_def_modifier_slots for this entity_def
 -- 2. Check current active stacks < modifier_def.max_stacks
 -- 3. Check instance is active and in a valid state
 
@@ -630,11 +640,11 @@ SELECT CASE
     WHEN EXISTS (
         SELECT 1 FROM entity_def_modifier_slots edms
         WHERE edms.entity_def_id = ei.entity_def_id
-          AND edms.category = md.category
+          AND edms.category_id = md.category_id
     )
      AND COALESCE(cs.cnt, 0) < md.max_stacks
      AND ei.is_active = 1
-     AND ei.state = 'active'
+     AND ei.state_id = (SELECT id FROM entity_state_types WHERE key = 'active')
     THEN 'allowed'
     ELSE 'rejected'
 END
@@ -681,7 +691,9 @@ DELETE FROM instance_modifiers WHERE is_active = 0;
 
 -- Remove deactivated instances (projectiles, expired effects)
 -- NOTE: Do NOT hard-delete destroyed towers — they stay for repair/capture
-DELETE FROM entity_instances WHERE is_active = 0 AND state != 'destroyed';
+DELETE FROM entity_instances
+WHERE is_active = 0
+  AND state_id != (SELECT id FROM entity_state_types WHERE key = 'destroyed');
 
 -- Clean up status rows for deleted instances
 DELETE FROM instance_status
@@ -690,17 +702,17 @@ WHERE instance_id NOT IN (SELECT id FROM entity_instances);
 
 ### State Lifecycle Summary
 
-| Event | `state` | `owner` | `is_active` | Notes |
+| Event | `state_id` | `owner_id` | `is_active` | Notes |
 |---|---|---|---|---|
-| Tower placed | `active` | `player` | `1` | Normal operation |
-| Tower HP reaches 0 | `disabled` | `player` | `1` | Still present, repairable |
-| Tower destroyed (overflow damage) | `destroyed` | `player` | `1` | Physically present, blocks paths |
+| Tower placed | `active` | `player.1` | `1` | Normal operation |
+| Tower HP reaches 0 | `disabled` | `player.1` | `1` | Still present, repairable |
+| Tower destroyed (overflow damage) | `destroyed` | `player.1` | `1` | Physically present, blocks paths |
 | Enemy repairs disabled tower (Hard mode) | `active` | `enemy` | `1` | Ownership transferred, tower functions normally |
-| Player reclaims enemy-held tower | `active` | `player` | `1` | Ownership restored |
+| Player reclaims enemy-held tower | `active` | `player.1` | `1` | Ownership restored |
 | Projectile expires | `destroyed` | — | `0` | Soft-deleted, hard-cleaned between waves |
 | Buff expires | — | — | `0` on modifier row | Modifier deactivated, cleaned between waves |
 
-> **Key insight:** `state` describes functionality (can it fire? can it be repaired?). `owner` describes allegiance (who gets ExP? who can command it?). These are independent — a tower can be `active` + `owner='enemy'` (functioning enemy tower) or `disabled` + `owner='player'` (broken but still player's).
+> **Key insight:** `state_id` describes functionality (can it fire? can it be repaired?). `owner_id` describes allegiance (who gets ExP? who can command it?). These are independent — a tower can be `active` + `owner='enemy'` (functioning enemy tower) or `disabled` + `owner='player.1'` (broken but still player's).
 
 ---
 
@@ -718,7 +730,9 @@ WHERE instance_id NOT IN (SELECT id FROM entity_instances);
 | D8 | Multiple rows per modifier instead of stacks column | Per-stack expiry enables granular strategic decisions (guard 1 leaves, guard 2 stays). Effective stacks = COUNT(*). |
 | D9 | Position lives in game engine memory, not DB | Position is frame-by-frame runtime data. Write amplification for zero benefit. Save game only on quest/scenario completion — engine serializes positions to save file if needed, but DB doesn't carry that weight. |
 | D10 | Soft deletes with `is_active` flag | All cleanup uses `is_active = 0` during gameplay; hard deletes only between waves during idle. Prevents mid-combat write churn. Destroyed towers keep `is_active = 1` because they're physically present and repairable/capturable. |
-| D11 | Ownership via `owner` column, not `state` | `state` = functionality (active/disabled/destroyed). `owner` = allegiance (player/enemy/neutral). A captured tower is `state='active'` + `owner='enemy'` — it functions normally under new ownership. ExP, targeting, and commands all query `WHERE owner = me`. `captured_at`/`captured_from` provide audit trail. |
+| D11 | Ownership via `owner_id` column, not `state_id` | `state_id` = functionality (active/disabled/destroyed). `owner_id` = allegiance (player.1/player.2/enemy/neutral). A captured tower is `state='active'` + `owner='enemy'` — it functions normally under new ownership. ExP, targeting, and commands all query `WHERE owner_id = me`. `captured_at`/`captured_from_id` provide audit trail. |
+| D12 | All TEXT columns replaced with INTEGER FK to enum tables | Eliminates typos, enables cross-table validation, supports i18n via `display_name_id`. See [TDD_Enum-Tables](TDD_Enum-Tables) for full schema. |
+| D13 | Schema versioning via `schema_version` + `schema_checksums` | Tracks DB version (SemVer), computes SHA256 of table structure (columns, constraints, indexes). Enables structural diffing between database files. See [TDD_Schema-Versioning](TDD_Schema-Versioning). |
 
 ---
 
@@ -730,6 +744,8 @@ WHERE instance_id NOT IN (SELECT id FROM entity_instances);
 
 ## Cross-References
 
+- [TDD_Enum-Tables](TDD_Enum-Tables) — All enum/lookup tables (ownership_types, entity_state_types, config_domains, etc.)
+- [TDD_Schema-Versioning](TDD_Schema-Versioning) — Schema version tracking, checksum generation, structural diffing
 - [TDD_GM-Config](TDD_GM-Config) — Override system, resolution order, schema pattern
 - [TDD_Tower-Stats](TDD_Tower-Stats) — Tower-specific base stats, upgrade axes, per-tower modifiers
 - [TDD_Combat-Elements](TDD_Combat-Elements) — Element types, combos, debuff mechanics

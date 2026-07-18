@@ -10,15 +10,13 @@ Every skill-capable entity — support staff, the 魔王, and structures (e.g. c
 
 ```sql
 CREATE TABLE entities (
-    id          INTEGER PRIMARY KEY,
-    key         TEXT NOT NULL UNIQUE,   -- 'gemama', 'nia', 'lila', 'bunnira',
-                                        -- 'feemu', 'elara', 'serafina',
-                                        -- 'maou', 'catapult', 'trebuchet'
-    name_id     TEXT NOT NULL REFERENCES localization(id),  -- localization key, e.g. 'entity.gemama.name' → "Gemama" / "ゲママ"
-    entity_type TEXT NOT NULL CHECK (entity_type IN (
-        'support_staff', 'player', 'structure'
-    )),
-    created_at  DATETIME DEFAULT CURRENT_TIMESTAMP
+    id              INTEGER PRIMARY KEY,
+    key             TEXT NOT NULL UNIQUE,   -- 'gemama', 'nia', 'lila', 'bunnira',
+                                            -- 'feemu', 'elara', 'serafina',
+                                            -- 'maou', 'catapult', 'trebuchet'
+    name_id         TEXT NOT NULL REFERENCES localization(id),  -- localization key, e.g. 'entity.gemama.name' → "Gemama" / "ゲママ"
+    entity_type_id  INTEGER NOT NULL REFERENCES entity_types(id),  -- ENUM: support_staff, player, structure, tower, trap, enemy, beast
+    created_at      DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 ```
 
@@ -78,17 +76,7 @@ CREATE TABLE skill_node_prerequisites (
     id                INTEGER PRIMARY KEY,
     skill_node_id     INTEGER NOT NULL REFERENCES skill_nodes(id) ON DELETE CASCADE,
 
-    prereq_type       TEXT NOT NULL CHECK (prereq_type IN (
-        'sp_cost',              -- base_sp_cost from skill_nodes
-        'branch_progression',   -- parent node → ref_node
-        'tier_requirement',     -- 魔王 ascension tier → req_value
-        'scenario_clear',       -- scenario beaten → ref_scenario
-        'hidden_threshold',     -- hidden metric → threshold_key + req_value
-        'exp_bank_saturation',  -- banked ExP → req_value
-        'rank_requirement',     -- support staff rank → req_value (rank id)
-        'cross_entity_skill',   -- other entity's skill level → ref_entity + ref_node + req_value
-        'cross_entity_node'     -- other entity owns node → ref_entity + ref_node
-    )),
+    prereq_type_id    INTEGER NOT NULL REFERENCES prereq_types(id),  -- ENUM: sp_cost, branch_progression, tier_requirement, etc.
 
     -- Polymorphic reference columns
     ref_entity      INTEGER REFERENCES entities(id),
@@ -98,7 +86,7 @@ CREATE TABLE skill_node_prerequisites (
     ref_scenario    INTEGER REFERENCES scenarios(id),
     sort_order      INTEGER NOT NULL DEFAULT 0,  -- for chain-walk ordering
 
-    UNIQUE(skill_node_id, prereq_type,
+    UNIQUE(skill_node_id, prereq_type_id,
            COALESCE(ref_entity, 0), COALESCE(ref_node, 0))
 );
 ```
@@ -187,17 +175,17 @@ CREATE TABLE hidden_metrics (
 ### Entities
 
 ```sql
-INSERT INTO entities (key, name_id, entity_type) VALUES
-    ('gemama',  'entity.gemama.name',  'support_staff'),
-    ('nia',     'entity.nia.name',     'support_staff'),
-    ('lila',    'entity.lila.name',    'support_staff'),
-    ('bunnira', 'entity.bunnira.name', 'support_staff'),
-    ('feemu',   'entity.feemu.name',   'support_staff'),
-    ('elara',   'entity.elara.name',   'support_staff'),
-    ('serafina','entity.serafina.name','support_staff'),
-    ('maou',    'entity.maou.name',    'player'),
-    ('catapult','entity.catapult.name','structure'),
-    ('trebuchet','entity.trebuchet.name','structure');
+INSERT INTO entities (key, name_id, entity_type_id) VALUES
+    ('gemama',  'entity.gemama.name',  (SELECT id FROM entity_types WHERE key = 'support_staff')),
+    ('nia',     'entity.nia.name',     (SELECT id FROM entity_types WHERE key = 'support_staff')),
+    ('lila',    'entity.lila.name',    (SELECT id FROM entity_types WHERE key = 'support_staff')),
+    ('bunnira', 'entity.bunnira.name', (SELECT id FROM entity_types WHERE key = 'support_staff')),
+    ('feemu',   'entity.feemu.name',   (SELECT id FROM entity_types WHERE key = 'support_staff')),
+    ('elara',   'entity.elara.name',   (SELECT id FROM entity_types WHERE key = 'support_staff')),
+    ('serafina','entity.serafina.name',(SELECT id FROM entity_types WHERE key = 'support_staff')),
+    ('maou',    'entity.maou.name',    (SELECT id FROM entity_types WHERE key = 'player')),
+    ('catapult','entity.catapult.name',(SELECT id FROM entity_types WHERE key = 'structure')),
+    ('trebuchet','entity.trebuchet.name',(SELECT id FROM entity_types WHERE key = 'structure'));
 ```
 
 ### Categories & Grants
@@ -336,19 +324,19 @@ This map is also documented in [GDD_Skill_Trees.Characters](../GameDesign/GDD_Sk
 
 ```sql
 -- Catapult Fireball requires Gemama Fire Handling Lv.3 (cross-entity skill gate)
-INSERT INTO skill_node_prerequisites (skill_node_id, prereq_type, ref_entity, ref_node, req_value, sort_order) VALUES
-    (4, 'cross_entity_skill', 1, 1, 3, 10);
+INSERT INTO skill_node_prerequisites (skill_node_id, prereq_type_id, ref_entity, ref_node, req_value, sort_order) VALUES
+    (4, (SELECT id FROM prereq_types WHERE key = 'cross_entity_skill'), 1, 1, 3, 10);
 -- Catapult Fireball also costs SP (checked against base_sp_cost implicitly by resolver)
-INSERT INTO skill_node_prerequisites (skill_node_id, prereq_type) VALUES
-    (4, 'sp_cost');
+INSERT INTO skill_node_prerequisites (skill_node_id, prereq_type_id) VALUES
+    (4, (SELECT id FROM prereq_types WHERE key = 'sp_cost'));
 
 -- Gemama Fire Handling Lv.3+ requires Gemama Anvil Temper Lv.1 (branch progression)
-INSERT INTO skill_node_prerequisites (skill_node_id, prereq_type, ref_node, sort_order) VALUES
-    (1, 'branch_progression', 2, 10);
+INSERT INTO skill_node_prerequisites (skill_node_id, prereq_type_id, ref_node, sort_order) VALUES
+    (1, (SELECT id FROM prereq_types WHERE key = 'branch_progression'), 2, 10);
 
 -- Gemama Masterwork Socketing requires Grand Blacksmith rank (rank_requirement)
-INSERT INTO skill_node_prerequisites (skill_node_id, prereq_type, req_value) VALUES
-    (3, 'rank_requirement', 3);   -- rank id 3 = grand_blacksmith
+INSERT INTO skill_node_prerequisites (skill_node_id, prereq_type_id, req_value) VALUES
+    (3, (SELECT id FROM prereq_types WHERE key = 'rank_requirement'), 3);   -- rank id 3 = grand_blacksmith
 ```
 
 ---

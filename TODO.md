@@ -16,6 +16,10 @@ Open items tracked across the SSTD wiki. Each item has a status, priority, and l
 | D1 | `trap_detectionLevelFormula` — keep as formula string or validate at load? | `pending` | [Planning](Planning_Remaining-Items.md#1-trap_detectionlevelformula) | Options A/D |
 | D2 | `tp_apertureSyncCount` — split into two keys? | `pending` | [Planning](Planning_Remaining-Items.md#2-tp_aperturesynccount) | Option B recommended |
 | D3 | TDD_Skill Python → shell scripts? | `done` | [Planning](Planning_Remaining-Items.md#3-tdd_skill-python-references) | Option C chosen, scripts in ~/tmp/sstd-tools/validators/ |
+| D4 | Entity Instance Override System — modifier immutability vs scenario overrides | `open` | [Discussion](TechnicalDesign/Discussion_Entity-Instance-Overrides.md) | 3 options: A (allow overrides), B (immutable modifiers), C (hybrid presets) |
+| D5 | Schema versioning + checksums | `done` | [TDD_Schema-Versioning](TechnicalDesign/TDD_Schema-Versioning) | SemVer + SHA256 of table structure |
+| D6 | All TEXT columns → INTEGER FK to enum tables | `done` | [TDD_Enum-Tables](TechnicalDesign/TDD_Enum-Tables) | 11 new enum tables, eliminates typos |
+| D7 | Ownership types: player.1/player.2/enemy/neutral | `done` | [TDD_Enum-Tables](TechnicalDesign/TDD_Enum-Tables#ownership-types) | FK to ownership_types table |
 
 ---
 
@@ -31,6 +35,8 @@ Open items tracked across the SSTD wiki. Each item has a status, priority, and l
 | S6 | Tower 1-slot occupation rule documented | `done` | `dceff37` |
 | S7 | Tower modifier system (multiply/add/replace) documented | `done` | `dceff37` |
 | S8 | Zero CSV strings in config tables | `done` | `e483a39` |
+| S9 | 11 new enum tables (ownership_types, entity_state_types, config_domains, etc.) | `done` | TDD_Enum-Tables |
+| S10 | Schema versioning system (schema_version + schema_checksums) | `done` | TDD_Schema-Versioning |
 
 ---
 

@@ -124,7 +124,7 @@ CREATE TABLE teleporter_links (
     id INTEGER PRIMARY KEY,
     source_pad_id INTEGER REFERENCES teleporter_pads(id),
     dest_pad_id INTEGER REFERENCES teleporter_pads(id),
-    link_type TEXT CHECK(link_type IN ('bidirectional', 'unidirectional', 'bridge', 'endpoint')),
+    link_type_id INTEGER NOT NULL REFERENCES link_types(id),  -- ENUM: bidirectional, unidirectional, bridge, endpoint
     is_active BOOLEAN DEFAULT 1
 );
 ```

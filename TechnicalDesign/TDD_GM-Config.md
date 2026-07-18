@@ -20,10 +20,10 @@ CREATE TABLE config_overrides (
 CREATE TABLE config_override_values (
     id          INTEGER PRIMARY KEY,
     override_id INTEGER NOT NULL REFERENCES config_overrides(id),
-    domain      TEXT NOT NULL,                 -- 'towers', 'exp', 'inventory', etc.
+    domain_id   INTEGER NOT NULL REFERENCES config_domains(id),  -- ENUM: tower, trap, enemy, beast, exp, etc.
     key         TEXT NOT NULL,                 -- config key within that domain
-    value       TEXT NOT NULL,                 -- override value
-    UNIQUE(override_id, domain, key)
+    value       TEXT NOT NULL,                 -- override value (polymorphic serialized)
+    UNIQUE(override_id, domain_id, key)
 );
 ```
 
@@ -142,14 +142,14 @@ INSERT INTO inventory_config (key, default_value, descriptionID) VALUES
 INSERT INTO config_overrides (name, description, active) VALUES
     ('easy', 'Casual mode: reduced enemy stats', 0);
 
-INSERT INTO config_override_values (override_id, domain, key, value) VALUES
+INSERT INTO config_override_values (override_id, domain_id, key, value) VALUES
     ((SELECT id FROM config_overrides WHERE name = 'easy'),
-     'difficulty', 'enemyHpMultiplier', '0.6');
+     (SELECT id FROM config_domains WHERE key = 'difficulty'), 'enemyHpMultiplier', '0.6');
 
 -- Per-instance modifier: Tower #5 has a +2 range upgrade
 -- (uses instance_modifiers table from TDD_Entity-Instance-System)
-INSERT INTO instance_modifiers (instance_id, modifier_def_id, source) VALUES
-    (5, (SELECT id FROM modifier_defs WHERE modifier_key = 'modifier.defense.upgrade.range'), 'upgrade');
+INSERT INTO instance_modifiers (instance_id, modifier_def_id, source_id) VALUES
+    (5, (SELECT id FROM modifier_defs WHERE modifier_key = 'modifier.defense.upgrade.range'), (SELECT id FROM modifier_sources WHERE key = 'upgrade'));
 ```
 
 ---

@@ -1,0 +1,236 @@
+# TDD: Schema Versioning & Checksums
+
+> This document defines how SSTD tracks schema versions, detects structural changes, and validates database integrity.
+
+---
+
+## Problem Statement
+
+Multiple SQLite database files may exist across versions (`file.v1.sqlite3`, `file.v1.modified.sqlite3`). We need:
+1. **Version tracking** — which schema version is this DB?
+2. **Structural diffing** — detect when columns/indexes are added/removed
+3. **Integrity validation** — verify schema matches expected structure
+
+---
+
+## Schema Version Table
+
+```sql
+CREATE TABLE schema_version (
+    id          INTEGER PRIMARY KEY,
+    version     TEXT NOT NULL UNIQUE,           -- '0.1.0', '0.2.0', '1.0.0'
+    description TEXT,                           -- optional: what changed
+    created_at  DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+**Versioning scheme:** SemVer (MAJOR.MINOR.PATCH)
+- MAJOR: Breaking changes (table drops, column renames)
+- MINOR: New tables, new columns, new enums
+- PATCH: Index changes, constraint updates
+
+---
+
+## Schema Checksums Table
+
+```sql
+CREATE TABLE schema_checksums (
+    id          INTEGER PRIMARY KEY,
+    version_id  INTEGER NOT NULL REFERENCES schema_version(id),
+    table_name  TEXT NOT NULL,
+    checksum    TEXT NOT NULL,                  -- SHA256 of schema structure
+    UNIQUE(version_id, table_name)
+);
+```
+
+### What the Checksum Covers
+
+For each table, the checksum is computed from:
+
+1. **Column definitions** — name, type, NOT NULL, DEFAULT, PRIMARY KEY
+2. **Unique constraints** — including compound unique indexes
+3. **Foreign key constraints** — REFERENCES clauses
+4. **Check constraints** — CHECK clauses
+
+**Excluded from checksum:**
+- Table data (rows)
+- Table name itself (we hash structure, not identity)
+- Auto-generated indexes (rowid, internal)
+
+---
+
+## Checksum Generation Algorithm
+
+### Step 1: Collect Schema Structure
+
+For each table, concatenate:
+
+```
+table_name
+  column_name|column_type|not_null|default_value|pk
+  column_name|column_type|not_null|default_value|pk
+  ...
+UNIQUE: col1,col2,col3
+UNIQUE: col4,col5
+FK: column REFERENCES other_table(column)
+FK: column REFERENCES other_table(column)
+CHECK: expression
+CHECK: expression
+```
+
+### Step 2: Hash with SHA256
+
+```bash
+echo "$schema_string" | sha256sum | cut -d' ' -f1
+```
+
+### Example
+
+```sql
+-- Table: entity_instances
+-- Columns:
+--   id INTEGER NOT NULL DEFAULT 0 PRIMARY KEY
+--   instance_key TEXT NOT NULL
+--   entity_def_id INTEGER NOT NULL
+--   slot_x INTEGER
+--   slot_y INTEGER
+--   owner INTEGER NOT NULL  -- FK to ownership_types(id)
+--   is_active BOOLEAN NOT NULL DEFAULT 1
+-- Unique: (instance_key)
+-- FK: entity_def_id REFERENCES entity_defs(id)
+-- FK: owner REFERENCES ownership_types(id)
+
+-- Schema string:
+-- entity_instances
+-- id|INTEGER|1||1
+-- instance_key|TEXT|1||0
+-- entity_def_id|INTEGER|1||0
+-- slot_x|INTEGER|0||0
+-- slot_y|INTEGER|0||0
+-- owner|INTEGER|1||0
+-- is_active|BOOLEAN|1|1|0
+-- UNIQUE: instance_key
+-- FK: entity_def_id REFERENCES entity_defs(id)
+-- FK: owner REFERENCES ownership_types(id)
+
+-- SHA256: a1b2c3d4e5f6...
+```
+
+---
+
+## Validation Tool
+
+### Bash Script: `validate_schema.sh`
+
+**Purpose:** Compare two SQLite databases and report structural differences.
+
+**Usage:**
+```bash
+./validate_schema.sh file.v1.sqlite3 file.v2.sqlite3
+```
+
+**Output:**
+```
+Schema comparison: file.v1.sqlite3 vs file.v2.sqlite3
+
+Version: 0.1.0 vs 0.2.0
+
+Table: entity_instances
+  [ADDED] column: captured_from INTEGER
+  [REMOVED] index: idx_instances_owner
+
+Table: modifier_defs
+  [CHANGED] column: base_value type TEXT -> REAL
+  [ADDED] unique: (modifier_key, category)
+
+Summary:
+  Tables added: 0
+  Tables removed: 0
+  Columns added: 1
+  Columns removed: 0
+  Indexes changed: 1
+```
+
+### Bash Script: `generate_checksums.sh`
+
+**Purpose:** Generate schema_checksums rows for a given database.
+
+**Usage:**
+```bash
+./generate_checksums.sh world.sqlite3 0.1.0
+```
+
+**Output:**
+```sql
+INSERT INTO schema_checksums (version_id, table_name, checksum) VALUES
+(1, 'entity_defs', 'a1b2c3d4...'),
+(1, 'entity_instances', 'e5f6g7h8...'),
+...
+```
+
+---
+
+## Migration Strategy
+
+### On Schema Change
+
+1. Developer modifies TDD schema
+2. Run `generate_checksums.sh` on new schema
+3. Update `schema_version.version` (bump MINOR for new columns, MAJOR for drops)
+4. Commit new checksums to git
+5. Runtime: if `schema_checksums.checksum` != computed checksum → flag warning
+
+### On Database Load
+
+```sql
+-- Check if DB schema matches expected version
+SELECT sv.version
+FROM schema_version sv
+WHERE sv.id = (SELECT MAX(id) FROM schema_version);
+
+-- Compare checksums
+SELECT sc.table_name, sc.checksum
+FROM schema_checksums sc
+WHERE sc.version_id = (SELECT MAX(id) FROM schema_version);
+```
+
+---
+
+## Example: Version 0.1.0
+
+```sql
+INSERT INTO schema_version (version, description) VALUES
+('0.1.0', 'Initial schema with entity instance system');
+
+-- Checksums generated by generate_checksums.sh
+-- One row per table, SHA256 of column/constraint structure
+```
+
+---
+
+## Integration with Existing Systems
+
+### Entity Instance System
+
+- `entity_instances.owner` → FK to `ownership_types(id)` (ENUM)
+- `entity_instances.state` → FK to `entity_state_types(id)` (ENUM)
+- `entity_instances.captured_from` → FK to `ownership_types(id)` (ENUM)
+
+### GM Config
+
+- `config_override_values.domain` → FK to `config_domains(id)` (ENUM)
+- `entity_defs.config_domain` → FK to `config_domains(id)` (ENUM)
+
+### Modifier System
+
+- `modifier_defs.category` → FK to `modifier_categories(id)` (ENUM)
+- `modifier_defs.operation` → FK to `modifier_operations(id)` (ENUM)
+- `instance_modifiers.source` → FK to `modifier_sources(id)` (ENUM)
+
+---
+
+## Future Considerations
+
+1. **Auto-migration**: Tool that generates ALTER TABLE statements from checksum diffs
+2. **Data migration**: When column types change, generate UPDATE statements
+3. **Backup validation**: Compare pre/post backup schema checksums
