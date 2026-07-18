@@ -13,6 +13,33 @@ Multiple SQLite database files may exist across versions (`file.v1.sqlite3`, `fi
 
 ---
 
+## Core Principle: Schema ≠ Data
+
+**We hash the schema (structure), not the data (values).**
+
+The shape of the table — columns, types, constraints, indexes — is what breaks compatibility. Adding a row doesn't break existing code; adding a column does.
+
+| What Changes | Detection Method | Example |
+|-------------|------------------|---------|
+| **Schema** (structure) | SHA256 checksum mismatch | `ALTER TABLE entity_instances ADD COLUMN captured_from_id INTEGER` |
+| **Data** (rows) | Version bump only | `INSERT INTO ownership_types (key) VALUES ('player.2')` |
+
+### Version Semantics
+
+| Version Bump | Indicates | Analogy |
+|-------------|-----------|---------|
+| `0.1.0` → `0.2.0` | Schema changed (columns added/removed, constraints modified) | **Breaking** — code must be updated |
+| `0.2.0` → `0.2.1` | Data changed (rows added/altered/removed) | **Non-breaking** — same schema, new data |
+| `0.2.1` → `0.2.2` | More data changes | Like wiki revision bumps |
+
+**Think of it this way:**
+- **Schema hash** = "Is this the same table shape?" (structural compatibility)
+- **Version number** = "What data has been added/modified?" (content tracking)
+
+A database with `version=0.2.1` and `schema_checksum=a1b2c3` is structurally identical to any other `0.2.x` database with the same checksum — regardless of how many rows differ.
+
+---
+
 ## Schema Version Table
 
 ```sql
@@ -25,9 +52,9 @@ CREATE TABLE schema_version (
 ```
 
 **Versioning scheme:** SemVer (MAJOR.MINOR.PATCH)
-- MAJOR: Breaking changes (table drops, column renames)
-- MINOR: New tables, new columns, new enums
-- PATCH: Index changes, constraint updates
+- MAJOR: Breaking schema changes (table drops, column renames, type changes)
+- MINOR: Non-breaking schema additions (new tables, new columns, new enums)
+- PATCH: Data-only changes (new rows, updated values) — schema unchanged, checksum stays same
 
 ---
 
