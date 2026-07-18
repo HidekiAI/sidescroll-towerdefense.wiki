@@ -911,16 +911,268 @@ This means the engine has two modes:
 | 7 | **EditorService** | Editor-only | 100/s | No | Always full |
 | 8 | **AdminService** | GM-only | 100/s | No | Always full |
 
-| Scenario | Resolution |
-|----------|------------|
-| Human & AI both try to control same player | **Owner lock** — one agent per player slot |
-| Human places tower, AI tries same slot | **First-come, first-served** — occupancy check rejects |
-| AI sets Stance(aggressive), human sets Stance(defensive) | **Last-write-wins** — directive replaced |
-| Two AI agents set same entity's stance | **Last-write-wins** — agents should coordinate |
+---
 
-### Permission Rules
+## Screen Data Model
+
+The side-scrolling map is divided into **Screens**. Each screen is the visible area at one scroll position. The AI agent reasons about the map by querying screen data through gRPC.
+
+### Screen Definition
+
+```protobuf
+message Screen {
+  int32 screen_number = 1;          // 1-based from village
+  Bounds bounds = 2;                // tile coordinates (e.g., x=0..19, y=0..14)
+  
+  // Terrain grid: 2D array of tile types
+  // screen[y][x] = terrain_type
+  repeated TerrainRow rows = 3;
+  
+  // Entities present on this screen
+  repeated EntityInfo entities = 4;
+  
+  // Metadata
+  string biome = 5;                 // "grassland", "cave", "dungeon", "volcano"
+  int32 elevation_base = 6;         // ground level (y) of the floor
+  int32 elevation_ceiling = 7;      // ceiling level (y), 0 if open sky
+  bool is_dungeon = 8;              // enclosed = dungeon, open = surface
+}
+
+message TerrainRow {
+  repeated TerrainTile tiles = 1;   // one row of tiles (y fixed, x varies)
+}
+
+message TerrainTile {
+  string terrain_type = 1;          // "ground", "wall", "air", "water", "spikes", "bridge", "tarpit"
+  int32 elevation = 2;              // height offset from base (0 = flat)
+  int64 occupier_id = 3;            // entity_instances.id if occupied, 0 if empty
+  bool is_walkable = 4;             // can entities path through this tile?
+  bool is_buildable = 5;            // can towers be placed on this tile?
+}
+
+message Bounds {
+  int32 min_x = 1;
+  int32 max_x = 2;
+  int32 min_y = 3;
+  int32 max_y = 4;
+}
+```
+
+### Tile Occupancy Queries
+
+The AI agent needs to interrogate the grid spatially:
+
+```protobuf
+// Extend PerceptionService
+service PerceptionService {
+  // ... existing RPCs ...
+  
+  // Screen-level queries (editor only: returns full data; runtime: LoS-filtered)
+  rpc GetScreenInfo(GetScreenRequest) returns (Screen);
+  rpc GetScreenRange(GetScreenRangeRequest) returns (repeated Screen);
+  
+  // Spatial queries
+  rpc FindContiguousRun(FindRunRequest) returns (RunResult);  // find N contiguous ground tiles
+  rpc GetTileInfo(GetTileRequest) returns (TerrainTile);
+  rpc CheckClearance(CheckClearanceRequest) returns (ClearanceResult);  // is there space for entity?
+}
+
+message GetScreenRequest {
+  int32 screen_number = 1;
+}
+
+message GetScreenRangeRequest {
+  int32 start_screen = 1;
+  int32 end_screen = 2;
+}
+
+message FindRunRequest {
+  int32 screen_number = 1;
+  string terrain_type = 2;      // "ground"
+  int32 min_width = 3;          // at least N contiguous tiles
+  int32 y_level = 4;            // optional: specific row to search
+}
+
+message RunResult {
+  bool found = 1;
+  int32 start_x = 2;
+  int32 end_x = 3;
+  int32 y = 4;
+  int32 width = 5;
+}
+
+message CheckClearanceRequest {
+  int32 screen_number = 1;
+  int32 x = 2;
+  int32 y = 3;
+  int32 width = 4;    // entity bounding box width
+  int32 height = 5;   // entity bounding box height
+}
+
+message ClearanceResult {
+  bool clear = 1;
+  string obstruction = 2;   // what's blocking: "wall", "entity", "out_of_bounds"
+}
+```
+
+### Entity Def Dimensions for AI Reasoning
+
+The AI also needs to know how big entities are to plan placement:
+
+```protobuf
+// Extend MetaService
+service MetaService {
+  // ... existing RPCs ...
+  
+  rpc GetEntityDefDimensions(Empty) returns (repeated EntityDefDimension);
+}
+
+message EntityDefDimension {
+  string entity_type = 1;    // "tower.arrow", "trap.tarpit", "bridge.wooden"
+  string category = 2;       // "tower", "trap", "bridge", "decoration"
+  int32 width = 3;           // tiles occupied on x axis
+  int32 height = 4;          // tiles occupied on y axis
+  bool requires_ground = 5;  // must be on ground tile
+  bool requires_ceiling = 6; // must be on ceiling tile (for ceiling-mounted)
+  bool requires_floor = 7;   // must be on floor tile
+  bool requires_water = 8;   // must be on water tile
+}
+```
+
+---
+
+## Editor Chat: AI Agent as Design Assistant
+
+The editor has a natural-language chat panel where a designer issues commands to an AI agent (LLM). The AI agent queries the screen data via gRPC and executes actions via gRPC — same services as human UI, but driven by LLM reasoning.
+
+### Architecture
 
 ```
+┌──────────────────────────────────────────────────────────┐
+│  GUI Editor                                                │
+│  ┌────────────────────┐  ┌──────────────────────────────┐ │
+│  │  Canvas (View)     │  │  Chat Panel                  │ │
+│  │                    │  │  Designer: "make a tall      │ │
+│  │  [terrain] [tower] │  │  tunnel on this screen,     │ │
+│  │                    │  │  tall enough for towers on   │ │
+│  │                    │  │  floor and ceiling without   │ │
+│  │                    │  │  overlapping"                │ │
+│  └────────────────────┘  │                              │ │
+│                           │  AI: "Got it. Screen has    │ │
+│                           │  14 tiles height. Arrow     │ │
+│                           │  tower is 4 tiles tall.     │ │
+│                           │  Placing floor at y=10,     │ │
+│                           │  ceiling at y=3. Creating   │ │
+│                           │  tunnel walls and placing   │ │
+│                           │  towers on both sides..."   │ │
+│                           └──────────┬───────────────────┘
+│                                      │
+│                      ┌───────────────▼───────────────┐
+│                      │  AI Agent (LLM)               │
+│                      │  - Perceives via gRPC queries │
+│                      │  - Acts via gRPC actions      │
+│                      └───────────────┬───────────────┘
+│                                      │ gRPC
+└──────────────────────────────────────┼────────────────────┘
+                                       ▼
+                              ┌────────────────────┐
+                              │  Game Engine        │
+                              │  (Model)             │
+                              │  EntityService       │
+                              │  PerceptionService   │
+                              │  EditorService       │
+                              └────────────────────┘
+```
+
+### AI Agent Workflow: "Make a tall tunnel"
+
+```
+1. Designer types: "Make a tall tunnel on this screen, tall enough for towers
+   to be placed on floor and ceiling without overlapping"
+
+2. AI calls CameraService.GetCameraView() → {screen_number: 3, bounds: [0..19, 0..14]}
+
+3. AI calls PerceptionService.GetScreenInfo({screen_number: 3})
+   → Screen{
+       bounds: {min_x:0, max_x:19, min_y:0, max_y:14},
+       elevation_base: 10,
+       elevation_ceiling: 0,    // 0 = open sky
+       entities: []
+     }
+
+4. AI calls MetaService.GetEntityDefDimensions({})
+   → {
+       {entity_type: "tower.arrow", width: 1, height: 4, requires_floor: true},
+       {entity_type: "tower.arrow", width: 1, height: 4, requires_ceiling: true},
+       {entity_type: "trap.tarpit", width: 1, height: 1, requires_ground: true},
+       {entity_type: "bridge.wooden", width: 3, height: 1, requires_ground: true},
+       ...
+     }
+
+5. AI reasons:
+   - 14 tiles total height
+   - Arrow tower height = 4 tiles
+   - Need floor at y=10, ceiling at y=3 (10 - 3 = 7 free space; 4 + 4 + 1 gap = 9 → fits)
+   - Tower on floor at y=10 occupies [y-4..y] = [6..10]
+   - Tower on ceiling at y=3 occupies [y..y+4] = [3..7]
+   - Gap = 2 tiles (y=5..6) ← no overlap, 1 tile clearance
+
+6. AI calls EditorService.SetTerrain({x:5, y:3, terrain_type:"wall"})
+   AI calls EditorService.SetTerrain({x:5, y:4, terrain_type:"wall"})
+   AI calls EditorService.SetTerrain({x:5, y:5, terrain_type:"wall"})
+   ... (sets tunnel walls at y=3..10 on both sides)
+
+7. AI calls EditorService.PaintRegion({x1:6, x2:14, y1:3, y2:10, terrain_type:"air"})
+   → clears the tunnel interior
+
+8. AI calls EntityService.PlaceTower({tower_type:"arrow", slot_x: 7, slot_y: 10})
+   AI calls EntityService.PlaceTower({tower_type:"arrow", slot_x: 10, slot_y: 10})
+   AI calls EntityService.PlaceTower({tower_type:"arrow", slot_x: 7, slot_y: 3})
+   AI calls EntityService.PlaceTower({tower_type:"arrow", slot_x: 10, slot_y: 3})
+   → floor towers and ceiling-mount towers
+
+9. AI responds in chat: "Done. Created tunnel from y=3 to y=10, placed
+   2 arrow towers on floor and 2 on ceiling. No overlap — 2 tile gap between."
+```
+
+### AI Agent Workflow: "Place a tarpit and a bridge"
+
+```
+1. Designer: "Place a tarpit and a bridge close to middle of the screen"
+
+2. AI calls PerceptionService.FindContiguousRun({
+     screen_number: 3,
+     terrain_type: "ground",
+     min_width: 3              // bridge needs 3 wide
+   })
+   → {found: true, start_x: 8, end_x: 11, y: 10, width: 3}
+
+3. AI calls PerceptionService.CheckClearance({
+     screen_number: 3, x: 8, y: 10, width: 3, height: 1
+   })
+   → {clear: true}
+
+4. AI calls EditorService.SetTerrain({x:8, y:10, terrain_type:"bridge"})
+
+5. AI calls EntityService.PlaceTower({tower_type: "tarpit", slot_x: 9, slot_y: 11})
+   → places tarpit directly under the bridge (y+1 = ground level below)
+
+6. AI responds: "Found a 3-tile ground run at x=8..11. Placed bridge there
+   and tarpit underneath at x=9."
+```
+
+### What This Means for gRPC API Design
+
+The editor chat feature demands **spatial interrogation** RPCs — not just entity-by-entity queries, but grid-level analysis:
+
+| AI Question | gRPC Call |
+|-------------|-----------|
+| "What does this screen look like?" | `PerceptionService.GetScreenInfo` |
+| "Is there a 3-wide ground run?" | `PerceptionService.FindContiguousRun` |
+| "Will this entity fit here?" | `PerceptionService.CheckClearance` |
+| "How big is a tower?" | `MetaService.GetEntityDefDimensions` |
+| "What terrain types exist?" | `MetaService.GetTerrainPalette` |
+| "Paint this region" | `EditorService.PaintRegion` |
 Entity owner determines action permissions:
 - Owned entity: full control (owner's agents)
 - Other's entity: read-only via PerceptionService
@@ -1018,11 +1270,14 @@ Admin           100/s    GM debugging
 ## Next Steps
 
 1. Decide Q8–Q12 (LoS, logging, takeover, directives, conflicts)
-2. Implement EditorService (terrain, undo, save/load, test-play)
-3. Implement CameraService scroll modes (GAME vs FREE)
-4. Implement gRPC service stubs for all 8 services
-5. Implement LoS filter in PerceptionService
-6. Implement behavior_config in entity memory
-7. Wire human UI events → gRPC calls
-8. Implement action_log with configurable levels
-9. Implement editor test-play mode (headless simulation with live services)
+2. Define Screen data model (tile grid, terrain types, occupancy, entity def dimensions)
+3. Implement EditorService (terrain, undo, save/load, test-play)
+4. Implement spatial interrogation RPCs: `GetScreenInfo`, `FindContiguousRun`, `CheckClearance`
+5. Implement CameraService scroll modes (GAME vs FREE)
+6. Implement Editor Chat agent integration (AI assistant in editor panel)
+7. Implement gRPC service stubs for all 8 services
+8. Implement LoS filter in PerceptionService
+9. Implement behavior_config in entity memory
+10. Wire human UI events → gRPC calls
+11. Implement action_log with configurable levels
+12. Implement editor test-play mode (headless simulation with live services)
