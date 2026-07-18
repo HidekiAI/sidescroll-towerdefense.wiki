@@ -39,9 +39,9 @@ skill_designer/
 │   ├── prerequisite.sql.template
 │   └── verification.sql.template
 ├── validators/                    # Validation scripts
-│   ├── check_references.py
-│   ├── validate_prerequisites.py
-│   └── detect_cycles.py
+│   ├── check_references.sh
+│   ├── validate_prerequisites.sh
+│   └── detect_cycles.sh
 └── examples/                      # Example outputs
     ├── time_mage_complete.sql
     └── test_results.txt

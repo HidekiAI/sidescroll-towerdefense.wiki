@@ -15,7 +15,7 @@ Open items tracked across the SSTD wiki. Each item has a status, priority, and l
 |---|---|---|---|---|
 | D1 | `trap_detectionLevelFormula` — keep as formula string or validate at load? | `pending` | [Planning](Planning_Remaining-Items.md#1-trap_detectionlevelformula) | Options A/D |
 | D2 | `tp_apertureSyncCount` — split into two keys? | `pending` | [Planning](Planning_Remaining-Items.md#2-tp_aperturesynccount) | Option B recommended |
-| D3 | TDD_Skill Python → shell scripts? | `pending` | [Planning](Planning_Remaining-Items.md#3-tdd_skill-python-references) | Option C recommended, scripts drafted in ~/tmp/sstd-tools/ |
+| D3 | TDD_Skill Python → shell scripts? | `done` | [Planning](Planning_Remaining-Items.md#3-tdd_skill-python-references) | Option C chosen, scripts in ~/tmp/sstd-tools/validators/ |
 
 ---
 

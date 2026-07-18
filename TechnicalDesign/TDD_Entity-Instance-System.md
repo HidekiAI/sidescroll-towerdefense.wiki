@@ -1,0 +1,630 @@
+# TDD: Entity Instance System
+
+> This document defines how SSTD entities are templated via GM-Config, modified by generic modifiers, and instantiated at runtime with per-instance metadata.
+
+---
+
+## Problem Statement
+
+SSTD has multiple entity types (towers, traps, mobile weapons, enemies, support staff, beasts) that share overlapping attributes but differ in behavior. The game needs:
+
+1. **Shared defaults** — a Ballista tower defined once, not cloned per instance
+2. **Per-instance deltas** — Tower #5 has +3 moral from guards, Tower #7 does not
+3. **Generic modifiers** — `modifier.defense.hero.moral` applies to towers, catapults, and walls alike
+4. **Lifecycle management** — buffs expire, upgrades persist, debuffs tick down
+
+The goal: **config templates are blueprints, instances are deltas, modifiers are the glue.**
+
+---
+
+## Architecture Overview
+
+```plantuml
+@startuml
+skinparam packageStyle rectangle
+
+package "Layer 1: Config Templates (GM-Config)" {
+  [entity_defs] as ED
+  [modifier_defs] as MD
+  [attribute_defs] as AD
+}
+
+package "Layer 2: Instance Registry" {
+  [entity_instances] as EI
+  [instance_modifiers] as IM
+  [instance_status] as IS
+}
+
+package "Layer 3: Runtime Resolution" {
+  [resolver] as R
+}
+
+ED --> R : base attributes
+MD --> R : modifier definitions
+AD --> R : attribute metadata
+EI --> R : instance identity
+IM --> R : per-instance overrides
+IS --> R : current HP/MP/etc
+
+R --> [resolved attribute values] as RV
+
+@enduml
+```
+
+### Data Flow
+
+```
+1. Designer defines: entity_def "tower.ballista" with base attributes
+2. Designer defines: modifier_def "modifier.defense.hero.moral" (additive, +1 per stack)
+3. Player places tower at slot (10, 3) → entity_instance #31 created
+4. Guard unit assigned → instance_modifier added: moral +3
+5. Resolver reads: base(5) + override(0) + modifier(+3) = 8
+6. Buff expires after 30s → modifier removed → resolver reads: base(5) + override(0) = 5
+```
+
+---
+
+## Layer 1: Config Templates
+
+### Entity Definitions
+
+Each entity type has a **template row** in `entity_defs`. This is the blueprint — never cloned, always referenced.
+
+```sql
+CREATE TABLE entity_defs (
+    id              INTEGER PRIMARY KEY,
+    entity_key      TEXT NOT NULL UNIQUE,         -- 'tower.ballista', 'trap.mine', 'enemy.ogre'
+    entity_class    TEXT NOT NULL,                 -- 'stationary', 'mobile', 'organic', 'trap'
+    config_domain   TEXT NOT NULL,                 -- 'tower', 'trap', 'enemy', 'beast'
+    modifier_slots  JSON,                          -- which modifier categories this entity accepts
+    created_at      DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### Entity Default Attributes (Normalized)
+
+Default attribute values are stored in a junction table, not JSON. This prevents typos, enforces FK integrity against `attribute_defs`, and makes queries like "all entities with attackRange > 5" straightforward.
+
+```sql
+CREATE TABLE entity_def_attributes (
+    entity_def_id   INTEGER NOT NULL REFERENCES entity_defs(id),
+    attribute_key   TEXT NOT NULL REFERENCES attribute_defs(attribute_key),
+    default_value   TEXT NOT NULL,
+    PRIMARY KEY (entity_def_id, attribute_key)
+);
+```
+
+#### Example: entity_defs rows
+
+```sql
+INSERT INTO entity_defs (entity_key, entity_class, config_domain, modifier_slots) VALUES
+('tower.ballista', 'stationary', 'tower', '["defense", "speed", "status", "element"]'),
+('enemy.ogre',     'organic',    'enemy', '["buff", "debuff", "status"]'),
+('trap.mine',      'trap',       'trap',  '["damage", "radius"]');
+```
+
+#### Example: entity_def_attributes rows
+
+```sql
+-- tower.ballista defaults
+INSERT INTO entity_def_attributes (entity_def_id, attribute_key, default_value) VALUES
+((SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), 'attackRange',     '8'),
+((SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), 'visionRange',     '10'),
+((SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), 'guardRadius',     '12'),
+((SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), 'firingRate',      '1.0'),
+((SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), 'hitPoints',       '500'),
+((SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), 'shieldHP',        '100'),
+((SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), 'ammoCapacity',    '50'),
+((SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), 'manaCostPerShot', '2'),
+((SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), 'elementAffinity', '0'),
+((SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), 'debuffMultiplier','1.0'),
+((SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), 'protection',      '0.0');
+
+-- enemy.ogre defaults
+INSERT INTO entity_def_attributes (entity_def_id, attribute_key, default_value) VALUES
+((SELECT id FROM entity_defs WHERE entity_key = 'enemy.ogre'), 'hitPoints',       '800'),
+((SELECT id FROM entity_defs WHERE entity_key = 'enemy.ogre'), 'moveSpeed',       '1.0'),
+((SELECT id FROM entity_defs WHERE entity_key = 'enemy.ogre'), 'damage',          '50'),
+((SELECT id FROM entity_defs WHERE entity_key = 'enemy.ogre'), 'armor',           '20'),
+((SELECT id FROM entity_defs WHERE entity_key = 'enemy.ogre'), 'elementAffinity', '0');
+
+-- trap.mine defaults
+INSERT INTO entity_def_attributes (entity_def_id, attribute_key, default_value) VALUES
+((SELECT id FROM entity_defs WHERE entity_key = 'trap.mine'), 'damage',          '200'),
+((SELECT id FROM entity_defs WHERE entity_key = 'trap.mine'), 'radius',          '2'),
+((SELECT id FROM entity_defs WHERE entity_key = 'trap.mine'), 'capacity',        '1'),
+((SELECT id FROM entity_defs WHERE entity_key = 'trap.mine'), 'detectionRadius', '3');
+```
+
+### Attribute Definitions
+
+Attributes are metadata about what each config key means, its type, and valid range.
+
+```sql
+CREATE TABLE attribute_defs (
+    id              INTEGER PRIMARY KEY,
+    attribute_key   TEXT NOT NULL UNIQUE,          -- 'attackRange', 'hitPoints'
+    value_type      TEXT NOT NULL CHECK(value_type IN ('int', 'float', 'bool', 'enum')),
+    min_value       REAL,
+    max_value       REAL,
+    unit            TEXT,                          -- 'slots', 'hp', 'shots/sec', NULL
+    description_id  TEXT REFERENCES localization(id)
+);
+```
+
+#### Example Rows
+
+```sql
+INSERT INTO attribute_defs (attribute_key, value_type, min_value, max_value, unit) VALUES
+('attackRange',     'int',   1,    64,   'slots'),
+('visionRange',     'int',   1,    64,   'slots'),
+('guardRadius',     'int',   1,    64,   'slots'),
+('firingRate',      'float', 0.1,  10.0, 'shots/sec'),
+('hitPoints',       'int',   1,    9999, 'hp'),
+('shieldHP',        'int',   0,    9999, 'hp'),
+('ammoCapacity',    'int',   1,    9999, NULL),
+('manaCostPerShot', 'int',   1,    100,  NULL),
+('elementAffinity', 'int',   0,    12,   NULL),
+('debuffMultiplier','float', 0.0,  10.0, NULL),
+('protection',      'float', 0.0,  1.0,  NULL),
+('moveSpeed',       'float', 0.1,  10.0, NULL),
+('damage',          'int',   0,    9999, NULL),
+('armor',           'int',   0,    9999, NULL),
+('capacity',        'int',   1,    100,  NULL),
+('radius',          'int',   1,    32,   'slots');
+```
+
+### Modifier Definitions
+
+Modifiers are **generic, reusable** — a single modifier can apply to multiple entity types.
+
+```sql
+CREATE TABLE modifier_defs (
+    id              INTEGER PRIMARY KEY,
+    modifier_key    TEXT NOT NULL UNIQUE,           -- 'modifier.defense.hero.moral'
+    category        TEXT NOT NULL,                  -- 'defense', 'speed', 'status', 'element'
+    operation       TEXT NOT NULL CHECK(operation IN ('add', 'multiply', 'replace')),
+    base_value      REAL NOT NULL,                 -- value per stack
+    priority        INTEGER DEFAULT 100,           -- sort order within same operation (lower = first)
+    max_stacks      INTEGER DEFAULT 1,             -- how many times this can stack
+    duration_sec    INTEGER,                       -- NULL = permanent until removed
+    description_id  TEXT REFERENCES localization(id)
+);
+```
+
+#### Example Rows
+
+```sql
+INSERT INTO modifier_defs (modifier_key, category, operation, base_value, priority, max_stacks, duration_sec) VALUES
+('modifier.defense.hero.moral',      'defense', 'add',      1,    100, 5,   NULL),
+('modifier.defense.iron_wall',       'defense', 'multiply', 1.5,  200, 1,   NULL),
+('modifier.speed.global.haste',      'speed',   'add',      2,    100, 3,   30),
+('modifier.status.poison.tick',      'status',  'add',      5,    100, 10,  20),
+('modifier.element.fire.ignite',     'element', 'replace',  1,    100, 1,   15),
+('modifier.debuff.weakness.strike',  'status',  'multiply', 0.8,  200, 3,   25);
+```
+
+#### Modifier Key Namespace
+
+```
+modifier.{category}.{context}.{name}
+
+modifier.defense.hero.moral        (hero nearby gives defense)
+modifier.defense.iron_wall         (iron wall upgrade)
+modifier.speed.global.haste        (temporary speed buff)
+modifier.status.poison.tick        (poison DoT)
+modifier.element.fire.ignite       (fire element application)
+modifier.debuff.weakness.strike    (weakness debuff)
+```
+
+---
+
+## Layer 2: Instance Registry
+
+### Entity Instances
+
+When an entity is placed in the world, an **instance row** is created. This stores only the identity and position — not the attribute values (those are resolved at runtime).
+
+```sql
+CREATE TABLE entity_instances (
+    id              INTEGER PRIMARY KEY,
+    instance_key    TEXT NOT NULL UNIQUE,           -- 'tower#31', 'enemy#102', 'trap#55'
+    entity_def_id   INTEGER NOT NULL REFERENCES entity_defs(id),
+    slot_x          INTEGER,                       -- grid X (NULL if mobile/off-grid)
+    slot_y          INTEGER,                       -- grid Y (NULL if mobile/off-grid)
+    flip_y          BOOLEAN DEFAULT 0,             -- ceiling-mounted towers
+    facing_dir      TEXT DEFAULT 'right',          -- 'left', 'right' (auto-target, no flipX)
+    state           TEXT DEFAULT 'active',         -- 'active', 'disabled', 'destroyed', 'captured'
+    owner           TEXT DEFAULT 'player',         -- 'player', 'enemy', 'neutral'
+    spawned_at      DATETIME DEFAULT CURRENT_TIMESTAMP,
+    expires_at      DATETIME                       -- NULL = permanent
+);
+```
+
+#### Example Rows
+
+```sql
+INSERT INTO entity_instances (instance_key, entity_def_id, slot_x, slot_y, flip_y, state, owner) VALUES
+('tower#31', (SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), 10, 3, 0, 'active', 'player'),
+('tower#32', (SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), 12, 3, 0, 'active', 'player'),
+('enemy#102',(SELECT id FROM entity_defs WHERE entity_key = 'enemy.ogre'),     NULL, NULL, 0, 'active', 'enemy'),
+('trap#55',  (SELECT id FROM entity_defs WHERE entity_key = 'trap.mine'),      8, 5, 0, 'active', 'player');
+```
+
+### Instance Modifiers
+
+Modifiers are attached to specific instances. Multiple rows per modifier_def are allowed — each row represents one stack/source, enabling per-stack expiry and full traceability.
+
+```sql
+CREATE TABLE instance_modifiers (
+    id              INTEGER PRIMARY KEY,
+    instance_id     INTEGER NOT NULL REFERENCES entity_instances(id),
+    modifier_def_id INTEGER NOT NULL REFERENCES modifier_defs(id),
+    source          TEXT,                          -- 'upgrade', 'buff', 'debuff', 'trait', 'environment'
+    applied_at      DATETIME DEFAULT CURRENT_TIMESTAMP,
+    expires_at      DATETIME                      -- NULL = permanent
+);
+```
+
+> **Why multiple rows instead of a stacks column?** Each stack can have its own `expires_at`. When guard 1 moves away, only that stack drops — guard 2 and 3 remain. This creates deeper strategic decisions: positioning guards matters, losing one guard doesn't wipe all buffs, and the player can reason about individual buff sources. Effective stacks = `COUNT(*)` grouped by instance + modifier_def.
+
+#### Example Rows
+
+```sql
+-- Tower #31 has moral +3 from 3 guards (each with independent expiry)
+INSERT INTO instance_modifiers (instance_id, modifier_def_id, source, expires_at) VALUES
+(31, (SELECT id FROM modifier_defs WHERE modifier_key = 'modifier.defense.hero.moral'), 'guard_1', datetime('now', '+30 seconds')),
+(31, (SELECT id FROM modifier_defs WHERE modifier_key = 'modifier.defense.hero.moral'), 'guard_2', datetime('now', '+45 seconds')),
+(31, (SELECT id FROM modifier_defs WHERE modifier_key = 'modifier.defense.hero.moral'), 'guard_3', NULL);
+
+-- Tower #31 also has a haste buff
+INSERT INTO instance_modifiers (instance_id, modifier_def_id, source, expires_at) VALUES
+(31, (SELECT id FROM modifier_defs WHERE modifier_key = 'modifier.speed.global.haste'), 'buff', datetime('now', '+30 seconds'));
+
+-- Enemy #102 has poison DoT ticking (5 stacks from 5 different poison sources)
+INSERT INTO instance_modifiers (instance_id, modifier_def_id, source, expires_at) VALUES
+(102, (SELECT id FROM modifier_defs WHERE modifier_key = 'modifier.status.poison.tick'), 'poison_tower_1', datetime('now', '+20 seconds')),
+(102, (SELECT id FROM modifier_defs WHERE modifier_key = 'modifier.status.poison.tick'), 'poison_tower_2', datetime('now', '+20 seconds')),
+(102, (SELECT id FROM modifier_defs WHERE modifier_key = 'modifier.status.poison.tick'), 'poison_tower_3', datetime('now', '+20 seconds')),
+(102, (SELECT id FROM modifier_defs WHERE modifier_key = 'modifier.status.poison.tick'), 'poison_trap_1', datetime('now', '+20 seconds')),
+(102, (SELECT id FROM modifier_defs WHERE modifier_key = 'modifier.status.poison.tick'), 'poison_trap_2', datetime('now', '+20 seconds'));
+```
+
+#### Effective Stacks Calculation
+
+```sql
+-- Count active stacks for a given instance + modifier
+SELECT
+    im.instance_id,
+    md.modifier_key,
+    COUNT(*) AS effective_stacks,
+    COUNT(*) * md.base_value AS total_value
+FROM instance_modifiers im
+JOIN modifier_defs md ON im.modifier_def_id = md.id
+WHERE im.instance_id = :instance_id
+  AND (im.expires_at IS NULL OR im.expires_at > datetime('now'))
+GROUP BY im.instance_id, im.modifier_def_id;
+```
+
+### Instance Status (Current HP/MP/etc)
+
+Runtime mutable state — changes every frame/tick. Separated from modifiers because these are **current values**, not deltas. Position (pos_x, pos_y, velocity) is **not stored here** — it lives in the game engine's memory and is never persisted to the DB (see Design Decision D9).
+
+```sql
+CREATE TABLE instance_status (
+    instance_id     INTEGER PRIMARY KEY REFERENCES entity_instances(id),
+    current_hp      INTEGER,
+    current_mp      INTEGER,
+    current_stamina INTEGER,                      -- NULL for mechanical entities
+    last_action_at  DATETIME,
+    kill_count      INTEGER DEFAULT 0
+);
+```
+
+---
+
+## Layer 3: Runtime Resolution
+
+### Resolution Formula
+
+For any attribute `A` on instance `I`:
+
+```
+resolved_value(I, A) =
+    base_value(entity_def_attributes.default_value)
+      → × override_multiplier(override_domain, A)     -- if active override exists
+      → + override_addend(override_domain, A)          -- if active override exists
+      → apply_modifiers(base × override_mult + override_add, modifiers_for(I, A))
+```
+
+### Modifier Composition Order
+
+When multiple modifiers target the same attribute on the same instance:
+
+```
+1. Collect all active instance_modifiers where modifier_def.category matches the attribute's category
+   (exclude rows where expires_at < now)
+2. Group by modifier_def_id to get effective_stacks = COUNT(*)
+3. Sort by: modifier_defs.priority ASC, MIN(instance_modifiers.id) ASC
+   (lower priority first; same priority = first-applied wins)
+4. Apply in order:
+
+   result = base
+   for mod in sorted_modifier_groups:
+       effective_value = mod.base_value × mod.effective_stacks
+       if mod.operation == 'add':      result += effective_value
+       if mod.operation == 'multiply': result *= effective_value
+       if mod.operation == 'replace':  result  = effective_value
+   return result
+```
+
+> **Why add before multiply?** Additive buffs applied first are then scaled by multipliers, producing a larger final value than the reverse. Example: base=5, add=+3, multiply=×1.5 → `(5+3)×1.5 = 12` vs `(5×1.5)+3 = 10.5`. This rewards players for stacking flat buffs before multipliers — a deliberate design choice that makes additive sources (guard moral, upgrade ranks) more impactful when combined with multiplicative sources (iron wall, enchanted plate).
+
+### Example Resolution
+
+```
+Tower #31, attribute: defense
+
+Base (from entity_def_attributes):          5
+Override (active "hell_mode"):              ×1.5
+
+Active modifiers (before grouping):
+  instance_modifiers rows:
+    (31, 'modifier.defense.hero.moral', source='guard_1', priority=100)
+    (31, 'modifier.defense.hero.moral', source='guard_2', priority=100)
+    (31, 'modifier.defense.hero.moral', source='guard_3', priority=100)
+    (31, 'modifier.defense.iron_wall',  source='upgrade', priority=200)
+
+After grouping:
+  modifier.defense.hero.moral: effective_stacks=3, base_value=1, total=+3 (priority=100)
+  modifier.defense.iron_wall:  effective_stacks=1, base_value=1.5, total=×1.5 (priority=200)
+
+Resolution:
+  result = 5                          (base)
+  result = 5 × 1.5 = 7.5             (override: hell_mode)
+  result = 7.5 + 3 = 10.5            (add: moral, 3 stacks × 1 = +3, priority=100)
+  result = 10.5 × 1.5 = 15.75        (multiply: iron_wall, 1 stack × 1.5 = ×1.5, priority=200)
+
+Final defense = 15.75
+```
+
+> **Per-stack expiry in action:** If guard_1 moves away (expires_at reached), only that row is deleted. Effective stacks drop from 3 to 2. New resolution: `(7.5 + 2) × 1.5 = 14.25`. The other two guards' contributions remain intact.
+
+### Lifecycle: Modifier Expiry
+
+When `instance_modifiers.expires_at` is reached:
+
+1. Remove the modifier row
+2. Recalculate resolved value for affected attributes
+3. If the entity's state depends on the modifier (e.g., poison killing at 0 HP), trigger state change
+
+This means **no `updated_at` on config tables** — modifiers are the only source of runtime change, and they self-expire.
+
+---
+
+## Entity Classification
+
+### Class Hierarchy
+
+```
+entity_class
+├── stationary        (slot_x, slot_y required; no movement)
+│   ├── tower         (attackRange, visionRange, guardRadius, firingRate)
+│   ├── trap          (capacity, detectionRadius)
+│   └── structure     (barrier, wall, gate)
+├── mobile            (slot_x, slot_y NULL; has moveSpeed, pathing)
+│   ├── vehicle       (ammoCapacity, manaCostPerShot; no INT, no STA)
+│   ├── beast         (has INT; no STA; can be healed)
+│   └── projectile    (damage, speed, element; no HP)
+├── organic           (has HP, MP, INT, STA, ExP)
+│   ├── hero          (魔王, support staff; permadeath)
+│   ├── adventurer    (冒険者; revive on death)
+│   ├── soldier       (Training Center units; disposable)
+│   └── enemy         (humanoid enemies; gain group ExP)
+└── composite         (contains other entities)
+    ├── convoy        (ordered list of entities)
+    └── wave          (list of convoys)
+```
+
+### Attribute Matrix by Class
+
+| Attribute | stationary | mobile | organic | Notes |
+|---|---|---|---|---|
+| `slot_x`, `slot_y` | **required** | NULL | NULL (or position) | Stationary entities are grid-locked |
+| `flip_y` | ✓ | ✗ | ✗ | Ceiling-mounted towers |
+| `facing_dir` | ✓ (auto) | ✓ (auto) | ✓ | Auto-face target, no flipX |
+| `hitPoints` | ✓ | ✓ | ✓ | All entities have HP |
+| `shieldHP` | ✓ | ✗ | ✗ | Only towers have shields |
+| `moveSpeed` | ✗ | **required** | ✓ | Organic units can move |
+| `firingRate` | ✓ | ✓ | ✓ | Attack speed |
+| `attackRange` | ✓ | ✓ | ✓ | Engagement distance |
+| `visionRange` | ✓ | ✓ | ✓ | Detection distance |
+| `guardRadius` | ✓ | ✗ | ✗ | Only towers command units |
+| `ammoCapacity` | ✓ | ✓ | ✗ | 魔石 fuel gauge |
+| `manaCostPerShot` | ✓ | ✓ | ✗ | 魔石 consumption |
+| `elementAffinity` | ✓ | ✓ | ✓ | Element type |
+| `debuffMultiplier` | ✓ | ✓ | ✓ | Debuff strength |
+| `protection` | ✓ | ✓ | ✓ | Damage reduction |
+| `damage` | ✓ | ✓ | ✓ | Attack power |
+| `armor` | ✓ | ✓ | ✓ | Damage reduction |
+| `capacity` | ✓ (trap) | ✗ | ✗ | Trap uses before depletion |
+| `detectionRadius` | ✓ (trap) | ✗ | ✗ | Trap detection range |
+| `INT` | ✗ | ✗ | **required** | Organic only |
+| `STA` | ✗ | ✗ | **required** | Organic only (not mechanical) |
+| `ExP` | ✗ | ✗ | ✓ | Organic only (not vehicles/beasts) |
+
+### Validation Rule
+
+When creating an `entity_instance`, validate that the `entity_class` supports the required attributes:
+
+```sql
+-- Verify all required attributes exist for this entity class
+SELECT ad.attribute_key
+FROM attribute_defs ad
+WHERE ad.attribute_key IN ('slot_x', 'slot_y')  -- required for stationary
+  AND NOT EXISTS (
+      SELECT 1 FROM entity_def_attributes eda
+      WHERE eda.entity_def_id = :entity_def_id
+        AND eda.attribute_key = ad.attribute_key
+  );
+```
+
+---
+
+## Instance Creation Flow
+
+```plantuml
+@startuml
+start
+
+:Player places tower at slot (10, 3);
+
+:Look up entity_def for "tower.ballista";
+note right: Reads base attributes\nfrom entity_def_attributes table
+
+:Create entity_instance row;
+note right: instance_key = "tower#31"\nslot_x = 10, slot_y = 3\nstate = 'active'
+
+:Create instance_status row;
+note right: current_hp = 500 (base)\ncurrent_mp = 50 (base)
+
+:Check for auto-applied modifiers;
+note right: Does "tower.ballista"\nhave any modifier_slots\nthat auto-apply?
+
+if (auto-modifiers exist?) then (yes)
+  :Insert instance_modifiers rows;
+else (no)
+endif
+
+:Resolve all attributes;
+note right: For each attribute in entity_def.attributes:\n  base → override → modifiers → final
+
+:Entity is live;
+
+stop
+@enduml
+```
+
+---
+
+## Modifier Slot System
+
+The `modifier_slots` JSON in `entity_defs` defines which **categories** of modifiers an entity can receive. This prevents invalid modifier assignments.
+
+```json
+// tower.ballista modifier_slots
+["defense", "speed", "status", "element"]
+
+// This means:
+// - modifier.defense.* can be applied to this tower ✓
+// - modifier.speed.* can be applied to this tower ✓
+// - modifier.element.* can be applied to this tower ✓
+// - modifier.debuff.* CANNOT be applied (not in slots) ✗
+```
+
+### Slot Assignment Rules
+
+| Entity Class | Allowed Modifier Slots |
+|---|---|
+| `stationary.tower` | `defense`, `speed`, `status`, `element` |
+| `stationary.trap` | `damage`, `radius`, `status` |
+| `mobile.vehicle` | `speed`, `defense`, `element` |
+| `mobile.beast` | `speed`, `defense`, `status`, `element` |
+| `organic.hero` | `all` (heroes can receive any modifier) |
+| `organic.enemy` | `buff`, `debuff`, `status` |
+
+### Validation on Modifier Application
+
+```sql
+-- Before inserting into instance_modifiers:
+-- 1. Check modifier_def.category is in entity_def.modifier_slots
+-- 2. Check current active stacks < modifier_def.max_stacks
+-- 3. Check instance is in 'active' state
+
+-- Pseudocode
+WITH current_stacks AS (
+    SELECT COUNT(*) AS cnt
+    FROM instance_modifiers im
+    WHERE im.instance_id = :instance_id
+      AND im.modifier_def_id = (SELECT id FROM modifier_defs WHERE modifier_key = :modifier_key)
+      AND (im.expires_at IS NULL OR im.expires_at > datetime('now'))
+)
+SELECT CASE
+    WHEN ed.modifier_slots LIKE '%' || md.category || '%'
+     AND COALESCE(cs.cnt, 0) < md.max_stacks
+     AND ei.state = 'active'
+    THEN 'allowed'
+    ELSE 'rejected'
+END
+FROM entity_defs ed
+JOIN entity_instances ei ON ei.entity_def_id = ed.id
+JOIN modifier_defs md ON md.modifier_key = :modifier_key
+LEFT JOIN current_stacks cs
+WHERE ei.instance_key = :instance_key;
+```
+
+---
+
+## Cleanup & Garbage Collection
+
+### Expired Modifiers
+
+```sql
+-- Run periodically (every tick or every second)
+DELETE FROM instance_modifiers
+WHERE expires_at IS NOT NULL AND expires_at < datetime('now');
+```
+
+### Destroyed Instances
+
+When an instance's `state` transitions to `'destroyed'`:
+
+```sql
+-- Remove all modifiers for destroyed entities
+DELETE FROM instance_modifiers
+WHERE instance_id IN (SELECT id FROM entity_instances WHERE state = 'destroyed');
+
+-- Optionally remove the instance itself (or keep for death animation)
+-- DELETE FROM entity_instances WHERE state = 'destroyed' AND expires_at < datetime('now');
+```
+
+### Expired Instances
+
+```sql
+-- Remove transient entities (projectiles, temporary buffs on entities)
+DELETE FROM entity_instances
+WHERE expires_at IS NOT NULL AND expires_at < datetime('now');
+```
+
+---
+
+## Design Decisions
+
+| # | Decision | Rationale |
+|---|---|---|
+| D1 | No `value` column on config tables | Configs are templates; values live in `entity_def_attributes.default_value`. Overrides set values, not config rows. |
+| D2 | No `updated_at` on config tables | Configs don't change at runtime. Only `instance_modifiers` change, and they have `applied_at`. |
+| D3 | Modifiers are generic, not per-entity | `modifier.defense.hero.moral` works for towers, catapults, and walls. One modifier definition, many instance assignments. |
+| D4 | `modifier_slots` as JSON array on entity_def | Prevents invalid modifier assignments without a junction table. Simple, queryable, extensible. |
+| D5 | `instance_status` separate from modifiers | Current HP/MP are mutable state, not deltas. Separating them avoids conflating "what I am" with "what was applied to me." |
+| D6 | Composition order: multiply → add → replace | Deterministic, predictable. Multiply first scales the base, add adjusts, replace overrides. |
+| D7 | Entity class hierarchy drives attribute validation | Stationary entities must have slot_x/slot_y. Organic entities must have INT/STA. Vehicles must not. |
+| D8 | Multiple rows per modifier instead of stacks column | Per-stack expiry enables granular strategic decisions (guard 1 leaves, guard 2 stays). Effective stacks = COUNT(*). |
+| D9 | Position lives in game engine memory, not DB | Position is frame-by-frame runtime data. Write amplification for zero benefit. Save game only on quest/scenario completion — engine serializes positions to save file if needed, but DB doesn't carry that weight. |
+
+---
+
+## Open Questions
+
+> All questions resolved. See Design Decisions D1–D9 above.
+
+---
+
+## Cross-References
+
+- [TDD_GM-Config](TDD_GM-Config) — Override system, resolution order, schema pattern
+- [TDD_Tower-Stats](TDD_Tower-Stats) — Tower-specific base stats, upgrade axes, per-tower modifiers
+- [TDD_Combat-Elements](TDD_Combat-Elements) — Element types, combos, debuff mechanics
+- [GDD_RPG-Attribute-Engine](../GameDesign/GDD_RPG-Attribute-Engine) — Core attributes, ExP, leveling rules
+- [GDD_Gameplay.Towers](../GameDesign/GDD_Gameplay.Towers) — Tower roles, repair, capture
+- [GDD_Defense-Mechanics](../GameDesign/GDD_Defense-Mechanics) — Defense structures, mobile units, resource gathering

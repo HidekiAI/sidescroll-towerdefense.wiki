@@ -79,6 +79,7 @@ Each subsystem TDD below has a **GM Config** section with its full parameter tab
 
 | System | Config TDD Section | Design Doc |
 |---|---|---|
+| **Entity Instance System** | [`TDD_Entity-Instance-System`](TDD_Entity-Instance-System) | — |
 | Inventory (Dimensional Item Box) | [`TDD_Maou-Progression#dimensional-item-box`](TDD_Maou-Progression#dimensional-item-box) | [GDD_Maou-Progression](../GameDesign/GDD_Maou-Progression) |
 | Experience & Leveling | [`TDD_ExP-System#gm-config`](TDD_ExP-System#gm-config) | [GDD_RPG-Attribute-Engine](../GameDesign/GDD_RPG-Attribute-Engine) |
 | Skill Points & Respec | [`TDD_Skill-Dependency-Graph#gm-config`](TDD_Skill-Dependency-Graph#gm-config) | [GDD_Skill_Trees.General](../GameDesign/GDD_Skill_Trees.General) |
@@ -130,6 +131,8 @@ CREATE TABLE <domain>_modifiers (
 ```
 
 ### Resolution: Config → Override → Instance Modifier
+
+> For the full entity instancing system (templates, modifiers, instances, resolution formula), see [TDD_Entity-Instance-System](TDD_Entity-Instance-System).
 
 ```
 value = config.default_value

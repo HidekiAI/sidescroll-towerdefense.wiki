@@ -63,9 +63,9 @@ tp_apertureSyncCount | string | "multi_pad_sync:3"
 
 ```
 ├── validators/
-│   ├── check_references.py
-│   ├── validate_prerequisites.py
-│   └── detect_cycles.py
+│   ├── check_references.sh
+│   ├── validate_prerequisites.sh
+│   └── detect_cycles.sh
 ```
 
 **The issue:** AGENTS.md rules prefer Rust. But these are CLI tooling scripts — not game engine code. The validators are simple: run SQL queries against the game.db to check FK integrity and detect cycles.
@@ -74,9 +74,9 @@ tp_apertureSyncCount | string | "multi_pad_sync:3"
 
 | Script | Purpose | Complexity |
 |---|---|---|
-| `check_references.py` | Run 6-8 SQL queries checking FK integrity (skill_nodes → entities, prerequisites → skill_nodes, etc.) | Trivial |
-| `validate_prerequisites.py` | Check that `branch_progression` has `ref_node`, `cross_entity_skill` has `ref_entity` + `ref_node` + `req_value`, etc. | Trivial |
-| `detect_cycles.py` | Recursive CTE query to detect circular dependencies in the prerequisite graph | Trivial |
+| `check_references.sh` | Run 6-8 SQL queries checking FK integrity (skill_nodes → entities, prerequisites → skill_nodes, etc.) | Trivial |
+| `validate_prerequisites.sh` | Check that `branch_progression` has `ref_node`, `cross_entity_skill` has `ref_entity` + `ref_node` + `req_value`, etc. | Trivial |
+| `detect_cycles.sh` | Recursive CTE query to detect circular dependencies in the prerequisite graph | Trivial |
 
 All three are `sqlite3 game.db "SELECT ..."` wrapped in a shell script.
 
@@ -101,4 +101,4 @@ All three are `sqlite3 game.db "SELECT ..."` wrapped in a shell script.
 |---|---|---|
 | 1. trap_detectionLevelFormula | A or D | _ |
 | 2. tp_apertureSyncCount | B | _ |
-| 3. TDD_Skill Python | C | _ |
+| 3. TDD_Skill Python | C | C |
