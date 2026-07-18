@@ -269,7 +269,6 @@ CREATE TABLE entity_instances (
     slot_x          INTEGER,                       -- grid X (NULL if mobile/off-grid)
     slot_y          INTEGER,                       -- grid Y (NULL if mobile/off-grid)
     flip_y          BOOLEAN DEFAULT 0,             -- ceiling-mounted towers
-    facing_dir      TEXT DEFAULT 'right',          -- 'left', 'right' (auto-target, no flipX)
     state           TEXT DEFAULT 'active',         -- 'active', 'disabled', 'destroyed', 'captured'
     owner           TEXT DEFAULT 'player',         -- 'player', 'enemy', 'neutral'
     spawned_at      DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -468,7 +467,6 @@ entity_class
 |---|---|---|---|---|
 | `slot_x`, `slot_y` | **required** | NULL | NULL (or position) | Stationary entities are grid-locked |
 | `flip_y` | ✓ | ✗ | ✗ | Ceiling-mounted towers |
-| `facing_dir` | ✓ (auto) | ✓ (auto) | ✓ | Auto-face target, no flipX |
 | `hitPoints` | ✓ | ✓ | ✓ | All entities have HP |
 | `shieldHP` | ✓ | ✗ | ✗ | Only towers have shields |
 | `moveSpeed` | ✗ | **required** | ✓ | Organic units can move |
