@@ -220,6 +220,52 @@ But JSONC is for **progression and overrides**, not for replacing SQLite3 schema
 6. **Export** — If satisfied, agent calls `ExportOverrides()` → generates JSONC
 7. **Commit** — Designer reviews JSONC, updates SQLite3 default_value
 
+### AI Agent Tuning the AI Director
+
+The AI Director (enemy wave composer) has tunable parameters that the AI Agent can help optimize:
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│  AI AGENT (LLM)                                            │
+│  - Observes wave outcomes (kills, survivals, player HP)     │
+│  - Analyzes difficulty curve (too easy? too hard?)          │
+│  - Suggests AI Director parameter adjustments               │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│  gRPC API                                                   │
+│  - GetAIDirectorConfig() → current parameters               │
+│  - SetAIDirectorParam(key, value) → runtime override        │
+│  - GetWaveStats(wave_number) → outcome metrics              │
+│  - ExportAIDirectorConfig() → generate JSONC                │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│  AI DIRECTOR (Game System)                                  │
+│  - Composes enemy convoys adaptively                        │
+│  - Uses tunable parameters for budget, roles, counter-picks │
+│  - Parameters stored in ai_director_config table            │
+└─────────────────────────────────────────────────────────────┘
+```
+
+**Example AI Director Parameters:**
+
+| Parameter | Default | AI Agent Might Suggest |
+|-----------|---------|----------------------|
+| `baseEnemyPoints` | 100 | "Increase to 120 — player clearing waves too easily" |
+| `vanguardFraction` | 0.35 | "Reduce to 0.25 — too many tanks, not enough damage" |
+| `counterPickThreshold` | 3 | "Lower to 2 — player spams ice towers, needs more counters" |
+| `survivorMergeBonus` | 1.2 | "Increase to 1.5 — survivors should feel more threatening" |
+
+**Workflow:**
+1. Agent observes: "Wave 5 had 90% survival rate — too easy"
+2. Agent suggests: "Increase `baseEnemyPoints` from 100 to 130"
+3. Agent applies via gRPC: `SetAIDirectorConfig('baseEnemyPoints', '130')`
+4. Player plays wave 6 — agent monitors new outcome
+5. If balanced → agent exports config → designer commits to SQLite3
+
 ### Why Not Edit SQLite3 Directly?
 
 | Approach | Problem |

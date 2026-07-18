@@ -161,3 +161,58 @@ Enemy roster availability is gated by distance:
 | ai_beastHPMultiplier | float | 1.0 | Global beast HP multiplier |
 | ai_beastDamageMultiplier | float | 1.0 | Global beast damage multiplier |
 | ai_crystalShardDrop | int | 3 | Base crystal shards dropped per kill |
+
+---
+
+## AI Agent Integration
+
+> The AI Director's parameters can be tuned by an external AI agent (LLM) via gRPC API.
+
+### Tunable Parameters for AI Agent
+
+The AI Agent can observe wave outcomes and suggest adjustments to these parameters:
+
+| Parameter | What Agent Observes | Suggestion Logic |
+|-----------|-------------------|------------------|
+| `ai_baseEnemyPoints` | Wave survival rate | If >80% survive → increase; if <30% survive → decrease |
+| `ai_budgetVanguardFraction` | Tank-to-damage ratio | If too many tanks → reduce vanguard fraction |
+| `ai_counterPickThreshold` | Player element spam | If player spams one element → lower threshold |
+| `ai_escalationWipeThreshold` | Difficulty spikes | If escalation too frequent → increase threshold |
+
+### gRPC API for AI Director Tuning
+
+```protobuf
+service AIDirectorTuning {
+  // Read current parameters
+  rpc GetConfig(Empty) returns (AIDirectorConfig);
+  
+  // Set a single parameter (runtime override)
+  rpc SetConfigParam(SetConfigParamRequest) returns (ConfigParamResult);
+  
+  // Get wave outcome metrics
+  rpc GetWaveStats(WaveStatsRequest) returns (WaveStats);
+  
+  // Export all overrides to JSONC
+  rpc ExportOverrides(Empty) returns (ExportResult);
+}
+```
+
+### AI Agent Workflow
+
+```
+1. Agent observes: "Wave 5 had 90% survival — too easy"
+2. Agent calls GetConfig() → reads ai_baseEnemyPoints = 100
+3. Agent suggests: "Increase ai_baseEnemyPoints to 130"
+4. Agent calls SetConfigParam('ai_baseEnemyPoints', '130')
+5. Player plays wave 6 — agent monitors outcome
+6. If balanced → agent calls ExportOverrides() → generates JSONC
+7. Designer reviews JSONC → updates SQLite3 config
+```
+
+### Why Not Edit SQLite3 Directly?
+
+| Approach | Problem |
+|----------|---------|
+| Edit .sqlite3 during gameplay | Requires reload, breaks state |
+| Cheat engine / memory editing | Undetectable, no audit trail |
+| **gRPC API** | Clean, logged, exportable, auditable |
