@@ -135,12 +135,124 @@ resolved_value(I, A) =
 
 ---
 
+## Topic: SQLite3 Integrity & AI Agent Integration
+
+> **Status:** Open — awaiting decision
+> **Date:** 2026-07-18
+> **Context:** How to handle external modifications, cheating, and AI agent tweaking
+
+### The Problem
+
+We want AI agents (LLMs) to assist with gameplay tweaking — monitoring, suggesting, and applying balance changes in real-time. This requires a clean API, not file edits.
+
+### Core Principles
+
+| Data Type | Format | Read When | Modified By |
+|-----------|--------|-----------|-------------|
+| Config templates | `.sqlite3` | App start (once) | Git commits only |
+| Scenario progression | `.jsonc` | Scenario start | Game on completion |
+| Runtime state | Memory | Every frame | gRPC API (AI agents, debug console) |
+
+### SQLite3 Integrity Rules
+
+| Change Type | Detection | Behavior |
+|-------------|-----------|----------|
+| Schema change (column add/remove) | Version mismatch (MAJOR/MINOR bump) | **CRASH** — incompatible version |
+| Data change (rows added/removed) | Checksum of row count? | **IGNORE** — already loaded into memory |
+| External edit between sessions | Next app start loads new values | **OK** — picks up new defaults |
+
+**Rule:** SQLite3 is read ONCE at app start. Never reloaded mid-scenario. External edits are fine between sessions.
+
+### Can JSONC Have Whole Rows?
+
+**Yes.** JSONC can contain:
+```jsonc
+{
+  "scenario_progression": {
+    "completed": ["magma_fissures", "frozen_peaks"],
+    "skill_points": 42,
+    "inventory": [...]
+  },
+  "config_overrides": {
+    "difficulty.enemyHpMultiplier": 0.6,
+    "tower.ballista.attackRange": 10
+  }
+}
+```
+
+But JSONC is for **progression and overrides**, not for replacing SQLite3 schema tables.
+
+### AI Agent Integration via gRPC
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│  AI AGENT (LLM)                                            │
+│  - Monitors gameplay metrics                                │
+│  - Suggests balance changes                                 │
+│  - Applies tweaks via gRPC                                  │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│  gRPC API (Runtime State)                                   │
+│  - GetGameState() → current metrics                         │
+│  - SetConfigOverride(domain, key, value) → runtime tweak    │
+│  - ApplyInstanceModifier(instance_id, mod_key, value)       │
+│  - ExportOverrides() → generate JSONC                       │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│  GAME ENGINE (Memory)                                       │
+│  - All instance data, positions, modifiers                  │
+│  - Not persisted — crash = restart scenario                 │
+│  - Changes via gRPC are logged for export                   │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### AI Agent Workflow
+
+1. **Observe** — Agent calls `GetGameState()` to read metrics
+2. **Analyze** — Agent determines "mine carts feel too slow"
+3. **Suggest** — Agent proposes `maxSpeed 1.0 → 2.0`
+4. **Apply** — Agent calls `SetConfigOverride('transport', 'mine_cart.maxSpeed', '2.0')`
+5. **Test** — Player continues, agent monitors impact
+6. **Export** — If satisfied, agent calls `ExportOverrides()` → generates JSONC
+7. **Commit** — Designer reviews JSONC, updates SQLite3 default_value
+
+### Why Not Edit SQLite3 Directly?
+
+| Approach | Problem |
+|----------|---------|
+| Edit .sqlite3 during gameplay | Requires reload, breaks state, detectable |
+| Cheat engine / memory editing | Undetectable, no audit trail |
+| **gRPC API** | Clean, logged, exportable, auditable |
+
+### Open Questions
+
+**Q5: Should we detect external SQLite3 edits?**
+- Option A: Ignore (already loaded into memory)
+- Option B: Warn in logs (but don't crash)
+- Option C: Crash if schema checksum mismatches
+
+**Q6: Should JSONC overrides be merged with SQLite3 defaults?**
+- Currently: config_override_values table in SQLite3
+- Alternative: JSONC file with overrides, merged at runtime
+
+**Q7: gRPC API scope?**
+- Minimal: Get/Set config overrides only
+- Full: Get/Set instance modifiers, positions, game state
+- Read-only: Agent can observe but not modify
+
+---
+
 ## Next Steps
 
 1. Decide Q1 (modifier override mechanism)
-2. Decide Q2-Q4 based on Q1
+2. Decide Q5-Q7 (SQLite3 integrity, JSONC, gRPC scope)
 3. Update TDD_Entity-Instance-System.md with:
    - Updated resolution formula
    - New examples for scenario-specific tweaks
    - Clarification on modifier immutability
 4. Update TDD_GM-Config.md if Option C chosen (new table)
+5. Create TDD_AI-Agent-Integration.md with gRPC API spec

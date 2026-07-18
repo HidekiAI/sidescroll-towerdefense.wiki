@@ -78,6 +78,7 @@ Open items tracked across the SSTD wiki. Each item has a status, priority, and l
 | # | Topic | Status | Doc |
 |---|-------|--------|-----|
 | DD1 | Entity Instance Override System — modifier immutability vs scenario overrides | `open` | [Discussion](TechnicalDesign/Discussion_Entity-Instance-Overrides.md) |
+| DD2 | SQLite3 integrity & AI Agent gRPC API | `open` | [Discussion](TechnicalDesign/Discussion_Entity-Instance-Overrides.md#topic-sqlite3-integrity--ai-agent-integration) |
 
 ---
 
