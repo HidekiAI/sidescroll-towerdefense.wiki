@@ -915,6 +915,8 @@ This means the engine has two modes:
 
 ## Spatial Hierarchy: Overworld → Scenario → Screen → Tile
 
+> **Terminology note:** This document uses **Scenario** (not "stage" or "scene"). A scenario is a side-scrolling defense zone on the overworld map, 2–3 screens wide. This matches the existing GDD and SQLite3 schema convention.
+
 The game world has a nested spatial hierarchy. The AI agent reasons at all levels by querying through gRPC.
 
 ### Hierarchy
@@ -1097,52 +1099,37 @@ Scenario "Magma Caverns" (3 screens wide):
   Screen[2] = cave_tunnel_wide (R3→R1)     ← stitches: R3 matches R3 ✓
 ```
 
-#### Stitch Validation in Editor
+#### Stitch Validation
 
-When the designer assembles a scenario from palette screens, the editor validates:
+Stitch validation happens at **editor time**, not runtime. When the designer places screens in the scenario editor, the system validates immediately:
+
+| Phase | When | Validates | Action on Failure |
+|-------|------|-----------|-------------------|
+| **Editor assembly** | Designer adds screen to scenario | Left/right edge profiles match neighbor | Highlight mismatch in editor UI, prevent placement |
+| **Editor save** | Designer saves scenario file | All stitch pairs across all screens | Show error list, block save |
+| **Scenario load** | Game loads scenario from SQLite3 | SHA256 checksum of scenario data | Crash with "Scenario data corrupted" (schema versioning) |
 
 ```protobuf
-service EditorService {
-  // ... existing RPCs ...
-  
-  // Stitch validation
-  rpc ValidateStitch(StitchRequest) returns (StitchResult);
-  rpc GetScreenPalette(PaletteFilter) returns (repeated ScreenTemplate);
-  rpc AssembleScenario(ScenarioAssembly) returns (ScenarioResult);
-}
-
-message StitchRequest {
-  int32 left_screen_id = 1;
-  int32 right_screen_id = 2;
-  int32 scenario_id = 3;        // optional: existing scenario to validate against
+// Editor-side validation (NOT a gRPC runtime service)
+// Called by the editor UI when the designer places a screen
+message StitchValidation {
+  ScreenEdge left_edge = 1;
+  ScreenEdge right_edge = 2;
 }
 
 message StitchResult {
   bool valid = 1;
-  repeated StitchError errors = 2;
+  repeated StitchError errors = 2;  // y-level mismatches
 }
 
 message StitchError {
-  int32 y = 1;                  // row where mismatch occurs
-  string expected = 2;          // expected terrain_type
-  string actual = 3;            // actual terrain_type on adjacent screen
-}
-
-message ScreenTemplate {
-  int32 screen_id = 1;
-  string name_id = 2;           // localization key
-  ScreenEdge left_edge = 3;
-  ScreenEdge right_edge = 4;
-  string biome = 5;
-  int32 tile_width = 6;
-  int32 tile_height = 7;
-}
-
-message ScenarioAssembly {
-  int32 scenario_id = 1;
-  repeated int32 screen_ids = 2;  // ordered left-to-right
+  int32 y = 1;
+  string expected_terrain = 2;
+  string actual_terrain = 3;
 }
 ```
+
+**Stitch validation is not exposed as a gRPC runtime service** — it's an editor-internal function. The game engine never validates stitches; it trusts the SQLite3 data (verified by schema checksum at load).
 
 #### Open Questions on Screen Stitching
 
