@@ -1101,25 +1101,33 @@ Scenario "Magma Caverns" (3 screens wide):
 
 #### Stitch Validation
 
-Stitch validation happens at **editor time**, not runtime. When the designer places screens in the scenario editor, the system validates immediately:
+Stitch validation happens at **editor time**, not game runtime. Three phases:
 
 | Phase | When | Validates | Action on Failure |
 |-------|------|-----------|-------------------|
-| **Editor assembly** | Designer adds screen to scenario | Left/right edge profiles match neighbor | Highlight mismatch in editor UI, prevent placement |
-| **Editor save** | Designer saves scenario file | All stitch pairs across all screens | Show error list, block save |
-| **Scenario load** | Game loads scenario from SQLite3 | SHA256 checksum of scenario data | Crash with "Scenario data corrupted" (schema versioning) |
+| **Editor assembly** | Designer places screen in scenario | Left/right edge profiles match neighbor | Highlight mismatch in editor UI |
+| **AI agent query** | LLM asks "can I stitch these?" | Same validation via gRPC | Return error to AI |
+| **Scenario load** | Game loads scenario from SQLite3 | SHA256 checksum of scenario data | Crash with "Scenario data corrupted" |
 
 ```protobuf
-// Editor-side validation (NOT a gRPC runtime service)
-// Called by the editor UI when the designer places a screen
-message StitchValidation {
-  ScreenEdge left_edge = 1;
-  ScreenEdge right_edge = 2;
+// EditorService (editor + AI agent only — NOT game runtime)
+service EditorService {
+  // ... existing RPCs ...
+  
+  // Stitch validation for editor UI and AI agent
+  rpc ValidateStitch(StitchRequest) returns (StitchResult);
+  rpc FindMatchingScreen(FindMatchRequest) returns (repeated ScreenTemplate);
+  rpc GetScreenPalette(PaletteFilter) returns (repeated ScreenTemplate);
+}
+
+message StitchRequest {
+  int32 left_screen_id = 1;
+  int32 right_screen_id = 2;
 }
 
 message StitchResult {
   bool valid = 1;
-  repeated StitchError errors = 2;  // y-level mismatches
+  repeated StitchError errors = 2;
 }
 
 message StitchError {
@@ -1127,9 +1135,25 @@ message StitchError {
   string expected_terrain = 2;
   string actual_terrain = 3;
 }
+
+message FindMatchRequest {
+  ScreenEdge target_edge = 1;         // find screens with this edge
+  string biome = 2;                   // optional biome filter
+  int32 min_width = 3;                // optional width filter
+}
+
+message ScreenTemplate {
+  int32 screen_id = 1;
+  string name_id = 2;
+  ScreenEdge left_edge = 3;
+  ScreenEdge right_edge = 4;
+  string biome = 5;
+  int32 tile_width = 6;
+  int32 tile_height = 7;
+}
 ```
 
-**Stitch validation is not exposed as a gRPC runtime service** — it's an editor-internal function. The game engine never validates stitches; it trusts the SQLite3 data (verified by schema checksum at load).
+**Stitch validation is gRPC-accessible** so the AI agent can ask "do these two screens connect?" but only through EditorService (editor/auth scope). The game runtime never calls this — it trusts its SQLite3 data.
 
 #### Open Questions on Screen Stitching
 
