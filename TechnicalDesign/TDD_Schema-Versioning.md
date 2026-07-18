@@ -26,15 +26,15 @@ The shape of the table — columns, types, constraints, indexes — is what brea
 
 ### Version Semantics
 
-| Version Bump | Indicates | Analogy |
+| Version Bump | Indicates | Example |
 |-------------|-----------|---------|
-| `0.1.0` → `0.2.0` | Schema changed (columns added/removed, constraints modified) | **Breaking** — code must be updated |
-| `0.2.0` → `0.2.1` | Data changed (rows added/altered/removed) | **Non-breaking** — same schema, new data |
-| `0.2.1` → `0.2.2` | More data changes | Like wiki revision bumps |
+| `0.1.0` → `1.0.0` | Table added/deleted | `CREATE TABLE ownership_types (...)` or `DROP TABLE old_table` |
+| `0.1.0` → `0.2.0` | Schema changed (columns, constraints) | `ALTER TABLE entity_instances ADD COLUMN captured_from_id INTEGER` |
+| `0.2.0` → `0.2.1` | Data changed (rows added/altered/removed) | `INSERT INTO ownership_types (key) VALUES ('player.2')` |
 
 **Think of it this way:**
 - **Schema hash** = "Is this the same table shape?" (structural compatibility)
-- **Version number** = "What data has been added/modified?" (content tracking)
+- **Version number** = "What changed?" (table structure vs data)
 
 A database with `version=0.2.1` and `schema_checksum=a1b2c3` is structurally identical to any other `0.2.x` database with the same checksum — regardless of how many rows differ.
 
