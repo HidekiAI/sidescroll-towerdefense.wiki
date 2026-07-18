@@ -98,8 +98,9 @@ DM --> BEH : per-frame eval
 | 3 | **PerceptionService** | Player-level | 50/s | Yes | Query game state through agent's camera |
 | 4 | **MetaService** | Player-level | 50/s | No | Global state, stats, available actions |
 | 5 | **ConfigService** | Agent-level | 10/s | No | Tune AI Director and config parameters |
-| 6 | **CameraService** | Agent-level | 10/s | N/A | Switch and query camera views |
-| 7 | **AdminService** | GM-only | 100/s | No | Admin commands, debugging |
+| 6 | **CameraService** | Agent-level | 10/s | N/A | Switch and query camera views, scroll in editor mode |
+| 7 | **EditorService** | Editor-only | 100/s | No | Terrain editing, undo/redo, save/load, test-play |
+| 8 | **AdminService** | GM-only | 100/s | No | Admin commands, debugging |
 
 ### What Is an Action?
 
@@ -706,7 +707,209 @@ AI Director
 
 ---
 
-## Action Conflict Resolution
+## Editor as gRPC Client
+
+The level editor is a gRPC client — same as an AI agent. It uses the same game-facing services for editing and test-play, plus an **EditorService** for meta-operations.
+
+```
+┌─────────────────────────────────┐
+│  GUI Editor                     │
+│  ┌───────────────────────────┐  │
+│  │  Editor Canvas (View)     │  │
+│  │  - Scroll anywhere        │  │
+│  │  - Paint terrain          │  │
+│  │  - Place/delete entities  │  │
+│  └──────────┬────────────────┘  │
+│             │ gRPC               │
+│  ┌──────────▼────────────────┐  │
+│  │  Editor Controller        │  │
+│  │  - EntityService→place    │  │
+│  │  - BehaviorService→route  │  │
+│  │  - EditorService→undo     │  │
+│  │  - CameraService→scroll   │  │
+│  └───────────────────────────┘  │
+└─────────────────────────────────┘
+         │
+         ▼
+┌─────────────────────────────────┐
+│  Game Engine (Model)            │
+│  - Same services as runtime     │
+│  - No awareness of editor       │
+│  - EditorService for meta cmds  │
+└─────────────────────────────────┘
+```
+
+### Editor vs Game: Same Actions, Different Validation
+
+| Action | Editor Behavior | Game Runtime Behavior |
+|--------|-----------------|----------------------|
+| `CameraService.ScrollTo(x,y)` | Scroll anywhere in editable bounds | Clamped to visible scenario |
+| `EntityService.PlaceTower` | Bypass resource cost check | Deduct resources |
+| `EntityService.SellEntity` | Instant, no refund check | Refund formula applied |
+| `BehaviorService.SetWaypoint` | Same behavior | Same behavior |
+| `PerceptionService.InspectEntity` | Full info, no LoS filter | LoS-filtered |
+
+### EditorService
+
+```protobuf
+service EditorService {
+  // Terrain editing
+  rpc SetTerrain(SetTerrainRequest) returns (ActionResult);
+  rpc SetElevation(SetElevationRequest) returns (ActionResult);
+  rpc PaintRegion(PaintRegionRequest) returns (ActionResult);
+  
+  // Undo/Redo
+  rpc Undo(Empty) returns (ActionResult);
+  rpc Redo(Empty) returns (ActionResult);
+  rpc GetUndoHistory(Empty) returns (UndoHistory);
+  
+  // Scenario lifecycle
+  rpc NewScenario(ScenarioTemplate) returns (ScenarioResult);
+  rpc LoadScenario(ScenarioRef) returns (ScenarioData);
+  rpc SaveScenario(ScenarioData) returns (ActionResult);
+  
+  // Test-play
+  rpc ToggleTestPlay(Empty) returns (TestPlayState);
+  rpc SetTestPlaySpeed(SetSpeedRequest) returns (ActionResult);
+  rpc GetTestPlayState(Empty) returns (TestPlayState);
+  
+  // Editor state
+  rpc GetEditableBounds(Empty) returns (EditableBounds);
+  rpc GetGridSnapConfig(Empty) returns (GridSnapConfig);
+  rpc SetGridSnapConfig(GridSnapConfig) returns (ActionResult);
+}
+
+message SetTerrainRequest {
+  int32 slot_x = 1;
+  int32 slot_y = 2;
+  string terrain_type = 3;       // "grass", "road", "water", "cliff"
+  map<string, string> options = 4;
+}
+
+message EditableBounds {
+  int32 min_x = 1;
+  int32 max_x = 2;
+  int32 min_y = 3;
+  int32 max_y = 4;
+}
+
+message TestPlayState {
+  bool active = 1;
+  enum Speed { NORMAL = 0; FAST = 1; FASTEST = 2; STEP = 3; }
+  Speed speed = 2;
+  int32 current_tick = 3;
+}
+```
+
+### Camera Service Editor Extensions
+
+The CameraService is used by both runtime and editor, but the editor needs an **unconstrained** mode:
+
+```protobuf
+service CameraService {
+  // Existing: constrained to visible scenario
+  rpc GetCameraView(Empty) returns (CameraView);
+  rpc SwitchCamera(SwitchCameraRequest) returns (CameraView);
+  rpc ListAvailableCameras(Empty) returns (CameraList);
+  
+  // Editor extension: set camera mode
+  rpc SetCameraMode(CameraModeRequest) returns (ActionResult);
+  
+  // Editor extension: scroll anywhere (even beyond game bounds)
+  rpc ScrollTo(ScrollToRequest) returns (CameraView);
+  rpc GetVisibleBounds(Empty) returns (Bounds);
+}
+
+message CameraModeRequest {
+  enum Mode {
+    GAME = 0;       // constrained to visible scenario (runtime)
+    FREE = 1;       // unconstrained (editor only)
+  }
+  Mode mode = 1;
+}
+
+message ScrollToRequest {
+  int32 center_x = 1;
+  int32 center_y = 2;
+}
+
+message Bounds {
+  int32 min_x = 1;
+  int32 max_x = 2;
+  int32 min_y = 3;
+  int32 max_y = 4;
+}
+```
+
+### Scroll Semantics: Editor vs Game
+
+| Scenario | Editor Query | Editor Response | Game Query | Game Response |
+|----------|-------------|----------------|------------|---------------|
+| Scroll to screen 999 | `ScrollTo(x=9990)` | OK — viewport at (9990, 0) | `ScrollTo(x=9990)` | Error: "out of bounds" |
+| "Can I scroll up?" | `GetEditableBounds()` → `min_y=0, max_y=50` — yes you can | — | `GetVisibleBounds()` → current view only | — |
+| Scroll beyond scenario height | `ScrollTo(y=-100)` | OK — negative Y for editor | `ScrollTo(y=-100)` | Error: "out of bounds" |
+
+The editor queries **editable bounds** (the full map canvas). The game queries **visible bounds** (what's on screen / playable this scenario).
+
+### What Actions Does This Uncover?
+
+Mapping editor UI interactions to gRPC calls reveals missing actions:
+
+| Editor UI | gRPC Call | Service | Existing? |
+|-----------|-----------|---------|-----------|
+| Scroll / pan viewport | `CameraService.ScrollTo` | CameraService | **New** — needed |
+| Click to place tower | `EntityService.PlaceTower` | EntityService | Existing |
+| Right-click entity → inspect | `PerceptionService.InspectEntity` | PerceptionService | Existing |
+| Paint terrain slot | `EditorService.SetTerrain` | EditorService | **New** — needed |
+| Drag to paint region | `EditorService.PaintRegion` | EditorService | **New** — needed |
+| Undo last action | `EditorService.Undo` | EditorService | **New** — needed |
+| Save scenario | `EditorService.SaveScenario` | EditorService | **New** — needed |
+| Click "Test Play" | `EditorService.ToggleTestPlay` | EditorService | **New** — needed |
+| During test: click tower | `PerceptionService.InspectEntity` | PerceptionService | Existing (game services live during test) |
+| During test: place tower | `EntityService.PlaceTower` | EntityService | Existing (game services live during test) |
+| Query editable area | `EditorService.GetEditableBounds` | EditorService | **New** — needed |
+| Snap to grid config | `EditorService.SetGridSnapConfig` | EditorService | **New** — needed |
+
+The key insight: **the game-facing services (EntityService, BehaviorService, PerceptionService) are the same for editor and runtime**. Only camera bounds and validation differ. The EditorService adds meta-operations (undo, terrain, save/load, test-play) that are editor-only.
+
+### Editor Test-Play Flow
+
+```
+1. Editor: user clicks "Test Play"
+2. EditorService.ToggleTestPlay({active: true})
+3. Engine spawns simulation instance:
+   - Loads current editor state as initial conditions
+   - Runs game loop headlessly (no render)
+   - Enables game-facing services
+   - Enemies spawn, towers fire, physics runs
+4. Editor: user can still scroll (CameraService in FREE mode)
+5. Editor: user clicks a tower → PerceptionService.InspectEntity (LoS: OFF in editor)
+6. Editor: user clicks "Stop Test"
+7. EditorService.ToggleTestPlay({active: false})
+8. Engine resets to pre-test state
+9. Editor: user can undo any test-play modifications
+```
+
+This means the engine has two modes:
+
+| Mode | Validation | Camera Bounds | Services Available |
+|------|-----------|---------------|-------------------|
+| **Edit** | Relaxed (no resource cost) | Free (full editable bounds) | All + EditorService |
+| **Test-play** | Full (costs apply) | Free (editor scroll during sim) | Game services only |
+| **Runtime** | Full (costs apply) | Constrained (visible scenario) | Game services only |
+
+### Updated Service Table
+
+| # | Service | Auth | Rate | LoS | Bounds |
+|---|---------|------|------|-----|--------|
+| 1 | **EntityService** | Player-level | 10/s | Yes | Game: visible; Editor: full |
+| 2 | **BehaviorService** | Player-level | 10/s | Yes | Game: visible; Editor: full |
+| 3 | **PerceptionService** | Player-level | 50/s | Yes | Game: visible; Editor: No LoS |
+| 4 | **MetaService** | Player-level | 50/s | No | Always full |
+| 5 | **ConfigService** | Agent-level | 10/s | No | Always full |
+| 6 | **CameraService** | Agent-level | 10/s | N/A | Game: constrained; Editor: free |
+| 7 | **EditorService** | Editor-only | 100/s | No | Always full |
+| 8 | **AdminService** | GM-only | 100/s | No | Always full |
 
 | Scenario | Resolution |
 |----------|------------|
@@ -815,8 +1018,11 @@ Admin           100/s    GM debugging
 ## Next Steps
 
 1. Decide Q8–Q12 (LoS, logging, takeover, directives, conflicts)
-2. Implement gRPC service stubs for all 7 services
-3. Implement LoS filter in PerceptionService
-4. Implement behavior_config in entity memory
-5. Wire human UI events → gRPC calls
-6. Implement action_log with configurable levels
+2. Implement EditorService (terrain, undo, save/load, test-play)
+3. Implement CameraService scroll modes (GAME vs FREE)
+4. Implement gRPC service stubs for all 8 services
+5. Implement LoS filter in PerceptionService
+6. Implement behavior_config in entity memory
+7. Wire human UI events → gRPC calls
+8. Implement action_log with configurable levels
+9. Implement editor test-play mode (headless simulation with live services)
