@@ -39,6 +39,7 @@ package "Layer 2: Instance Registry" {
 
 package "Layer 3: Runtime Resolution" {
   [resolver] as R
+  [resolved_values] as RV
 }
 
 ED --> R : base attributes
@@ -50,10 +51,12 @@ EI --> R : instance identity
 IM --> R : per-instance overrides
 IS --> R : current HP/MP/etc
 
-R --> [resolved attribute values] as RV
+R --> RV
 
 @enduml
 ```
+
+![Architecture Overview](images/tdd-entity-instance/arch-overview.png)
 
 ### Data Flow
 
@@ -569,6 +572,8 @@ note right: For each attribute in entity_def.attributes:\n  base â†’ override â†
 stop
 @enduml
 ```
+
+![Instance Creation Flow](images/tdd-entity-instance/instance-creation.png)
 
 ---
 
