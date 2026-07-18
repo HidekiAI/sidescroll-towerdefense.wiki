@@ -28,6 +28,7 @@ Open items tracked across the SSTD wiki. Each item has a status, priority, and l
 | D19 | Entity caps: 500 world, 100 scenario, 30 screen, 50 player | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System.md#runtime-update-model) | Hard caps for CPU budget |
 | D20 | 30 entities/frame max, off-screen capped at 10 | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System.md#runtime-update-model) | Remaining deferred to next frame |
 | D21 | Entity FSMs use direct PerceptionHandle, not gRPC | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System.md#entity-perception-dual-interface) | One engine impl, two callers — zero-cost for entities |
+| D22 | Entity behaviors are TypeScript scripts (QuickJS), Rust calls per nextTurn | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System.md#typescript-entity-scripts) | Scripts <1ms with profiler. Shared per entity_type. Deterministic, no I/O. |
 
 ---
 

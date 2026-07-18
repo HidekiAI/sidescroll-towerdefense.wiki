@@ -156,7 +156,7 @@ Example: Enemy ogre patrolling (auto)
 |---|------|-----------|
 | **A1** | Autonomous behaviors are always CPU-cheap | Entity count scales to hundreds; complex AI is for AI Director, not per-entity |
 | **A2** | Override always restores autonomous state | Player/AI action is temporary; entity never gets stuck |
-| **A3** | No behavior script runtime (Lua/Python) | Hardcoded FSM avoids per-frame GC, sandboxing, and versioning complexity |
+| **A3** | Entity behaviors are TypeScript scripts — Rust calls TS as callbacks per nextTurn | TS compiled to JS runs in embedded runtime (QuickJS). Scripts must execute in <1ms — profiler logs warning if exceeded. Heavy ops (spatial queries, pathfinding) handled by Rust engine, not scripts. |
 | **A4** | Autonomous behavior is deterministic | Same initial conditions → same outcome; essential for test-play and replay |
 | **A5** | Override operations are gRPC calls | Same interface for human UI and AI agents — consistent, auditable, rate-limited |
 
@@ -169,11 +169,15 @@ Each entity type has a **template row** in `entity_defs`. This is the blueprint 
 > **Enum FK pattern:** All TEXT columns that represent fixed sets (entity_class, config_domain, state, owner, etc.) are replaced with INTEGER FK references to enum tables. See [TDD_Enum-Tables](TDD_Enum-Tables) for full schema.
 
 ```sql
+### Entity Definition Schema (with Script Support)
+
+```sql
 CREATE TABLE entity_defs (
     id                INTEGER PRIMARY KEY,
     entity_key        TEXT NOT NULL UNIQUE,              -- 'tower.ballista', 'trap.mine', 'enemy.ogre'
     entity_class_id   INTEGER NOT NULL REFERENCES entity_classes(id),  -- ENUM: stationary, mobile, organic, trap, composite
     config_domain_id  INTEGER REFERENCES config_domains(id),           -- ENUM: tower, trap, enemy, beast, etc.
+    script_name       TEXT,                              -- path to .ts behavior script (nullable)
     created_at        DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 ```
@@ -1065,6 +1069,164 @@ message EntityRangeRequest {
 
 ---
 
+## TypeScript Entity Scripts
+
+Entity autonomous behaviors are **TypeScript scripts** called by Rust on each `nextTurn`. This replaces hardcoded FSMs with pluggable, composable logic.
+
+### Architecture
+
+```
+Rust Engine (game loop)
+  │
+  ├── entity.nextTurn <= now?
+  │   └── YES → script_name set?
+  │       ├── YES → call JS runtime:
+  │       │     script = load(entity_defs.script_name)
+  │       │     result = script.on_tick(context)     // <1ms or WARN
+  │       │     execute(result, engine)               // Rust applies decision
+  │       └── NO  → default hardcoded FSM            // fallback for simple entities
+  └── entity.nextTurn = now + delay
+```
+
+### Schema (Static Template)
+
+```sql
+-- Added to entity_defs
+ALTER TABLE entity_defs ADD COLUMN script_name TEXT;  -- nullable, e.g. "tower/generic_ranged.ts"
+```
+
+If `script_name` is NULL, the entity uses a default hardcoded FSM (mines, teleporter pads, crates — entities with trivial behavior).
+
+### Callback Interface
+
+Each script exports an `on_tick` function that receives a **context** object and returns a **decision**:
+
+```typescript
+// scripts/lib/entity_api.ts — types exposed to all entity scripts
+
+interface EntityContext {
+  // Identity
+  selfId: number;
+  selfType: string;          // "tower.arrow"
+  selfOwner: number;         // player id
+
+  // Perception (calls into Rust engine — <1μs per call)
+  getVisibleEnemies(range: number, los: boolean): EntityInfo[];
+  getVisibleAllies(range: number, los: boolean): EntityInfo[];
+  getNearestEnemy(range: number, los: boolean): EntityInfo | null;
+  getTileAt(x: number, y: number): TileInfo;
+
+  // State
+  currentHp: number;
+  maxHp: number;
+  currentState: string;      // "active", "disabled", "destroyed"
+  turnDelay: number;         // default delay for entity_def
+  attributes: Record<string, number>;
+}
+
+interface EntityDecision {
+  action: "idle" | "attack" | "move" | "special" | "deploy";
+  targetId?: number;         // entity to attack/heal
+  targetX?: number;
+  targetY?: number;
+  specialAction?: string;    // "deploy_mine", "repair_self", etc.
+  nextTurnDelay?: number;    // override default turn delay
+}
+
+// Per-entity-type script exports:
+export function on_tick(ctx: EntityContext): EntityDecision;
+```
+
+### Script Sharing Model
+
+Scripts are **per entity_type** (stored in `entity_defs.script_name`), not per instance. All towers of type `tower.arrow` share one script. Common logic lives in shared libraries:
+
+```
+scripts/
+├── lib/
+│   ├── entity_api.ts           ← types + engine bindings (auto-generated)
+│   ├── targeting.ts            ← prioritizeWeakest(), prioritizeClosest()
+│   ├── movement.ts             ← patrolWaypoints(), fleeFrom()
+│   ├── combat.ts               ← canAttack(), calculateDamage()
+│   └── utils.ts                ← distance(), angleBetween()
+│
+├── tower/
+│   ├── generic_ranged.ts       ← tower.arrow, tower.ballista, tower.cannon
+│   │                           imports { prioritizeWeakest } from 'lib/targeting'
+│   └── mortar.ts               ← tower.mortar (special: lobs over walls)
+│
+├── enemy/
+│   ├── grunt.ts                ← enemy.grunt (patrol + attack nearest tower)
+│   ├── flyer.ts                ← enemy.flyer (ignores terrain, attacks backline)
+│   └── boss.ts                 ← enemy.boss (multi-phase, spawns minions)
+│
+├── trap/
+│   ├── detonate_on_proximity.ts ← trap.mine, trap.explosive
+│   └── slow_field.ts           ← trap.tarpit, trap.ice
+│
+└── interactive/
+    ├── gate.ts                 ← gate.wooden, gate.iron (open/close state machine)
+    └── teleporter_pad.ts       ← teleporter.pad (idle, activate on overlap)
+```
+
+Example: `tower/generic_ranged.ts`
+
+```typescript
+import { prioritizeWeakest } from '../lib/targeting';
+
+export function on_tick(ctx: EntityContext): EntityDecision {
+  if (ctx.currentState !== "active") return { action: "idle" };
+
+  const enemy = ctx.getNearestEnemy(ctx.attributes.attackRange, true);
+  if (!enemy) return { action: "idle" };
+
+  return {
+    action: "attack",
+    targetId: enemy.id,
+  };
+}
+```
+
+### Profiler Constraint
+
+Every script invocation is timed. If `on_tick` exceeds **1ms**, a warning is logged:
+
+```
+WARN  [EntityScript] tower.generic_ranged on entity #42 took 1.4ms (limit: 1ms)
+```
+
+At **10ms**, the script is **aborted** and the entity defaults to `{ action: "idle" }` for that tick:
+
+```
+ERROR [EntityScript] tower.generic_ranged on entity #42 ABORTED at 10.2ms — returning idle
+```
+
+This ensures a slow script can't stall the game loop. The profiler is always-on, zero-cost when idle (nanotime check only on script entry/exit).
+
+### Why TypeScript, Not Lua/Python
+
+| Concern | TypeScript (QuickJS) | Lua | Python |
+|---------|---------------------|-----|--------|
+| **Same language as editor UI** | Yes — TS everywhere | No | No |
+| **Embedding in Rust** | QuickJS, boa, Deno | rlua, mlua | PyO3 (heavy) |
+| **Per-call overhead** | ~2μs (QuickJS) | ~1μs (LuaJIT) | ~10μs |
+| **Type safety** | Full TS types → .d.ts | Dynamic | Optional |
+| **Tooling** | VSCode, ESLint, TS compiler | Limited | Good |
+| **Sandboxing** | QuickJS has built-in sandbox | Lua sandbox possible | Difficult |
+
+TypeScript wins on **ecosystem unity** — the editor, the AI agent, and the entity behaviors all use TypeScript. The per-call overhead (2μs) is negligible compared to the 1ms profiler limit.
+
+### Design Rule Updates
+
+| # | Rule | Rationale |
+|---|------|-----------|
+| **A3** | Entity behaviors are TypeScript scripts called by Rust on each nextTurn | Same language as editor UI. Scripts <1ms with profiler enforcement. Heavy ops stay in Rust. |
+| **A4** | Scripts are deterministic (pure functions of context) | Same context → same decision. Pure inputs/outputs — no mutable state in script. Essential for test-play and replay. |
+| **A6** | Scripts are loaded once per entity_type, cached in Rust | No filesystem reads per tick. Script compiled to bytecode at load time. |
+| **A7** | Scripts cannot allocate or do I/O | All allocation is in Rust. Script receives pre-allocated context, returns plain object. No filesystem, no network, no random (seed passed in context). |
+
+---
+
 | # | Decision | Rationale |
 |---|---|---|
 | D1 | No `value` column on config tables | Configs are templates; values live in `entity_def_attributes.default_value`. Overrides set values, not config rows. |
@@ -1088,6 +1250,7 @@ message EntityRangeRequest {
 | D19 | Entity caps: 500 world, 100 per scenario, 30 per screen, 50 player-deployed | Hard caps prevent memory DoS. Entity creation blocks until slot frees. Caps are constants (not config) for CPU budget guarantee. |
 | D20 | 30 entities processed per frame max; off-screen capped at 10 | Remaining entities deferred to next frame. Ensures ~16ms budget on slow CPU. Off-screen processing only handles needsAttention and slow patrol updates. |
 | D21 | Entity FSMs use direct engine calls via PerceptionHandle, not gRPC | gRPC PerceptionService wraps identical engine functions. One implementation, two callers — zero-cost for entities, serialized for agents. |
+| D22 | Entity behaviors are TypeScript scripts (QuickJS), called by Rust per nextTurn | Scripts <1ms with profiler. Shared per entity_type, composable via lib imports. Deterministic, no I/O, no allocation. Editor UI and entity logic share language. |
 
 ---
 
