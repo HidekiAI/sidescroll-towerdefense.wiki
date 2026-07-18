@@ -67,4 +67,12 @@ Open items tracked across the SSTD wiki. Each item has a status, priority, and l
 
 ---
 
-*Last updated: 2026-07-17*
+## Open Design Discussions
+
+| # | Topic | Status | Doc |
+|---|-------|--------|-----|
+| DD1 | Entity Instance Override System — modifier immutability vs scenario overrides | `open` | [Discussion](TechnicalDesign/Discussion_Entity-Instance-Overrides.md) |
+
+---
+
+*Last updated: 2026-07-18*
