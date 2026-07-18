@@ -69,7 +69,7 @@ CREATE TABLE gacha_rarities (
 );
 ```
 
-Replace CSV strings with `rarity_id INTEGER REFERENCES gacha_rarities(id)` in all tables.
+All tables reference this via `rarity_id INTEGER REFERENCES gacha_rarities(id)`.
 
 ---
 
@@ -80,7 +80,7 @@ Each subsystem TDD below has a **GM Config** section with its full parameter tab
 | System | Config TDD Section | Design Doc |
 |---|---|---|
 | **Entity Instance System** | [`TDD_Entity-Instance-System`](TDD_Entity-Instance-System) | — |
-| Inventory (Dimensional Item Box) | [`TDD_Maou-Progression#dimensional-item-box`](TDD_Maou-Progression#dimensional-item-box) | [GDD_Maou-Progression](../GameDesign/GDD_Maou-Progression) |
+| Inventory (Dimensional Item Box) | _(TDD_Maou-Progression not yet created)_ | [GDD_Maou-Progression](../GameDesign/GDD_Maou-Progression) |
 | Experience & Leveling | [`TDD_ExP-System#gm-config`](TDD_ExP-System#gm-config) | [GDD_RPG-Attribute-Engine](../GameDesign/GDD_RPG-Attribute-Engine) |
 | Skill Points & Respec | [`TDD_Skill-Dependency-Graph#gm-config`](TDD_Skill-Dependency-Graph#gm-config) | [GDD_Skill_Trees.General](../GameDesign/GDD_Skill_Trees.General) |
 | Support Staff Ranks | [`TDD_Skill-Dependency-Graph#support-ranks-config`](TDD_Skill-Dependency-Graph#support-ranks-config) | [GDD_Skill_Trees.Characters](../GameDesign/GDD_Skill_Trees.Characters) |
@@ -108,25 +108,14 @@ Each subsystem TDD below has a **GM Config** section with its full parameter tab
 
 Each config domain uses a uniform table pattern. The TDD pages above define the exact keys for each domain.
 
+> Config tables are **templates** — they define defaults, not runtime state. There is no `value` column (overrides and modifiers set values) and no `updated_at` (configs don't change at runtime). See [TDD_Entity-Instance-System](TDD_Entity-Instance-System) for the full instancing architecture.
+
 ```sql
--- Standard config table pattern
+-- Standard config table pattern (template only, no runtime value)
 CREATE TABLE <domain>_config (
     key             TEXT PRIMARY KEY,
-    value           TEXT NOT NULL,             -- current runtime value
     default_value   TEXT NOT NULL,             -- factory default for reset
-    descriptionID   TEXT REFERENCES localization(id),
-    updated_at      DATETIME DEFAULT CURRENT_TIMESTAMP
-);
-
--- Per-instance modifier table (for towers, units, etc.)
-CREATE TABLE <domain>_modifiers (
-    instance_id     INTEGER NOT NULL,          -- FK to the instance
-    key             TEXT NOT NULL,             -- config key being modified
-    operator        TEXT NOT NULL CHECK(operator IN ('multiply', 'add', 'replace')),
-    value           TEXT NOT NULL,
-    source          TEXT,                      -- 'upgrade', 'buff', 'debuff', 'trait'
-    expires_at      DATETIME,                 -- NULL = permanent
-    PRIMARY KEY (instance_id, key)
+    descriptionID   TEXT REFERENCES localization(id)
 );
 ```
 
@@ -137,21 +126,17 @@ CREATE TABLE <domain>_modifiers (
 ```
 value = config.default_value
   → overridden by config_override_values (if active)
-    → overridden by <domain>_modifiers (if instance_id matches)
+    → overridden by instance_modifiers (if instance_id matches)
       → final runtime value
 ```
 
 ### Example Rows
 
 ```sql
--- Global config
-INSERT INTO inventory_config (key, value, default_value, descriptionID) VALUES
-    ('startingSlots', '8', '8', 'inventory.startingSlots.desc'),
-    ('startingWeightPerSlot', '10', '10', 'inventory.startingWeightPerSlot.desc');
-
--- Instance modifier: Tower #5 has a +2 range upgrade
-INSERT INTO tower_modifiers (instance_id, key, operator, value, source) VALUES
-    (5, 'baseDetectionRange', 'add', '2', 'upgrade');
+-- Global config (template — no "value" column)
+INSERT INTO inventory_config (key, default_value, descriptionID) VALUES
+    ('startingSlots', '8', 'inventory.startingSlots.desc'),
+    ('startingWeightPerSlot', '10', 'inventory.startingWeightPerSlot.desc');
 
 -- Override preset: Easy mode halves enemy HP
 INSERT INTO config_overrides (name, description, active) VALUES
@@ -160,21 +145,31 @@ INSERT INTO config_overrides (name, description, active) VALUES
 INSERT INTO config_override_values (override_id, domain, key, value) VALUES
     ((SELECT id FROM config_overrides WHERE name = 'easy'),
      'difficulty', 'enemyHpMultiplier', '0.6');
+
+-- Per-instance modifier: Tower #5 has a +2 range upgrade
+-- (uses instance_modifiers table from TDD_Entity-Instance-System)
+INSERT INTO instance_modifiers (instance_id, modifier_def_id, source) VALUES
+    (5, (SELECT id FROM modifier_defs WHERE modifier_key = 'modifier.defense.upgrade.range'), 'upgrade');
 ```
 
 ---
 
 ## Factory Defaults and Reset
 
-```sql
--- Reset a single domain
-UPDATE <domain>_config SET value = default_value;
+Config tables only store `default_value` — there is no `value` column to reset. Resetting means clearing overrides and modifiers:
 
--- Reset everything
-UPDATE inventory_config SET value = default_value;
-UPDATE exp_config SET value = default_value;
--- ... all domain config tables
+```sql
+-- Deactivate all overrides
+UPDATE config_overrides SET active = 0;
+
+-- Remove all per-instance modifiers
+DELETE FROM instance_modifiers;
+
+-- (Optional) Remove expired modifiers
+DELETE FROM instance_modifiers WHERE expires_at IS NOT NULL AND expires_at < datetime('now');
 ```
+
+The effective value for any entity reverts to `config.default_value` once overrides and modifiers are cleared.
 
 ---
 
@@ -191,45 +186,25 @@ Multi-slot expansion is explicitly disallowed because:
 - Upgrade paths could invalidate neighboring tower positions
 - Pathfinding around towers would become unpredictable
 
-### Tower Upgrade System (Modifiers, Not Cloning)
+### Tower Instantiation
 
-When a tower is instantiated, it does **not** clone the entire attribute set from config. Instead:
+When a tower is instantiated, it does **not** clone the entire attribute set from config. Instead, the entity instance system resolves attributes at runtime:
 
-1. Read base values from `<domain>_config`
-2. Apply any active override
-3. Apply per-instance modifiers from `<domain>_modifiers`
+1. Read base values from `entity_def_attributes` (template)
+2. Apply any active override from `config_override_values`
+3. Apply per-instance modifiers from `instance_modifiers`
 
-This means 50 identical Ballista towers share the same config row; only their modifiers (buffs, upgrades, debuffs) create rows.
-
-```sql
--- Tower #5 shares config with all Ballista towers
--- Only its unique modifications are stored:
-INSERT INTO tower_modifiers (instance_id, key, operator, value, source) VALUES
-    (5, 'baseDamage', 'multiply', '1.5', 'upgrade'),
-    (5, 'attackSpeed', 'add', '0.2', 'buff_haste');
-
--- Resolution for Tower #5's effective damage:
--- effective_damage = config.baseDamage × 1.5 (from upgrade modifier)
-```
+This means 50 identical Ballista towers share the same config rows; only their modifiers (buffs, upgrades, debuffs) create rows. See [TDD_Entity-Instance-System](TDD_Entity-Instance-System) for the full resolution formula, modifier composition order, and per-stack expiry mechanics.
 
 ### Modifier Operators
 
 | Operator | Behavior | Example |
 |---|---|---|
-| `multiply` | `base × value` | `baseDamage × 1.5` = 50% more damage |
-| `add` | `base + value` | `attackRange + 2` = 2 extra slots |
-| `replace` | `value` | `elementAffinity = 3` (force Fire element) |
+| `add` | `base + (value × stacks)` | `attackRange + (2 × 3)` = +6 range from 3 stacks |
+| `multiply` | `base × (value × stacks)` | `baseDamage × (1.5 × 1)` = 50% more damage |
+| `replace` | `value × stacks` | `elementAffinity = 3` (force Fire element) |
 
-### Resolution Order
-
-```
-value = config.default_value
-  → overridden by config_override_values (if active)
-    → overridden by <domain>_modifiers (if instance_id matches)
-      → final runtime value
-```
-
-If multiple modifiers target the same key, they apply in order: `multiply` before `add` before `replace`.
+> Composition order: **add before multiply** — additive buffs are scaled by multipliers, producing a larger final value. See D6 in [TDD_Entity-Instance-System](TDD_Entity-Instance-System).
 
 ---
 
@@ -237,10 +212,10 @@ If multiple modifiers target the same key, they apply in order: `multiply` befor
 
 The in-game config screen exposes:
 
-1. **Config Browser**: Navigate domains, view/edit key-value pairs
+1. **Config Browser**: Navigate domains, view default values and descriptions
 2. **Override Manager**: Create/edit/activate override presets
-3. **Instance Modifier Viewer**: Debug per-entity modifications
-4. **Reset Panel**: One-click reset per domain or full factory reset
+3. **Instance Modifier Viewer**: Debug per-entity modifications (stacks, sources, expiry)
+4. **Reset Panel**: Deactivate overrides and clear modifiers to restore factory defaults
 
 ---
 
