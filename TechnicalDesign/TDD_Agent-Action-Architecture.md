@@ -711,6 +711,8 @@ AI Director
 
 The level editor is a gRPC client — same as an AI agent. It uses the same game-facing services for editing and test-play, plus an **EditorService** for meta-operations.
 
+> **Design Principle: gRPC for everything.** Any validation, query, or action that the editor UI can do, the AI agent can also do via gRPC. There are no "editor internal" functions — the editor UI is just another gRPC client. This enforces parity: human and AI always use the same API.
+
 ```
 ┌─────────────────────────────────┐
 │  GUI Editor                     │
@@ -1110,11 +1112,11 @@ Stitch validation happens at **editor time**, not game runtime. Three phases:
 | **Scenario load** | Game loads scenario from SQLite3 | SHA256 checksum of scenario data | Crash with "Scenario data corrupted" |
 
 ```protobuf
-// EditorService (editor + AI agent only — NOT game runtime)
+// EditorService — used by both editor UI and AI agent via gRPC
 service EditorService {
   // ... existing RPCs ...
   
-  // Stitch validation for editor UI and AI agent
+  // Stitch validation
   rpc ValidateStitch(StitchRequest) returns (StitchResult);
   rpc FindMatchingScreen(FindMatchRequest) returns (repeated ScreenTemplate);
   rpc GetScreenPalette(PaletteFilter) returns (repeated ScreenTemplate);
