@@ -913,41 +913,102 @@ This means the engine has two modes:
 
 ---
 
-## Screen Data Model
+## Spatial Hierarchy: Overworld → Scenario → Screen → Tile
 
-The side-scrolling map is divided into **Screens**. Each screen is the visible area at one scroll position. The AI agent reasons about the map by querying screen data through gRPC.
+The game world has a nested spatial hierarchy. The AI agent reasons at all levels by querying through gRPC.
 
-### Screen Definition
+### Hierarchy
+
+```
+Overworld Map
+└── Extends N/S/E/W from village hub
+    └── Grows as player unlocks new roads
+    └── Continuous — player & mobile entities traverse freely
+    │
+    ├── Scenario (side-scrolling defense zone)
+    │   ├── 2–3 screens wide (standard encounter)
+    │   ├── Active path checkpoint on overworld
+    │   └── Can be deep caves, high ridges, etc.
+    │   │
+    │   ├── Screen
+    │   │   ├── One viewport-sized chunk (e.g., 20×15 tiles)
+    │   │   ├── Position in scenario: screen_number from village
+    │   │   ├── Has terrain grid, entities, biome, elevation
+    │   │   └── Scrolling left/right reveals adjacent screens
+    │   │   │
+    │   │   └── Tile (atomic unit)
+    │   │       ├── Terrain type, elevation, occupier
+    │   │       ├── Walkable? Buildable?
+    │   │       └── Size of one entity slot
+    │   │
+    │   └── Screen+1 (next chunk)
+    │
+    ├── Scenario+1 (different direction/biome)
+    │
+    └── ... (as map grows)
+```
+
+### Definitions
 
 ```protobuf
+message OverworldMap {
+  string map_id = 1;                 // unique identifier
+  string name = 2;                   // localization key
+  int32 village_x = 3;               // village hub position (world coords)
+  int32 village_y = 4;
+  repeated Road roads = 5;           // roads extending N/S/E/W
+  repeated ScenarioDefinition scenarios = 6;
+}
+
+message Road {
+  enum Direction { NORTH = 0; EAST = 1; SOUTH = 2; WEST = 3; }
+  Direction direction = 1;
+  string status = 2;                 // "locked", "active", "completed"
+  int32 max_screens = 3;             // how far this road extends
+  repeated int32 scenario_ids = 4;   // scenarios along this road
+}
+
+message ScenarioDefinition {
+  int32 scenario_id = 1;
+  string name_id = 2;                // localization key
+  int32 road_direction = 3;          // which road this scenario is on
+  int32 screen_offset = 4;           // distance from village (in screens)
+  int32 screen_count = 5;            // how many screens wide (2–3 standard)
+  int32 tiles_per_screen_x = 6;      // e.g., 20
+  int32 tiles_per_screen_y = 7;      // e.g., 15
+  string biome = 8;                  // "grassland", "cave", "dungeon", "volcano"
+  bool is_dungeon = 9;               // enclosed = dungeon, open = surface
+}
+
 message Screen {
-  int32 screen_number = 1;          // 1-based from village
-  Bounds bounds = 2;                // tile coordinates (e.g., x=0..19, y=0..14)
+  int32 scenario_id = 1;             // which scenario this screen belongs to
+  int32 screen_number = 2;           // 0-based within scenario (0 = closest to village)
+  Bounds world_bounds = 3;           // absolute world coordinates
   
   // Terrain grid: 2D array of tile types
   // screen[y][x] = terrain_type
-  repeated TerrainRow rows = 3;
+  repeated TerrainRow rows = 4;
   
   // Entities present on this screen
-  repeated EntityInfo entities = 4;
+  repeated EntityInfo entities = 5;
   
   // Metadata
-  string biome = 5;                 // "grassland", "cave", "dungeon", "volcano"
-  int32 elevation_base = 6;         // ground level (y) of the floor
-  int32 elevation_ceiling = 7;      // ceiling level (y), 0 if open sky
-  bool is_dungeon = 8;              // enclosed = dungeon, open = surface
+  string biome = 6;
+  int32 elevation_floor = 7;         // ground level (y) of the floor
+  int32 elevation_ceiling = 8;       // ceiling level (y), 0 if open sky
+  bool is_dungeon = 9;
 }
 
 message TerrainRow {
-  repeated TerrainTile tiles = 1;   // one row of tiles (y fixed, x varies)
+  repeated TerrainTile tiles = 1;    // one row (y fixed, x varies)
 }
 
 message TerrainTile {
-  string terrain_type = 1;          // "ground", "wall", "air", "water", "spikes", "bridge", "tarpit"
-  int32 elevation = 2;              // height offset from base (0 = flat)
-  int64 occupier_id = 3;            // entity_instances.id if occupied, 0 if empty
-  bool is_walkable = 4;             // can entities path through this tile?
-  bool is_buildable = 5;            // can towers be placed on this tile?
+  string terrain_type = 1;           // "ground", "wall", "air", "water", "spikes", "bridge", "tarpit"
+  int32 elevation = 2;               // height offset from base (0 = flat)
+  int64 occupier_id = 3;             // entity_instances.id if occupied, 0 if empty
+  bool is_walkable = 4;              // can entities path through this tile?
+  bool is_buildable = 5;             // can towers be placed on this tile?
 }
 
 message Bounds {
@@ -958,39 +1019,221 @@ message Bounds {
 }
 ```
 
-### Tile Occupancy Queries
+### World Coordinates
 
-The AI agent needs to interrogate the grid spatially:
+All positions use **absolute world coordinates** — not per-screen local coordinates:
+
+```
+World coordinate system:
+- X increases to the right (east)
+- Y increases downward (south)
+- Origin (0, 0) at village hub center
+
+Example: Screen 0 of scenario "Magma Fissures" (east road, 5 screens out):
+  world_x_min = 100  (5 screens × 20 tiles/screen)
+  world_x_max = 119  (20 tiles wide)
+  world_y_min = 0
+  world_y_max = 14   (15 tiles tall)
+
+Mobile entity at world (105, 7) → screen 0, local (5, 7)
+Player scrolls to next screen → world (120, 0)..(139, 14) → screen 1
+```
+
+This means entities can move continuously across screen boundaries — the engine uses world coords; the screen is just a viewport partitioning.
+
+### Screen Stitching (Reusable Screens)
+
+Screens are **modular components** — authored independently in the editor and stitched together to form scenarios. Any two screens with matching edge profiles connect seamlessly.
+
+#### Edge Profile
+
+Each screen has a left-edge and right-edge profile that defines how it connects to neighbors:
 
 ```protobuf
-// Extend PerceptionService
+message ScreenEdge {
+  // One column of tiles at the edge (y varies, x fixed)
+  // e.g., left edge = column at screen.min_x
+  repeated EdgeTile tiles = 1;     // one tile per y-row
+  int32 elevation_floor = 2;       // floor height at edge (must match neighbor)
+  int32 elevation_ceiling = 3;     // ceiling height at edge (0 = open sky)
+}
+
+message EdgeTile {
+  string terrain_type = 1;         // must match neighbor's adjacent tile
+  int32 elevation = 2;             // must match neighbor
+  bool is_walkable = 3;            // path continuity check
+}
+
+// Add to Screen message
+message Screen {
+  // ... existing fields ...
+  ScreenEdge left_edge = 10;       // profile for stitching on left
+  ScreenEdge right_edge = 11;      // profile for stitching on right
+}
+```
+
+#### Stitching Rules
+
+| Rule | Description |
+|------|-------------|
+| **Elevation** | `left_edge.elevation_floor == right_edge.elevation_floor` |
+| **Terrain** | Edge tiles must be mirror-match (wall ↔ wall, ground ↔ ground) |
+| **Continuity** | Walkable tiles on edge → walkable tiles on adjacent screen's edge |
+| **Width** | Both screens share the same tile height (same `min_y..max_y`) |
+
+#### Example: Authoring and Stitching
+
+```
+Screen Palette (authored in Editor):
+┌──────────────────────┐  ┌──────────────────────┐  ┌──────────────────────┐
+│ cave_crossroads      │  │ cave_tunnel_narrow   │  │ cave_tunnel_wide     │
+│ left=R1, right=R2    │  │ left=R2, right=R3    │  │ left=R3, right=R1    │
+│ floor y=10, ceiling 3│  │ floor y=10, ceiling 3│  │ floor y=10, ceiling 3│
+└──────────────────────┘  └──────────────────────┘  └──────────────────────┘
+
+Scenario "Magma Caverns" (3 screens wide):
+  Screen[0] = cave_crossroads  (R1→R2)
+  Screen[1] = cave_tunnel_narrow (R2→R3)   ← stitches: R2 matches R2 ✓
+  Screen[2] = cave_tunnel_wide (R3→R1)     ← stitches: R3 matches R3 ✓
+```
+
+#### Stitch Validation in Editor
+
+When the designer assembles a scenario from palette screens, the editor validates:
+
+```protobuf
+service EditorService {
+  // ... existing RPCs ...
+  
+  // Stitch validation
+  rpc ValidateStitch(StitchRequest) returns (StitchResult);
+  rpc GetScreenPalette(PaletteFilter) returns (repeated ScreenTemplate);
+  rpc AssembleScenario(ScenarioAssembly) returns (ScenarioResult);
+}
+
+message StitchRequest {
+  int32 left_screen_id = 1;
+  int32 right_screen_id = 2;
+  int32 scenario_id = 3;        // optional: existing scenario to validate against
+}
+
+message StitchResult {
+  bool valid = 1;
+  repeated StitchError errors = 2;
+}
+
+message StitchError {
+  int32 y = 1;                  // row where mismatch occurs
+  string expected = 2;          // expected terrain_type
+  string actual = 3;            // actual terrain_type on adjacent screen
+}
+
+message ScreenTemplate {
+  int32 screen_id = 1;
+  string name_id = 2;           // localization key
+  ScreenEdge left_edge = 3;
+  ScreenEdge right_edge = 4;
+  string biome = 5;
+  int32 tile_width = 6;
+  int32 tile_height = 7;
+}
+
+message ScenarioAssembly {
+  int32 scenario_id = 1;
+  repeated int32 screen_ids = 2;  // ordered left-to-right
+}
+```
+
+#### Open Questions on Screen Stitching
+
+| # | Question | Options |
+|---|----------|---------|
+| **Q13** | Can a screen be reused in multiple scenarios simultaneously? | A: Yes (shared reference) / B: No (copy-on-use) |
+| **Q14** | Who owns screen edge profiles — the screen or the scenario? | A: Screen defines both edges / B: Scenario defines stitching rules |
+| **Q15** | Can stitching be dynamic (runtime)? | A: Static only (editor-time) / B: Dynamic (procedural generation) |
+
+### Data Lifecycle: Editor → Static Map → JSONC Save
+
+A saved game consists of two distinct data sets:
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│  EDITOR TIME (Designer)                                      │
+│                                                              │
+│  Creates: SQLite3 database containing:                       │
+│  ├── Overworld map layout (roads, connections)               │
+│  ├── Scenario definitions (which screens, what enemies)      │
+│  ├── Screen palette (reusable screen templates)              │
+│  ├── All terrain, entity placements, configs                 │
+│  └── GM config parameters                                    │
+│                                                              │
+│  Output: map_001.sqlite3 (committed to git)                  │
+└──────────────────────────────────────────────────────────────┘
+                              │
+                              ▼ (loaded once at app start)
+┌──────────────────────────────────────────────────────────────┐
+│  RUNTIME (Game Engine)                                       │
+│                                                              │
+│  Reads: SQLite3 (read-only, never written by game)           │
+│  ├── Map is static — pre-authored, doesn't grow at runtime   │
+│  ├── Roads are "gated" by progression flags                  │
+│  │   (e.g., road_west.completed → unlock road_east)          │
+│  └── All scenarios exist in DB, locked doors just hidden     │
+│                                                              │
+│  Writes: JSONC on scenario completion                        │
+│  ├── completed_scenarios: [1, 2, 3]                          │
+│  ├── unlocked_roads: ["west", "east"]                        │
+│  ├── player_inventory, skill_points, ExP                     │
+│  └── That's it — no terrain, no entity state                 │
+└──────────────────────────────────────────────────────────────┘
+```
+
+| Data | Format | Created By | Persistence | Contents |
+|------|--------|-----------|-------------|----------|
+| **Map** (static world) | `.sqlite3` | **Editor** | Committed to git | Terrain, screens, scenarios, configs |
+| **Save** (progression) | `.jsonc` | **Game at runtime** | Per player | Completed scenarios, unlocked roads, inventory |
+
+The save file is tiny — just a map of **which doors are open**. The building itself (terrain, entities, configs) is always the static SQLite3.
+
+### Spatial Query RPCs
+
+```protobuf
+// Extend PerceptionService with spatial queries
 service PerceptionService {
   // ... existing RPCs ...
   
-  // Screen-level queries (editor only: returns full data; runtime: LoS-filtered)
+  // Overworld-level queries
+  rpc GetOverworldMap(Empty) returns (OverworldMap);
+  rpc GetScenarioInfo(ScenarioRequest) returns (ScenarioDefinition);
+  
+  // Screen-level queries
   rpc GetScreenInfo(GetScreenRequest) returns (Screen);
   rpc GetScreenRange(GetScreenRangeRequest) returns (repeated Screen);
   
-  // Spatial queries
-  rpc FindContiguousRun(FindRunRequest) returns (RunResult);  // find N contiguous ground tiles
-  rpc GetTileInfo(GetTileRequest) returns (TerrainTile);
-  rpc CheckClearance(CheckClearanceRequest) returns (ClearanceResult);  // is there space for entity?
+  // Tile-level spatial queries
+  rpc FindContiguousRun(FindRunRequest) returns (RunResult);
+  rpc GetTileAtWorldPos(WorldPosRequest) returns (TerrainTile);
+  rpc GetTilesInWorldRect(WorldRectRequest) returns (repeated TerrainRow);
+  rpc CheckClearance(ClearanceRequest) returns (ClearanceResult);
 }
 
 message GetScreenRequest {
-  int32 screen_number = 1;
+  int32 scenario_id = 1;
+  int32 screen_number = 2;
 }
 
 message GetScreenRangeRequest {
-  int32 start_screen = 1;
-  int32 end_screen = 2;
+  int32 scenario_id = 1;
+  int32 start_screen = 2;
+  int32 end_screen = 3;
 }
 
 message FindRunRequest {
-  int32 screen_number = 1;
-  string terrain_type = 2;      // "ground"
-  int32 min_width = 3;          // at least N contiguous tiles
-  int32 y_level = 4;            // optional: specific row to search
+  int32 scenario_id = 1;
+  int32 screen_number = 2;
+  string terrain_type = 3;
+  int32 min_width = 4;
+  int32 y_level = 5;             // optional: specific row
 }
 
 message RunResult {
@@ -1001,23 +1244,20 @@ message RunResult {
   int32 width = 5;
 }
 
-message CheckClearanceRequest {
-  int32 screen_number = 1;
-  int32 x = 2;
-  int32 y = 3;
-  int32 width = 4;    // entity bounding box width
-  int32 height = 5;   // entity bounding box height
+message ClearanceRequest {
+  int32 world_x = 1;
+  int32 world_y = 2;
+  int32 width = 3;
+  int32 height = 4;
 }
 
 message ClearanceResult {
   bool clear = 1;
-  string obstruction = 2;   // what's blocking: "wall", "entity", "out_of_bounds"
+  string obstruction = 2;
 }
 ```
 
 ### Entity Def Dimensions for AI Reasoning
-
-The AI also needs to know how big entities are to plan placement:
 
 ```protobuf
 // Extend MetaService
@@ -1033,7 +1273,7 @@ message EntityDefDimension {
   int32 width = 3;           // tiles occupied on x axis
   int32 height = 4;          // tiles occupied on y axis
   bool requires_ground = 5;  // must be on ground tile
-  bool requires_ceiling = 6; // must be on ceiling tile (for ceiling-mounted)
+  bool requires_ceiling = 6; // must be on ceiling tile
   bool requires_floor = 7;   // must be on floor tile
   bool requires_water = 8;   // must be on water tile
 }
@@ -1090,13 +1330,16 @@ The editor has a natural-language chat panel where a designer issues commands to
 1. Designer types: "Make a tall tunnel on this screen, tall enough for towers
    to be placed on floor and ceiling without overlapping"
 
-2. AI calls CameraService.GetCameraView() → {screen_number: 3, bounds: [0..19, 0..14]}
+2. AI calls CameraService.GetCameraView()
+   → {camera_id: "editor", viewport: {min_x:100, max_x:119, min_y:0, max_y:14}}
 
-3. AI calls PerceptionService.GetScreenInfo({screen_number: 3})
+3. AI calls PerceptionService.GetScreenInfo({
+     scenario_id: 3, screen_number: 0
+   })
    → Screen{
-       bounds: {min_x:0, max_x:19, min_y:0, max_y:14},
-       elevation_base: 10,
-       elevation_ceiling: 0,    // 0 = open sky
+       world_bounds: {min_x:100, max_x:119, min_y:0, max_y:14},
+       elevation_floor: 10,
+       elevation_ceiling: 0,
        entities: []
      }
 
@@ -1109,30 +1352,29 @@ The editor has a natural-language chat panel where a designer issues commands to
        ...
      }
 
-5. AI reasons:
-   - 14 tiles total height
+5. AI reasons (in world coords):
+   - world_y range: 0..14 → 15 tiles total height
    - Arrow tower height = 4 tiles
-   - Need floor at y=10, ceiling at y=3 (10 - 3 = 7 free space; 4 + 4 + 1 gap = 9 → fits)
-   - Tower on floor at y=10 occupies [y-4..y] = [6..10]
-   - Tower on ceiling at y=3 occupies [y..y+4] = [3..7]
-   - Gap = 2 tiles (y=5..6) ← no overlap, 1 tile clearance
+   - Floor at world_y=10, ceiling at world_y=3 (10 - 3 = 7 free space;
+     4 + 4 + 1 gap = 9 → fits with 1 tile clearance)
 
-6. AI calls EditorService.SetTerrain({x:5, y:3, terrain_type:"wall"})
-   AI calls EditorService.SetTerrain({x:5, y:4, terrain_type:"wall"})
-   AI calls EditorService.SetTerrain({x:5, y:5, terrain_type:"wall"})
-   ... (sets tunnel walls at y=3..10 on both sides)
+6. AI calls EditorService.SetTerrain({slot_x: 105, slot_y: 3, terrain_type:"wall"})
+   AI calls EditorService.SetTerrain({slot_x: 105, slot_y: 4, terrain_type:"wall"})
+   ... (sets tunnel walls at world_y=3..10 on both sides)
 
-7. AI calls EditorService.PaintRegion({x1:6, x2:14, y1:3, y2:10, terrain_type:"air"})
+7. AI calls EditorService.PaintRegion({
+     x1: 106, x2: 114, y1: 3, y2: 10, terrain_type: "air"
+   })
    → clears the tunnel interior
 
-8. AI calls EntityService.PlaceTower({tower_type:"arrow", slot_x: 7, slot_y: 10})
-   AI calls EntityService.PlaceTower({tower_type:"arrow", slot_x: 10, slot_y: 10})
-   AI calls EntityService.PlaceTower({tower_type:"arrow", slot_x: 7, slot_y: 3})
-   AI calls EntityService.PlaceTower({tower_type:"arrow", slot_x: 10, slot_y: 3})
-   → floor towers and ceiling-mount towers
+8. AI calls EntityService.PlaceTower({tower_type:"arrow", slot_x: 107, slot_y: 10})
+   AI calls EntityService.PlaceTower({tower_type:"arrow", slot_x: 110, slot_y: 10})
+   AI calls EntityService.PlaceTower({tower_type:"arrow", slot_x: 107, slot_y: 3})
+   AI calls EntityService.PlaceTower({tower_type:"arrow", slot_x: 110, slot_y: 3})
+   → floor towers and ceiling-mount towers (world coords)
 
-9. AI responds in chat: "Done. Created tunnel from y=3 to y=10, placed
-   2 arrow towers on floor and 2 on ceiling. No overlap — 2 tile gap between."
+9. AI responds: "Done. Created tunnel from y=3 to y=10, placed 2 arrow
+   towers on floor (world 107,10 and 110,10) and 2 on ceiling. No overlap."
 ```
 
 ### AI Agent Workflow: "Place a tarpit and a bridge"
@@ -1141,14 +1383,15 @@ The editor has a natural-language chat panel where a designer issues commands to
 1. Designer: "Place a tarpit and a bridge close to middle of the screen"
 
 2. AI calls PerceptionService.FindContiguousRun({
-     screen_number: 3,
+     scenario_id: 3,
+     screen_number: 0,
      terrain_type: "ground",
-     min_width: 3              // bridge needs 3 wide
+     min_width: 3
    })
-   → {found: true, start_x: 8, end_x: 11, y: 10, width: 3}
+   → {found: true, start_x: 108, end_x: 111, y: 10, width: 3}
 
 3. AI calls PerceptionService.CheckClearance({
-     screen_number: 3, x: 8, y: 10, width: 3, height: 1
+     world_x: 108, world_y: 10, width: 3, height: 1
    })
    → {clear: true}
 
@@ -1173,6 +1416,12 @@ The editor chat feature demands **spatial interrogation** RPCs — not just enti
 | "How big is a tower?" | `MetaService.GetEntityDefDimensions` |
 | "What terrain types exist?" | `MetaService.GetTerrainPalette` |
 | "Paint this region" | `EditorService.PaintRegion` |
+| "What is the overworld layout?" | `PerceptionService.GetOverworldMap` |
+| "What scenario is this screen in?" | `PerceptionService.GetScenarioInfo` |
+
+### Permission Rules
+
+```
 Entity owner determines action permissions:
 - Owned entity: full control (owner's agents)
 - Other's entity: read-only via PerceptionService
@@ -1265,19 +1514,41 @@ Admin           100/s    GM debugging
 | **B: Last-write-wins** | Conflicting directives replace |
 | **C: Priority queue** | GM > AI > Human |
 
+### Q13: Can a screen be reused in multiple scenarios simultaneously?
+
+| Option | Description |
+|--------|-------------|
+| **A: Shared reference** | Single screen template referenced by many scenarios (change once, updates all) |
+| **B: Copy-on-use** | Each scenario gets its own copy of the screen data (isolation) |
+
+### Q14: Who owns screen edge profiles?
+
+| Option | Description |
+|--------|-------------|
+| **A: Screen defines both edges** | Self-contained, any screen with matching edges can stitch |
+| **B: Scenario defines stitching rules** | More flexible but harder to validate |
+
+### Q15: Can stitching be dynamic (runtime)?
+
+| Option | Description |
+|--------|-------------|
+| **A: Static only** | Stitching happens at editor time; runtime sees continuous scenario |
+| **B: Dynamic** | Screens can be swapped/replaced at runtime (procedural generation, dynamic difficulty) |
+
 ---
 
 ## Next Steps
 
-1. Decide Q8–Q12 (LoS, logging, takeover, directives, conflicts)
-2. Define Screen data model (tile grid, terrain types, occupancy, entity def dimensions)
-3. Implement EditorService (terrain, undo, save/load, test-play)
-4. Implement spatial interrogation RPCs: `GetScreenInfo`, `FindContiguousRun`, `CheckClearance`
-5. Implement CameraService scroll modes (GAME vs FREE)
-6. Implement Editor Chat agent integration (AI assistant in editor panel)
-7. Implement gRPC service stubs for all 8 services
-8. Implement LoS filter in PerceptionService
-9. Implement behavior_config in entity memory
-10. Wire human UI events → gRPC calls
-11. Implement action_log with configurable levels
-12. Implement editor test-play mode (headless simulation with live services)
+1. Decide Q8–Q15 (LoS, logging, takeover, directives, conflicts, screen stitching, data lifecycle)
+2. Implement Screen Stitching validation in EditorService
+3. Define Screen data model (tile grid, terrain types, occupancy, entity def dimensions)
+4. Implement EditorService (terrain, undo, save/load, test-play)
+5. Implement spatial interrogation RPCs: `GetScreenInfo`, `FindContiguousRun`, `CheckClearance`
+6. Implement CameraService scroll modes (GAME vs FREE)
+7. Implement Editor Chat agent integration (AI assistant in editor panel)
+8. Implement gRPC service stubs for all 8 services
+9. Implement LoS filter in PerceptionService
+10. Implement behavior_config in entity memory
+11. Wire human UI events → gRPC calls
+12. Implement action_log with configurable levels
+13. Implement editor test-play mode (headless simulation with live services)
