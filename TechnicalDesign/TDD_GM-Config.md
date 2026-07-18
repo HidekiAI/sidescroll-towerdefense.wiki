@@ -194,6 +194,138 @@ The effective value for any entity reverts to `config.default_value` once overri
 
 ---
 
+## Designer Workflow: Live Tuning
+
+> **Philosophy:** Designers tweak in-game (temporary), then commit to config (permanent).
+
+### The Problem
+
+Designers need to:
+1. Test values in real-time while playing
+2. Find values that "feel right"
+3. Make those values permanent in the config
+
+### The Solution: Runtime Overrides → Export → Commit
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│  1. PLAY (Runtime Overrides)                                │
+│     Designer tweaks values via debug console or UI          │
+│     Values stored in config_override_values (active=1)      │
+│     Session-only — not persisted to SQLite3                 │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│  2. EXPORT (Generate SQL)                                   │
+│     Tool reads active overrides → generates INSERT stmts    │
+│     Designer reviews, adjusts, saves as .sql file           │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│  3. COMMIT (Update Config)                                  │
+│     Designer applies .sql to SQLite3 config                 │
+│     Updates default_value columns (permanent change)        │
+│     Commits to git — all players get new defaults           │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│  4. RESET (Clear Overrides)                                 │
+│     Deactivate all runtime overrides                        │
+│     Game now uses new default values from SQLite3           │
+│     Clean slate for next tuning session                     │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### Step 1: Play with Runtime Overrides
+
+**Debug console commands:**
+```
+/config set difficulty.enemyHpMultiplier 0.6
+/config set tower.ballista.attackRange 10
+/config set transport.mine_cart.maxSpeed 2.0
+```
+
+**In-game UI:** Slider controls for common values (HP, damage, speed, range)
+
+**Storage:** Active overrides in `config_override_values` table (same as Easy/Hell/PvP presets)
+
+### Step 2: Export Current Overrides
+
+**Tool:** `export_overrides.sh`
+
+```bash
+./export_overrides.sh world.sqlite3 > my_tweaks.sql
+```
+
+**Output:**
+```sql
+-- Live tuning exports — 2026-07-18
+-- Designer: Hideki
+
+INSERT INTO config_overrides (name, description, active) VALUES
+    ('live_tuning', 'Exported from debug session', 0);
+
+INSERT INTO config_override_values (override_id, domain_id, key, value) VALUES
+    ((SELECT id FROM config_overrides WHERE name = 'live_tuning'),
+     (SELECT id FROM config_domains WHERE key = 'difficulty'), 'enemyHpMultiplier', '0.6'),
+    ((SELECT id FROM config_overrides WHERE name = 'live_tuning'),
+     (SELECT id FROM config_domains WHERE key = 'tower'), 'ballista.attackRange', '10'),
+    ((SELECT id FROM config_overrides WHERE name = 'live_tuning'),
+     (SELECT id FROM config_domains WHERE key = 'transport'), 'mine_cart.maxSpeed', '2.0');
+```
+
+### Step 3: Commit to Config
+
+**Designer reviews the .sql, then applies:**
+
+```sql
+-- Update permanent defaults (not overrides!)
+UPDATE difficulty_config SET default_value = '0.6' WHERE key = 'enemyHpMultiplier';
+UPDATE tower_config SET default_value = '10' WHERE key = 'ballista.attackRange';
+UPDATE transport_config SET default_value = '2.0' WHERE key = 'mine_cart.maxSpeed';
+
+-- Commit to git
+-- All players now get new defaults
+```
+
+### Step 4: Reset Overrides
+
+```sql
+-- Clear all runtime overrides
+UPDATE config_overrides SET active = 0;
+DELETE FROM config_override_values WHERE override_id IN (
+    SELECT id FROM config_overrides WHERE name = 'live_tuning'
+);
+
+-- Game now uses new defaults from SQLite3
+```
+
+### Why This Works
+
+| Concern | Solution |
+|---------|----------|
+| **Temporary tweaks** | Runtime overrides (session-only) |
+| **Permanent changes** | Update SQLite3 default_value columns |
+| **Collaboration** | .sql files are diffable, committable |
+| **Rollback** | Git revert, or restore previous default_value |
+| **Multiple designers** | Each can have own override preset |
+
+### Debug Console API
+
+```
+/config list                      -- Show all active overrides
+/config get <domain.key>          -- Get current resolved value
+/config set <domain.key> <value>  -- Set runtime override
+/config reset                     -- Clear all overrides
+/config export                    -- Generate .sql export
+/config commit                    -- Apply overrides to SQLite3 defaults
+```
+
+---
+
 ## Tower Slot Occupation Rules
 
 Every tower occupies **exactly 1 slot**. No tower upgrades or expansions increase its footprint. This is a hard constraint:
