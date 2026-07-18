@@ -269,9 +269,9 @@ CREATE TABLE entity_instances (
     slot_x          INTEGER,                       -- grid X (NULL if mobile/off-grid)
     slot_y          INTEGER,                       -- grid Y (NULL if mobile/off-grid)
     flip_y          BOOLEAN DEFAULT 0,             -- ceiling-mounted towers
-    state           TEXT NOT NULL DEFAULT 'active', -- 'active', 'disabled', 'destroyed', 'captured'
+    state           TEXT NOT NULL DEFAULT 'active', -- 'active', 'disabled', 'destroyed'
     is_active       BOOLEAN NOT NULL DEFAULT 1,    -- lifecycle flag (soft delete)
-    owner           TEXT NOT NULL DEFAULT 'player', -- 'player', 'enemy', 'neutral'
+    owner           TEXT NOT NULL DEFAULT 'player', -- 'player', 'enemy', 'neutral' (source of truth for ExP, targeting)
     spawned_at      DATETIME DEFAULT CURRENT_TIMESTAMP,
     expires_at      DATETIME,                      -- NULL = permanent
     captured_at     DATETIME,                      -- when ownership transferred
@@ -294,21 +294,25 @@ INSERT INTO entity_instances (instance_key, entity_def_id, slot_x, slot_y, flip_
 ('enemy#102',(SELECT id FROM entity_defs WHERE entity_key = 'enemy.ogre'),     NULL, NULL, 0, 'active', 1, 'enemy'),
 ('trap#55',  (SELECT id FROM entity_defs WHERE entity_key = 'trap.mine'),      8, 5, 0, 'active',     1, 'player');
 
--- Tower #31 is destroyed but still physically present (repairable, capturable)
+-- Tower #31 is destroyed but still physically present (repairable)
 UPDATE entity_instances SET state = 'destroyed' WHERE instance_key = 'tower#31';
 
 -- Projectile expired — deactivate for cleanup
 UPDATE entity_instances SET is_active = 0 WHERE instance_key = 'projectile#204';
 
--- Enemy captures disabled player tower (Hard mode)
+-- Enemy repairs disabled player tower (Hard mode) — ownership transfers
+-- Tower goes back to 'active' state, but owner changes to 'enemy'
 UPDATE entity_instances
-SET state = 'captured', owner = 'enemy', captured_at = datetime('now'), captured_from = 'player'
+SET state = 'active', owner = 'enemy', captured_at = datetime('now'), captured_from = 'player'
 WHERE instance_key = 'tower#32' AND state = 'disabled';
 
--- Player reclaims captured tower
+-- Player reclaims enemy-held tower — ownership restored
 UPDATE entity_instances
 SET state = 'active', owner = 'player', captured_at = NULL, captured_from = NULL
-WHERE instance_key = 'tower#32';
+WHERE instance_key = 'tower#32' AND owner = 'enemy';
+
+-- Query all player-owned entities (for ExP distribution, targeting, etc.)
+SELECT * FROM entity_instances WHERE owner = 'player' AND is_active = 1;
 ```
 
 ### Instance Modifiers
@@ -673,15 +677,17 @@ WHERE instance_id NOT IN (SELECT id FROM entity_instances);
 
 ### State Lifecycle Summary
 
-| Event | `state` | `is_active` | Notes |
-|---|---|---|---|
-| Tower placed | `active` | `1` | Normal operation |
-| Tower HP reaches 0 | `disabled` | `1` | Still present, repairable |
-| Tower destroyed (overflow damage) | `destroyed` | `1` | Physically present, capturable |
-| Enemy captures disabled tower | `captured` | `1` | Ownership transferred |
-| Player reclaims captured tower | `active` | `1` | Ownership restored |
-| Projectile expires | `destroyed` | `0` | Soft-deleted, hard-cleaned between waves |
-| Buff expires | — | `0` on modifier row | Modifier deactivated, cleaned between waves |
+| Event | `state` | `owner` | `is_active` | Notes |
+|---|---|---|---|---|
+| Tower placed | `active` | `player` | `1` | Normal operation |
+| Tower HP reaches 0 | `disabled` | `player` | `1` | Still present, repairable |
+| Tower destroyed (overflow damage) | `destroyed` | `player` | `1` | Physically present, blocks paths |
+| Enemy repairs disabled tower (Hard mode) | `active` | `enemy` | `1` | Ownership transferred, tower functions normally |
+| Player reclaims enemy-held tower | `active` | `player` | `1` | Ownership restored |
+| Projectile expires | `destroyed` | — | `0` | Soft-deleted, hard-cleaned between waves |
+| Buff expires | — | — | `0` on modifier row | Modifier deactivated, cleaned between waves |
+
+> **Key insight:** `state` describes functionality (can it fire? can it be repaired?). `owner` describes allegiance (who gets ExP? who can command it?). These are independent — a tower can be `active` + `owner='enemy'` (functioning enemy tower) or `disabled` + `owner='player'` (broken but still player's).
 
 ---
 
@@ -699,7 +705,7 @@ WHERE instance_id NOT IN (SELECT id FROM entity_instances);
 | D8 | Multiple rows per modifier instead of stacks column | Per-stack expiry enables granular strategic decisions (guard 1 leaves, guard 2 stays). Effective stacks = COUNT(*). |
 | D9 | Position lives in game engine memory, not DB | Position is frame-by-frame runtime data. Write amplification for zero benefit. Save game only on quest/scenario completion — engine serializes positions to save file if needed, but DB doesn't carry that weight. |
 | D10 | Soft deletes with `is_active` flag | All cleanup uses `is_active = 0` during gameplay; hard deletes only between waves during idle. Prevents mid-combat write churn. Destroyed towers keep `is_active = 1` because they're physically present and repairable/capturable. |
-| D11 | Ownership transfer via `captured_at` + `captured_from` | Enables capture/reclaim audit trail. `state = 'captured'` + `owner = 'enemy'` = enemy holds tower. Player can reclaim by sending repairer. Per GDD_Gameplay.Towers, enemy capture only on Hard mode. |
+| D11 | Ownership via `owner` column, not `state` | `state` = functionality (active/disabled/destroyed). `owner` = allegiance (player/enemy/neutral). A captured tower is `state='active'` + `owner='enemy'` — it functions normally under new ownership. ExP, targeting, and commands all query `WHERE owner = me`. `captured_at`/`captured_from` provide audit trail. |
 
 ---
 
