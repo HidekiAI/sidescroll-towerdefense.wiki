@@ -104,6 +104,25 @@ Each subsystem TDD below has a **GM Config** section with its full parameter tab
 
 ---
 
+## Data Format Convention
+
+> **Static = SQLite3, Dynamic = JSONC**
+
+| Data Type | Format | Reason |
+|-----------|--------|--------|
+| Config templates | `.sqlite3` | Read-only at runtime, optimized for queries |
+| Enum/lookup tables | `.sqlite3` | Constants, never change at runtime |
+| Override presets | `.sqlite3` | Pre-defined scenarios (Easy/Hell/PvP) |
+| Save game state | `.jsonc` | Human-readable, diffable, schema-flexible |
+| Instance data | `.jsonc` | Positions, modifiers, HP/MP (changes frequently) |
+| Scenario config | `.jsonc` | Per-scenario tweaks (e.g., "Speed Cart Challenge") |
+
+**Rule of thumb:** If it's defined before the game starts and never changes → SQLite3. If it changes during gameplay and needs to be saved → JSONC.
+
+See [TDD_Entity-Instance-System D14](TDD_Entity-Instance-System#design-decisions) for full rationale.
+
+---
+
 ## Schema Pattern
 
 Each config domain uses a uniform table pattern. The TDD pages above define the exact keys for each domain.

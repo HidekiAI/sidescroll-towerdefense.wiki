@@ -733,6 +733,7 @@ WHERE instance_id NOT IN (SELECT id FROM entity_instances);
 | D11 | Ownership via `owner_id` column, not `state_id` | `state_id` = functionality (active/disabled/destroyed). `owner_id` = allegiance (player.1/player.2/enemy/neutral). A captured tower is `state='active'` + `owner='enemy'` — it functions normally under new ownership. ExP, targeting, and commands all query `WHERE owner_id = me`. `captured_at`/`captured_from_id` provide audit trail. |
 | D12 | All TEXT columns replaced with INTEGER FK to enum tables | Eliminates typos, enables cross-table validation, supports i18n via `display_name_id`. See [TDD_Enum-Tables](TDD_Enum-Tables) for full schema. |
 | D13 | Schema versioning via `schema_version` + `schema_checksums` | Tracks DB version (SemVer), computes SHA256 of table structure (columns, constraints, indexes). Enables structural diffing between database files. See [TDD_Schema-Versioning](TDD_Schema-Versioning). |
+| D14 | Static data in SQLite3, dynamic state in JSONC | **SQLite3** = constants, configs, templates, enums (read-only at runtime). **JSONC** = save game state, instance data, modifiers, positions (write-on-save). Reason: SQLite3 is optimized for reads; JSONC is human-readable, diffable, and schema-flexible for runtime state that changes frequently. |
 
 ---
 
