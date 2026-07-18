@@ -453,9 +453,9 @@ Designer: "Route the supply cart from stage5 storage to stage2 forge"
 
 ---
 
-## Data Lifecycle: Editor → Static Map → JSONC Save
+## Data Lifecycle: Editor → Static Map → JSONC Save → Auto-Save
 
-A saved game consists of two distinct data sets:
+A saved game consists of three tiers:
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
@@ -465,7 +465,8 @@ A saved game consists of two distinct data sets:
 │  ├── Overworld map layout (roads, connections)               │
 │  ├── Scenario definitions (which screens, what enemies)      │
 │  ├── Screen palette (reusable screen templates)              │
-│  ├── All terrain, entity placements, configs                 │
+│  ├── All terrain, editor-placed entities (towers,            │
+│  │   teleporter pads, waypoints, gates, switches)            │
 │  └── GM config parameters                                    │
 │                                                              │
 │  Output: map_001.sqlite3 (committed to git)                  │
@@ -476,25 +477,51 @@ A saved game consists of two distinct data sets:
 │  RUNTIME (Game Engine)                                       │
 │                                                              │
 │  Reads: SQLite3 (read-only, never written by game)           │
-│  ├── Map is static — pre-authored, doesn't grow at runtime   │
+│  ├── Static map — pre-authored terrain + editor entities     │
 │  ├── Roads are "gated" by progression flags                  │
 │  │   (e.g., road_west.completed → unlock road_east)          │
 │  └── All scenarios exist in DB, locked doors just hidden     │
 │                                                              │
-│  Writes: JSONC on scenario completion                        │
-│  ├── completed_scenarios: [1, 2, 3]                          │
-│  ├── unlocked_roads: ["west", "east"]                        │
+│  Reads/Writes: JSONC (auto-saved on transitions)             │
+│  ├── completed_scenarios, unlocked_roads                     │
 │  ├── player_inventory, skill_points, ExP                     │
-│  └── That's it — no terrain, no entity state                 │
+│  ├── player-deployed entity instances                        │
+│  │   (position, type, HP, owner, state, modifiers)           │
+│  ├── runtime modifiers and buffs (active, expiry)            │
+│  └── needsRefresh / nextTurn schedule snapshots              │
+│                                                              │
+│  Memory-only (transient, rebuilt on load):                   │
+│  ├── Projectile positions, animation interpolation           │
+│  ├── Active pathfinding queues                               │
+│  └── Current frame state (lost on quit/crash)                │
 └──────────────────────────────────────────────────────────────┘
 ```
 
 | Data | Format | Created By | Persistence | Contents |
 |------|--------|-----------|-------------|----------|
-| **Map** (static world) | `.sqlite3` | **Editor** | Committed to git | Terrain, screens, scenarios, configs |
-| **Save** (progression) | `.jsonc` | **Game at runtime** | Per player | Completed scenarios, unlocked roads, inventory |
+| **Map** (static world) | `.sqlite3` | **Editor** | Committed to git | Terrain, screens, scenarios, editor-placed entities, configs |
+| **World state** (auto-save) | `.jsonc` | **Game on transition** | Per player, updated every scene change | Player-deployed entities, progression flags, inventory, modifiers |
+| **Transient** (memory) | — | **Game each frame** | Lost on exit | Projectiles, pathfinding, anim interpolation |
 
-The save file is tiny — just a map of **which doors are open**. The building itself (terrain, entities, configs) is always the static SQLite3.
+### Auto-Save Triggers
+
+The JSONC world state is written on:
+1. **Scenario complete** — player clears the last screen of a scenario
+2. **Scenario transition** — player moves from one scenario to another (e.g., Stage 5 → Stage 7)
+3. **Road change** — player enters/exits a road
+4. **Quit** — clean exit triggers auto-save
+5. **Crash** — last good auto-save is used (data between last auto-save and crash is lost)
+
+### What Persists vs What Respawns
+
+| Entity | Persistence Model | On Scenario Restart |
+|--------|-------------------|---------------------|
+| Editor-placed tower | SQLite3 (static) | Always there |
+| Player-deployed tower/mine | JSONC auto-save | Restored to exact position/HP/state |
+| Enemy | JSONC auto-save (wave state) | Wave progress restored (defeated enemies stay dead) |
+| Behavior-spawned mine | JSONC auto-save | Restored if active at save time |
+| Projectile | Memory | Lost (re-fired by towers on load) |
+| Animation interpolation | Memory | Reset (snaps to current state) |
 
 ---
 

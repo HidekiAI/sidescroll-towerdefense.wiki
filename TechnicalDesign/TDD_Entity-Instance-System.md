@@ -801,6 +801,185 @@ WHERE instance_id NOT IN (SELECT id FROM entity_instances);
 
 ---
 
+## Runtime Update Model
+
+The game loop does **not** process every entity every frame. Entities are scheduled for processing using three flags per entity:
+
+```
+                  ┌──────────────────────────────┐
+                  │      needsAttention           │
+                  │  (event-driven wakeup)        │
+                  │  Set when: hit, aggro, env    │
+                  │  Effect: nextTurn = NOW       │
+                  └──────────┬───────────────────┘
+                             │
+                  ┌──────────▼───────────────────┐
+                  │      nextTurn                 │
+                  │  (scheduled processing)       │
+                  │  nextTurn > now → SKIP        │
+                  │  nextTurn <= now → PROCESS    │
+                  │  Then: nextTurn = now + delay │
+                  └──────────┬───────────────────┘
+                             │
+                  ┌──────────▼───────────────────┐
+                  │      needsRefresh             │
+                  │  (visual dirty flag)          │
+                  │  Set when: position, HP,      │
+                  │  animation, state changed     │
+                  │  Processed ONLY if on-screen  │
+                  └──────────────────────────────┘
+```
+
+### needsRefresh (Visual Dirty Flag)
+
+An entity's visual representation (sprite position, animation frame, HP bar, damage flash) only updates when `needsRefresh = true`. The flag is:
+- **Set** by: position change, HP change, state change, animation step, damage taken
+- **Cleared** by: render pass (if on-screen) or viewport enter (if off-screen, batched on scroll-in)
+- **Off-screen entities** set `needsRefresh = true` but no render pass occurs. When the camera scrolls to that screen, all dirty entities refresh in one batch.
+
+```
+Entity moves off-screen → needsRefresh = true, no render cost
+Camera scrolls back → scan dirty entities → render updated positions/HP/state
+```
+
+### nextTurn (Scheduled Processing)
+
+Every entity has a `nextTurn` timestamp. The update loop evaluates entities in a priority queue:
+
+```
+Loop:
+  for each entity where nextTurn <= currentTick:
+    process(entity)         // run FSM tick, attack, move, etc.
+    entity.nextTurn = currentTick + entity.turn_delay
+    entity.needsRefresh = true
+```
+
+| Entity Type | Default `turn_delay` | Notes |
+|-------------|----------------------|-------|
+| Tower | 60 ticks (1s) | Attack cooldown IS turn delay. Only processes when ready to fire. |
+| Enemy (patrol) | 10 ticks | Movement step. Off-screen → 60 ticks (slower). |
+| Enemy (aggro) | 5 ticks | Chasing player — shorter delay. |
+| Mine | ∞ (idle) | Only wakes on proximity event (needsAttention). |
+| Teleporter pad | ∞ (idle) | Event-driven. |
+| Gate/Door | ∞ (idle) | Event-driven on switch flip. |
+| Projectile | 1 tick | Every frame until impact. |
+
+**Off-screen entities** use a multiplied delay:
+- On-screen: `turn_delay` as defined
+- Off-screen: `turn_delay × 4` (1/4 frequency)
+- Multiple screens away: `turn_delay × 10`
+- Only `needsAttention` events can override off-screen reduction
+
+### needsAttention (Event-Driven Wakeup)
+
+When a relevant event occurs for an entity, `needsAttention = true` and `nextTurn` is reset to `NOW`:
+
+```
+Events that trigger needsAttention:
+  - Takes damage (any source)
+  - Enemy enters range (tower acquires target)
+  - Environmental hazard activates (lava tick on tile)
+  - Switch/lever flipped (linked gate opens)
+  - Player/AI agent sends gRPC action targeting this entity
+  - Teleporter pad receives incoming entity
+```
+
+This means:
+- A mine sitting idle (`nextTurn = ∞`) explodes instantly when an entity steps within radius → `needsAttention` fires
+- A tower with `nextTurn = NOW + 60` (just fired) gets attacked → nextTurn reset to NOW → retaliates immediately instead of waiting 60 ticks
+- An off-screen enemy at reduced schedule (`turn_delay × 4 = 40 ticks`) gets damaged → nextTurn = NOW → processes hit immediately, even off-screen
+
+```
+Example: Enemy approaches mine
+
+t=0:    Mine placed, nextTurn = ∞, needsAttention = false
+t=500:  Enemy walks onto adjacent tile → engine fires needsAttention on mine
+        → mine.nextTurn = 500, needsAttention = false
+t=500:  Loop processes mine (nextTurn <= now)
+        → mine explodes, deals damage to enemy
+        → enemy needsAttention = true → enemy.nextTurn = 500
+t=500:  Loop processes enemy (nextTurn <= now)
+        → enemy takes damage, position updates, needsRefresh = true
+```
+
+### Entity Processing Budget
+
+The update loop has a **hard cap** per frame — entities beyond the budget carry over to next frame:
+
+```protobuf
+message EntityLimits {
+  int32 max_entities_per_world = 1;       // 500 (hard cap)
+  int32 max_entities_on_screen = 2;       // 50 (soft — rendering limit)
+  int32 max_process_per_frame = 3;        // 30 (entities processed per tick)
+  int32 max_off_screen_process = 4;       // 10 (off-screen entities per tick)
+}
+```
+
+| Limit | Value | Rationale |
+|-------|-------|-----------|
+| `max_entities_per_world` | **500** | Total entities across all scenarios. Beyond this, entity creation blocks until an entity is destroyed. Prevents memory DoS. |
+| `max_entities_on_screen` | **50** | One viewport can display ~50 animated sprites cleanly. Beyond this, sprite batching/merging kicks in. |
+| `max_process_per_frame` | **30** | 30 FSM ticks per frame = ~16ms budget on slow CPU. Entities beyond this are deferred to next frame. |
+| `max_off_screen_process` | **10** | Off-screen processing is reduced — only needsAttention events and slow patrol updates. |
+
+### Persistence (Revised: Auto-Save on Transitions)
+
+**Entities deployed during gameplay persist across restarts.** The save model:
+
+| Tier | Storage | Content | Persistence |
+|------|---------|---------|-------------|
+| **Static map** | SQLite3 | Terrain, editor-placed entities (towers, teleporter pads, waypoints, gates, switches) | Committed to git, never changes at runtime |
+| **World state** | JSONC (auto-save) | Player-deployed entity instances (position, type, HP, owner, state), runtime modifiers, scenario completion flags | Written on scenario/scene transition, read on game load |
+| **Transient** | Memory | Current frame state (projectile positions, animation interpolation, active effects, pathfinding queues) | Lost on exit — rebuilt from auto-save |
+
+```
+Game Session:
+  Start → Load SQLite3 (static map)
+       → Load JSONC (world state: placed entities, progression)
+       → Play → scenario transition → Auto-save JSONC
+       → Play → quit → Auto-save JSONC
+       → Restart → Load JSONC → entities still there
+```
+
+**Revised D15**: No *manual* saves (no save-scumming), but auto-save on every scenario/road/screen transition. Player-deployed entities persist. Only transient FX/pathfinding/projectile state is lost on crash.
+
+### Example: Entity Lifecycle with Persistence
+
+```
+1. Player places tower in Screen 2, Stage 5
+   → entity_instance created in memory: {type: "tower.arrow", world_x: 105, world_y: 7, owner: player.1}
+   → nextTurn = now + 60, needsRefresh = true, needsAttention = false
+
+2. Player advances to Stage 7 (scenario transition)
+   → Auto-save: all entity_instances serialized to JSONC
+   → Stage 5 entities frozen in save
+
+3. Player plays Stage 7, quits game
+   → Auto-save: Stage 7 entities + Stage 5 previously saved
+
+4. Player restarts
+   → Load JSONC → Stage 5 entities restored at their exact positions, HP, state
+   → Tower at (105, 7) still there
+   → Mine at (110, 8) still there (behavior-spawned but persisted on transition)
+
+5. Player returns to Stage 5
+   → Load scenario from JSONC → all entities resume with their nextTurn schedules
+   → Tower continues attack cycle from saved cooldown state
+```
+
+### Entity Limits in the World
+
+```protobuf
+message EntityCapacities {
+  int32 max_per_scenario = 1;     // 100 (per scenario)
+  int32 max_per_screen = 2;       // 30  (per screen, including off-screen within scenario)
+  int32 max_player_deployed = 3;  // 50  (player can't spam infinite mines)
+  int32 total_world = 4;          // 500 (global cap, all scenarios combined)
+}
+```
+
+Exceeding a limit blocks further entity creation and raises a system event. The AI agent sees this via `MetaService.GetEntityCapacities()`.
+
 ## Design Decisions
 
 | # | Decision | Rationale |
@@ -818,14 +997,26 @@ WHERE instance_id NOT IN (SELECT id FROM entity_instances);
 | D11 | Ownership via `owner_id` column, not `state_id` | `state_id` = functionality (active/disabled/destroyed). `owner_id` = allegiance (player.1/player.2/enemy/neutral). A captured tower is `state='active'` + `owner='enemy'` — it functions normally under new ownership. ExP, targeting, and commands all query `WHERE owner_id = me`. `captured_at`/`captured_from_id` provide audit trail. |
 | D12 | All TEXT columns replaced with INTEGER FK to enum tables | Eliminates typos, enables cross-table validation, supports i18n via `display_name_id`. See [TDD_Enum-Tables](TDD_Enum-Tables) for full schema. |
 | D13 | Schema versioning via `schema_version` + `schema_checksums` | Tracks DB version (SemVer), computes SHA256 of table structure (columns, constraints, indexes). Enables structural diffing between database files. See [TDD_Schema-Versioning](TDD_Schema-Versioning). |
-| D14 | Static data in SQLite3, dynamic state in JSONC | **SQLite3** = constants, configs, templates, enums (read-only at runtime). **JSONC** = scenario progression (completed scenarios, skill points, inventory). **Memory-only** = instance data, sessions, positions, modifiers (not persisted; crash = restart scenario from scratch). |
-| D15 | No mid-scenario saves — only scenario completion persists | Instances and sessions are transient. On crash or quit, player restarts the entire scenario. Only `scenario_completed` flags and global progression (ExP, skill points, items) are saved. Reason: hardcore design — consequences matter, no save-scumming. |
+| D14 | Three storage tiers: SQLite3 static, JSONC auto-save, memory transient | **SQLite3** = constants, configs, templates, enums, terrain, editor-placed entities (read-only at runtime). **JSONC** = world state (player-deployed entities, modifiers, progression flags). **Memory** = projectiles, animation interpolation, active pathfinding queues (transient, rebuilt). |
+| D15 | Auto-save on scenario/road/screen transition; no manual saves | Player-deployed entities persist across restarts. Only transient FX/pathfinding/projectile state is lost on crash. No save-scumming (no manual save/load). |
+| D16 | needsRefresh visual dirty flag — processed only if on-screen | Off-screen entities set needsRefresh=true but no render pass occurs. Batched refresh on camera scroll-in. Decouples game logic from rendering. |
+| D17 | nextTurn scheduling — entities skip processing when not their turn | Each entity has a turn_delay. Off-screen: delay ×4. Multiple screens away: delay ×10. Only needsAttention can override. Prevents O(n) per-frame scan. |
+| D18 | needsAttention event-driven wakeup — resets nextTurn to NOW | Events: damage taken, aggro range entered, environmental hazard, switch flip, gRPC action targeting. Ensures combat resolves immediately regardless of turn schedule. |
+| D19 | Entity caps: 500 world, 100 per scenario, 30 per screen, 50 player-deployed | Hard caps prevent memory DoS. Entity creation blocks until slot frees. Caps are constants (not config) for CPU budget guarantee. |
+| D20 | 30 entities processed per frame max; off-screen capped at 10 | Remaining entities deferred to next frame. Ensures ~16ms budget on slow CPU. Off-screen processing only handles needsAttention and slow patrol updates. |
 
 ---
 
 ## Open Questions
 
-> All questions resolved. See Design Decisions D1–D9 above.
+> Most questions resolved (D1–D20). Remaining open items:
+
+| # | Question | Options |
+|---|----------|---------|
+| **Q19** | Should entity limit caps be configurable per scenario? | A: No — fixed constants for CPU guarantee / B: Yes — JSONC override per scenario |
+| **Q20** | Should needsAttention have priority tiers? (damage > aggro > environmental) | A: Flat queue (FIFO) / B: Priority queue (damage interrupts first) |
+| **Q21** | Auto-save frequency — transitions only, or timed intervals too? | A: Transitions only (scenario/road/screen) / B: Periodic + transitions |
+| **Q22** | Off-screen combat resolution — full simulation or simplified? | A: Full simulation (needsAttention handles it) / B: Simplified (batch resolve at scene transition) |
 
 ---
 
