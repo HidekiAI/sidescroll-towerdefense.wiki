@@ -125,7 +125,11 @@ inputSchema (JSON Schema)  protobuf PlaceTowerRequest
 output (JSON Schema)       protobuf EntityResult
 ```
 
-> **⚠️ Analogy, not practice.** MCP has a practical limit of ~100 tools per prompt because every tool definition is sent to the LLM. Our gRPC surface may exceed that. The solution is **scoped tool discovery** (skills), not a flat global list.
+> **⚠️ Analogy, not practice.** MCP has a practical limit of ~100 tools per prompt because every tool definition is sent to the LLM. Our gRPC surface may exceed that. If we mapped every RPC to an MCP tool, the prompt would overflow before the agent could do anything useful.
+
+> **Why not make all actions MCP?** MCP Tools are designed for LLM consumption — every tool definition becomes part of the prompt. With dozens or hundreds of RPCs, the prompt context would fill with tool schemas instead of game logic. Our gRPC actions serve **all** agents (humans via UI, Lua scripts, AI agents). MCP would be an **additional** integration layer on top, not a replacement — expose a subset of contextual tools to the LLM, not the full gRPC surface.
+
+> The solution is **scoped tool discovery** (skills), not a flat global list.
 
 #### Scoped Tool Discovery (Skills)
 
