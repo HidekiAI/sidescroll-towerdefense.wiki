@@ -1,6 +1,6 @@
 # TDD: Agent-Action Architecture
 
-> This document defines the unified action system through which all agents (human players, AI agents, and the GM) perceive, decide, and affect the game world via gRPC services.
+> This document defines the unified action system through which all agents (human players, AI agents, and the GM) perceive, decide, and affect the game world — with a transport-agnostic action model that can be dispatched locally (direct function call) or remotely (gRPC).
 
 ---
 
@@ -13,9 +13,11 @@ SSTD has multiple types of agents that need to interact with the game engine:
 3. **AI Director** — composes enemy waves autonomously
 4. **GM** — observes all players, switches camera views
 
-Each agent sends **actions** — messages that change state or behavior, or query state. To model these cleanly for implementation, actions are organized by **gRPC service boundary**, where each service shares auth scope, rate limits, and LoS policy.
+Each agent sends **actions** — messages that change state or behavior, or query state. Actions are organized by **logical service boundary** (EntityService, BehaviorService, etc.), where each service shares auth scope, rate limits, and LoS policy. The transport — whether a direct function call (human UI, in-process GM) or gRPC (remote AI agent, remote GM) — is an implementation detail.
 
-The goal: **a unified gRPC API where any agent can issue any authorized action, and the engine resolves it consistently regardless of source.**
+> **gRPC is an AI accommodation cost.** Without AI integration, every action would be a direct function call — zero serialization, zero network overhead. The gRPC layer exists only because AI agents run as separate processes that need a network-accessible boundary. The action model stays identical regardless of transport.
+
+The goal: **a unified action model where any agent can issue any authorized action via any transport, and the engine resolves it consistently regardless of source.**
 
 ---
 
@@ -34,7 +36,12 @@ package "Agents" {
   [Game Master] as GM
 }
 
-package "gRPC Services" {
+package "Transport Layer" {
+  [Direct Dispatch] as DD
+  [gRPC Server] as GRPC
+}
+
+package "Logical Services (Action Model)" {
   [EntityService] as ES
   [BehaviorService] as BS
   [PerceptionService] as PS
@@ -51,17 +58,21 @@ package "Engine" {
   [AI Director Engine] as ADE
 }
 
-HP --> ES : PlaceTower, Sell
-HP --> BS : SetTargetPriority
-HP --> PS : InspectEntity
+HP --> DD : same process
+AIA --> GRPC : network/socket
+GM --> DD : same process
+GM --> GRPC : remote
 
-AIA --> ES : PlaceTower
-AIA --> BS : SetWaypoint
-AIA --> PS : InspectEntity
-AIA --> CS : SetConfigParam
+DD --> ES : direct fn call
+DD --> BS : direct fn call
+DD --> PS : direct fn call
 
-GM --> CAS : SwitchCamera
-GM --> ADS : ForceWave
+GRPC --> ES : deserialize → call
+GRPC --> BS : deserialize → call
+GRPC --> PS : deserialize → call
+GRPC --> CS : deserialize → call
+GRPC --> CAS : deserialize → call
+GRPC --> ADS : deserialize → call
 
 AID --> ADE : ComposeWave (internal)
 
@@ -74,9 +85,11 @@ DM --> BEH : per-frame eval
 
 </details>
 
+![Architecture Overview](images/tdd-agent-action/arch-overview.png)
+
 ---
 
-## gRPC Service Reference
+## Logical Service Reference
 
 | # | Service | Auth | Rate Limit | LoS | Description |
 |---|---------|------|------------|-----|-------------|
@@ -90,10 +103,10 @@ DM --> BEH : per-frame eval
 
 ### What Is an Action?
 
-An **Action** is any gRPC call from an agent to the engine. All actions are logged.
+An **Action** is a logical message from an agent to the engine. How it arrives (direct function call, gRPC, etc.) is a transport detail. All actions are logged regardless of transport.
 
-| Conceptual Category | gRPC Service | Duration | Effect |
-|---------------------|-------------|----------|--------|
+| Conceptual Category | Service | Duration | Effect |
+|---------------------|---------|----------|--------|
 | **Operational** | EntityService | Instant | Create/modify/destroy state |
 | **Directive** | BehaviorService | Persistent (until replaced) | Set behavior rules |
 | **Informational** | PerceptionService, MetaService | Instant | Query state |
@@ -106,7 +119,8 @@ CREATE TABLE action_log (
     agent_id      TEXT NOT NULL,
     agent_type    TEXT NOT NULL,
     service_name  TEXT NOT NULL,       -- "EntityService", "BehaviorService", etc.
-    rpc_name      TEXT NOT NULL,       -- "PlaceTower", "SetTargetPriority", etc.
+    action_name   TEXT NOT NULL,       -- "PlaceTower", "SetTargetPriority", etc.
+    transport     TEXT NOT NULL,       -- "direct", "grpc"
     params        TEXT NOT NULL,       -- JSONC
     timestamp     INTEGER NOT NULL,
     session_id    TEXT NOT NULL,
@@ -122,6 +136,81 @@ CREATE TABLE action_log (
 | **Minimal** | EntityService, BehaviorService | Production |
 | **Normal** | + ConfigService, AdminService | Debug balance |
 | **Verbose** | + PerceptionService, MetaService, CameraService | AI agent debugging |
+
+---
+
+## Transport Layer
+
+The action model is transport-agnostic. Which transport to use depends on where the agent lives:
+
+| Agent | Location | Transport | Why |
+|-------|----------|-----------|-----|
+| **Human player** | Same process | **Direct dispatch** — UI handler calls service fn directly | Zero overhead, no serialization |
+| **AI agent (LLM)** | Separate process | **gRPC** — protobuf over HTTP/2 | Network boundary, process isolation |
+| **GM (in-process)** | Same process | **Direct dispatch** | Same as human |
+| **GM (remote)** | Remote machine | **gRPC** | Network boundary |
+
+### Direct Dispatch
+
+The engine exposes each service as a plain Rust trait:
+
+```rust
+trait EntityService {
+    fn place_tower(&mut self, req: PlaceTowerRequest) -> EntityResult;
+    fn sell_entity(&mut self, req: SellRequest) -> ActionResult;
+    // ...
+}
+```
+
+The UI event handler calls these directly — no serialization, no network stack, no alloc overhead:
+
+```rust
+// UI button click → direct dispatch
+fn on_place_tower_click(tower_type: &str, x: i32, y: i32) {
+    let result = engine.entity_service().place_tower(PlaceTowerRequest {
+        tower_type: tower_type.into(),
+        slot_x: x,
+        slot_y: y,
+        options: HashMap::new(),
+    });
+    // handle result...
+}
+```
+
+### gRPC Transport
+
+For remote agents, the same traits are wrapped in a gRPC server that deserializes incoming protobuf messages and dispatches to the same trait implementation:
+
+```protobuf
+// gRPC wraps the same logical services
+service GrpcEntityService {
+  rpc PlaceTower(PlaceTowerRequest) returns (EntityResult);
+  rpc SellEntity(SellRequest) returns (ActionResult);
+  // ...
+}
+```
+
+The gRPC handler is a thin adapter:
+
+```rust
+// gRPC handler → same trait
+impl GrpcEntityService for GrpcServer {
+    fn place_tower(&self, req: PlaceTowerRequest) -> EntityResult {
+        engine.entity_service().place_tower(req)  // same call
+    }
+}
+```
+
+### Why Not Always gRPC?
+
+| Concern | Direct Dispatch | gRPC |
+|---------|----------------|------|
+| Latency | Sub-microsecond | ~100µs–1ms (serialization + network) |
+| CPU overhead | Zero | Protobuf encode/decode per call |
+| Memory allocs | Zero | Arena alloc for serialized messages |
+| Debuggability | Native backtraces | Opaque wire errors |
+
+For the human player (same process), gRPC adds cost for zero benefit. For the AI agent (separate process), gRPC is necessary and its cost is dwarfed by LLM inference time.
 
 ---
 
@@ -571,28 +660,28 @@ service AdminService {
 
 ### Human Player
 
-| UI Interaction | gRPC Call |
-|----------------|-----------|
-| Click on tower | `PerceptionService.InspectEntity` |
-| Click "Place Tower" button | `EntityService.PlaceTower` |
-| Right-click enemy | `PerceptionService.InspectEntity` |
-| Drag waypoint marker | `BehaviorService.SetWaypoint` |
-| Right-click → "Target Priority" | `BehaviorService.SetTargetPriority` |
-| Open settings → Difficulty | `ConfigService.SetConfigParam` |
+| UI Interaction | Service Action | Transport |
+|----------------|----------------|-----------|
+| Click on tower | `PerceptionService.InspectEntity` | Direct dispatch |
+| Click "Place Tower" button | `EntityService.PlaceTower` | Direct dispatch |
+| Right-click enemy | `PerceptionService.InspectEntity` | Direct dispatch |
+| Drag waypoint marker | `BehaviorService.SetWaypoint` | Direct dispatch |
+| Right-click → "Target Priority" | `BehaviorService.SetTargetPriority` | Direct dispatch |
+| Open settings → Difficulty | `ConfigService.SetConfigParam` | Direct dispatch |
 
-Human actions are **internally converted to gRPC calls** — the same API as AI agents.
+Human actions use **direct function dispatch** — no serialization, no network. The service action is the same as the AI agent's gRPC call; only the transport differs.
 
 ### AI Agent (LLM)
 
-| gRPC Call | Purpose |
-|-----------|---------|
-| `PerceptionService.InspectEntity(42)` | Get tower HP/stats (like human clicking) |
-| `EntityService.PlaceTower("arrow", 5, 3)` | Place tower (like human clicking button) |
-| `BehaviorService.SetWaypoint(2, 10, 5)` | Command unit movement |
-| `ConfigService.SetConfigParam(...)` | Tune difficulty |
-| `MetaService.GetWaveStats(5)` | Observe wave outcome |
+| Service Action | Purpose | Transport |
+|----------------|---------|-----------|
+| `PerceptionService.InspectEntity(42)` | Get tower HP/stats (like human clicking) | gRPC |
+| `EntityService.PlaceTower("arrow", 5, 3)` | Place tower (like human clicking button) | gRPC |
+| `BehaviorService.SetWaypoint(2, 10, 5)` | Command unit movement | gRPC |
+| `ConfigService.SetConfigParam(...)` | Tune difficulty | gRPC |
+| `MetaService.GetWaveStats(5)` | Observe wave outcome | gRPC |
 
-The AI agent **is identical to a human player** from the engine's perspective. EvE feels like PvE.
+The AI agent **is identical to a human player** from the engine's perspective — same service calls, same auth, same LoS. Only the transport differs. EvE feels like PvE.
 
 ### AI Director (Enemy Wave Composer)
 
