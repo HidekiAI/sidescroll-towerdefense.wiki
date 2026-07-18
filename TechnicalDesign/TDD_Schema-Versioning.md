@@ -52,8 +52,8 @@ CREATE TABLE schema_version (
 ```
 
 **Versioning scheme:** SemVer (MAJOR.MINOR.PATCH)
-- MAJOR: Breaking schema changes (table drops, column renames, type changes)
-- MINOR: Non-breaking schema additions (new tables, new columns, new enums)
+- MAJOR: Table adds/deletes (new tables, table drops)
+- MINOR: Schema changes within existing tables (column adds/removes, type changes, constraint updates)
 - PATCH: Data-only changes (new rows, updated values) — schema unchanged, checksum stays same
 
 ---
