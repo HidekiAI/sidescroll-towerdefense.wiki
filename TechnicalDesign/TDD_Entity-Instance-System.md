@@ -19,6 +19,8 @@ The goal: **config templates are blueprints, instances are deltas, modifiers are
 
 ## Architecture Overview
 
+<details><summary>PlantUML Source</summary>
+
 ```plantuml
 @startuml
 skinparam packageStyle rectangle
@@ -55,6 +57,8 @@ R --> RV
 
 @enduml
 ```
+
+</details>
 
 ![Architecture Overview](images/tdd-entity-instance/arch-overview.png)
 
@@ -541,6 +545,8 @@ WHERE ad.attribute_key IN ('slot_x', 'slot_y')  -- required for stationary
 
 ## Instance Creation Flow
 
+<details><summary>PlantUML Source</summary>
+
 ```plantuml
 @startuml
 start
@@ -572,6 +578,8 @@ note right: For each attribute in entity_def.attributes:\n  base â†’ override â†
 stop
 @enduml
 ```
+
+</details>
 
 ![Instance Creation Flow](images/tdd-entity-instance/instance-creation.png)
 
