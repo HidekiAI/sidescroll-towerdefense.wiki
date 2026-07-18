@@ -149,9 +149,9 @@ All interactive game objects are **entity_instances** with behaviors — the til
 | Game Object | Stored As | Behavior | Lifecycle |
 |-------------|-----------|----------|-----------|
 | **Tower** | `entity_instances` | `"attack"`, `"trap_layer"` | Editor-placed (static SQLite3) |
-| **Enemy** | `entity_instances` | `"patrol"`, `"chase"`, `"spawner"` | Runtime-spawned (memory only) |
+| **Enemy** | `entity_instances` | `"patrol"`, `"chase"`, `"spawner"` | Runtime-spawned (persisted on auto-save) |
 | **Teleporter pad** | `entity_instances` | `"teleporter"` | Editor-placed (static SQLite3) |
-| **Mine** | `entity_instances` | `"detonate_on_proximity"` | Behavior-spawned (memory only) |
+| **Mine** | `entity_instances` | `"detonate_on_proximity"` | Behavior-spawned (persisted on auto-save) |
 | **Waypoint** | `entity_instances` | `"waypoint"` | Editor-placed (static SQLite3) |
 | **Gate / Door** | `entity_instances` | `"locked"`, `"openable"` | Editor-placed (static SQLite3) |
 | **Switch / Lever** | `entity_instances` | `"switch"` (links `obstacle_ref`) | Editor-placed (static SQLite3) |

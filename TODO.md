@@ -20,6 +20,13 @@ Open items tracked across the SSTD wiki. Each item has a status, priority, and l
 | D5 | Schema versioning + checksums | `done` | [TDD_Schema-Versioning](TechnicalDesign/TDD_Schema-Versioning) | SemVer + SHA256 of table structure |
 | D6 | All TEXT columns → INTEGER FK to enum tables | `done` | [TDD_Enum-Tables](TechnicalDesign/TDD_Enum-Tables) | 11 new enum tables, eliminates typos |
 | D7 | Ownership types: player.1/player.2/enemy/neutral | `done` | [TDD_Enum-Tables](TechnicalDesign/TDD_Enum-Tables#ownership-types) | FK to ownership_types table |
+| D14 | Three storage tiers: SQLite3 static, JSONC auto-save, memory transient | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System.md#design-decisions) | Revised — entities persist |
+| D15 | Auto-save on transitions, no manual saves | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System.md#design-decisions) | Revised — no save-scumming, but world persists |
+| D16 | needsRefresh visual dirty flag — on-screen only | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System.md#runtime-update-model) | Decouples logic from rendering |
+| D17 | nextTurn scheduling — entities skip when not their turn | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System.md#runtime-update-model) | Off-screen delay ×4, far ×10 |
+| D18 | needsAttention event-driven wakeup — resets nextTurn to NOW | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System.md#runtime-update-model) | Events: damage, aggro, env, switch, gRPC |
+| D19 | Entity caps: 500 world, 100 scenario, 30 screen, 50 player | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System.md#runtime-update-model) | Hard caps for CPU budget |
+| D20 | 30 entities/frame max, off-screen capped at 10 | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System.md#runtime-update-model) | Remaining deferred to next frame |
 
 ---
 
@@ -79,8 +86,10 @@ Open items tracked across the SSTD wiki. Each item has a status, priority, and l
 |---|-------|--------|-----|
 | DD1 | Entity Instance Override System — modifier immutability vs scenario overrides | `open` | [Discussion](TechnicalDesign/Discussion_Entity-Instance-Overrides.md) |
 | DD2 | SQLite3 integrity & AI Agent gRPC API | `open` | [Discussion](TechnicalDesign/Discussion_Entity-Instance-Overrides.md#topic-sqlite3-integrity--ai-agent-integration) |
-| DD3 | Agent-Action Architecture — 7 gRPC services, perception, LoS, camera views | `open` | [TDD](TechnicalDesign/TDD_Agent-Action-Architecture.md) |
+| DD3 | Agent-Action Architecture — 8 gRPC services, perception, LoS, camera views, scoped skills | `open` | [TDD](TechnicalDesign/TDD_Agent-Action-Architecture.md) |
+| DD4 | Map-World — Teleporter network, screen stitching, data lifecycle (revised) | `open` | [TDD](TechnicalDesign/TDD_Map-World.md) |
+| DD5 | Entity Runtime Update Model — needsRefresh, nextTurn, needsAttention, limits | `open` | [TDD](TechnicalDesign/TDD_Entity-Instance-System.md) |
 
 ---
 
-*Last updated: 2026-07-18*
+*Last updated: 2026-07-18 (session: Map persistence, Runtime Update Model, D14-D20, Q19-Q22)*

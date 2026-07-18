@@ -205,7 +205,7 @@ But JSONC is for **progression and overrides**, not for replacing SQLite3 schema
 ┌─────────────────────────────────────────────────────────────┐
 │  GAME ENGINE (Memory)                                       │
 │  - All instance data, positions, modifiers                  │
-│  - Not persisted — crash = restart scenario                 │
+│  - Persisted to JSONC on auto-save — crash loses last transition │
 │  - Changes via gRPC are logged for export                   │
 └─────────────────────────────────────────────────────────────┘
 ```

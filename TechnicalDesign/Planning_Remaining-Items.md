@@ -1,10 +1,52 @@
 # Remaining Items Planning
 
-Date: 2026-07-17
+Date: 2026-07-18
 
 ---
 
-## 1. trap_detectionLevelFormula
+## Newly Added (2026-07-18)
+
+### Q19–Q22 (Entity Runtime Update Model)
+
+See [TDD_Entity-Instance-System Open Questions](TDD_Entity-Instance-System#open-questions) for full table.
+
+| # | Topic | Status |
+|---|-------|--------|
+| Q19 | Should entity limit caps be configurable per scenario? | `pending` |
+| Q20 | Should needsAttention have priority tiers? (damage > aggro > environmental) | `pending` |
+| Q21 | Auto-save frequency — transitions only, or timed intervals too? | `pending` |
+| Q22 | Off-screen combat resolution — full simulation or simplified? | `pending` |
+
+### Q8–Q15 (Agent-Action Architecture)
+
+See [TDD_Agent-Action-Architecture Open Questions](TDD_Agent-Action-Architecture#open-questions) for full table.
+
+| # | Topic | Status |
+|---|-------|--------|
+| Q8 | Should AI agents have perfect information or LoS? | `pending` |
+| Q9 | Should PerceptionService queries be logged? | `pending` |
+| Q10 | AI takeover — seamless or explicit? | `pending` |
+| Q11 | Directives — behavior script or transient command? | `pending` |
+| Q12 | Multi-agent conflict resolution? | `pending` |
+| Q13 | Can a screen be reused in multiple scenarios simultaneously? | `pending` |
+| Q14 | Who owns screen edge profiles? | `pending` |
+| Q15 | Can stitching be dynamic (runtime)? | `pending` |
+
+### Q16–Q18 (Map-World Teleporter Network)
+
+See [TDD_Map-World Open Questions](TDD_Map-World#open-questions-on-world-teleporters) for full table.
+
+| # | Topic | Status |
+|---|-------|--------|
+| Q16 | Can a teleporter link be created dynamically at runtime? | `pending` |
+| Q17 | Who pays teleporter cost — the entity or the player? | `pending` |
+| Q18 | Should AI agent teleporter queries show cost before committing? | `pending` |
+
+---
+
+## Previous Items (unchanged)
+
+### 1. trap_detectionLevelFormula
 
 **What it is:** A GM Config parameter that defines how trap detection level is calculated.
 
@@ -102,3 +144,6 @@ All three are `sqlite3 game.db "SELECT ..."` wrapped in a shell script.
 | 1. trap_detectionLevelFormula | A or D | _ |
 | 2. tp_apertureSyncCount | B | _ |
 | 3. TDD_Skill Python | C | C |
+| 4. Q8–Q15 (Agent-Action Arch) | See TDD | _ |
+| 5. Q16–Q18 (Teleporters) | See TDD | _ |
+| 6. Q19–Q22 (Runtime Update) | See TDD | _ |

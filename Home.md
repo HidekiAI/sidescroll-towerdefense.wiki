@@ -36,7 +36,7 @@
 | Page | Description |
 |------|-------------|
 | [GM Config](TDD_GM-Config) | Master parameter registry: inventory, ExP, towers, mines, beasts, difficulty, respec, gacha, ascension (SQLite3 schema) |
-| [Entity Instance System](TDD_Entity-Instance-System) | Config templates → modifier system → per-instance resolution: entity defs, modifier defs, instance registry, per-stack expiry, composition order |
+| [Entity Instance System](TDD_Entity-Instance-System) | Config templates → modifier system → per-instance resolution: entity defs, modifier defs, instance registry, per-stack expiry, composition order, runtime update model (needsRefresh/nextTurn/needsAttention), entity limits, auto-save persistence |
 | [Localization System](TDD_Localization-System) | Multi-language text pipeline: config tooltips, help screens, hover-text, UI, dialogue (SQLite3 + locale fallback) |
 | [Skill Designer Templating](TDD_Skill-Designer-Templating) | Evolution from CLI → TUI → Web UI for 5-minute skill creation; interactive templates, validation, export |
 | [Skill Designer Guide](TDD_Skill-Designer-Guide) | Step-by-step guide for adding new skill nodes, branches, and dependencies; complete workflow from SQL inserts to runtime effects |
@@ -49,10 +49,10 @@
 | [Combat Elements](TDD_Combat-Elements) | 12-element definitions, effectiveness table, 7 multi-element combos, conversion cost formula, element tier system (Lv1–Lv9), extension mechanics |
 | [Trap System](TDD_Trap-System) | 5 trap types with capacities, poison multiplier (2^N), thief detection algorithm, enemy trap rules, refuel/replenish costs |
 | [AI Director](TDD_AI-Director) | Budget-based wave composition, convoy role allocation, speed formula, counter-pick logic, dynamic escalation, roster gating |
-| [Agent-Action Architecture](TDD_Agent-Action-Architecture) | gRPC service-aligned action system: EntityService, BehaviorService, PerceptionService, MetaService, ConfigService, CameraService, AdminService |
+| [Agent-Action Architecture](TDD_Agent-Action-Architecture) | 8 gRPC service-aligned action system: EntityService, BehaviorService, PerceptionService, MetaService, ConfigService, CameraService, EditorService, AdminService; transport-agnostic; MCP-like scoped skills; editor chat workflows; Q8–Q15 |
 | [Training Center](TDD_Training-Center) | Apprentice level formulas, parallel training, guild hall 冒険者 integration, revive mechanics per rarity |
 | [Multiplayer Modes & Agent Architecture](TDD_Multiplayer-Modes) | Agent-Action gRPC architecture, protobuf service definition, transport layer (TCP/Unix socket/loopback/pipe), HumanAgent client, AIAgent, ML training sandbox, self-play, curriculum learning; PvP/PvE/co-op map configurations |
 | [Enum & Lookup Tables](TDD_Enum-Tables) | All enum/lookup tables: ownership_types, entity_state_types, config_domains, modifier_categories, modifier_operations, modifier_sources, entity_classes, entity_types, prereq_types, link_types, value_types |
-| [Map & World Structure](TDD_Map-World) | Spatial hierarchy: overworld map, roads, scenarios, screens, tiles, world coordinates, screen stitching (reusable screens with edge profiles), data lifecycle (static SQLite3 map + JSONC save), spatial query RPCs for AI agents |
+| [Map & World Structure](TDD_Map-World) | Spatial hierarchy: overworld map, roads, scenarios, screens, tiles, world coordinates, screen stitching (reusable screens with edge profiles), terrain-only tiles with entity layer, teleporter network (world-level links), entity persistence data lifecycle (SQLite3 + JSONC auto-save + memory), spatial query RPCs for AI agents |
 | [Schema Versioning](TDD_Schema-Versioning) | Schema version tracking (SemVer), SHA256 checksums of table structure, structural diffing between database files |
 | [Remaining Items Planning](Planning_Remaining-Items) | Decisions pending: trap formula string, teleporter sync encoding, Python tooling scripts |

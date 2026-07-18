@@ -410,7 +410,7 @@ message StanceRequest {
 
 ### How Directives Work
 
-Directives store **behavior_config** on the entity (in memory, not persisted to DB — D15: no mid-scenario saves):
+Directives store **behavior_config** on the entity (persisted to JSONC on auto-save — D15: auto-save on transitions, no manual saves):
 
 ```
 Entity "Ballista #42" (in memory)
@@ -1257,7 +1257,9 @@ Admin           100/s    GM debugging
 7. Implement Editor Chat agent integration (AI assistant in editor panel)
 8. Implement gRPC service stubs for all 8 services
 9. Implement LoS filter in PerceptionService
-10. Implement behavior_config in entity memory
-11. Wire human UI events → gRPC calls
-12. Implement action_log with configurable levels
-13. Implement editor test-play mode (headless simulation with live services)
+10. Implement Runtime Update Model: needsRefresh, nextTurn, needsAttention (per-entity FSM scheduling, off-screen batching)
+11. Implement entity persistence (auto-save JSONC on transitions)
+12. Implement behavior_config in entity memory, persisted on auto-save
+13. Wire human UI events → gRPC calls
+14. Implement action_log with configurable levels
+15. Implement editor test-play mode (headless simulation with live services)

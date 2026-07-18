@@ -114,14 +114,14 @@ Each subsystem TDD below has a **GM Config** section with its full parameter tab
 | Enum/lookup tables | `.sqlite3` | Yes | Constants, never change at runtime |
 | Override presets | `.sqlite3` | Yes | Pre-defined scenarios (Easy/Hell/PvP) |
 | Scenario progression | `.jsonc` | Yes | Which scenarios are completed, skill points, inventory |
-| Instance data | Memory | **No** | Positions, modifiers, HP/MP — transient, crash = restart |
-| Session state | Memory | **No** | Current wave, active buffs — not persisted |
+| Instance data | Memory + JSONC (auto-save) | Yes on transition | Positions, modifiers, HP/MP — persisted on scenario/road transition, current frame lost on crash |
+| Session state | Memory | **No** | Current wave progress, active buff expiry timers, projectile positions — transient |
 
-**Rule of thumb:** If it's defined before the game starts → SQLite3. If it tracks permanent progression → JSONC. If it's current gameplay state → Memory (not saved).
+**Rule of thumb:** If it's defined before the game starts → SQLite3. If it tracks permanent progression or player-deployed entities → JSONC (auto-saved on transitions). If it's frame-level transient state → Memory.
 
-**Hardcore rule:** Crash or quit mid-scenario = restart from beginning. Only scenario completion is recorded.
+**Hardcore rule:** No manual saves. Auto-save on every scenario/road/screen transition. Crash between transitions = replay from last auto-save. No save-scumming.
 
-See [TDD_Entity-Instance-System D14-D15](TDD_Entity-Instance-System#design-decisions) for full rationale.
+See [TDD_Entity-Instance-System D14-D15](TDD_Entity-Instance-System#design-decisions) for full rationale (revised: auto-save on transitions, entities persist).
 
 ---
 
