@@ -75,7 +75,92 @@ R --> RV
 
 ---
 
-## Layer 1: Config Templates
+## Entity Autonomy & Override Model
+
+Every entity has **two layers of behavior control**:
+
+```
+                  ┌─────────────────────────────┐
+                  │     Override Layer           │
+                  │  (gRPC action / direct cmd)  │
+                  │  Active? → suspend auto      │
+                  │  Inactive → pass through     │
+                  └──────────┬──────────────────┘
+                             │
+                  ┌──────────▼──────────────────┐
+                  │  Autonomous Layer            │
+                  │  (built-in, minimal, cheap)  │
+                  │  patrol / attack-nearest /   │
+                  │  flee / detonate / follow    │
+                  └─────────────────────────────┘
+```
+
+### Autonomous Layer (Default)
+
+Every entity runs a **minimal behavior script** by default — simple FSM, no complex pathfinding or planning:
+
+| Entity Type | Default Behavior | CPU Cost |
+|-------------|-----------------|----------|
+| Tower | `attack_nearest_in_range` | O(1) per tick |
+| Enemy | `patrol_waypoints → attack_tower_on_path` | O(waypoints) per tick |
+| Mine | `detonate_on_proximity(radius)` | O(entities_in_radius) on spawn |
+| Teleporter pad | `idle (wait for overlap)` | O(1) on overlap event |
+| Gate/Door | `locked (state machine)` | O(1), event-triggered |
+| Crate/Barrel | `idle (destroy on damage)` | O(1), event-triggered |
+
+These scripts are:
+- **Hardcoded** in the engine (not Lua/Python — avoids runtime eval)
+- **Cheap** — no allocation, no coroutines, no GC pressure
+- **Deterministic** — same inputs → same outputs every frame
+
+### Override Layer (Explicit gRPC Action)
+
+A player or AI agent can **override** the autonomous behavior at any time via gRPC:
+
+```protobuf
+// EntityService — direct control overrides
+rpc MoveEntity(MoveRequest) returns (Empty);               // "go to (x,y)" — suspends patrol
+rpc SetEntityTarget(TargetRequest) returns (Empty);         // "attack that entity"
+rpc SetEntityState(StateRequest) returns (Empty);           // "switch to state: idle/flee/aggro"
+
+// BehaviorService — behavior overrides
+rpc SetBehavior(BehaviorRequest) returns (Empty);           // "run this behavior instead"
+rpc ClearBehavior(EntityId) returns (Empty);                // "resume autonomous default"
+```
+
+When an override is active:
+1. The autonomous layer is **suspended** (not killed — state preserved)
+2. The engine executes the override command until completion or explicit `ClearBehavior`
+3. On completion/failure/clear, the entity **resumes** its autonomous behavior from where it left off
+
+### Priority & Conflict Resolution
+
+| Priority | Controller | Override Duration |
+|----------|-----------|-------------------|
+| 1 (highest) | **GM** (`AdminService`) | Until cleared |
+| 2 | **AI Agent** (`BehaviorService`) | Until clear or behavior completes |
+| 3 | **Player** (UI → `EntityService`) | Until release (mouse release, deselect) |
+| 4 (default) | **Autonomous** (engine script) | Always — lowest priority, fallback |
+
+```
+Example: Enemy ogre patrolling (auto)
+  → AI agent: SetBehavior(ogre, "chase_player")
+  → Ogre chases instead of patrolling (auto suspended)
+  → AI agent: ClearBehavior(ogre)
+  → Ogre resumes patrol from last waypoint (auto restored)
+```
+
+### Design Rules
+
+| # | Rule | Rationale |
+|---|------|-----------|
+| **A1** | Autonomous behaviors are always CPU-cheap | Entity count scales to hundreds; complex AI is for AI Director, not per-entity |
+| **A2** | Override always restores autonomous state | Player/AI action is temporary; entity never gets stuck |
+| **A3** | No behavior script runtime (Lua/Python) | Hardcoded FSM avoids per-frame GC, sandboxing, and versioning complexity |
+| **A4** | Autonomous behavior is deterministic | Same initial conditions → same outcome; essential for test-play and replay |
+| **A5** | Override operations are gRPC calls | Same interface for human UI and AI agents — consistent, auditable, rate-limited |
+
+---
 
 ### Entity Definitions
 
