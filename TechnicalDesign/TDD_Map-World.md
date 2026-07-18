@@ -244,6 +244,126 @@ message ScreenTemplate {
 
 ---
 
+## Teleporter Network (World-Level)
+
+Teleporter pads connect world positions across scenarios, roads, and screens. The map owns these links — they are not per-screen data.
+
+```
+Scenario "Magma Fissures" (stage 5, east road)
+└── Screen 2: [Teleporter Pad A] at world (220, 7)
+                        │
+                        │ (world-level link — owned by Map, not by screen)
+                        ▼
+Scenario "Crystal Caverns" (stage 2, west road)
+└── Screen 0: [Teleporter Pad B] at world (-40, 5)
+```
+
+A mobile entity stepping on Pad A at (220, 7) is instantly moved to Pad B at (-40, 5) — crossing scenario, road, and screen boundaries.
+
+### Teleporter Link Definition
+
+```protobuf
+message TeleporterLink {
+  int32 link_id = 1;
+  string name_id = 2;             // localization key
+  
+  // Origin pad (world coordinates)
+  int32 origin_world_x = 3;
+  int32 origin_world_y = 4;
+  int32 origin_scenario_id = 5;
+  int32 origin_screen_number = 6;
+  
+  // Destination pad (world coordinates)
+  int32 dest_world_x = 7;
+  int32 dest_world_y = 8;
+  int32 dest_scenario_id = 9;
+  int32 dest_screen_number = 10;
+  
+  // Link properties
+  bool bidirectional = 11;        // if true, dest also teleports back to origin
+  string link_type = 12;          // "one_way", "bidirectional", "conditional"
+  string unlock_condition = 13;   // optional: requires scenario clear to activate
+}
+
+// Add to OverworldMap
+message OverworldMap {
+  // ... existing fields ...
+  repeated TeleporterLink teleporter_links = 7;  // all world-level teleporter connections
+}
+```
+
+### Relationship to TDD_Teleporter-Network.md
+
+| Concern | Defined In | Scope |
+|---------|-----------|-------|
+| **World-level links** (cross-scenario) | `OverworldMap.teleporter_links` | Map owns all inter-scenario connections |
+| **Per-scenario pads** (local waypoints) | SQLite3 scenario data | Individual scenario teleporter entity placements |
+| **Cost formulas, range, load, aperture** | [TDD_Teleporter-Network.md](TDD_Teleporter-Network.md) | Gameplay mechanics of teleportation |
+| **Tower stats for teleporter entities** | [TDD_Tower-Stats.md](TDD_Tower-Stats.md) | Entity-level teleporter attributes |
+| **AI agent queries** | `PerceptionService.GetWorldTeleporters` | gRPC for AI agent route planning |
+
+### Spatial Query RPCs (Extension)
+
+```protobuf
+// Add to PerceptionService
+rpc GetWorldTeleporters(Empty) returns (repeated TeleporterLink);
+rpc FindTeleporterRoute(FindRouteRequest) returns (TeleporterRoute);
+
+message FindRouteRequest {
+  int32 from_world_x = 1;
+  int32 from_world_y = 2;
+  int32 from_scenario_id = 3;
+  int32 to_world_x = 4;
+  int32 to_world_y = 5;
+  int32 to_scenario_id = 6;
+}
+
+message TeleporterRoute {
+  bool possible = 1;
+  repeated TeleporterLink hops = 2;    // ordered list of teleporter jumps
+  int32 total_cost = 3;
+  string route_description = 4;        // "Teleport A → walk 3 screens → Teleport B"
+}
+```
+
+### Example: AI Agent Planning a Teleporter Route
+
+```
+Designer: "Route the supply cart from stage5 storage to stage2 forge"
+
+1. AI calls FindTeleporterRoute({
+     from_scenario_id: 5, from_world_x: 220, from_world_y: 7,
+     to_scenario_id: 2, to_world_x: -40, to_world_y: 5
+   })
+   → {
+       possible: true,
+       hops: [
+         {origin: (220,7), dest: (-40,5), name: "Magma→Crystal Teleporter"}
+       ],
+       total_cost: 50,
+       route_description: "Teleport from Magma Fissures (pad A) to Crystal Caverns (pad B)"
+     }
+
+2. AI calls BehaviorService.SetWaypoint({instance_id: cart_id, target_x: 220, target_y: 7})
+   → cart moves to teleporter pad
+
+3. Engine resolves teleport on contact
+   → cart appears at (-40, 5) in Crystal Caverns
+
+4. AI calls BehaviorService.SetWaypoint({instance_id: cart_id, target_x: -45, target_y: 5})
+   → cart continues to forge
+```
+
+### Open Questions on World Teleporters
+
+| # | Question | Options |
+|---|----------|---------|
+| **Q16** | Can a teleporter link be created dynamically at runtime? | A: Static only (editor-time) / B: Dynamic (event-triggered links) |
+| **Q17** | Who pays teleporter cost — the entity or the player? | A: Entity's owner / B: The teleporter pad itself (consumes fuel) |
+| **Q18** | Should AI agent teleporter queries show cost before committing? | A: Yes, route planning with cost / B: No, cost is resolved on teleport |
+
+---
+
 ## Data Lifecycle: Editor → Static Map → JSONC Save
 
 A saved game consists of two distinct data sets:
