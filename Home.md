@@ -53,5 +53,6 @@
 | [Training Center](TDD_Training-Center) | Apprentice level formulas, parallel training, guild hall 冒険者 integration, revive mechanics per rarity |
 | [Multiplayer Modes & Agent Architecture](TDD_Multiplayer-Modes) | Agent-Action gRPC architecture, protobuf service definition, transport layer (TCP/Unix socket/loopback/pipe), HumanAgent client, AIAgent, ML training sandbox, self-play, curriculum learning; PvP/PvE/co-op map configurations |
 | [Enum & Lookup Tables](TDD_Enum-Tables) | All enum/lookup tables: ownership_types, entity_state_types, config_domains, modifier_categories, modifier_operations, modifier_sources, entity_classes, entity_types, prereq_types, link_types, value_types |
+| [Map & World Structure](TDD_Map-World) | Spatial hierarchy: overworld map, roads, scenarios, screens, tiles, world coordinates, screen stitching (reusable screens with edge profiles), data lifecycle (static SQLite3 map + JSONC save), spatial query RPCs for AI agents |
 | [Schema Versioning](TDD_Schema-Versioning) | Schema version tracking (SemVer), SHA256 checksums of table structure, structural diffing between database files |
 | [Remaining Items Planning](Planning_Remaining-Items) | Decisions pending: trap formula string, teleporter sync encoding, Python tooling scripts |
