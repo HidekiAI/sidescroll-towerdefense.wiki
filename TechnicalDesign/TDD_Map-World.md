@@ -168,7 +168,7 @@ World coordinates: `world_x = screen_x * tilesPerScreenX + local_x`
 These global values define the screen grid dimensions — shared by all templates, set via [GM Config](TDD_GM-Config.md):
 
 | Config Key | Default | Description |
-|---|---|---|---|
+|---|---|---|
 | `tilesPerScreenX` | 20 | Width of every screen in tiles |
 | `tilesPerScreenY` | 15 | Height of every screen in tiles |
 | `slotWidthInPixels` | 64 | Pixel width of one tile/slot (power of 2) |
