@@ -198,6 +198,39 @@ All ramps, hills, and elevation changes use a **standard 30° gradient** (≈ 1:
 
 A 30° slope climbing the full screen height (Y=15→Y=0) uses 26 of 30 available columns, leaving 4 columns of flat at the top. Multi-screen hills (for gentler gradients or longer climbs) chain screens vertically, each with its own west→north edge-to-edge connection.
 
+#### Validation Formula
+
+The 30° slope is a **hard rule** — artwork cannot be dynamically regenerated to match different gradients. Whenever `maxTilesPerScreenX` (width `W`) or `maxTilesPerScreenY` (height `H`) change, the following constraint MUST pass:
+
+```
+Slope ratio R = 1 / tan(30°) ≈ 1.73
+
+For a 3-way fork at junction column J with entrance at row E_y:
+  N_branch_run = ceil(E_y × R)            ← climb to north edge (row 0)
+  S_branch_run = ceil((H - 1 - E_y) × R)  ← descend to south edge (row H-1)
+  E_branch_run = 0                         ← flat
+
+  Required_width = J + max(N_branch_run, S_branch_run, 0) + 1  (margin)
+  Constraint: Required_width ≤ W
+
+For a 2-way fork (W→{N,E} or W→{S,E}):
+  Required_width = J + ceil(max_rise × R) + 1
+  Constraint: Required_width ≤ W
+```
+
+**Current dimensions (W=30, H=16) — verification:**
+
+| Fork Type | Entrance Y | Junction J | N run | S run | Required | ≤ 30? |
+|-----------|-----------|-----------|-------|-------|----------|-------|
+| W→{E,N,S} | Y=8 (center) | 12 | 14 | 12 | 27 | ✓ |
+| W→{E,N,S} | Y=10 | 12 | 18 | 10 | 31 | ✗¹ |
+| W→{E,N} | Y=15 (bottom) | 4 | 26 | — | 31 | ✗² |
+| W→{N} | Y=15 (bottom) | 0 | 26 | — | 27 | ✓³ |
+
+¹ Y=10 requires moving the junction earlier (J ≤ 10) to fit.
+² Full-height 3-way from Y=15 doesn't fit; use W→{N} + separate screen for W→{E}.
+³ W→{N} from Y=15 fits if the ramp starts immediately from the west edge (J=0).
+
 ## Screen Template (Individual `.screen.sqlite3` Files)
 
 Each screen template is a standalone SQLite3 file. They live in `screens/` alongside the map data, authored independently in the editor and stitched into scenarios.
