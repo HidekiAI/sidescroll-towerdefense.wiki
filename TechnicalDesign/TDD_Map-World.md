@@ -168,11 +168,15 @@ World coordinates: `world_x = screen_x * tilesPerScreenX + local_x`
 These global values define the screen grid dimensions — shared by all templates, set via [GM Config](TDD_GM-Config.md):
 
 | Config Key | Default | Description |
-|---|---|---|
+|---|---|---|---|
 | `tilesPerScreenX` | 20 | Width of every screen in tiles |
 | `tilesPerScreenY` | 15 | Height of every screen in tiles |
-| `slotWidthInPixels` | 64 | Pixel width of one tile/slot |
-| `slotHeightInPixels` | 64 | Pixel height of one tile/slot |
+| `slotWidthInPixels` | 64 | Pixel width of one tile/slot (power of 2) |
+| `slotHeightInPixels` | 64 | Pixel height of one tile/slot (power of 2) |
+| `backBufferX` | 1920 | Render buffer width in pixels (camera viewport) |
+| `backBufferY` | 1080 | Render buffer height in pixels (camera viewport) |
+
+> **Note:** The render buffer (`backBufferX`/`Y`) is independent of screen tile dimensions. A screen may be smaller or larger than the viewport. In windowed mode, the buffer stretches to fill the window. The camera can show partial screens at edges when positioned at screen boundaries.
 
 ## Screen Template (Individual `.screen.sqlite3` Files)
 

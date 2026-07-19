@@ -47,14 +47,25 @@ CREATE TABLE config_override_values (
 
 All distances, ranges, and dimensions are measured in **slots** (1 slot = 1 grid cell).
 
+### Tile Grid Dimensions
+
 | Config Key | Default | Description |
 |---|---|---|
-| slotWidthInPixels | 64 | Width of one slot in screen pixels |
-| slotHeightInPixels | 64 | Height of one slot in screen pixels |
-| screenWidthInSlots | 64 | Visible play area width |
-| screenHeightInSlots | 36 | Visible play area height |
+| `tilesPerScreenX` | 20 | Width of every screen in tiles |
+| `tilesPerScreenY` | 15 | Height of every screen in tiles |
+| `slotWidthInPixels` | 64 | Pixel width of one tile/slot (power of 2) |
+| `slotHeightInPixels` | 64 | Pixel height of one tile/slot (power of 2) |
 
-Conversion: `pixels = slots × slotWidthInPixels`
+### Render Buffer (Camera Viewport)
+
+| Config Key | Default | Description |
+|---|---|---|
+| `backBufferX` | 1920 | Render buffer width in pixels |
+| `backBufferY` | 1080 | Render buffer height in pixels |
+
+The render buffer is independent of screen tile dimensions — a screen may be partially visible. In windowed mode, the buffer stretches to fill the window.
+
+Conversion: `pixels = tiles × slotWidthInPixels`
 
 ---
 
