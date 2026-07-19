@@ -178,6 +178,26 @@ These global values define the screen grid dimensions — shared by all template
 
 > **Note:** The render buffer (`maxViewPortX`/`Y`) is independent of screen tile dimensions. A screen (`maxTilesPerScreenX`×`maxTilesPerScreenY`) may be partially visible within the viewport. In windowed mode, the buffer stretches to fill the window. The camera can show partial screens at edges when positioned at screen boundaries.
 
+### Slope Standard
+
+All ramps, hills, and elevation changes use a **standard 30° gradient** (≈ 1:1.73 rise:run — 1 tile up per ~1.73 tiles horizontally). This ensures:
+
+- Consistent artwork across all screens
+- All units (including catapults and wheeled carts) can traverse any slope
+- Every edge-to-edge path fits within a single 30×16 screen
+
+**Feasibility verification:**
+
+| Path | Rise | Run at 30° | Fits 30 cols? |
+|------|------|-----------|---------------|
+| W→N (col 0 → row 0) | 15 tiles (Y=15→Y=0) | 26.0 cols | ✓ |
+| E→N (col 29 → row 0) | 15 tiles (Y=15→Y=0) | 26.0 cols | ✓ |
+| W→S | 0 (flat) | 0 | ✓ |
+| E→S | 0 (flat) | 0 | ✓ |
+| mid→N | 8 tiles (Y=8→Y=0) | 13.9 cols | ✓ |
+
+A 30° slope climbing the full screen height (Y=15→Y=0) uses 26 of 30 available columns, leaving 4 columns of flat at the top. Multi-screen hills (for gentler gradients or longer climbs) chain screens vertically, each with its own west→north edge-to-edge connection.
+
 ## Screen Template (Individual `.screen.sqlite3` Files)
 
 Each screen template is a standalone SQLite3 file. They live in `screens/` alongside the map data, authored independently in the editor and stitched into scenarios.
@@ -522,7 +542,22 @@ Stitching validates that two adjacent screen edges are compatible. The same rule
 
 | # | Constraint | Description |
 |---|------------|-------------|
-| **C1** | **Edge-to-edge path required** | Every screen MUST have at least one continuous walkable path connecting two opposite edges (west↔east and/or west↔north and/or east↔north). Exceptions: edge-of-map terminals, or special-purpose screens (e.g., a mining screen attached from the village hub with a dead-end path). |
+| **C1** | **Edge-to-edge path required** | Every screen MUST have at least one continuous walkable path connecting any two edges (W↔E, W↔N, N↔S, E↔S, etc.). Exceptions: edge-of-map terminals, or special-purpose screens (e.g., a mining screen attached from the village hub with a dead-end path). |
+| **C2** | **Fork/junction tiles** | A screen MAY use junction tiles (invisible `placement_type = "junction"`) to split a single entrance path into multiple exit edges (e.g., W→{E,N} = west entrance branches to both east and north). The junction tile is an entity placed in `placed_entities`; at collision, the entity's AI chooses the branch. |
+
+### Junction Tile — Branch Patterns
+
+A junction tile at the fork point allows one entrance edge to reach multiple exit edges. Common patterns:
+
+| Pattern | Example | Description |
+|---------|---------|-------------|
+| **W→{E,N}** | West entrance splits: east (flat road) and north (hill ramp) | Flat road + hill climb in one screen |
+| **W→{N,S}** | West entrance splits: north ramp (up) and south ramp (down) | Multi-level terrain with upper and lower paths |
+| **E→{N,S}** | East entrance splits: north ramp and south ramp | Mirror of above |
+| **S→{E,N}** | South entrance (from screen below) splits: continue east or climb north | Vertical-to-horizontal transition |
+| **N→{E,W}** | North entrance splits: descend east or west | Hilltop branching |
+
+The junction tile occupies a single (x,y) position in the walkable path. When an entity steps onto it, the AI evaluates the branch options (based on player command, unit type, or goal position) and picks a path. The junction tile is invisible — it has no visual terrain; only the `placed_entities` entry defines it.
 
 ### Example: Authoring and Stitching
 
