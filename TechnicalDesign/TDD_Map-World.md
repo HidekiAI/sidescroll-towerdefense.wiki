@@ -192,6 +192,35 @@ screens/
 └── Cave_Tunnel_Wide.screen.sqlite3
 ```
 
+### Example: 3-Entrance Dungeon Screen (30 × 16)
+
+```
+         111111111122222222223
+123456789012345678901234567890
+▓▓▓▓▓▓▓▓▓▓▓▓▓....▓▓▓▓▓▓▓▓▓▓▓▓▓  ← row 0:  N entrance at cols 13-16
+▓▓▓▓........▓....▓........▓▓▓▓  ← row 1:  upper crawlspace
+▓▓▓▓........▓....▓........▓▓▓▓  ← row 2:  upper crawlspace
+▓▓▓▓....▓▓..........▓▓....▓▓▓▓  ← row 3:  pillars flank N junction
+..............................
+...........▓▓....▓▓...........  ← row 5:  pillar clusters
+..............................
+..............................
+▓▓▓▓.....▓▓........▓▓.....▓▓▓▓  ← row 8:  pillars narrow hall
+▓▓▓▓▓.▓▓.▓▓▓▓.▓▓.▓▓▓▓.▓▓.▓▓▓▓▓  ← row 9:  corridor to lower rooms
+▓▓▓▓▓....▓▓▓▓....▓▓▓▓....▓▓▓▓▓  ← row 10: lower room L, shaft, room R
+▓▓▓▓▓....▓▓▓▓....▓▓▓▓....▓▓▓▓▓  ← row 11
+▓▓▓▓▓....▓▓▓▓....▓▓▓▓....▓▓▓▓▓  ← row 12
+▓▓▓▓▓....▓▓▓▓....▓▓▓▓....▓▓▓▓▓  ← row 13
+▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓  ← row 14
+▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓  ← row 15
+
+Legend:  ▓ = wall   . = walkable path   (blank) = air
+```
+
+West entrance (col 0, rows 4-7) and east entrance (col 29, rows 4-7) share matching floor elevations for seamless stitching. North entrance (cols 13-16, row 0) connects to a screen above via the north edge profile.
+
+Horizontal stitching happens at the west and east edges — the edge profiles at cols 0 and 29 define which neighboring screens connect. The north edge profile (rows 0, cols 13-16) allows a vertical connection to an upper screen. West and east entrances start and end at the same elevation (y=4..7), ensuring both neighbors see matching edge profiles.
+
 ### File Schema
 
 ```sql
