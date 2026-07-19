@@ -235,7 +235,7 @@ screens/
 At 30° slopes, a single junction can split 3 ways from center Y=8:
 
 ```
-             1         1         2         2
+             1         2         3
     123456789012345678901234567890
  0 │..........................░░░░│  ← N branch reaches Y=0
  1 │........................░░▓▓▓▓│
@@ -568,7 +568,7 @@ The junction tile occupies a single (x,y) position in the walkable path. When an
 At 30° slopes, a single junction can split 3 ways from center Y=8:
 
 ```
-             1         1         2         2
+             1         2         3
     123456789012345678901234567890
  0 │..........................░░░░│  ← N branch reaches Y=0
  1 │........................░░▓▓▓▓│
