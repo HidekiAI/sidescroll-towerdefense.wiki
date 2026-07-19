@@ -21,7 +21,8 @@ Overworld Map
     │   │   ├── One viewport-sized chunk (e.g., 20×15 tiles)
     │   │   ├── Position in scenario: screen_number from village
     │   │   ├── Has terrain grid, entities, biome, elevation
-    │   │   └── Scrolling left/right reveals adjacent screens
+    │   │   ├── stage_unlock gates overworld access
+    │   │   └── Teleporter bypasses stage_unlock
     │   │   │
     │   │   └── Tile (atomic unit)
     │   │       ├── Terrain type, elevation
@@ -55,8 +56,10 @@ message OverworldMap {
   string name = 2;                   // localization key
   int32 village_x = 3;               // village hub position (world coords)
   int32 village_y = 4;
-  repeated Road roads = 5;           // roads extending N/S/E/W
-  repeated ScenarioDefinition scenarios = 6;
+  int32 tiles_per_screen_x = 5;      // uniform across all screens (e.g., 20)
+  int32 tiles_per_screen_y = 6;      // uniform across all screens (e.g., 15)
+  repeated Road roads = 7;           // roads extending N/S/E/W
+  repeated ScenarioDefinition scenarios = 8;
 }
 
 message Road {
@@ -73,29 +76,27 @@ message ScenarioDefinition {
   int32 road_direction = 3;          // which road this scenario is on
   int32 screen_offset = 4;           // distance from village (in screens)
   int32 screen_count = 5;            // how many screens wide (2–3 standard)
-  int32 tiles_per_screen_x = 6;      // e.g., 20
-  int32 tiles_per_screen_y = 7;      // e.g., 15
-  string biome = 8;                  // "grassland", "cave", "dungeon", "volcano"
-  bool is_dungeon = 9;               // enclosed = dungeon, open = surface
+  string biome = 6;                  // "grassland", "cave", "dungeon", "volcano"
+  bool is_dungeon = 7;               // enclosed = dungeon, open = surface
 }
 
 message Screen {
   int32 scenario_id = 1;             // which scenario this screen belongs to
-  int32 screen_number = 2;           // 0-based within scenario (0 = closest to village)
-  Bounds world_bounds = 3;           // absolute world coordinates
+  int32 screen_number = 2;           // 0-based within scenario
   
   // Terrain grid: 2D array of tile types
   // screen[y][x] = terrain_type
-  repeated TerrainRow rows = 4;
+  repeated TerrainRow rows = 3;
   
   // Entities present on this screen
-  repeated EntityInfo entities = 5;
+  repeated EntityInfo entities = 4;
   
   // Metadata
-  string biome = 6;
-  int32 elevation_floor = 7;         // ground level (y) of the floor
-  int32 elevation_ceiling = 8;       // ceiling level (y), 0 if open sky
-  bool is_dungeon = 9;
+  string biome = 5;
+  int32 elevation_floor = 6;         // ground level (y) of the floor
+  int32 elevation_ceiling = 7;       // ceiling level (y), 0 if open sky
+  bool is_dungeon = 8;
+  int32 stage_unlock = 9;            // 0 = always, 5 = requires stage 5+
   ScreenEdge left_edge = 10;         // profile for stitching on left
   ScreenEdge right_edge = 11;        // profile for stitching on right
 }
@@ -203,19 +204,38 @@ rpc MoveEntity(MoveEntityRequest) returns (Empty);                  // updates s
 
 ## World Coordinates
 
-All positions use **absolute world coordinates** — not per-screen local coordinates:
+All positions use **absolute world coordinates** — not per-screen local coordinates. All screens are the same dimensions (`OverworldMap.tiles_per_screen_x × tiles_per_screen_y`), so world bounds are derived, not stored:
 
 ```
-World coordinate system:
-- X increases to the right (east)
-- Y increases downward (south)
-- Origin (0, 0) at village hub center
+world_tile_x = screen_x * tiles_per_screen_x + local_tile_x
+world_tile_y = screen_y * tiles_per_screen_y + local_tile_y
+```
 
-Example: Screen 0 of scenario "Magma Fissures" (east road, 5 screens out):
-  world_x_min = 100  (5 screens × 20 tiles/screen)
+Screen Example: Screen at grid (5, 0) on east road:
+  world_x_min = 100  (5 × 20 tiles/screen)
   world_x_max = 119  (20 tiles wide)
   world_y_min = 0
   world_y_max = 14   (15 tiles tall)
+
+Mobile entity at world (105, 7) → screen (5, 0), local (5, 7)
+Player scrolls to next screen → world (120, 0)..(139, 14) → screen (6, 0)
+
+### Why Screen-Grid Coordinates
+
+The world is a **sparse grid of screens** (`[ADDRESS]`, `[PERSON_NAME]`), not a dense grid of tiles:
+
+| Concern | Tile-Grid World | Screen-Grid World |
+|---------|----------------|-------------------|
+| **Memory** | Allocate every tile in world bounds (huge) | Only allocate screens that exist (sparse) |
+| **Position** | `world_tile_x` = large int, no hierarchy | `(screen_x, screen_y, local_x, local_y)` — 3 small ints |
+| **Culling** | Must compute screen bounds from tile ranges | `is_screen_loaded(screen_x, screen_y)` — O(1) |
+| **Pathfinding** | A* over individual tiles (expensive) | Hierarchical: screen-graph A* → tile-graph A* |
+| **Camera** | `camera_focus = (tile_x, tile_y)` — needs modulo | `camera_focus = (screen_x, screen_y)` — trivial |
+| **Entity query** | `WHERE x BETWEEN a AND b` (range scan) | `GetEntitiesOnScreen(screen_x, screen_y)` — direct |
+| **Stitching** | Validate edge tile-by-tile | Validate edge profile once per screen pair |
+| **Serialization** | Full tile array per screen (wasteful) | Sparse: only authored screens in DB |
+
+The key insight: **screens are to the world what tiles are to a screen** — a uniform grid cell that simplifies every spatial operation.
 
 Mobile entity at world (105, 7) → screen 0, local (5, 7)
 Player scrolls to next screen → world (120, 0)..(139, 14) → screen 1
@@ -318,18 +338,47 @@ message ScreenTemplate {
   ScreenEdge left_edge = 3;
   ScreenEdge right_edge = 4;
   string biome = 5;
-  int32 tile_width = 6;
-  int32 tile_height = 7;
+  // Dimensions are uniform across all screens (OverworldMap.tiles_per_screen_x/y)
 }
 ```
 
 ### Open Questions on Screen Stitching
+
+> **Resolved:** All screens are uniform dimensions (`OverworldMap.tiles_per_screen_x/y`). World bounds are derived from screen_number × tile dimensions, not stored per-screen.
 
 | # | Question | Options |
 |---|----------|---------|
 | **Q13** | Can a screen be reused in multiple scenarios simultaneously? | A: Yes (shared reference) / B: No (copy-on-use) |
 | **Q14** | Who owns screen edge profiles — the screen or the scenario? | A: Screen defines both edges / B: Scenario defines stitching rules |
 | **Q15** | Can stitching be dynamic (runtime)? | A: Static only (editor-time) / B: Dynamic (procedural generation) |
+
+---
+
+## Screen Unlock & Teleporter Bypass
+
+`Screen.stage_unlock` gates **overworld traversal** — walking/rolling from one screen to the next. Teleporter pads bypass this check entirely because they're entity-to-entity links, not overworld path traversal.
+
+```
+Example: Pinch-point tactic
+
+  Overworld: Screen 4 (unlocked) → Screen 5 (locked) → Screen 6 (locked) → Screen 7 (stage_unlock=7)
+                                                                              │
+                                                                              │ Teleporter pad (bypass)
+                                                                              │
+  Player at Screen 4 sends unit: "use teleporter at Screen 4"
+  → Unit teleports to Screen 7 (ignores stage_unlock on screens 5-6)
+  → Unit waits behind enemy lines
+  → Enemy marches from Screen 4 toward Screen 3
+  → Unit attacks from Screen 7 rear, pinching the enemy between two forces
+```
+
+This means:
+- **Overworld progression** is linear (walk through screens in order, `stage_unlock` gates each)
+- **Teleporter network** is nonlinear (any link, any screen, regardless of `stage_unlock`)
+- **Map editor** must ensure teleporter destinations don't break the intended progression curve (optional — designer's choice)
+- **AI agent** can plan teleporter routes (`FindTeleporterRoute`) even to locked screens, creating ambush strategies
+
+See [TDD_Scenario-Builder](TDD_Scenario-Builder) for stage definition and progression rules.
 
 ---
 
