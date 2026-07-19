@@ -1,4 +1,4 @@
-> **Side-Scrolling Tower Defense (SSTD)** — a genre-blending strategy game that marries top-down/isometric base management with side-scrolling, multi-tiered tactical combat.
+> **Side-Scrolling Tower Defense (SSTD)** — a genre-blending strategy game that marries isometric village management with side-scrolling, multi-tiered tactical combat.
 
 ## Wiki Index
 
@@ -9,7 +9,7 @@
 | Page | Description |
 |------|-------------|
 | [Executive Summary](GDD_Executive-Summary) | Core pillars & genre overview |
-| [World Layout](GDD_World-Layout) | Village hub, overworld map, side-scrolling zones + Blueprint 1 ASCII layout |
+| [World Layout](GDD_World-Layout) | Village hub (isometric), mine corridors (side-scroll), zone progression + Blueprint 1 ASCII layout |
 | [Character Roster](GDD_Character-Roster) | Support specialists, supporting cast, character art |
 | [RPG Attribute Engine](GDD_RPG-Attribute-Engine) | Stats matrix, leveling, Inverted Global ExP Pool |
 | [Skill Trees](GDD_Skill_Trees.General) | SP system, respec tax, class evolution, Maou lineage + Blueprint 3 ASCII layout |
@@ -53,7 +53,8 @@
 | [Training Center](TDD_Training-Center) | Apprentice level formulas, parallel training, guild hall 冒険者 integration, revive mechanics per rarity |
 | [Multiplayer Modes & Agent Architecture](TDD_Multiplayer-Modes) | Agent-Action gRPC architecture, protobuf service definition, transport layer (TCP/Unix socket/loopback/pipe), HumanAgent client, AIAgent, ML training sandbox, self-play, curriculum learning; PvP/PvE/co-op map configurations |
 | [Enum & Lookup Tables](TDD_Enum-Tables) | All enum/lookup tables: ownership_types, entity_state_types, config_domains, modifier_categories, modifier_operations, modifier_sources, entity_classes, entity_types, prereq_types, link_types, value_types |
-| [Map & World Structure](TDD_Map-World) | Spatial hierarchy: overworld map, roads, scenarios, screens, tiles, world coordinates, screen stitching (reusable screens with edge profiles), terrain-only tiles with entity layer, teleporter network (world-level links, bypasses screen unlock), screen unlock with stage_gate, entity persistence data lifecycle (SQLite3 + JSONC auto-save + memory), spatial query RPCs for AI agents |
+| [Village Structure](TDD_Map-Village) | Isometric free-scroll village hub: 6 placeable structures, Edgeways → corridors, no tile grid, scene-load transition to side-scroll zones |
+| [Corridor & Screen Structure](TDD_Map-World) | Side-scroll corridor chains: screen templates, tile grid (30×16), slopes (30° standard), Edgeway stitching, junction/fork tiles, teleporter network, loading pipeline, spatial query RPCs for AI agents |
 | [Scenario Builder](TDD_Scenario-Builder) | **Placeholder** — wave definitions, completion requirements, stage progression, difficulty scaling |
 | [Schema Versioning](TDD_Schema-Versioning) | Schema version tracking (SemVer), SHA256 checksums of table structure, structural diffing between database files |
 | [Remaining Items Planning](Planning_Remaining-Items) | Decisions pending: trap formula string, teleporter sync encoding, Python tooling scripts |
