@@ -571,6 +571,15 @@ Stitching validates that two adjacent screen edges are compatible. The same rule
 | **C1** | **Edge-to-edge path required** | Every screen MUST have at least one continuous walkable path connecting any two edges (W↔E, W↔N, N↔S, E↔S, etc.). Exceptions: edge-of-map terminals, or special-purpose screens (e.g., a mining screen attached from the village hub with a dead-end path). |
 | **C2** | **Fork/junction tiles** | A screen MAY use junction tiles (invisible `placement_type = "junction"`) to split a single Edgeway path into multiple Edgeway edges (e.g., W→{E,N} = west Edgeway branches to both east and north). The junction tile is an entity placed in `placed_entities`; at collision, the entity's AI chooses the branch. |
 
+### Edgeway Tiles: Just Tiles
+
+Edgeway tiles are **not** portals, zones, or special geometry. An Edgeway tile at col 29 of screen 1 is the same tile as col 0 of screen 2 — the edge profile only validates that the two tiles match. Gameplay consequences:
+
+- Towers can be built on Edgeway tiles (if `is_buildable`)
+- Entities path through them normally — no "edge transition" logic
+- Range queries and area effects cross screen boundaries naturally: a tower at world (60,0) with radius 5 tiles queries `world_x BETWEEN 55 AND 65`, which spans screen 1 and 2 regardless of the screen seam
+- No collision, no trigger volume, no special-case behavior at screen edges
+
 ### Junction Tile — Branch Patterns
 
 A junction tile at the fork point allows one Edgeway edge to reach multiple Edgeway edges. Common patterns:
