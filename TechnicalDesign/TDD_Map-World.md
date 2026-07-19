@@ -79,27 +79,27 @@ message ScenarioDefinition {
   bool is_dungeon = 7;               // enclosed = dungeon, open = surface
 }
 
-message Screen {
+message ScreenInstance {
   int32 scenario_id = 1;             // which scenario this screen belongs to
   int32 screen_number = 2;           // 0-based within scenario
+  string template_filename = 3;      // source template, e.g. 'Desert_Road_2Entrances_EW.screen.sqlite3'
+  int32 stage_unlock = 4;            // 0 = always, 5 = requires stage 5+
   
-  // Terrain grid: 2D array of tile types
-  // screen[y][x] = terrain_type
-  repeated TerrainRow rows = 3;
+  // Terrain grid (loaded from template at runtime): tiles[y][x]
+  repeated TerrainRow rows = 5;
   
-  // Entities present on this screen
-  repeated EntityInfo entities = 4;
+  // Edge profiles (loaded from template)
+  ScreenEdge edge_north = 6;
+  ScreenEdge edge_south = 7;
+  ScreenEdge edge_west = 8;
+  ScreenEdge edge_east = 9;
   
-  // Metadata
-  string biome = 5;
-  int32 elevation_floor = 6;         // ground level (y) of the floor
-  int32 elevation_ceiling = 7;       // ceiling level (y), 0 if open sky
-  bool is_dungeon = 8;
-  int32 stage_unlock = 9;            // 0 = always, 5 = requires stage 5+
-  ScreenEdge edge_north = 10;        // profile for top edge
-  ScreenEdge edge_south = 11;        // profile for bottom edge
-  ScreenEdge edge_west = 12;         // profile for left edge
-  ScreenEdge edge_east = 13;         // profile for right edge
+  // Placed entities (from instance-level placed_entities)
+  repeated EntityInfo placed_entities = 10;
+  
+  // Metadata (from template meta)
+  string biome = 11;
+  bool is_dungeon = 12;
 }
 
 message TerrainRow {
@@ -144,13 +144,28 @@ message Bounds {
 
 ---
 
-## Screen Template Schema (Readonly Base)
+## Coordinate System
 
-Screen templates are the reusable blueprints authored in the editor and stored in SQLite3. They define everything that is constant across all placements — terrain geometry, edge profiles, biome — but nothing about *where* or *when* the screen appears.
+Tile coordinates within a screen: **(0,0) is top-left**, Y increases downward (row-major array convention).
 
-### GM Config Constants
+```
+  X →  0   1   2   ...  tilesPerScreenX-1
+Y     ┌───┬───┬───┬       ───┐
+0     │   │   │   │           │
+      ├───┼───┼───┤           │
+1     │   │   │   │           │ tilesPerScreenY
+      ├───┼───┼───┤           │
+...   │   │   │   │           │
+      ├───┼───┼───┤         ──┘
+14    │   │   │   │
+      └───┴───┴───┘
+```
 
-These global values are shared by all screen templates and set via [GM Config](TDD_GM-Config.md):
+World coordinates: `world_x = screen_x * tilesPerScreenX + local_x`
+
+## GM Config Constants
+
+These global values define the screen grid dimensions — shared by all templates, set via [GM Config](TDD_GM-Config.md):
 
 | Config Key | Default | Description |
 |---|---|---|
@@ -159,73 +174,129 @@ These global values are shared by all screen templates and set via [GM Config](T
 | `slotWidthInPixels` | 64 | Pixel width of one tile/slot |
 | `slotHeightInPixels` | 64 | Pixel height of one tile/slot |
 
-> **Note:** `tilesPerScreenX`/`Y` replace the hardcoded `OverworldMap.tiles_per_screen_x/y` protobuf fields. All screens share the same dimensions — the canonical source is GM Config, not the map instance.
+## Screen Template (Individual `.screen.sqlite3` Files)
 
-### DDL
+Each screen template is a standalone SQLite3 file. They live in `screens/` alongside the map data, authored independently in the editor and stitched into scenarios.
+
+```
+screens/
+├── Desert_Road_2Entrances_EW.screen.sqlite3
+├── Icy_Roads_001.screen.sqlite3
+├── Muddy_Road_003.screen.sqlite3
+├── Cave_Crossroads.screen.sqlite3
+├── Cave_Tunnel_Narrow.screen.sqlite3
+└── Cave_Tunnel_Wide.screen.sqlite3
+```
+
+### File Schema
 
 ```sql
--- Screen Template: the reusable blueprint
-CREATE TABLE screen_templates (
-    id                INTEGER PRIMARY KEY,
-    name_id           TEXT NOT NULL REFERENCES localization(id),
-    biome_id          INTEGER NOT NULL REFERENCES biome_types(id),
-    elevation_floor   INTEGER NOT NULL,          -- ground y-level within this screen
-    elevation_ceiling INTEGER NOT NULL,          -- ceiling y-level (0 = open sky)
-    is_dungeon        BOOLEAN NOT NULL DEFAULT 0,
-    tags              TEXT,                      -- JSON array for palette queries: '["cave","narrow","platform"]'
-    checksum          TEXT                       -- SHA256 of terrain + edges for integrity
+-- Meta: singleton key-value for template metadata
+CREATE TABLE meta (
+    key   TEXT PRIMARY KEY,
+    value TEXT NOT NULL
 );
 
--- All 4 edge profiles, direction-agnostic
-CREATE TABLE screen_edges (
-    id                  INTEGER PRIMARY KEY,
-    screen_template_id  INTEGER NOT NULL REFERENCES screen_templates(id) ON DELETE CASCADE,
-    direction           TEXT NOT NULL,            -- 'north', 'south', 'west', 'east'
-    elevation_floor     INTEGER NOT NULL,
-    elevation_ceiling   INTEGER NOT NULL,
-    UNIQUE(screen_template_id, direction)
+INSERT INTO meta VALUES ('name_id', 'screen.desert_road_2entrances_ew.name');
+INSERT INTO meta VALUES ('biome', 'desert');
+INSERT INTO meta VALUES ('is_dungeon', '0');
+INSERT INTO meta VALUES ('tags', '["desert","road","2entrances","ew"]');
+INSERT INTO meta VALUES ('checksum', 'abc123...');
+INSERT INTO meta VALUES ('schema_version', '0.1.0');
+
+-- Tile grid: terrain + surface + hazard + zone per cell
+-- tiles[x][y], origin (0,0) top-left, Y-down
+CREATE TABLE tiles (
+    x               INTEGER NOT NULL,
+    y               INTEGER NOT NULL,
+    terrain_type    TEXT NOT NULL REFERENCES terrain_types(key),
+    elevation       INTEGER NOT NULL DEFAULT 0,   -- height offset; hills/slopes per tile
+    is_walkable     BOOLEAN NOT NULL DEFAULT 0,
+    is_buildable    BOOLEAN NOT NULL DEFAULT 0,
+    surface         TEXT NOT NULL DEFAULT 'normal' REFERENCES surface_types(key),
+    speed_modifier  REAL NOT NULL DEFAULT 1.0,
+    hazard          TEXT NOT NULL DEFAULT 'none' REFERENCES hazard_types(key),
+    hazard_damage   INTEGER NOT NULL DEFAULT 0,
+    hazard_effect   TEXT,
+    is_damageable   BOOLEAN NOT NULL DEFAULT 0,
+    damageable_hp   INTEGER NOT NULL DEFAULT 0,
+    on_destroy      TEXT NOT NULL DEFAULT 'none',
+    zone            TEXT NOT NULL DEFAULT 'normal' REFERENCES zone_types(key),
+    zone_rules      TEXT,
+    PRIMARY KEY (x, y)
 );
 
-CREATE TABLE screen_edge_tiles (
-    id              INTEGER PRIMARY KEY,
-    screen_edge_id  INTEGER NOT NULL REFERENCES screen_edges(id) ON DELETE CASCADE,
-    cell_index      INTEGER NOT NULL,             -- 0-based: y for west/east, x for north/south
-    terrain_type_id INTEGER NOT NULL REFERENCES terrain_types(id),
+-- Edge profiles: all 4 directions
+CREATE TABLE edges (
+    direction       TEXT NOT NULL,        -- 'north', 'south', 'west', 'east'
+    cell_index      INTEGER NOT NULL,     -- 0-based position along the edge
+    terrain_type    TEXT NOT NULL REFERENCES terrain_types(key),
     elevation       INTEGER NOT NULL DEFAULT 0,
     is_walkable     BOOLEAN NOT NULL DEFAULT 0,
-    UNIQUE(screen_edge_id, cell_index)
-);
-
--- Tile grid — one row per tile in the screen's local coordinate system
-CREATE TABLE screen_tiles (
-    id                  INTEGER PRIMARY KEY,
-    screen_template_id  INTEGER NOT NULL REFERENCES screen_templates(id) ON DELETE CASCADE,
-    local_x             INTEGER NOT NULL,          -- 0 .. tilesPerScreenX - 1
-    local_y             INTEGER NOT NULL,          -- 0 .. tilesPerScreenY - 1
-    terrain_type_id     INTEGER NOT NULL REFERENCES terrain_types(id),
-    elevation           INTEGER NOT NULL DEFAULT 0,
-    is_walkable         BOOLEAN NOT NULL DEFAULT 0,
-    is_buildable        BOOLEAN NOT NULL DEFAULT 0,
-    surface_id          INTEGER NOT NULL DEFAULT 1 REFERENCES surface_types(id),   -- 1 = 'normal'
-    hazard_id           INTEGER NOT NULL DEFAULT 1 REFERENCES hazard_types(id),    -- 1 = 'none'
-    hazard_damage       INTEGER NOT NULL DEFAULT 0,
-    hazard_effect       TEXT,                      -- 'burn', 'poison', 'stun', 'instant_kill'
-    is_damageable       BOOLEAN NOT NULL DEFAULT 0,
-    damageable_hp       INTEGER NOT NULL DEFAULT 0,
-    on_destroy          TEXT,                      -- 'none', 'collapse', 'reveal_passage', 'flood'
-    zone_id             INTEGER NOT NULL DEFAULT 1 REFERENCES zone_types(id),      -- 1 = 'normal'
-    zone_rules          TEXT,                      -- JSONC of zone-specific rules
-    UNIQUE(screen_template_id, local_x, local_y)
+    PRIMARY KEY (direction, cell_index)
 );
 ```
 
 ### Schema Notes
 
-- **Dimensions are NOT stored per-template** — they come from GM Config `tilesPerScreenX`/`Y`. Every template fills the same grid size.
-- **Terrain, surface, hazard, zone** — all strings replaced by INTEGER FK references to enum tables.
-- **Edges defined on template** — the `screen_edges` table holds all 4 profiles. Instances don't override them (Q14 decision).
-- **`tags` is JSON** — a lightweight way to tag templates for palette queries without join tables. Example: `["cave", "narrow", "has_pit"]`.
-- **`checksum`** — SHA256 of concatenated tile + edge data, validated on scenario load for corruption detection.
+- **Pure geometry** — terrain tiles + edge profiles only. No entities. No stage data.
+- **Dimensions implicit** — the tile grid is always `tilesPerScreenX`×`tilesPerScreenY` from GM Config.
+- **No FK to external tables** — enum values use TEXT keys (`terrain_type`, `biome`, etc.) for file independence. Validation against enum tables happens at editor time.
+- **`elevation` per tile** — hills, ramps, and multi-depth paths are expressed as per-tile height offsets. A ramp from (0,5) to (19,8) has `elevation` increasing by 1 every few columns.
+- **`checksum` in meta** — SHA256 of sorted tiles + edges data, validated on scenario load.
+
+## Screen Instance (Placed in a Scenario)
+
+When a screen template is placed into a scenario, an instance record maps `(scenario_id, screen_number) → template_filename`. Terrain and edges come from the template file; everything else is per-instance.
+
+### DDL (in the map/scenario `.sqlite3`)
+
+```sql
+CREATE TABLE screen_instances (
+    id                  INTEGER PRIMARY KEY,
+    scenario_id         INTEGER NOT NULL REFERENCES scenario_definitions(id),
+    screen_number       INTEGER NOT NULL,              -- 0-based position in scenario
+    template_filename   TEXT NOT NULL,                  -- 'Desert_Road_2Entrances_EW.screen.sqlite3'
+    stage_unlock        INTEGER NOT NULL DEFAULT 0,     -- 0 = always accessible
+    UNIQUE(scenario_id, screen_number)
+);
+
+-- Terrain and edges come from the template file — not stored here.
+-- Only placed entities are stored per-instance.
+CREATE TABLE placed_entities (
+    id                  INTEGER PRIMARY KEY,
+    screen_instance_id  INTEGER NOT NULL REFERENCES screen_instances(id) ON DELETE CASCADE,
+    entity_type         TEXT NOT NULL,                  -- 'tower.arrow', 'waypoint', 'gate', etc.
+    tile_x              INTEGER NOT NULL,               -- 0 .. tilesPerScreenX - 1
+    tile_y              INTEGER NOT NULL,               -- 0 .. tilesPerScreenY - 1
+    config              TEXT,                            -- JSONC for entity-specific properties
+    UNIQUE(screen_instance_id, tile_x, tile_y)           -- one entity per tile
+);
+```
+
+### Instance vs Template
+
+| Layer | Source | Example |
+|---|---|---|
+| Terrain grid | **Template** file | `tiles` table in `.screen.sqlite3` |
+| Edge profiles | **Template** file | `edges` table in `.screen.sqlite3` |
+| `stage_unlock` | **Instance** (`screen_instances`) | Same template can be unlocked at stage 3 in one placement, stage 7 in another |
+| Placed entities | **Instance** (`placed_entities`) | Tower positions, waypoints, gates, teleporter pads — differ per placement |
+| Dynamic entities | **Instance** (runtime JSONC) | Spawned enemies, runtime modifiers — saved in auto-save, not in static data |
+
+### Same Template, Different Instances
+
+```
+Scenario "East Road" (3 screens wide):
+  Screen[0] ← Desert_Road_2Entrances_EW.screen.sqlite3, stage_unlock=0
+              placed_entities: tower(5,7), tower(12,7), waypoint(0,7→19,7)
+  Screen[1] ← Desert_Road_2Entrances_EW.screen.sqlite3, stage_unlock=3
+              placed_entities: tower(8,5), gate(10,7), waypoint(0,7→19,7)
+  Screen[2] ← Icy_Roads_001.screen.sqlite3, stage_unlock=5
+              placed_entities: tower(3,9), trap(15,11)
+```
+
+Screens 0 and 1 share the exact same terrain layout but have different towers, different `stage_unlock`, and different progression context.
 
 ---
 
@@ -400,8 +471,8 @@ rpc FindMatchingScreen(FindMatchRequest) returns (repeated ScreenTemplate);
 rpc GetScreenPalette(PaletteFilter) returns (repeated ScreenTemplate);
 
 message StitchRequest {
-  int32 screen_a_id = 1;
-  int32 screen_b_id = 2;
+  string template_filename_a = 1;    // e.g. 'Cave_Tunnel_Narrow.screen.sqlite3'
+  string template_filename_b = 2;
   string edge_a = 3;                 // "north", "south", "west", "east"
   // edge_b is implicitly the opposite (north↔south, west↔east)
 }
@@ -424,13 +495,14 @@ message FindMatchRequest {
 }
 
 message ScreenTemplate {
-  int32 screen_id = 1;
+  string template_filename = 1;      // filename (PK), e.g. 'Cave_Tunnel_Narrow.screen.sqlite3'
   string name_id = 2;
   ScreenEdge edge_north = 3;
   ScreenEdge edge_south = 4;
   ScreenEdge edge_west = 5;
   ScreenEdge edge_east = 6;
   string biome = 7;
+  repeated string tags = 8;          // palette query tags: ["cave","narrow","platform"]
   // Dimensions are uniform across all screens (GM Config: tilesPerScreenX/Y)
 }
 ```
@@ -676,8 +748,8 @@ These query RPCs live on **PerceptionService** and **MetaService** — available
 // PerceptionService — terrain queries
 rpc GetOverworldMap(Empty) returns (OverworldMap);
 rpc GetScenarioInfo(ScenarioRequest) returns (ScenarioDefinition);
-rpc GetScreenInfo(GetScreenRequest) returns (Screen);
-rpc GetScreenRange(GetScreenRangeRequest) returns (repeated Screen);
+rpc GetScreenInfo(GetScreenRequest) returns (ScreenInstance);
+rpc GetScreenRange(GetScreenRangeRequest) returns (repeated ScreenInstance);
 rpc FindContiguousRun(FindRunRequest) returns (RunResult);
 rpc GetTileAtWorldPos(WorldPosRequest) returns (TerrainTile);
 rpc GetTilesInWorldRect(WorldRectRequest) returns (repeated TerrainRow);
