@@ -300,6 +300,41 @@ Screens 0 and 1 share the exact same terrain layout but have different towers, d
 
 ---
 
+## Loading Pipeline (Multi-Stage)
+
+When a scenario loads, entities are not baked into the template. The loader follows a staged sequence:
+
+```
+1. Load static map terrain
+   → Read meta + tiles + edges from each .screen.sqlite3 template
+   → Populate ScreenInstance.rows (TerrainRow[])
+   → Validate checksums
+
+2. Deploy instance entities onto the map
+   → Read placed_entities per screen_instance_id
+   → For each row: EntityService.CreateEntity({
+       entity_type, tile_x, tile_y, config
+     })
+   → Static entities (towers, waypoints, gates, teleporter pads, etc.)
+     now exist as entity_instances in the spatial index
+
+3. Apply scenario-level templates
+   → Spawn wave definitions, configure AI director
+   → Set stage-specific overrides (difficulty, loot tables)
+
+4. Set camera position
+   → Camera focuses on the player's last known screen
+   → Or scenario-defined starting screen (e.g., screen 0 left edge)
+
+5. Show the screen where camera is
+   → Render visible screen(s)
+   → Activate entity behaviors (FSMs start ticking)
+```
+
+Entities deployed at stage 2 are **editor-placed static entities** — they persist across saves and restarts because they're defined in the map `.sqlite3` (not the JSONC auto-save). Runtime-spawned entities (enemies, player-deployed mines) are handled by the JSONC auto-save layer.
+
+---
+
 All interactive game objects are **entity_instances** with behaviors — the tile grid stores terrain properties only.
 
 | Game Object | Stored As | Behavior | Lifecycle |
