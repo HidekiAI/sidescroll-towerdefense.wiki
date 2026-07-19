@@ -222,7 +222,7 @@ Player scrolls to next screen → world (120, 0)..(139, 14) → screen (6, 0)
 
 ### Why Screen-Grid Coordinates
 
-The world is a **sparse grid of screens** (`[ADDRESS]`, `[PERSON_NAME]`), not a dense grid of tiles:
+The world is a **sparse grid of screens** (maxScreenX, maxScreenY), not a dense grid of tiles:
 
 | Concern | Tile-Grid World | Screen-Grid World |
 |---------|----------------|-------------------|
