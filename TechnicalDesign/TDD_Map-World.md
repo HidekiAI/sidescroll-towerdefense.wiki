@@ -934,6 +934,7 @@ rpc FindNearestEntity(FindNearestRequest) returns (EntityInstance);
 rpc GetEntityDefDimensions(Empty) returns (repeated EntityDefDimension);
 ```
 
+```protobuf
 message CorridorRequest {
   string corridor_id = 1;
 }
@@ -954,7 +955,7 @@ message FindRunRequest {
   int32 screen_number = 2;
   string terrain_type = 3;
   int32 min_width = 4;
-  int32 y_level = 5;             // optional: specific row
+  int32 y_level = 5;
 }
 
 message RunResult {
@@ -978,14 +979,14 @@ message ClearanceResult {
 }
 
 message EntityDefDimension {
-  string entity_type = 1;    // "tower.arrow", "trap.tarpit", "bridge.wooden"
-  string category = 2;       // "tower", "trap", "bridge", "decoration"
-  int32 width = 3;           // tiles occupied on x axis
-  int32 height = 4;          // tiles occupied on y axis
-  bool requires_ground = 5;  // must be on ground tile
-  bool requires_ceiling = 6; // must be on ceiling tile
-  bool requires_floor = 7;   // must be on floor tile
-  bool requires_water = 8;   // must be on water tile
+  string entity_type = 1;
+  string category = 2;
+  int32 width = 3;
+  int32 height = 4;
+  bool requires_ground = 5;
+  bool requires_ceiling = 6;
+  bool requires_floor = 7;
+  bool requires_water = 8;
 }
 ```
 
