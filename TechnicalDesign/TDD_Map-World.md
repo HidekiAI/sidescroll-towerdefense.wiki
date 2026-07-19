@@ -97,8 +97,10 @@ message Screen {
   int32 elevation_ceiling = 7;       // ceiling level (y), 0 if open sky
   bool is_dungeon = 8;
   int32 stage_unlock = 9;            // 0 = always, 5 = requires stage 5+
-  ScreenEdge left_edge = 10;         // profile for stitching on left
-  ScreenEdge right_edge = 11;        // profile for stitching on right
+  ScreenEdge edge_north = 10;        // profile for top edge
+  ScreenEdge edge_south = 11;        // profile for bottom edge
+  ScreenEdge edge_west = 12;         // profile for left edge
+  ScreenEdge edge_east = 13;         // profile for right edge
 }
 
 message TerrainRow {
@@ -251,13 +253,13 @@ Screens are **modular components** — authored independently in the editor and 
 
 ### Edge Profile
 
-Each screen has a left-edge and right-edge profile that defines how it connects to neighbors:
+Each screen defines **all 4 edges** — stitching connects a screen's edge to its neighbor's opposite edge:
 
 ```protobuf
 message ScreenEdge {
-  // One column of tiles at the edge (y varies, x fixed)
-  // e.g., left edge = column at screen.min_x
-  repeated EdgeTile tiles = 1;     // one tile per y-row
+  // One column/row of tiles at the edge
+  // e.g., west edge = column at screen.min_x, north edge = row at screen.min_y
+  repeated EdgeTile tiles = 1;     // one tile per cell along the edge
   int32 elevation_floor = 2;       // floor height at edge (must match neighbor)
   int32 elevation_ceiling = 3;     // ceiling height at edge (0 = open sky)
 }
@@ -271,27 +273,32 @@ message EdgeTile {
 
 ### Stitching Rules
 
+Stitching validates that two adjacent screen edges are compatible. The same rules apply to any directional pair (west↔east, north↔south):
+
 | Rule | Description |
 |------|-------------|
-| **Elevation** | `left_edge.elevation_floor == right_edge.elevation_floor` |
+| **Elevation** | Connecting edges must have matching `elevation_floor` and `elevation_ceiling` |
 | **Terrain** | Edge tiles must be mirror-match (wall ↔ wall, ground ↔ ground) |
 | **Continuity** | Walkable tiles on edge → walkable tiles on adjacent screen's edge |
-| **Width** | Both screens share the same tile height (same `min_y..max_y`) |
+| **Length** | Both connected edges must have the same tile count (uniform screen dimensions guarantee this) |
 
 ### Example: Authoring and Stitching
+
+Each screen defines all 4 edge profiles. For side-scrolling scenarios, horizontal (west↔east) stitching is primary; vertical (north↔south) edges can connect stacked rooms or elevation layers.
 
 ```
 Screen Palette (authored in Editor):
 ┌──────────────────────┐  ┌──────────────────────┐  ┌──────────────────────┐
 │ cave_crossroads      │  │ cave_tunnel_narrow   │  │ cave_tunnel_wide     │
-│ left=R1, right=R2    │  │ left=R2, right=R3    │  │ left=R3, right=R1    │
+│ west=R1, east=R2     │  │ west=R2, east=R3     │  │ west=R3, east=R1     │
 │ floor y=10, ceiling 3│  │ floor y=10, ceiling 3│  │ floor y=10, ceiling 3│
+│ north=open, south=W1 │  │ north=open, south=W1 │  │ north=W2, south=open │
 └──────────────────────┘  └──────────────────────┘  └──────────────────────┘
 
 Scenario "Magma Caverns" (3 screens wide):
-  Screen[0] = cave_crossroads  (R1→R2)
-  Screen[1] = cave_tunnel_narrow (R2→R3)   ← stitches: R2 matches R2 ✓
-  Screen[2] = cave_tunnel_wide (R3→R1)     ← stitches: R3 matches R3 ✓
+  Screen[0] = cave_crossroads  (west=R1 → east=R2)
+  Screen[1] = cave_tunnel_narrow (west=R2 → east=R3)   ← stitches: R2≡R2 ✓
+  Screen[2] = cave_tunnel_wide (west=R3 → east=R1)     ← stitches: R3≡R3 ✓
 ```
 
 ### Stitch Validation
@@ -306,13 +313,15 @@ Stitch validation happens at **editor time**, not game runtime:
 
 ```protobuf
 // EditorService — used by both editor UI and AI agent via gRPC
-rpc ValidateStitch(StitchRequest) returns (StitchResult);
+rpc ValidateStitch(StitchRequest) returns (StitchResult);       // checks any edge pair (N/S/E/W)
 rpc FindMatchingScreen(FindMatchRequest) returns (repeated ScreenTemplate);
 rpc GetScreenPalette(PaletteFilter) returns (repeated ScreenTemplate);
 
 message StitchRequest {
-  int32 left_screen_id = 1;
-  int32 right_screen_id = 2;
+  int32 screen_a_id = 1;
+  int32 screen_b_id = 2;
+  string edge_a = 3;                 // "north", "south", "west", "east"
+  // edge_b is implicitly the opposite (north↔south, west↔east)
 }
 
 message StitchResult {
@@ -321,36 +330,38 @@ message StitchResult {
 }
 
 message StitchError {
-  int32 y = 1;
+  int32 cell_index = 1;
   string expected_terrain = 2;
   string actual_terrain = 3;
 }
 
 message FindMatchRequest {
   ScreenEdge target_edge = 1;
-  string biome = 2;
-  int32 min_width = 3;
+  string edge_direction = 2;         // which edge on the matched screen (opposite of target)
+  string biome = 3;
 }
 
 message ScreenTemplate {
   int32 screen_id = 1;
   string name_id = 2;
-  ScreenEdge left_edge = 3;
-  ScreenEdge right_edge = 4;
-  string biome = 5;
+  ScreenEdge edge_north = 3;
+  ScreenEdge edge_south = 4;
+  ScreenEdge edge_west = 5;
+  ScreenEdge edge_east = 6;
+  string biome = 7;
   // Dimensions are uniform across all screens (OverworldMap.tiles_per_screen_x/y)
 }
 ```
 
-### Open Questions on Screen Stitching
+### Resolved: Screen Stitching Decisions
 
 > **Resolved:** All screens are uniform dimensions (`OverworldMap.tiles_per_screen_x/y`). World bounds are derived from screen_number × tile dimensions, not stored per-screen.
 
-| # | Question | Options |
-|---|----------|---------|
-| **Q13** | Can a screen be reused in multiple scenarios simultaneously? | A: Yes (shared reference) / B: No (copy-on-use) |
-| **Q14** | Who owns screen edge profiles — the screen or the scenario? | A: Screen defines both edges / B: Scenario defines stitching rules |
-| **Q15** | Can stitching be dynamic (runtime)? | A: Static only (editor-time) / B: Dynamic (procedural generation) |
+| # | Decision | Rationale |
+|---|----------|-----------|
+| **Q13** | **Yes** — screens are shared references; a screen can appear in multiple scenarios | No copy-on-use — single source of truth per screen ID |
+| **Q14** | **A** — Screen defines **all 4 edges** (N, E, S, W) | Each screen encapsulates its own edge profiles. Avoids redundancy and unsynchronized data between screen and scenario. |
+| **Q15** | **Hybrid** — stitching is **static** (editor-time for authored maps, generation-time for procedural maps). Once a map is generated/procedurally created, no new screens can be added at runtime. | Procedural generation at game start is allowed (counts as generation-time), but runtime dynamic stitching is not. |
 
 ---
 

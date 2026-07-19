@@ -78,7 +78,7 @@ Design discussions must cascade top-down through the spatial hierarchy. Do not g
 
 | Step | Level | What to settle | Status |
 |---|---|---|---|---|
-| 1 | **Screens within Maps** | How screens compose a map — screen stitching, edge profiles, overworld-to-scenario mapping, teleporter bypass | `next` |
+| 1 | **Screens within Maps** | How screens compose a map — screen stitching, edge profiles, overworld-to-scenario mapping, teleporter bypass | `done` |
 | 2 | **Screen (structure)** | Screen dimensions, terrain grid, biome, elevation, entity layer, visual dirty flag, stage gates | `waiting` |
 | 3 | **Tile / Slot** | Atomic unit — decide terminology (`tile` vs `slot`), terrain types, walkable/buildable flags, elevation data, surface modifiers | `waiting` |
 | 4 | **Maps (global re-evaluation)** | After steps 1–3 are solid, re-evaluate the overall Map definition with full bottom-up understanding | `waiting` |
