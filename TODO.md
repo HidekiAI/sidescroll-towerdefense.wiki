@@ -68,7 +68,7 @@ Open items tracked across the SSTD wiki. Each item has a status, priority, and l
 |---|---|---|---|
 | T1 | Shell validators drafted | `done` | In `~/tmp/sstd-tools/validators/` |
 | T2 | Shell validators moved to wiki repo | `pending` | Move from ~/tmp to TechnicalDesign/tools/ |
-| T3 | validate.sh / generate.sh updates | `pending` | Update existing scripts to use new shell validators |
+| T3 | [`validate.sh`](https://github.com/HidekiAI/sidescroll-towerdefense/blob/main/dev-tools/build_characters/scripts/validate.sh) / [`generate.sh`](https://github.com/HidekiAI/sidescroll-towerdefense/blob/main/dev-tools/build_characters/scripts/generate.sh) updates | `pending` | Update existing scripts to use new shell validators |
 
 ---
 

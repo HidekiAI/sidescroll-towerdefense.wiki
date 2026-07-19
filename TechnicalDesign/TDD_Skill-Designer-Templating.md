@@ -30,26 +30,14 @@
 
 ### Architecture
 
-```
-skill_designer/
-├── generate.sh                    # Main entry point
-├── templates/                     # SQL template library
-│   ├── entity_setup.sql.template
-│   ├── skill_node.sql.template
-│   ├── prerequisite.sql.template
-│   └── verification.sql.template
-├── validators/                    # Validation scripts
-│   ├── check_references.sh
-│   ├── validate_prerequisites.sh
-│   └── detect_cycles.sh
-└── examples/                      # Example outputs
-    ├── time_mage_complete.sql
-    └── test_results.txt
-```
+The CLI tools live in the [`dev-tools/build_characters/scripts/`](https://github.com/HidekiAI/sidescroll-towerdefense/tree/main/dev-tools/build_characters/scripts) directory of the main source repository:
+
+- [`generate.sh`](https://github.com/HidekiAI/sidescroll-towerdefense/blob/main/dev-tools/build_characters/scripts/generate.sh) — Main entry point
+- [`validate.sh`](https://github.com/HidekiAI/sidescroll-towerdefense/blob/main/dev-tools/build_characters/scripts/validate.sh) — SQL validation
 
 ### Core Workflow
 
-1. **Designer runs**: `./generate.sh new_character`
+1. **Designer runs**: [`./generate.sh new_character`](https://github.com/HidekiAI/sidescroll-towerdefense/blob/main/dev-tools/build_characters/scripts/generate.sh)
 2. **System creates**: `output/new_character/` with:
    - `00_setup.sql` - Entity and category setup
    - `01_nodes.sql` - Skill node definitions  
@@ -58,7 +46,7 @@ skill_designer/
    - `README.md` - Customization instructions
 
 3. **Designer customizes** the SQL files
-4. **Designer validates**: `./validate.sh output/new_character/*.sql`
+4. **Designer validates**: [`./validate.sh output/new_character/*.sql`](https://github.com/HidekiAI/sidescroll-towerdefense/blob/main/dev-tools/build_characters/scripts/validate.sh)
 5. **Designer applies**: `./apply.sh output/new_character/ game.db`
 
 ### Template Language Features
@@ -119,7 +107,7 @@ INSERT INTO skill_node_prerequisites (...) VALUES
 
 ```bash
 # Generate template
-./generate.sh time_mage --category time_magic --branches 3
+scripts/generate.sh time_mage --category time_magic --branches 3
 
 # Output structure
 Created: time_mage/
@@ -574,4 +562,4 @@ The end goal: any designer, regardless of SQL knowledge, can create balanced, va
 3. **Prioritize Phase 2 features** based on feedback
 4. **Begin TUI prototyping** once CLI adoption validated
 
-Start with: `./generate.sh --help`
+Start with: [`scripts/generate.sh --help`](https://github.com/HidekiAI/sidescroll-towerdefense/blob/main/dev-tools/build_characters/scripts/generate.sh)
