@@ -51,8 +51,8 @@ All distances, ranges, and dimensions are measured in **slots** (1 slot = 1 grid
 
 | Config Key | Default | Description |
 |---|---|---|
-| `tilesPerScreenX` | 20 | Width of every screen in tiles |
-| `tilesPerScreenY` | 15 | Height of every screen in tiles |
+| `maxTilesPerScreenX` | 30 | Width of every screen in tiles (1920 ÷ 64) |
+| `maxTilesPerScreenY` | 16 | Height of every screen in tiles (1024px, 56px for UI) |
 | `slotWidthInPixels` | 64 | Pixel width of one tile/slot (power of 2) |
 | `slotHeightInPixels` | 64 | Pixel height of one tile/slot (power of 2) |
 

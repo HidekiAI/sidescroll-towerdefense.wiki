@@ -56,7 +56,7 @@ message OverworldMap {
   string name = 2;                   // localization key
   int32 village_x = 3;               // village hub position (world coords)
   int32 village_y = 4;
-  // Dimensions sourced from GM Config: tilesPerScreenX, tilesPerScreenY
+  // Dimensions sourced from GM Config: maxTilesPerScreenX, maxTilesPerScreenY
   repeated Road roads = 5;           // roads extending N/S/E/W
   repeated ScenarioDefinition scenarios = 6;
 }
@@ -149,11 +149,11 @@ message Bounds {
 Tile coordinates within a screen: **(0,0) is top-left**, Y increases downward (row-major array convention).
 
 ```
-  X →  0   1   2   ...  tilesPerScreenX-1
+  X →  0   1   2   ...  maxTilesPerScreenX-1
 Y     ┌───┬───┬───┬       ───┐
 0     │   │   │   │           │
       ├───┼───┼───┤           │
-1     │   │   │   │           │ tilesPerScreenY
+1     │   │   │   │           │ maxTilesPerScreenY
       ├───┼───┼───┤           │
 ...   │   │   │   │           │
       ├───┼───┼───┤         ──┘
@@ -161,7 +161,7 @@ Y     ┌───┬───┬───┬       ───┐
       └───┴───┴───┘
 ```
 
-World coordinates: `world_x = screen_x * tilesPerScreenX + local_x`
+World coordinates: `world_x = screen_x * maxTilesPerScreenX + local_x`
 
 ## GM Config Constants
 
@@ -169,14 +169,14 @@ These global values define the screen grid dimensions — shared by all template
 
 | Config Key | Default | Description |
 |---|---|---|
-| `tilesPerScreenX` | 20 | Width of every screen in tiles |
-| `tilesPerScreenY` | 15 | Height of every screen in tiles |
+| `maxTilesPerScreenX` | 30 | Width of every screen in tiles (1920 ÷ 64) |
+| `maxTilesPerScreenY` | 16 | Height of every screen in tiles (1024px, 56px for UI) |
 | `slotWidthInPixels` | 64 | Pixel width of one tile/slot (power of 2) |
 | `slotHeightInPixels` | 64 | Pixel height of one tile/slot (power of 2) |
 | `maxViewPortX` | 1920 | Render buffer width in pixels (camera viewport) |
 | `maxViewPortY` | 1080 | Render buffer height in pixels (camera viewport) |
 
-> **Note:** The render buffer (`maxViewPortX`/`Y`) is independent of screen tile dimensions. A screen may be smaller or larger than the viewport. In windowed mode, the buffer stretches to fill the window. The camera can show partial screens at edges when positioned at screen boundaries.
+> **Note:** The render buffer (`maxViewPortX`/`Y`) is independent of screen tile dimensions. A screen (`maxTilesPerScreenX`×`maxTilesPerScreenY`) may be partially visible within the viewport. In windowed mode, the buffer stretches to fill the window. The camera can show partial screens at edges when positioned at screen boundaries.
 
 ## Screen Template (Individual `.screen.sqlite3` Files)
 
@@ -244,7 +244,7 @@ CREATE TABLE edges (
 ### Schema Notes
 
 - **Pure geometry** — terrain tiles + edge profiles only. No entities. No stage data.
-- **Dimensions implicit** — the tile grid is always `tilesPerScreenX`×`tilesPerScreenY` from GM Config.
+- **Dimensions implicit** — the tile grid is always `maxTilesPerScreenX`×`maxTilesPerScreenY` from GM Config.
 - **No FK to external tables** — enum values use TEXT keys (`terrain_type`, `biome`, etc.) for file independence. Validation against enum tables happens at editor time.
 - **`elevation` per tile** — hills, ramps, and multi-depth paths are expressed as per-tile height offsets. A ramp from (0,5) to (19,8) has `elevation` increasing by 1 every few columns.
 - **`checksum` in meta** — SHA256 of sorted tiles + edges data, validated on scenario load.
@@ -271,8 +271,8 @@ CREATE TABLE placed_entities (
     id                  INTEGER PRIMARY KEY,
     screen_instance_id  INTEGER NOT NULL REFERENCES screen_instances(id) ON DELETE CASCADE,
     entity_type         TEXT NOT NULL,                  -- 'tower.arrow', 'waypoint', 'gate', etc.
-    tile_x              INTEGER NOT NULL,               -- 0 .. tilesPerScreenX - 1
-    tile_y              INTEGER NOT NULL,               -- 0 .. tilesPerScreenY - 1
+    tile_x              INTEGER NOT NULL,               -- 0 .. maxTilesPerScreenX - 1
+    tile_y              INTEGER NOT NULL,               -- 0 .. maxTilesPerScreenY - 1
     config              TEXT,                            -- JSONC for entity-specific properties
     UNIQUE(screen_instance_id, tile_x, tile_y)           -- one entity per tile
 );
@@ -398,11 +398,11 @@ rpc MoveEntity(MoveEntityRequest) returns (Empty);                  // updates s
 
 ## World Coordinates
 
-All positions use **absolute world coordinates** — not per-screen local coordinates. All screens share the same dimensions (sourced from GM Config `tilesPerScreenX` × `tilesPerScreenY`), so world bounds are derived, not stored:
+All positions use **absolute world coordinates** — not per-screen local coordinates. All screens share the same dimensions (sourced from GM Config `maxTilesPerScreenX` × `maxTilesPerScreenY`), so world bounds are derived, not stored:
 
 ```
-world_tile_x = screen_x * tilesPerScreenX + local_tile_x
-world_tile_y = screen_y * tilesPerScreenY + local_tile_y
+world_tile_x = screen_x * maxTilesPerScreenX + local_tile_x
+world_tile_y = screen_y * maxTilesPerScreenY + local_tile_y
 ```
 
 Screen Example (at default 20×15): Screen at grid (5, 0) on east road:
@@ -542,13 +542,13 @@ message ScreenTemplate {
   ScreenEdge edge_east = 6;
   string biome = 7;
   repeated string tags = 8;          // palette query tags: ["cave","narrow","platform"]
-  // Dimensions are uniform across all screens (GM Config: tilesPerScreenX/Y)
+  // Dimensions are uniform across all screens (GM Config: maxTilesPerScreenX/Y)
 }
 ```
 
 ### Resolved: Screen Stitching Decisions
 
-> **Resolved:** All screens are uniform dimensions (GM Config: `tilesPerScreenX`/`Y`). World bounds are derived from screen_number × tile dimensions, not stored per-screen.
+> **Resolved:** All screens are uniform dimensions (GM Config: `maxTilesPerScreenX`/`Y`). World bounds are derived from screen_number × tile dimensions, not stored per-screen.
 
 | # | Decision | Rationale |
 |---|----------|-----------|
