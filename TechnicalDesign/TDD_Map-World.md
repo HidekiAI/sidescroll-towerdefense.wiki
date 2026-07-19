@@ -525,7 +525,6 @@ The key insight: **screens are to the world what tiles are to a screen** — a u
 
 Mobile entity at world (105, 7) → screen 0, local (5, 7)
 Player scrolls to next screen → world (120, 0)..(139, 14) → screen 1
-```
 
 This means entities can move continuously across screen boundaries — the engine uses world coords; the screen is just a viewport partitioning.
 
