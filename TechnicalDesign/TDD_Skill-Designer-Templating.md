@@ -30,14 +30,14 @@
 
 ### Architecture
 
-The CLI tools live in the [`dev-tools/build_characters/scripts/`](https://github.com/HidekiAI/sidescroll-towerdefense/tree/main/dev-tools/build_characters/scripts) directory of the main source repository:
+The CLI tools live in the [`dev-tools/build_characters/scripts/`](https://github.com/HidekiAI/sidescroll-towerdefense/tree/trunk/dev-tools/build_characters/scripts) directory of the main source repository:
 
-- [`generate.sh`](https://github.com/HidekiAI/sidescroll-towerdefense/blob/main/dev-tools/build_characters/scripts/generate.sh) — Main entry point
-- [`validate.sh`](https://github.com/HidekiAI/sidescroll-towerdefense/blob/main/dev-tools/build_characters/scripts/validate.sh) — SQL validation
+- [`generate.sh`](https://github.com/HidekiAI/sidescroll-towerdefense/blob/trunk/dev-tools/build_characters/scripts/generate.sh) — Main entry point
+- [`validate.sh`](https://github.com/HidekiAI/sidescroll-towerdefense/blob/trunk/dev-tools/build_characters/scripts/validate.sh) — SQL validation
 
 ### Core Workflow
 
-1. **Designer runs**: [`./generate.sh new_character`](https://github.com/HidekiAI/sidescroll-towerdefense/blob/main/dev-tools/build_characters/scripts/generate.sh)
+1. **Designer runs**: [`./generate.sh new_character`](https://github.com/HidekiAI/sidescroll-towerdefense/blob/trunk/dev-tools/build_characters/scripts/generate.sh)
 2. **System creates**: `output/new_character/` with:
    - `00_setup.sql` - Entity and category setup
    - `01_nodes.sql` - Skill node definitions  
@@ -46,7 +46,7 @@ The CLI tools live in the [`dev-tools/build_characters/scripts/`](https://github
    - `README.md` - Customization instructions
 
 3. **Designer customizes** the SQL files
-4. **Designer validates**: [`./validate.sh output/new_character/*.sql`](https://github.com/HidekiAI/sidescroll-towerdefense/blob/main/dev-tools/build_characters/scripts/validate.sh)
+4. **Designer validates**: [`./validate.sh output/new_character/*.sql`](https://github.com/HidekiAI/sidescroll-towerdefense/blob/trunk/dev-tools/build_characters/scripts/validate.sh)
 5. **Designer applies**: `./apply.sh output/new_character/ game.db`
 
 ### Template Language Features
@@ -562,4 +562,4 @@ The end goal: any designer, regardless of SQL knowledge, can create balanced, va
 3. **Prioritize Phase 2 features** based on feedback
 4. **Begin TUI prototyping** once CLI adoption validated
 
-Start with: [`scripts/generate.sh --help`](https://github.com/HidekiAI/sidescroll-towerdefense/blob/main/dev-tools/build_characters/scripts/generate.sh)
+Start with: [`scripts/generate.sh --help`](https://github.com/HidekiAI/sidescroll-towerdefense/blob/trunk/dev-tools/build_characters/scripts/generate.sh)

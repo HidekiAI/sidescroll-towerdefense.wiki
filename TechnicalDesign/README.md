@@ -4,8 +4,8 @@ This directory contains the Technical Design Documents (TDDs) for SSTD.
 
 ## Tools
 
-- [`generate.sh`](https://github.com/HidekiAI/sidescroll-towerdefense/blob/main/dev-tools/build_characters/scripts/generate.sh) — Generates SQL templates for new skill trees
-- [`validate.sh`](https://github.com/HidekiAI/sidescroll-towerdefense/blob/main/dev-tools/build_characters/scripts/validate.sh) — Validates SQL syntax and checks for errors
+- [`generate.sh`](https://github.com/HidekiAI/sidescroll-towerdefense/blob/trunk/dev-tools/build_characters/scripts/generate.sh) — Generates SQL templates for new skill trees
+- [`validate.sh`](https://github.com/HidekiAI/sidescroll-towerdefense/blob/trunk/dev-tools/build_characters/scripts/validate.sh) — Validates SQL syntax and checks for errors
 
 ## Index
 
