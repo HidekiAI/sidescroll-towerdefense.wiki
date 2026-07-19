@@ -152,6 +152,20 @@ Y     ┌───┬───┬───┬       ───┐
 
 World coordinates: `world_x = screen_x * maxTilesPerScreenX + local_x`
 
+### Coordinate Units
+
+All world coordinates, extents, distances, and radii are in **tile units**. A position of `world_x: 5` means tile column 5. A range of `10` means 10 tiles away.
+
+| Quantity | Unit | Example |
+|----------|------|---------|
+| world_x, world_y | tiles | `world_x: 105` = tile column 105 |
+| Range / radius | tiles | `range: 5` = 5 tiles from center |
+| Rect (min/max) | tiles | `min_world_x: 100, max_world_x: 119` = 20-tile-wide band |
+| Area queries | tile-aligned rect | Always axis-aligned bounding box, never circle |
+| local_x, local_y | tiles (0..maxTilesPerScreen-1) | `local_x: 5` = 5th tile within that screen |
+
+No pixel or meter conversion exists at this layer. Renderer translates tiles to pixels at draw time.
+
 ## GM Config Constants
 
 These global values define the screen grid dimensions — shared by all templates, set via [GM Config](TDD_GM-Config.md):
@@ -987,6 +1001,29 @@ message EntityDefDimension {
   bool requires_ceiling = 6;
   bool requires_floor = 7;
   bool requires_water = 8;
+}
+
+message WorldPosRequest {
+  int32 world_x = 1;
+  int32 world_y = 2;
+}
+
+message WorldRectRequest {
+  int32 min_world_x = 1;
+  int32 max_world_x = 2;
+  int32 min_world_y = 3;
+  int32 max_world_y = 4;
+}
+
+message RangeRequest {
+  int32 center_world_x = 1;
+  int32 center_world_y = 2;
+  int32 radius_tiles = 3;   // axis-aligned box: [center±radius] in tile units
+}
+
+message RangeEntitiesResult {
+  repeated EntityInstance entities = 1;
+  int32 total_count = 2;     // total matching (may exceed returned batch)
 }
 ```
 
