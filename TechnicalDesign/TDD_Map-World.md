@@ -82,7 +82,7 @@ message ScenarioDefinition {
 message ScreenInstance {
   int32 scenario_id = 1;             // which scenario this screen belongs to
   int32 screen_number = 2;           // 0-based within scenario
-  string template_filename = 3;      // source template, e.g. 'Desert_Road_2Entrances_EW.screen.sqlite3'
+  string template_filename = 3;      // source template, e.g. 'Desert_Road_2Edgeway_EW.screen.sqlite3'
   int32 stage_unlock = 4;            // 0 = always, 5 = requires stage 5+
   
   // Terrain grid (loaded from template at runtime): tiles[y][x]
@@ -204,7 +204,7 @@ Each screen template is a standalone SQLite3 file. They live in `screens/` along
 
 ```
 screens/
-├── Desert_Road_2Entrances_EW.screen.sqlite3
+├── Desert_Road_2Edgeway_EW.screen.sqlite3
 ├── Icy_Roads_001.screen.sqlite3
 ├── Muddy_Road_003.screen.sqlite3
 ├── Cave_Crossroads.screen.sqlite3
@@ -219,7 +219,7 @@ This example shows a side-view cross-section of a single screen. Solid ground (�
 ```
          1         1         2         2         3
     123456789012345678901234567890
- 0 │............................░░│  ← north exit at cols 28-29
+ 0 │............................░░│  ← north Edgeway at cols 28-29
  1 │............................░░│
  2 │..........................░░▓▓│
  3 │........................░░▓▓▓▓│
@@ -234,7 +234,7 @@ This example shows a side-view cross-section of a single screen. Solid ground (�
 12 │......░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
 13 │....░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
 14 │..░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
-15 │░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│  ← west entrance at Y=15
+15 │░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│  ← west Edgeway at Y=15
 ```
 
 | Symbol | Meaning |
@@ -253,8 +253,8 @@ This example shows a side-view cross-section of a single screen. Solid ground (�
 **Slope gradient:** 1:2 (≈26°) — the walkable path rises 1 tile every 2 columns. This fits within 30 columns: Y=15 at col 0 → Y=0 at col 29. Slope is visible as the diagonal ░ path climbing from bottom-left to top-right.
 
 **Multi-screen hills for gentler slopes:** Catapults and wheeled units need gradients ≤ 1:3 (18°), which rises 10 tiles per screen:
-  - **Screen 1:** west at Y=15 → climbs 10 tiles → north exit at Y=5
-  - **Screen 2:** south entrance at Y=5 → climbs to Y=0 → north exit
+  - **Screen 1:** west at Y=15 → climbs 10 tiles → north Edgeway at Y=5
+  - **Screen 2:** south Edgeway at Y=5 → climbs to Y=0 → north Edgeway
   - Each screen independently connects west→north (see constraint C1)
   - 16 rows height determines max vertical progress per screen: 15 tiles at 1:2, 10 tiles at 1:3
 
@@ -267,10 +267,10 @@ CREATE TABLE meta (
     value TEXT NOT NULL
 );
 
-INSERT INTO meta VALUES ('name_id', 'screen.desert_road_2entrances_ew.name');
+INSERT INTO meta VALUES ('name_id', 'screen.desert_road_2edgeways_ew.name');
 INSERT INTO meta VALUES ('biome', 'desert');
 INSERT INTO meta VALUES ('is_dungeon', '0');
-INSERT INTO meta VALUES ('tags', '["desert","road","2entrances","ew"]');
+INSERT INTO meta VALUES ('tags', '["desert","road","2edgeways","ew"]');
 INSERT INTO meta VALUES ('checksum', 'abc123...');
 INSERT INTO meta VALUES ('schema_version', '0.1.0');
 
@@ -326,7 +326,7 @@ CREATE TABLE screen_instances (
     id                  INTEGER PRIMARY KEY,
     scenario_id         INTEGER NOT NULL REFERENCES scenario_definitions(id),
     screen_number       INTEGER NOT NULL,              -- 0-based position in scenario
-    template_filename   TEXT NOT NULL,                  -- 'Desert_Road_2Entrances_EW.screen.sqlite3'
+    template_filename   TEXT NOT NULL,                  -- 'Desert_Road_2Edgeway_EW.screen.sqlite3'
     stage_unlock        INTEGER NOT NULL DEFAULT 0,     -- 0 = always accessible
     UNIQUE(scenario_id, screen_number)
 );
@@ -358,9 +358,9 @@ CREATE TABLE placed_entities (
 
 ```
 Scenario "East Road" (3 screens wide):
-  Screen[0] ← Desert_Road_2Entrances_EW.screen.sqlite3, stage_unlock=0
+  Screen[0] ← Desert_Road_2Edgeway_EW.screen.sqlite3, stage_unlock=0
               placed_entities: tower(5,7), tower(12,7), waypoint(0,7→19,7)
-  Screen[1] ← Desert_Road_2Entrances_EW.screen.sqlite3, stage_unlock=3
+  Screen[1] ← Desert_Road_2Edgeway_EW.screen.sqlite3, stage_unlock=3
               placed_entities: tower(8,5), gate(10,7), waypoint(0,7→19,7)
   Screen[2] ← Icy_Roads_001.screen.sqlite3, stage_unlock=5
               placed_entities: tower(3,9), trap(15,11)
@@ -543,20 +543,20 @@ Stitching validates that two adjacent screen edges are compatible. The same rule
 | # | Constraint | Description |
 |---|------------|-------------|
 | **C1** | **Edge-to-edge path required** | Every screen MUST have at least one continuous walkable path connecting any two edges (W↔E, W↔N, N↔S, E↔S, etc.). Exceptions: edge-of-map terminals, or special-purpose screens (e.g., a mining screen attached from the village hub with a dead-end path). |
-| **C2** | **Fork/junction tiles** | A screen MAY use junction tiles (invisible `placement_type = "junction"`) to split a single entrance path into multiple exit edges (e.g., W→{E,N} = west entrance branches to both east and north). The junction tile is an entity placed in `placed_entities`; at collision, the entity's AI chooses the branch. |
+| **C2** | **Fork/junction tiles** | A screen MAY use junction tiles (invisible `placement_type = "junction"`) to split a single Edgeway path into multiple Edgeway edges (e.g., W→{E,N} = west Edgeway branches to both east and north). The junction tile is an entity placed in `placed_entities`; at collision, the entity's AI chooses the branch. |
 
 ### Junction Tile — Branch Patterns
 
-A junction tile at the fork point allows one entrance edge to reach multiple exit edges. Common patterns:
+A junction tile at the fork point allows one Edgeway edge to reach multiple Edgeway edges. Common patterns:
 
 | Pattern | Example | Description |
 |---------|---------|-------------|
-| **W→{E,N}** | West entrance splits: east (flat road) and north (hill ramp) | Flat road + hill climb in one screen |
-| **W→{N,S}** | West entrance splits: north ramp (up) and south ramp (down) | Multi-level terrain with upper and lower paths |
-| **E→{N,S}** | East entrance splits: north ramp and south ramp | Mirror of above |
-| **S→{E,N}** | South entrance (from screen below) splits: continue east or climb north | Vertical-to-horizontal transition |
-| **N→{E,W}** | North entrance splits: descend east or west | Hilltop branching |
-| **W→{E,N,S}** | West entrance splits 3 ways: east flat, north up, south down | Single junction with 3 exit edges |
+| **W→{E,N}** | West Edgeway splits: east (flat road) and north (hill ramp) | Flat road + hill climb in one screen |
+| **W→{N,S}** | West Edgeway splits: north ramp (up) and south ramp (down) | Multi-level terrain with upper and lower paths |
+| **E→{N,S}** | East Edgeway splits: north ramp and south ramp | Mirror of above |
+| **S→{E,N}** | South Edgeway (from screen below) splits: continue east or climb north | Vertical-to-horizontal transition |
+| **N→{E,W}** | North Edgeway splits: descend east or west | Hilltop branching |
+| **W→{E,N,S}** | West Edgeway splits 3 ways: east flat, north up, south down | Single junction with 3 Edgeway edges |
 
 The junction tile occupies a single (x,y) position in the walkable path. When an entity steps onto it, the AI evaluates the branch options (based on player command, unit type, or goal position) and picks a path. The junction tile is invisible — it has no visual terrain; only the `placed_entities` entry defines it.
 
