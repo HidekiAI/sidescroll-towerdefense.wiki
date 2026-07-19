@@ -106,9 +106,13 @@ message TerrainTile {
   int32 hazard_damage = 8;           // damage per tick (0 if no hazard)
   string hazard_effect = 9;          // "burn", "poison", "stun", "instant_kill"
   
-  // Destructible terrain (static, from editor — cracked wall, breakable floor)
-  bool is_damageable = 10;           // tile can be destroyed by abilities (bomb, charge, etc.)
-  int32 damageable_hp = 11;          // HP if damageable (0 = indestructible)
+  // Tile class discriminator — determines which sets of fields apply
+  // "standard":   is_buildable ∈ {0,1}, is_damageable = 0
+  // "destructible": is_buildable = 0, is_damageable = 1, has HP + on_destroy
+  string tile_class = 10;            // "standard", "destructible"
+  
+  // Destructible terrain (only meaningful when tile_class = "destructible")
+  int32 damageable_hp = 11;          // HP if destructible (0 = indestructible)
   string on_destroy = 12;            // "none", "collapse", "reveal_passage", "flood"
   
   // Zoning (static, from editor)
@@ -291,12 +295,16 @@ CREATE TABLE tiles (
     hazard          TEXT NOT NULL DEFAULT 'none' REFERENCES hazard_types(key),
     hazard_damage   INTEGER NOT NULL DEFAULT 0,
     hazard_effect   TEXT,
-    is_damageable   BOOLEAN NOT NULL DEFAULT 0,
+    tile_class      TEXT NOT NULL DEFAULT 'standard' CHECK (tile_class IN ('standard', 'destructible')),
     damageable_hp   INTEGER NOT NULL DEFAULT 0,
     on_destroy      TEXT NOT NULL DEFAULT 'none',
     zone            TEXT NOT NULL DEFAULT 'normal' REFERENCES zone_types(key),
     zone_rules      TEXT,
-    PRIMARY KEY (x, y)
+    PRIMARY KEY (x, y),
+    CHECK (
+        (tile_class = 'standard'      AND is_buildable IN (0,1)) OR
+        (tile_class = 'destructible'  AND is_buildable = 0 AND damageable_hp > 0)
+    )
 );
 
 -- Edge profiles: all 4 directions
@@ -316,6 +324,7 @@ CREATE TABLE edges (
 - **Dimensions implicit** — the tile grid is always `maxTilesPerScreenX`×`maxTilesPerScreenY` from GM Config.
 - **No FK to external tables** — enum values use TEXT keys (`terrain_type`, `biome`, etc.) for file independence. Validation against enum tables happens at editor time.
 - **`elevation` per tile** — hills, ramps, and multi-depth paths are expressed as per-tile height offsets. A ramp from (0,5) to (19,8) has `elevation` increasing by 1 every few columns.
+- **`tile_class` discriminator** — `"standard"` and `"destructible"` are mutually exclusive. A `CHECK` constraint enforces that destructible tiles cannot be built on, and must have positive HP. `is_damageable` as a standalone bool is removed — it is implied by `tile_class`.
 - **`checksum` in meta** — SHA256 of sorted tiles + edges data, validated on scenario load.
 
 ## Screen Instance (Placed in a Corridor)
