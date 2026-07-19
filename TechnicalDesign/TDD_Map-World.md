@@ -56,10 +56,9 @@ message OverworldMap {
   string name = 2;                   // localization key
   int32 village_x = 3;               // village hub position (world coords)
   int32 village_y = 4;
-  int32 tiles_per_screen_x = 5;      // uniform across all screens (e.g., 20)
-  int32 tiles_per_screen_y = 6;      // uniform across all screens (e.g., 15)
-  repeated Road roads = 7;           // roads extending N/S/E/W
-  repeated ScenarioDefinition scenarios = 8;
+  // Dimensions sourced from GM Config: tilesPerScreenX, tilesPerScreenY
+  repeated Road roads = 5;           // roads extending N/S/E/W
+  repeated ScenarioDefinition scenarios = 6;
 }
 
 message Road {
@@ -145,7 +144,90 @@ message Bounds {
 
 ---
 
-## Entities on the Map (Autonomous Game Objects)
+## Screen Template Schema (Readonly Base)
+
+Screen templates are the reusable blueprints authored in the editor and stored in SQLite3. They define everything that is constant across all placements — terrain geometry, edge profiles, biome — but nothing about *where* or *when* the screen appears.
+
+### GM Config Constants
+
+These global values are shared by all screen templates and set via [GM Config](TDD_GM-Config.md):
+
+| Config Key | Default | Description |
+|---|---|---|
+| `tilesPerScreenX` | 20 | Width of every screen in tiles |
+| `tilesPerScreenY` | 15 | Height of every screen in tiles |
+| `slotWidthInPixels` | 64 | Pixel width of one tile/slot |
+| `slotHeightInPixels` | 64 | Pixel height of one tile/slot |
+
+> **Note:** `tilesPerScreenX`/`Y` replace the hardcoded `OverworldMap.tiles_per_screen_x/y` protobuf fields. All screens share the same dimensions — the canonical source is GM Config, not the map instance.
+
+### DDL
+
+```sql
+-- Screen Template: the reusable blueprint
+CREATE TABLE screen_templates (
+    id                INTEGER PRIMARY KEY,
+    name_id           TEXT NOT NULL REFERENCES localization(id),
+    biome_id          INTEGER NOT NULL REFERENCES biome_types(id),
+    elevation_floor   INTEGER NOT NULL,          -- ground y-level within this screen
+    elevation_ceiling INTEGER NOT NULL,          -- ceiling y-level (0 = open sky)
+    is_dungeon        BOOLEAN NOT NULL DEFAULT 0,
+    tags              TEXT,                      -- JSON array for palette queries: '["cave","narrow","platform"]'
+    checksum          TEXT                       -- SHA256 of terrain + edges for integrity
+);
+
+-- All 4 edge profiles, direction-agnostic
+CREATE TABLE screen_edges (
+    id                  INTEGER PRIMARY KEY,
+    screen_template_id  INTEGER NOT NULL REFERENCES screen_templates(id) ON DELETE CASCADE,
+    direction           TEXT NOT NULL,            -- 'north', 'south', 'west', 'east'
+    elevation_floor     INTEGER NOT NULL,
+    elevation_ceiling   INTEGER NOT NULL,
+    UNIQUE(screen_template_id, direction)
+);
+
+CREATE TABLE screen_edge_tiles (
+    id              INTEGER PRIMARY KEY,
+    screen_edge_id  INTEGER NOT NULL REFERENCES screen_edges(id) ON DELETE CASCADE,
+    cell_index      INTEGER NOT NULL,             -- 0-based: y for west/east, x for north/south
+    terrain_type_id INTEGER NOT NULL REFERENCES terrain_types(id),
+    elevation       INTEGER NOT NULL DEFAULT 0,
+    is_walkable     BOOLEAN NOT NULL DEFAULT 0,
+    UNIQUE(screen_edge_id, cell_index)
+);
+
+-- Tile grid — one row per tile in the screen's local coordinate system
+CREATE TABLE screen_tiles (
+    id                  INTEGER PRIMARY KEY,
+    screen_template_id  INTEGER NOT NULL REFERENCES screen_templates(id) ON DELETE CASCADE,
+    local_x             INTEGER NOT NULL,          -- 0 .. tilesPerScreenX - 1
+    local_y             INTEGER NOT NULL,          -- 0 .. tilesPerScreenY - 1
+    terrain_type_id     INTEGER NOT NULL REFERENCES terrain_types(id),
+    elevation           INTEGER NOT NULL DEFAULT 0,
+    is_walkable         BOOLEAN NOT NULL DEFAULT 0,
+    is_buildable        BOOLEAN NOT NULL DEFAULT 0,
+    surface_id          INTEGER NOT NULL DEFAULT 1 REFERENCES surface_types(id),   -- 1 = 'normal'
+    hazard_id           INTEGER NOT NULL DEFAULT 1 REFERENCES hazard_types(id),    -- 1 = 'none'
+    hazard_damage       INTEGER NOT NULL DEFAULT 0,
+    hazard_effect       TEXT,                      -- 'burn', 'poison', 'stun', 'instant_kill'
+    is_damageable       BOOLEAN NOT NULL DEFAULT 0,
+    damageable_hp       INTEGER NOT NULL DEFAULT 0,
+    on_destroy          TEXT,                      -- 'none', 'collapse', 'reveal_passage', 'flood'
+    zone_id             INTEGER NOT NULL DEFAULT 1 REFERENCES zone_types(id),      -- 1 = 'normal'
+    zone_rules          TEXT,                      -- JSONC of zone-specific rules
+    UNIQUE(screen_template_id, local_x, local_y)
+);
+```
+
+### Schema Notes
+
+- **Dimensions are NOT stored per-template** — they come from GM Config `tilesPerScreenX`/`Y`. Every template fills the same grid size.
+- **Terrain, surface, hazard, zone** — all strings replaced by INTEGER FK references to enum tables.
+- **Edges defined on template** — the `screen_edges` table holds all 4 profiles. Instances don't override them (Q14 decision).
+- **`tags` is JSON** — a lightweight way to tag templates for palette queries without join tables. Example: `["cave", "narrow", "has_pit"]`.
+- **`checksum`** — SHA256 of concatenated tile + edge data, validated on scenario load for corruption detection.
+
+---
 
 All interactive game objects are **entity_instances** with behaviors — the tile grid stores terrain properties only.
 
@@ -206,14 +288,14 @@ rpc MoveEntity(MoveEntityRequest) returns (Empty);                  // updates s
 
 ## World Coordinates
 
-All positions use **absolute world coordinates** — not per-screen local coordinates. All screens are the same dimensions (`OverworldMap.tiles_per_screen_x × tiles_per_screen_y`), so world bounds are derived, not stored:
+All positions use **absolute world coordinates** — not per-screen local coordinates. All screens share the same dimensions (sourced from GM Config `tilesPerScreenX` × `tilesPerScreenY`), so world bounds are derived, not stored:
 
 ```
-world_tile_x = screen_x * tiles_per_screen_x + local_tile_x
-world_tile_y = screen_y * tiles_per_screen_y + local_tile_y
+world_tile_x = screen_x * tilesPerScreenX + local_tile_x
+world_tile_y = screen_y * tilesPerScreenY + local_tile_y
 ```
 
-Screen Example: Screen at grid (5, 0) on east road:
+Screen Example (at default 20×15): Screen at grid (5, 0) on east road:
   world_x_min = 100  (5 × 20 tiles/screen)
   world_x_max = 119  (20 tiles wide)
   world_y_min = 0
@@ -349,13 +431,13 @@ message ScreenTemplate {
   ScreenEdge edge_west = 5;
   ScreenEdge edge_east = 6;
   string biome = 7;
-  // Dimensions are uniform across all screens (OverworldMap.tiles_per_screen_x/y)
+  // Dimensions are uniform across all screens (GM Config: tilesPerScreenX/Y)
 }
 ```
 
 ### Resolved: Screen Stitching Decisions
 
-> **Resolved:** All screens are uniform dimensions (`OverworldMap.tiles_per_screen_x/y`). World bounds are derived from screen_number × tile dimensions, not stored per-screen.
+> **Resolved:** All screens are uniform dimensions (GM Config: `tilesPerScreenX`/`Y`). World bounds are derived from screen_number × tile dimensions, not stored per-screen.
 
 | # | Decision | Rationale |
 |---|----------|-----------|
@@ -438,6 +520,7 @@ message TeleporterLink {
 message OverworldMap {
   // ... existing fields ...
   repeated TeleporterLink teleporter_links = 7;  // all world-level teleporter connections
+  // Dimensions come from GM Config, not here.
 }
 ```
 

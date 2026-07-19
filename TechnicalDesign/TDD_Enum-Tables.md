@@ -382,3 +382,120 @@ All enum tables are created during initial schema setup. No migration needed.
 ```
 
 **Tool:** `migrate_enums.sh` — automates steps 2-6 for a given database file.
+
+---
+
+## Terrain Types
+
+**Replaces:** `TerrainTile.terrain_type` string
+
+```sql
+CREATE TABLE terrain_types (
+    id              INTEGER PRIMARY KEY,
+    key             TEXT NOT NULL UNIQUE,        -- 'ground', 'wall', 'air', 'water', 'spikes', 'bridge', 'tarpit'
+    display_name_id TEXT REFERENCES localization(id),
+    description     TEXT
+);
+
+INSERT INTO terrain_types (key, description) VALUES
+('ground',  'Solid surface — walkable and buildable'),
+('wall',    'Impassable vertical barrier'),
+('air',     'Empty space — non-walkable, non-buildable'),
+('water',   'Liquid — slow movement, non-buildable'),
+('spikes',  'Hazard floor — damages entities on contact'),
+('bridge',  'Walkable surface over air/water — buildable'),
+('tarpit',  'Slow zone — heavy movement penalty'),
+('lava',    'Lethal liquid — damages entities each tick'),
+('ice',     'Slippery surface — reduced friction'),
+('conveyor', 'Forced movement direction');
+```
+
+---
+
+## Surface Types
+
+**Replaces:** `TerrainTile.surface` string
+
+```sql
+CREATE TABLE surface_types (
+    id              INTEGER PRIMARY KEY,
+    key             TEXT NOT NULL UNIQUE,        -- 'normal', 'ice', 'mud', 'conveyor_left', 'conveyor_right'
+    display_name_id TEXT REFERENCES localization(id),
+    description     TEXT,
+    speed_modifier  REAL NOT NULL DEFAULT 1.0
+);
+
+INSERT INTO surface_types (key, description, speed_modifier) VALUES
+('normal',         'Standard terrain', 1.0),
+('ice',            'Low friction — entities slide', 1.2),
+('mud',            'Heavy movement penalty', 0.5),
+('conveyor_left',  'Forced movement left', 1.5),
+('conveyor_right', 'Forced movement right', 1.5);
+```
+
+---
+
+## Hazard Types
+
+**Replaces:** `TerrainTile.hazard` string
+
+```sql
+CREATE TABLE hazard_types (
+    id              INTEGER PRIMARY KEY,
+    key             TEXT NOT NULL UNIQUE,        -- 'none', 'lava', 'spikes', 'poison', 'void', 'pit'
+    display_name_id TEXT REFERENCES localization(id),
+    description     TEXT
+);
+
+INSERT INTO hazard_types (key, description) VALUES
+('none',         'No hazard'),
+('lava',         'Burning damage each tick'),
+('spikes',       'Contact damage'),
+('poison',       'Damage-over-time effect'),
+('void',         'Instant kill on contact'),
+('pit',          'Fall damage — entity removed from screen');
+```
+
+---
+
+## Zone Types
+
+**Replaces:** `TerrainTile.zone` string
+
+```sql
+CREATE TABLE zone_types (
+    id              INTEGER PRIMARY KEY,
+    key             TEXT NOT NULL UNIQUE,        -- 'normal', 'no_build', 'safe_zone', 'spawn_zone', 'pvp_zone'
+    display_name_id TEXT REFERENCES localization(id),
+    description     TEXT
+);
+
+INSERT INTO zone_types (key, description) VALUES
+('normal',     'No special rules'),
+('no_build',   'Towers and traps cannot be placed here'),
+('safe_zone',  'No damage — entity invulnerable while in zone'),
+('spawn_zone', 'Enemy spawn area — outside player build range'),
+('pvp_zone',   'Player-vs-player enabled');
+```
+
+---
+
+## Biome Types
+
+**Replaces:** `ScenarioDefinition.biome`, `Screen.biome` string
+
+```sql
+CREATE TABLE biome_types (
+    id              INTEGER PRIMARY KEY,
+    key             TEXT NOT NULL UNIQUE,        -- 'grassland', 'cave', 'dungeon', 'volcano', 'crystal', 'factory'
+    display_name_id TEXT REFERENCES localization(id),
+    description     TEXT
+);
+
+INSERT INTO biome_types (key, description) VALUES
+('grassland', 'Surface open terrain — moderate cover'),
+('cave',      'Underground tunnels — tight corridors, low ceiling'),
+('dungeon',   'Enclosed structured rooms — complex geometry'),
+('volcano',   'Lava-filled chambers — hazard-heavy'),
+('crystal',   'Reflective caverns — line-of-sight twists'),
+('factory',   'Industrial interior — conveyor belts, machinery');
