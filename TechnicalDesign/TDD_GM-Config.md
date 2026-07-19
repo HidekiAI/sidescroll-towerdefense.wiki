@@ -60,8 +60,8 @@ All distances, ranges, and dimensions are measured in **slots** (1 slot = 1 grid
 
 | Config Key | Default | Description |
 |---|---|---|
-| `backBufferX` | 1920 | Render buffer width in pixels |
-| `backBufferY` | 1080 | Render buffer height in pixels |
+| `maxViewPortX` | 1920 | Render buffer width in pixels |
+| `maxViewPortY` | 1080 | Render buffer height in pixels |
 
 The render buffer is independent of screen tile dimensions — a screen may be partially visible. In windowed mode, the buffer stretches to fill the window.
 
