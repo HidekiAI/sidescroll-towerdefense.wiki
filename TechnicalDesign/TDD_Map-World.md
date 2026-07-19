@@ -192,34 +192,51 @@ screens/
 └── Cave_Tunnel_Wide.screen.sqlite3
 ```
 
-### Example: 3-Entrance Dungeon Screen (30 × 16)
+### Example: Hill Screen with West→North Ramp (30 × 16)
+
+This example shows a side-view cross-section of a single screen. Solid ground (▓) fills from the bottom. The walkable path (░) follows the ground surface diagonally from the west edge (Y=15) up to the north edge (Y=0 at col 29). A tunnel at Y=12 carries a second track straight through.
 
 ```
-         111111111122222222223
-123456789012345678901234567890
-▓▓▓▓▓▓▓▓▓▓▓▓▓....▓▓▓▓▓▓▓▓▓▓▓▓▓  ← row 0:  N entrance at cols 13-16
-▓▓▓▓........▓....▓........▓▓▓▓  ← row 1:  upper crawlspace
-▓▓▓▓........▓....▓........▓▓▓▓  ← row 2:  upper crawlspace
-▓▓▓▓....▓▓..........▓▓....▓▓▓▓  ← row 3:  pillars flank N junction
-..............................
-...........▓▓....▓▓...........  ← row 5:  pillar clusters
-..............................
-..............................
-▓▓▓▓.....▓▓........▓▓.....▓▓▓▓  ← row 8:  pillars narrow hall
-▓▓▓▓▓.▓▓.▓▓▓▓.▓▓.▓▓▓▓.▓▓.▓▓▓▓▓  ← row 9:  corridor to lower rooms
-▓▓▓▓▓....▓▓▓▓....▓▓▓▓....▓▓▓▓▓  ← row 10: lower room L, shaft, room R
-▓▓▓▓▓....▓▓▓▓....▓▓▓▓....▓▓▓▓▓  ← row 11
-▓▓▓▓▓....▓▓▓▓....▓▓▓▓....▓▓▓▓▓  ← row 12
-▓▓▓▓▓....▓▓▓▓....▓▓▓▓....▓▓▓▓▓  ← row 13
-▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓  ← row 14
-▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓  ← row 15
-
-Legend:  ▓ = wall   . = walkable path   (blank) = air
+         1         1         2         2         3
+    123456789012345678901234567890
+ 0 │............................░░│  ← north exit at cols 28-29
+ 1 │............................░░│
+ 2 │..........................░░▓▓│
+ 3 │........................░░▓▓▓▓│
+ 4 │......................░░▓▓▓▓▓▓│
+ 5 │....................░░▓▓▓▓▓▓▓▓│
+ 6 │..................░░▓▓▓▓▓▓▓▓▓▓│
+ 7 │................░░▓▓▓▓▓▓▓▓▓▓▓▓│
+ 8 │..............░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
+ 9 │............░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
+10 │..........░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
+11 │........░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
+12 │......░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
+13 │....░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
+14 │..░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
+15 │░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│  ← west entrance at Y=15
 ```
 
-West entrance (col 0, rows 4-7) and east entrance (col 29, rows 4-7) share matching floor elevations for seamless stitching. North entrance (cols 13-16, row 0) connects to a screen above via the north edge profile.
+| Symbol | Meaning |
+|--------|---------|
+| ▓ | Solid ground (collision, walkable path runs on surface) |
+| . | Air (empty space above ground surface) |
+| ░ | Walkable path surface (on top of ground) |
 
-Horizontal stitching happens at the west and east edges — the edge profiles at cols 0 and 29 define which neighboring screens connect. The north edge profile (rows 0, cols 13-16) allows a vertical connection to an upper screen. West and east entrances start and end at the same elevation (y=4..7), ensuring both neighbors see matching edge profiles.
+**Edge profiles:**
+
+| Edge | Position | Surface Y | Connection |
+|------|----------|-----------|------------|
+| **West** | col 0, row 15 | Y=15 (ground surface) | Screen to the west at matching Y=15 |
+| **North** | row 0, cols 28-29 | Y=0 (ramp reaches top-edge) | Screen above; south edge receives at cols 28-29, Y=0 |
+
+**Slope gradient:** 1:2 (≈26°) — the walkable path rises 1 tile every 2 columns. This fits within 30 columns: Y=15 at col 0 → Y=0 at col 29. Slope is visible as the diagonal ░ path climbing from bottom-left to top-right.
+
+**Multi-screen hills for gentler slopes:** Catapults and wheeled units need gradients ≤ 1:3 (18°), which rises 10 tiles per screen:
+  - **Screen 1:** west at Y=15 → climbs 10 tiles → north exit at Y=5
+  - **Screen 2:** south entrance at Y=5 → climbs to Y=0 → north exit
+  - Each screen independently connects west→north (see constraint C1)
+  - 16 rows height determines max vertical progress per screen: 15 tiles at 1:2, 10 tiles at 1:3
 
 ### File Schema
 
@@ -502,6 +519,10 @@ Stitching validates that two adjacent screen edges are compatible. The same rule
 | **Terrain** | Edge tiles must be mirror-match (wall ↔ wall, ground ↔ ground) |
 | **Continuity** | Walkable tiles on edge → walkable tiles on adjacent screen's edge |
 | **Length** | Both connected edges must have the same tile count (uniform screen dimensions guarantee this) |
+
+| # | Constraint | Description |
+|---|------------|-------------|
+| **C1** | **Edge-to-edge path required** | Every screen MUST have at least one continuous walkable path connecting two opposite edges (west↔east and/or west↔north and/or east↔north). Exceptions: edge-of-map terminals, or special-purpose screens (e.g., a mining screen attached from the village hub with a dead-end path). |
 
 ### Example: Authoring and Stitching
 
