@@ -995,63 +995,29 @@ message EntityDefDimension {
 
 Entities store **world coordinates** only — no screen context. When you click an entity (or any world position) and need the screen it belongs to, these RPCs handle the conversion.
 
+| RPC | Input → Output | Purpose |
+|-----|---------------|---------|
+| `WorldToScreen` | `WorldPosition` → `ScreenBreakdown` | World (x,y) → corridor + screen_number + local (x,y) |
+| `ScreenToWorld` | `ScreenLocalPos` → `WorldPosition` | Reverse — screen-anchored pos back to world coordinates |
+| `WorldRectToScreens` | `WorldRect` → `repeated ScreenRef` | World bounding box → all intersecting screens |
+| `GetScreenBounds` | `ScreenRef` → `WorldRect` | Screen → its world bounding box in tile units |
+| `GetAdjacentScreens` | `ScreenRef` → `AdjacentScreenMap` | Screen → N/S/E/W neighbors (null if none) |
+
 ```protobuf
-// CoordinateService — world ↔ screen coordinate conversions
 service CoordinateService {
-
-  // World → screen breakdown.
-  // world_x = screen_x * maxTilesPerScreenX + local_x
-  // Returns the corridor + screen_number that contains this world position,
-  // plus the local tile coordinate within that screen.
   rpc WorldToScreen(WorldPosition) returns (ScreenBreakdown);
-
-  // Screen + local → world.
-  // Reverse of WorldToScreen.
   rpc ScreenToWorld(ScreenLocalPos) returns (WorldPosition);
-
-  // World bounding box → all intersecting screen references.
   rpc WorldRectToScreens(WorldRect) returns (repeated ScreenRef);
-
-  // Screen → world bounding box (in tile units).
   rpc GetScreenBounds(ScreenRef) returns (WorldRect);
-
-  // Screen → its direct N/S/E/W neighbors (if they exist within the corridor).
   rpc GetAdjacentScreens(ScreenRef) returns (AdjacentScreenMap);
 }
 
-message WorldPosition {
-  int32 world_x = 1;
-  int32 world_y = 2;
-}
-
-message WorldRect {
-  int32 min_world_x = 1;
-  int32 max_world_x = 2;
-  int32 min_world_y = 3;
-  int32 max_world_y = 4;
-}
-
-message ScreenBreakdown {
-  int32 corridor_id = 1;
-  int32 screen_number = 2;
-  int32 local_x = 3;             // 0 .. maxTilesPerScreenX - 1
-  int32 local_y = 4;             // 0 .. maxTilesPerScreenY - 1
-}
-
-message ScreenLocalPos {
-  int32 corridor_id = 1;
-  int32 screen_number = 2;
-  int32 local_x = 3;
-  int32 local_y = 4;
-}
-
-message ScreenRef {
-  int32 corridor_id = 1;
-  int32 screen_number = 2;
-}
-
+message WorldPosition    { int32 world_x = 1; int32 world_y = 2; }
+message WorldRect        { int32 min_world_x = 1; int32 max_world_x = 2; int32 min_world_y = 3; int32 max_world_y = 4; }
+message ScreenBreakdown  { int32 corridor_id = 1; int32 screen_number = 2; int32 local_x = 3; int32 local_y = 4; }
+message ScreenLocalPos   { int32 corridor_id = 1; int32 screen_number = 2; int32 local_x = 3; int32 local_y = 4; }
+message ScreenRef        { int32 corridor_id = 1; int32 screen_number = 2; }
 message AdjacentScreenMap {
-  // Keyed by direction; null = no screen in that direction.
   optional ScreenRef north = 1;
   optional ScreenRef south = 2;
   optional ScreenRef west = 3;
@@ -1059,13 +1025,11 @@ message AdjacentScreenMap {
 }
 ```
 
-**Usage example — click on entity:**
-
+Clicking an entity:
 ```
-1. Player clicks entity → engine returns EntityInstance { world_x: 105, world_y: 7 }
-2. Client calls CoordinateService.WorldToScreen({ world_x: 105, world_y: 7 })
-   → { corridor_id: 1, screen_number: 0, local_x: 5, local_y: 7 }
-3. Client highlights screen (corridor 1, screen 0) for player
+EntityInstance { world_x: 105, world_y: 7 }
+  → CoordinateService.WorldToScreen({ world_x: 105, world_y: 7 })
+  → { corridor_id: 1, screen_number: 0, local_x: 5, local_y: 7 }
 ```
 
 ---
