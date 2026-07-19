@@ -556,8 +556,46 @@ A junction tile at the fork point allows one entrance edge to reach multiple exi
 | **E→{N,S}** | East entrance splits: north ramp and south ramp | Mirror of above |
 | **S→{E,N}** | South entrance (from screen below) splits: continue east or climb north | Vertical-to-horizontal transition |
 | **N→{E,W}** | North entrance splits: descend east or west | Hilltop branching |
+| **W→{E,N,S}** | West entrance splits 3 ways: east flat, north up, south down | Single junction with 3 exit edges |
 
 The junction tile occupies a single (x,y) position in the walkable path. When an entity steps onto it, the AI evaluates the branch options (based on player command, unit type, or goal position) and picks a path. The junction tile is invisible — it has no visual terrain; only the `placed_entities` entry defines it.
+
+#### 3-Way Fork Example: W→{E,N,S}
+
+At 30° slopes, a single junction can split 3 ways from center Y=8:
+
+```
+         1         1         2         2         3
+    123456789012345678901234567890
+ 0 │..........................░░░░│  ← N branch reaches Y=0
+ 1 │........................░░▓▓▓▓│
+ 2 │......................░░▓▓▓▓▓▓│
+ 3 │....................░░▓▓▓▓▓▓▓▓│
+ 4 │...................░▓▓▓▓▓▓▓▓▓▓│
+ 5 │.................░░▓▓▓▓▓▓▓▓▓▓▓│
+ 6 │...............░░▓▓▓▓▓▓▓▓▓▓▓▓▓│
+ 7 │.............░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
+ 8 │░░░░░░░░░░░░▒░░░░░░░░░░░░░░░░░│  ← E branch flat at Y=8
+ 9 │▓▓▓▓▓▓▓▓▓▓▓▓.░░...............│  ← S branch starts descent
+10 │▓▓▓▓▓▓▓▓▓▓▓▓...░░.............│
+11 │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░............│
+12 │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░..........│
+13 │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░........│
+14 │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░......│
+15 │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░│  ← S branch reaches Y=15
+```
+
+| Branch | Path | Gradient | Run |
+|--------|------|----------|-----|
+| **N** | Surface ramp: Y=8 → Y=0 | 30° | 14 cols (col 12→26) |
+| **E** | Tunnel: flat at Y=8 | 0° (flat) | 18 cols (col 12→29) |
+| **S** | Trench ramp: Y=8 → Y=15 | 30° | 12 cols (col 12→24) |
+
+All 3 branches fit within 30 columns at the standard 30° gradient. If a 3-way fork does NOT fit (e.g., starting from Y=15 with branches going both up and down), the designer can split across 2 screens:
+- **Screen 1**: W→{E,N} (east flat + north up)
+- **Screen 2**: W→{E,S} (east flat + south down, stitched adjacent to Screen 1)
+
+The junction tile is placed at the fork point in each screen independently.
 
 ### Example: Authoring and Stitching
 
