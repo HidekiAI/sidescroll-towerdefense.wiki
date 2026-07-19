@@ -156,8 +156,8 @@ These global values define the screen grid dimensions — shared by all template
 |---|---|---|
 | `maxTilesPerScreenX` | 30 | Width of every screen in tiles (1920 ÷ 64) |
 | `maxTilesPerScreenY` | 16 | Height of every screen in tiles (1024px, 56px for UI) |
-| `slotWidthInPixels` | 64 | Pixel width of one tile/slot (power of 2) |
-| `slotHeightInPixels` | 64 | Pixel height of one tile/slot (power of 2) |
+| `tileWidthInPixels` | 64 | Pixel width of one tile (power of 2) |
+| `tileHeightInPixels` | 64 | Pixel height of one tile (power of 2) |
 | `maxViewPortX` | 1920 | Render buffer width in pixels (camera viewport) |
 | `maxViewPortY` | 1080 | Render buffer height in pixels (camera viewport) |
 
@@ -230,51 +230,36 @@ screens/
 └── Cave_Tunnel_Wide.screen.sqlite3
 ```
 
-### Example: Hill Screen with West→North Ramp (30 × 16)
+### Example: 3-Way Fork W→{E,N,S} (30 × 16)
 
-This example shows a side-view cross-section of a single screen. Solid ground (▓) fills from the bottom. The walkable path (░) follows the ground surface diagonally from the west edge (Y=15) up to the north edge (Y=0 at col 29). A tunnel at Y=12 carries a second track straight through.
+At 30° slopes, a single junction can split 3 ways from center Y=8:
 
 ```
-         1         1         2         2         3
+             1         1         2         2
     123456789012345678901234567890
- 0 │............................░░│  ← north Edgeway at cols 28-29
- 1 │............................░░│
- 2 │..........................░░▓▓│
- 3 │........................░░▓▓▓▓│
- 4 │......................░░▓▓▓▓▓▓│
- 5 │....................░░▓▓▓▓▓▓▓▓│
- 6 │..................░░▓▓▓▓▓▓▓▓▓▓│
- 7 │................░░▓▓▓▓▓▓▓▓▓▓▓▓│
- 8 │..............░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
- 9 │............░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
-10 │..........░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
-11 │........░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
-12 │......░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
-13 │....░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
-14 │..░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
-15 │░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│  ← west Edgeway at Y=15
+ 0 │..........................░░░░│  ← N branch reaches Y=0
+ 1 │........................░░▓▓▓▓│
+ 2 │......................░░▓▓▓▓▓▓│
+ 3 │....................░░▓▓▓▓▓▓▓▓│
+ 4 │...................░▓▓▓▓▓▓▓▓▓▓│
+ 5 │.................░░▓▓▓▓▓▓▓▓▓▓▓│
+ 6 │...............░░▓▓▓▓▓▓▓▓▓▓▓▓▓│
+ 7 │.............░░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
+ 8 │░░░░░░░░░░░░▒░░░░░░░░░░░░░░░░░│  ← E branch flat at Y=8
+ 9 │▓▓▓▓▓▓▓▓▓▓▓▓.░░...............│  ← S branch starts descent
+10 │▓▓▓▓▓▓▓▓▓▓▓▓...░░.............│
+11 │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░............│
+12 │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░..........│
+13 │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░........│
+14 │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░......│
+15 │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░│  ← S branch reaches Y=15
 ```
 
-| Symbol | Meaning |
-|--------|---------|
-| ▓ | Solid ground (collision, walkable path runs on surface) |
-| . | Air (empty space above ground surface) |
-| ░ | Walkable path surface (on top of ground) |
-
-**Edge profiles:**
-
-| Edge | Position | Surface Y | Connection |
-|------|----------|-----------|------------|
-| **West** | col 0, row 15 | Y=15 (ground surface) | Screen to the west at matching Y=15 |
-| **North** | row 0, cols 28-29 | Y=0 (ramp reaches top-edge) | Screen above; south edge receives at cols 28-29, Y=0 |
-
-**Slope gradient:** 1:2 (≈26°) — the walkable path rises 1 tile every 2 columns. This fits within 30 columns: Y=15 at col 0 → Y=0 at col 29. Slope is visible as the diagonal ░ path climbing from bottom-left to top-right.
-
-**Multi-screen hills for gentler slopes:** Catapults and wheeled units need gradients ≤ 1:3 (18°), which rises 10 tiles per screen:
-  - **Screen 1:** west at Y=15 → climbs 10 tiles → north Edgeway at Y=5
-  - **Screen 2:** south Edgeway at Y=5 → climbs to Y=0 → north Edgeway
-  - Each screen independently connects west→north (see constraint C1)
-  - 16 rows height determines max vertical progress per screen: 15 tiles at 1:2, 10 tiles at 1:3
+| Branch | Path | Gradient | Run |
+|--------|------|----------|-----|
+| **N** | Surface ramp: Y=8 → Y=0 | 30° | 14 cols (col 12→26) |
+| **E** | Tunnel: flat at Y=8 | 0° (flat) | 18 cols (col 12→29) |
+| **S** | Trench ramp: Y=8 → Y=15 | 30° | 12 cols (col 12→24) |
 
 ### File Schema
 
@@ -583,7 +568,7 @@ The junction tile occupies a single (x,y) position in the walkable path. When an
 At 30° slopes, a single junction can split 3 ways from center Y=8:
 
 ```
-         1         1         2         2         3
+             1         1         2         2
     123456789012345678901234567890
  0 │..........................░░░░│  ← N branch reaches Y=0
  1 │........................░░▓▓▓▓│
