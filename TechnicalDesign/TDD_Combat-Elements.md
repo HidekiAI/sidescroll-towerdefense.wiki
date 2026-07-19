@@ -70,7 +70,7 @@ Elements have 9 tiers (Lv1-Lv9). Each tier increases:
 Tier effects per level:
   - DoT tick rate: +10% per tier
   - Duration: +1 second per tier
-  - AoE radius: +1 slot per 3 tiers
+  - AoE radius: +1 tile per 3 tiers
   - Debuff strength: +0.1 multiplier per tier
 
 Unlock: each tier requires the corresponding support staff's skill tree node

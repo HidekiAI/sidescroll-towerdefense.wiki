@@ -58,7 +58,7 @@ Open items tracked across the SSTD wiki. Each item has a status, priority, and l
 | G3 | Multiplayer hardcore-config parameters (11 keys) | `done` | `dceff37` |
 | G4 | Localization GM Config section (5 keys) | `done` | `dceff37` |
 | G5 | Waypoint System GM Config section (8 keys) | `done` | `e483a39` |
-| G6 | slotWidthInPixels / slotHeightInPixels config | `done` | `dceff37` |
+| G6 | tileWidthInPixels / tileHeightInPixels config | `done` | `dceff37` |
 
 ---
 
@@ -80,11 +80,11 @@ Design discussions must cascade top-down through the spatial hierarchy. Do not g
 |---|---|---|---|---|
 | 1 | **Screens within Maps** | How screens compose a map — screen stitching, edge profiles, overworld-to-scenario mapping, teleporter bypass | `done` |
 | 2 | **Screen (structure)** | Screen template schema, tile grid, edge profiles, biome, elevation, dimension constants in GM Config | `done` |
-| 3 | **Tile / Slot** | Atomic unit — decide terminology (`tile` vs `slot`), terrain types, walkable/buildable flags, elevation data, surface modifiers | `next` |
-| 4 | **Maps (global re-evaluation)** | After steps 1–3 are solid, re-evaluate the overall Map definition with full bottom-up understanding | `waiting` |
-| 5 | **Scenario / Stage / Scene** | Tie maps to combat zone — settle terminology (`scenario` vs `stage` vs `scene`), wave definitions, completion requirements, stage progression, scenario-to-map binding | `waiting` |
+| 3 | **Tile / Slot** | Atomic unit — decide terminology (`tile` vs `slot`), terrain types, walkable/buildable flags, elevation data, surface modifiers | `done` |
+| 4 | **Maps (global re-evaluation)** | After steps 1–3 are solid, re-evaluate the overall Map definition with complete bottom-up understanding | `done` |
+| 5 | **Scenario / Stage / Scene** | Tie maps to combat zone — settle terminology (`scenario` vs `stage` vs `scene`), wave definitions, completion requirements, stage progression, corridor-to-encounter binding | `next` |
 
-Existing hierarchy reference: [TDD_Map-World → Hierarchy](TechnicalDesign/TDD_Map-World.md#hierarchy)
+Existing hierarchy reference: [TDD_Map-World → Corridor & Screen](TechnicalDesign/TDD_Map-World.md#hierarchy), [TDD_Map-Village](TechnicalDesign/TDD_Map-Village.md) — isometric village hub
 
 ---
 
@@ -110,4 +110,4 @@ Existing hierarchy reference: [TDD_Map-World → Hierarchy](TechnicalDesign/TDD_
 
 ---
 
-*Last updated: 2026-07-18 (session: Map persistence, Runtime Update Model, D14-D20, Q19-Q22)*
+*Last updated: 2026-07-19 (session: Village isometric hub, Corridor restructure, Slot→Tile rename, OverworldMap→CorridorDefinition)*

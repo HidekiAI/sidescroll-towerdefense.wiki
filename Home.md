@@ -41,7 +41,7 @@
 | [Skill Designer Templating](TDD_Skill-Designer-Templating) | Evolution from CLI → TUI → Web UI for 5-minute skill creation; interactive templates, validation, export |
 | [Skill Designer Guide](TDD_Skill-Designer-Guide) | Step-by-step guide for adding new skill nodes, branches, and dependencies; complete workflow from SQL inserts to runtime effects |
 | [Skill Dependency Graph](TDD_Skill-Dependency-Graph) | Unified SQLite3 schema, dependency resolver algorithm, cross-entity prerequisite engine, support staff rank/title milestone system, UI traceable-chain tooltip; cross-entity dependency map |
-| [Waypoint System](TDD_Waypoint-System) | Slot constraint, invisible-waypoint paired entity, guard radius loop, waypoint SQL schema |
+| [Waypoint System](TDD_Waypoint-System) | Tile constraint, invisible-waypoint paired entity, guard radius loop, waypoint SQL schema |
 | [Teleporter Network](TDD_Teleporter-Network) | Cost formula, range/load/aperture tiers, network topology (bidirectional/unidirectional/bridge/endpoint), bridge routing, hybrid loops, spaghetti prevention |
 | [Transport Infrastructure](TDD_Transport-Infrastructure) | Tech tiers, hauler sub-tiers, fuel economy table, road/track tiers, combined speed formula, refueling stations, stranded recovery |
 | [ExP System](TDD_ExP-System) | 3-tier distribution (radius/group/clan), entity type leveling rules (organic/autonomous/beast), banking rules, distribution templates |

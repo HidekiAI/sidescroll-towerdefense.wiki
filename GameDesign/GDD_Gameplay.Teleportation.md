@@ -103,7 +103,7 @@ Vehicles follow explicit waypoint chains rather than tethering to a single tower
 | Conveyor / Pipeline | Conveyor segments / pipe joints | Tracks laid as continuous segments. Each segment has a max throughput; upgrading replaces segments with higher-capacity belts/pipes. |
 | Teleporter | Transceiver / receiver nodes | Each transceiver pair defines a teleport link. Upgrade increases max range between transceivers, reducing the number of hops needed for long distances. |
 
-### Waypoint Distance & Slot System
+### Waypoint Distance & Tile System
 
 The world is divided into **slots**. A standard screen is **64 slots wide**.
 
@@ -111,10 +111,10 @@ The world is divided into **slots**. A standard screen is **64 slots wide**.
 - **Upgrade path**: skill tree nodes increase max waypoint range: 32 → 48 → 64 → 96 → unlimited slots.
 - **Example**: to patrol from the midpoint of screen 3 to ¾ of screen 5:
   - Total span ≈ 2.25 screens = 144 slots.
-  - At 32-slot range: needs 5 waypoints (144 ÷ 32 ≈ 4.5, rounded up).
-  - At 48-slot range: needs 3 waypoints.
-  - At 64-slot range: needs 3 waypoints (2 full screens + partial).
-  - At 96-slot range: needs 2 waypoints.
+  - At 32-tile range: needs 5 waypoints (144 ÷ 32 ≈ 4.5, rounded up).
+  - At 48-tile range: needs 3 waypoints.
+  - At 64-tile range: needs 3 waypoints (2 full screens + partial).
+  - At 96-tile range: needs 2 waypoints.
 - Shorter waypoint segments = more infrastructure nodes, more maintenance, but finer route control.
 - Longer segments = fewer nodes, less maintenance, but a single sapper attack on one segment cuts the entire route.
 
@@ -173,23 +173,23 @@ Teleporter networks can rapidly become **spaghetti** — a mess of overlapping l
 
 ### Hybrid Waypoint-Teleporter Loops
 
-Waypoints and teleporter pads can be **interleaved** in a single route chain. The key rule: a teleporter link and a waypoint link share a slot if their pads/waypoints occupy the same position.
+Waypoints and teleporter pads can be **interleaved** in a single route chain. The key rule: a teleporter link and a waypoint link share a tile if their pads/waypoints occupy the same position.
 
 **Example loop**:  (teleporter, **unidirectional**) +  (waypoint chain, unidirectional)
 
 Setup:
-- T1 and W1 are on the **same slot**.
-- T2 and W4 are on the **same slot**.
+- T1 and W1 are on the **same tile**.
+- T2 and W4 are on the **same tile**.
 - The teleporter link is **unidirectional** from T2 to T1 only. If it were bidirectional, the unit would teleport back and forth infinitely (ping-pong) — T2 → T1 → T2 → T1 … — and never traverse the waypoint chain.
 - Result: a continuous loop 
 
 The unit path:
-1. Spawns at T1. Since T1 = W1 slot, it picks up the waypoint chain starting at W1.
+1. Spawns at T1. Since T1 = W1 tile, it picks up the waypoint chain starting at W1.
 2. Walks W1 → W2 → W3 → W4.
-3. Reaches W4, which is on the same slot as T2. The unidirectional link T2 → T1 lets it teleport back to T1.
-4. Arrives at T1 (= W1 slot). Since teleporter has no return link (unidirectional), it cannot teleport back — it must proceed via waypoint chain. Picks up W1 → W2 → … and repeats.
+3. Reaches W4, which is on the same tile as T2. The unidirectional link T2 → T1 lets it teleport back to T1.
+4. Arrives at T1 (= W1 tile). Since teleporter has no return link (unidirectional), it cannot teleport back — it must proceed via waypoint chain. Picks up W1 → W2 → … and repeats.
 
-This creates a **patrol circuit** without needing a continuous physical path — the teleporter bridges the gap between the end and start of the waypoint chain. The game detects slot-coincident teleporter-waypoint pairs and auto-suggests the link as a route continuation option.
+This creates a **patrol circuit** without needing a continuous physical path — the teleporter bridges the gap between the end and start of the waypoint chain. The game detects tile-coincident teleporter-waypoint pairs and auto-suggests the link as a route continuation option.
 
 ### Who Can Use Teleporter Networks
 

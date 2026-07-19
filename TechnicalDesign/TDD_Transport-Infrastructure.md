@@ -65,7 +65,7 @@ Where  = reduced burn from road/track bonuses applied as a multiplier to the bas
 ## Stranded Transport Recovery
 
 - When a transport's fuel gauge reaches 0 mid-route, it stops and becomes a **blocked entity** on the path.
-- Stranded transports block the slot for other units.
+- Stranded transports block the tile for other units.
 - Player must send a rescue hauler with emergency fuel (at minimum: enough fuel to reach the nearest refueling station).
 - If the stranded transport is carrying 魔石 cargo, that cargo is accessible to enemy sappers (they can steal it).
 - If destroyed while stranded, the cargo is lost (no refund).
@@ -75,8 +75,8 @@ Where  = reduced burn from road/track bonuses applied as a multiplier to the bas
 ```sql
 CREATE TABLE refueling_stations (
     id INTEGER PRIMARY KEY,
-    slot_x INTEGER NOT NULL,
-    slot_y INTEGER NOT NULL,
+    tile_x INTEGER NOT NULL,
+    tile_y INTEGER NOT NULL,
     waypoint_id INTEGER REFERENCES waypoints(id),
     maseki_buffer INTEGER DEFAULT 0,
     buffer_capacity INTEGER DEFAULT 500,

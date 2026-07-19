@@ -67,7 +67,7 @@ R --> RV
 ```
 1. Designer defines: entity_def "tower.ballista" with base attributes
 2. Designer defines: modifier_def "modifier.defense.hero.moral" (additive, +1 per stack)
-3. Player places tower at slot (10, 3) → entity_instance #31 created
+3. Player places tower at tile (10, 3) → entity_instance #31 created
 4. Guard unit assigned → instance_modifier added: moral +3
 5. Resolver reads: base(5) + override(0) + modifier(+3) = 8
 6. Buff expires after 30s → modifier removed → resolver reads: base(5) + override(0) = 5
@@ -366,8 +366,8 @@ CREATE TABLE entity_instances (
     id                INTEGER PRIMARY KEY,
     instance_key      TEXT NOT NULL UNIQUE,                    -- 'tower#31', 'enemy#102', 'trap#55'
     entity_def_id     INTEGER NOT NULL REFERENCES entity_defs(id),
-    slot_x            INTEGER,                                 -- grid X (NULL if mobile/off-grid)
-    slot_y            INTEGER,                                 -- grid Y (NULL if mobile/off-grid)
+    tile_x            INTEGER,                                 -- grid X (NULL if mobile/off-grid)
+    tile_y            INTEGER,                                 -- grid Y (NULL if mobile/off-grid)
     flip_y            BOOLEAN DEFAULT 0,                       -- ceiling-mounted towers
     state_id          INTEGER NOT NULL REFERENCES entity_state_types(id),  -- ENUM: active, disabled, destroyed
     is_active         BOOLEAN NOT NULL DEFAULT 1,              -- lifecycle flag (soft delete)
@@ -388,7 +388,7 @@ CREATE TABLE entity_instances (
 #### Example Rows
 
 ```sql
-INSERT INTO entity_instances (instance_key, entity_def_id, slot_x, slot_y, flip_y, state_id, is_active, owner_id) VALUES
+INSERT INTO entity_instances (instance_key, entity_def_id, tile_x, tile_y, flip_y, state_id, is_active, owner_id) VALUES
 ('tower#31', (SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), 10, 3, 0, (SELECT id FROM entity_state_types WHERE key = 'active'),    1, (SELECT id FROM ownership_types WHERE key = 'player.1')),
 ('tower#32', (SELECT id FROM entity_defs WHERE entity_key = 'tower.ballista'), 12, 3, 0, (SELECT id FROM entity_state_types WHERE key = 'active'),    1, (SELECT id FROM ownership_types WHERE key = 'player.1')),
 ('enemy#102',(SELECT id FROM entity_defs WHERE entity_key = 'enemy.ogre'),     NULL, NULL, 0, (SELECT id FROM entity_state_types WHERE key = 'active'), 1, (SELECT id FROM ownership_types WHERE key = 'enemy')),
@@ -580,11 +580,11 @@ This means **no `updated_at` on config tables** — modifiers are the only sourc
 
 ```
 entity_class
-├── stationary        (slot_x, slot_y required; no movement)
+├── stationary        (tile_x, tile_y required; no movement)
 │   ├── tower         (attackRange, visionRange, guardRadius, firingRate)
 │   ├── trap          (capacity, detectionRadius)
 │   └── structure     (barrier, wall, gate)
-├── mobile            (slot_x, slot_y NULL; has moveSpeed, pathing)
+├── mobile            (tile_x, tile_y NULL; has moveSpeed, pathing)
 │   ├── vehicle       (ammoCapacity, manaCostPerShot; no INT, no STA)
 │   ├── beast         (has INT; no STA; can be healed)
 │   └── projectile    (damage, speed, element; no HP)
@@ -602,7 +602,7 @@ entity_class
 
 | Attribute | stationary | mobile | organic | Notes |
 |---|---|---|---|---|
-| `slot_x`, `slot_y` | **required** | NULL | NULL (or position) | Stationary entities are grid-locked |
+| `tile_x`, `tile_y` | **required** | NULL | NULL (or position) | Stationary entities are grid-locked |
 | `flip_y` | ✓ | ✗ | ✗ | Ceiling-mounted towers |
 | `hitPoints` | ✓ | ✓ | ✓ | All entities have HP |
 | `shieldHP` | ✓ | ✗ | ✗ | Only towers have shields |
@@ -632,7 +632,7 @@ When creating an `entity_instance`, validate that the `entity_class` supports th
 -- Verify all required attributes exist for this entity class
 SELECT ad.attribute_key
 FROM attribute_defs ad
-WHERE ad.attribute_key IN ('slot_x', 'slot_y')  -- required for stationary
+WHERE ad.attribute_key IN ('tile_x', 'tile_y')  -- required for stationary
   AND NOT EXISTS (
       SELECT 1 FROM entity_def_attributes eda
       WHERE eda.entity_def_id = :entity_def_id
@@ -650,13 +650,13 @@ WHERE ad.attribute_key IN ('slot_x', 'slot_y')  -- required for stationary
 @startuml
 start
 
-:Player places tower at slot (10, 3);
+:Player places tower at tile (10, 3);
 
 :Look up entity_def for "tower.ballista";
 note right: Reads base attributes\nfrom entity_def_attributes table
 
 :Create entity_instance row;
-note right: instance_key = "tower#31"\nslot_x = 10, slot_y = 3\nstate = 'active'
+note right: instance_key = "tower#31"\nslot_x = 10, tile_y = 3\nstate = 'active'
 
 :Create instance_status row;
 note right: current_hp = 500 (base)\ncurrent_mp = 50 (base)
@@ -694,7 +694,7 @@ entity_def_modifier_slots for tower.ballista:
   speed    (priority=200)  → modifier.speed.* ✓
   status   (priority=300)  → modifier.status.* ✓
   element  (priority=400)  → modifier.element.* ✓
-  debuff                ✗  → NOT in slots, rejected
+  debuff                ✗  → NOT in tiles, rejected
 ```
 
 ### Slot Assignment Rules
@@ -1235,7 +1235,7 @@ TypeScript wins on **ecosystem unity** — the editor, the AI agent, and the ent
 | D4 | `entity_def_modifier_slots` as normalized junction table | Prevents invalid modifier assignments, enforces FK integrity, and provides per-category priority for resolution ordering. |
 | D5 | `instance_status` separate from modifiers | Current HP/MP are mutable state, not deltas. Separating them avoids conflating "what I am" with "what was applied to me." |
 | D6 | Composition order: multiply → add → replace | Deterministic, predictable. Multiply first scales the base, add adjusts, replace overrides. |
-| D7 | Entity class hierarchy drives attribute validation | Stationary entities must have slot_x/slot_y. Organic entities must have INT/STA. Vehicles must not. |
+| D7 | Entity class hierarchy drives attribute validation | Stationary entities must have tile_x/tile_y. Organic entities must have INT/STA. Vehicles must not. |
 | D8 | Multiple rows per modifier instead of stacks column | Per-stack expiry enables granular strategic decisions (guard 1 leaves, guard 2 stays). Effective stacks = COUNT(*). |
 | D9 | Position lives in game engine memory, not DB | Position is frame-by-frame runtime data. Write amplification for zero benefit. Save game only on quest/scenario completion — engine serializes positions to save file if needed, but DB doesn't carry that weight. |
 | D10 | Soft deletes with `is_active` flag | All cleanup uses `is_active = 0` during gameplay; hard deletes only between waves during idle. Prevents mid-combat write churn. Destroyed towers keep `is_active = 1` because they're physically present and repairable/capturable. |

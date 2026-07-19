@@ -128,7 +128,7 @@ Affected entities: warhorses, lesser dragons, wyverns, wilderbeast, fire newts, 
 | `xpShareRadius` | int | 1 | Default ExP radius in screens |
 | `maxLevelUpsPerSource` | int | 1 | Max 1 level-up per ExP event |
 | `xpFlatBonus` | int | 50 | Flat bonus for group objective completion |
-| `formationShareRadius` | int | 2 | Max distance in slots for group share |
+| `formationShareRadius` | int | 2 | Max distance in tiles for group share |
 | `difficultyExPMultiplierEasy` | float | 0.8 | Clan ExP multiplier for Easy |
 | `difficultyExPMultiplierNormal` | float | 1.0 | Clan ExP multiplier for Normal |
 | `difficultyExPMultiplierHard` | float | 1.2 | Clan ExP multiplier for Hard |

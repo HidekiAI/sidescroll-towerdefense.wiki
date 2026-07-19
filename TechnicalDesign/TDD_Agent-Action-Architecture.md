@@ -229,8 +229,8 @@ The UI event handler calls these directly — no serialization, no network stack
 fn on_place_tower_click(tower_type: &str, x: i32, y: i32) {
     let result = engine.entity_service().place_tower(PlaceTowerRequest {
         tower_type: tower_type.into(),
-        slot_x: x,
-        slot_y: y,
+        tile_x: x,
+        tile_y: y,
         options: HashMap::new(),
     });
     // handle result...
@@ -290,7 +290,7 @@ Create, modify, and destroy entities on the game grid. All actions are **instant
 ### LoS
 
 - **Yes** — entity must be visible to agent's camera
-- LoS check for `PlaceTower` is implicit: the target slot must be on-screen
+- LoS check for `PlaceTower` is implicit: the target tile must be on-screen
 
 ### Proto
 
@@ -311,8 +311,8 @@ service EntityService {
 
 message PlaceTowerRequest {
   string tower_type = 1;        // "arrow", "cannon", "ice", etc.
-  int32 slot_x = 2;
-  int32 slot_y = 3;
+  int32 tile_x = 2;
+  int32 tile_y = 3;
   map<string, string> options = 4;  // e.g., {"flip_y": "true"}
 }
 
@@ -328,10 +328,10 @@ message EntityResult {
 
 ```
 1. Agent sends PlaceTower(arrow, 5, 3)
-2. Engine validates: budget check, slot occupancy, cooldown
+2. Engine validates: budget check, tile occupancy, cooldown
 3. Engine creates entity_instance with:
    - entity_def_id = ballista
-   - slot_x = 5, slot_y = 3
+   - tile_x = 5, tile_y = 3
    - owner_id = player.1
    - state_id = active
 4. Engine deducts resources
@@ -466,7 +466,7 @@ service PerceptionService {
   
   // Environment queries (LoS filtered)
   rpc GetTerrainInfo(TerrainRequest) returns (TerrainInfo);
-  rpc GetSlotOccupancy(SlotRequest) returns (SlotInfo);
+  rpc GetTileOccupancy(TileRequest) returns (TileInfo);
   
   // Meta queries (no LoS filter — always available)
   rpc GetAvailableActions(AvailableActionsRequest) returns (ActionList);
@@ -490,8 +490,8 @@ message InspectRequest {
 message EntityInfo {
   int64 instance_id = 1;
   string entity_type = 2;         // "tower.arrow", "enemy.ogre"
-  int32 slot_x = 3;
-  int32 slot_y = 4;
+  int32 tile_x = 3;
+  int32 tile_y = 4;
   int32 current_hp = 5;
   int32 max_hp = 6;
   string owner = 7;               // "player.1", "enemy"
@@ -857,8 +857,8 @@ service EditorService {
 }
 
 message SetTerrainRequest {
-  int32 slot_x = 1;
-  int32 slot_y = 2;
+  int32 tile_x = 1;
+  int32 tile_y = 2;
   string terrain_type = 3;       // "grass", "road", "water", "cliff"
   map<string, string> options = 4;
 }
@@ -937,7 +937,7 @@ Mapping editor UI interactions to gRPC calls reveals missing actions:
 | Scroll / pan viewport | `CameraService.ScrollTo` | CameraService | **New** — needed |
 | Click to place tower | `EntityService.PlaceTower` | EntityService | Existing |
 | Right-click entity → inspect | `PerceptionService.InspectEntity` | PerceptionService | Existing |
-| Paint terrain slot | `EditorService.SetTerrain` | EditorService | **New** — needed |
+| Paint terrain tile | `EditorService.SetTerrain` | EditorService | **New** — needed |
 | Drag to paint region | `EditorService.PaintRegion` | EditorService | **New** — needed |
 | Undo last action | `EditorService.Undo` | EditorService | **New** — needed |
 | Save scenario | `EditorService.SaveScenario` | EditorService | **New** — needed |
@@ -1083,8 +1083,8 @@ The editor has a natural-language chat panel where a designer issues commands to
    - Floor at world_y=10, ceiling at world_y=3 (10 - 3 = 7 free space;
      4 + 4 + 1 gap = 9 → fits with 1 tile clearance)
 
-6. AI calls EditorService.SetTerrain({slot_x: 105, slot_y: 3, terrain_type:"wall"})
-   AI calls EditorService.SetTerrain({slot_x: 105, slot_y: 4, terrain_type:"wall"})
+6. AI calls EditorService.SetTerrain({tile_x: 105, tile_y: 3, terrain_type:"wall"})
+   AI calls EditorService.SetTerrain({tile_x: 105, tile_y: 4, terrain_type:"wall"})
    ... (sets tunnel walls at world_y=3..10 on both sides)
 
 7. AI calls EditorService.PaintRegion({
@@ -1092,10 +1092,10 @@ The editor has a natural-language chat panel where a designer issues commands to
    })
    → clears the tunnel interior
 
-8. AI calls EntityService.PlaceTower({tower_type:"arrow", slot_x: 107, slot_y: 10})
-   AI calls EntityService.PlaceTower({tower_type:"arrow", slot_x: 110, slot_y: 10})
-   AI calls EntityService.PlaceTower({tower_type:"arrow", slot_x: 107, slot_y: 3})
-   AI calls EntityService.PlaceTower({tower_type:"arrow", slot_x: 110, slot_y: 3})
+8. AI calls EntityService.PlaceTower({tower_type:"arrow", tile_x: 107, tile_y: 10})
+   AI calls EntityService.PlaceTower({tower_type:"arrow", tile_x: 110, tile_y: 10})
+   AI calls EntityService.PlaceTower({tower_type:"arrow", tile_x: 107, tile_y: 3})
+   AI calls EntityService.PlaceTower({tower_type:"arrow", tile_x: 110, tile_y: 3})
    → floor towers and ceiling-mount towers (world coords)
 
 9. AI responds: "Done. Created tunnel from y=3 to y=10, placed 2 arrow
@@ -1122,7 +1122,7 @@ The editor has a natural-language chat panel where a designer issues commands to
 
 4. AI calls EditorService.SetTerrain({x:8, y:10, terrain_type:"bridge"})
 
-5. AI calls EntityService.PlaceTower({tower_type: "tarpit", slot_x: 9, slot_y: 11})
+5. AI calls EntityService.PlaceTower({tower_type: "tarpit", tile_x: 9, tile_y: 11})
    → places tarpit directly under the bridge (y+1 = ground level below)
 
 6. AI responds: "Found a 3-tile ground run at x=8..11. Placed bridge there
@@ -1141,8 +1141,8 @@ The editor chat feature demands **spatial interrogation** RPCs — not just enti
 | "How big is a tower?" | `MetaService.GetEntityDefDimensions` |
 | "What terrain types exist?" | `MetaService.GetTerrainPalette` |
 | "Paint this region" | `EditorService.PaintRegion` |
-| "What is the overworld layout?" | `PerceptionService.GetOverworldMap` |
-| "What scenario is this screen in?" | `PerceptionService.GetScenarioInfo` |
+| "What corridors exist?" | `PerceptionService.GetCorridorInfo` |
+| "What corridor is this screen in?" | `PerceptionService.GetCorridorInfo` |
 
 ### Permission Rules
 

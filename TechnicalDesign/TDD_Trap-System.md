@@ -72,9 +72,9 @@ replace_cost = mine_cost  (full cost, configurable: trap.mine.buildCost)
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| trap_alarmDetectionRange | int | 10 | Alarm detection range in slots |
+| trap_alarmDetectionRange | int | 10 | Alarm detection range in tiles |
 | trap_mineExplosionDamage | int | 100 | Mine explosion damage |
-| trap_mineExplosionRadius | int | 3 | Mine explosion radius in slots |
+| trap_mineExplosionRadius | int | 3 | Mine explosion radius in tiles |
 | trap_mineBuildCost | int | 25 | 魔石 cost to build mine |
 | trap_caltropsSlowPct | float | 0.30 | Slow percentage |
 | trap_caltropsDamagePerTick | int | 5 | Damage per tick |
@@ -88,5 +88,5 @@ replace_cost = mine_cost  (full cost, configurable: trap.mine.buildCost)
 | trap_poisonMultiplier | float | 2.0 | Multiplier per successive application |
 | trap_poisonMaxMultiplier | int | 128 | Maximum poison multiplier cap |
 | trap_poisonDecayTicks | int | 60 | Ticks before poison stack resets |
-| trap_baseDetectionRadius | int | 8 | Base trap detection radius in slots |
+| trap_baseDetectionRadius | int | 8 | Base trap detection radius in tiles |
 | trap_detectionLevelFormula | string | "f(セラフィナ.lv, エララ.lv)" | Formula: level = average of セラフィナ and エララ levels |

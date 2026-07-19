@@ -1,7 +1,7 @@
 ### The Structural Flow
 
 1. **Hub Prep:** Spend resources gathered from the field to upgrade village workshops via リラ. Unlock new weapon types with バニラ and ニア.
-2. **Path Deployment:** Walk out to a cardinal path Edgeway. The first tutorial level begins immediately outside the **west Edgeway**, introducing basic slot building, archers, and manual resource collection.
+2. **Path Deployment:** Walk out to a cardinal path Edgeway. The first tutorial level begins immediately outside the **west Edgeway**, introducing basic tile building, archers, and manual resource collection.
 3. **Live Defense:** Secure the area, drive back the waves, and advance the checkpoint.
 4. **Maintenance:** Fall back through previous zones to ensure wandering monsters have not cracked older, automated defensive sectors.
 

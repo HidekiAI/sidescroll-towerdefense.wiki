@@ -104,9 +104,9 @@ repair_time = base_repair_time × N_repairers  -- N repairers = N × base time
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `attackRange` | int | 8 | Base attack range in slots |
-| `visionRange` | int | 10 | Base visibility range in slots |
-| `guardRadius` | int | 12 | Base guard radius in slots |
+| `attackRange` | int | 8 | Base attack range in tiles |
+| `visionRange` | int | 10 | Base visibility range in tiles |
+| `guardRadius` | int | 12 | Base guard radius in tiles |
 | `baseAttackSpeed` | float | 1.0 | Base shots per second |
 | `hitPoints` | int | 500 | Base HP |
 | `shieldHP` | int | 100 | Base shield HP |

@@ -1,13 +1,13 @@
-## Slot Constraint
+## Tile Constraint
 
-- No two waypoints may occupy the same slot.
-- Exception: a teleporter pad and a waypoint **can** share a slot (they are different entity types with separate routing tables).
+- No two waypoints may occupy the same tile.
+- Exception: a teleporter pad and a waypoint **can** share a tile (they are different entity types with separate routing tables).
 
 ## Invisible Waypoints (Paired Entity)
 
 For loops requiring a waypoint to connect back to itself (e.g., tower guard radius patrol), a special **invisible waypoint** entity bundles two internal waypoints into one visible node:
 
-**WI** =  — two internal waypoints at the same position, sharing a slot because they are children of a single invisible-waypoint entity.
+**WI** =  — two internal waypoints at the same position, sharing a tile because they are children of a single invisible-waypoint entity.
 
 ### Guard Radius Loop Example
 
@@ -18,7 +18,7 @@ For loops requiring a waypoint to connect back to itself (e.g., tower guard radi
 
 ### Why Not 4 Regular Waypoints?
 
-A 4-waypoint loop () would require W4 and W1 to share a slot for the return link, which violates the slot constraint. The invisible waypoint solves this by collocating the pair under a single entity.
+A 4-waypoint loop () would require W4 and W1 to share a tile for the return link, which violates the tile constraint. The invisible waypoint solves this by collocating the pair under a single entity.
 
 ## Implementation Notes
 
@@ -30,8 +30,8 @@ A 4-waypoint loop () would require W4 and W1 to share a slot for the return link
 ```sql
 CREATE TABLE waypoints (
     id INTEGER PRIMARY KEY,
-    slot_x INTEGER NOT NULL,
-    slot_y INTEGER NOT NULL,
+    tile_x INTEGER NOT NULL,
+    tile_y INTEGER NOT NULL,
     is_invisible BOOLEAN DEFAULT 0,
     parent_id INTEGER REFERENCES waypoints(id),
     maintenance_timer INTEGER DEFAULT 0
@@ -51,5 +51,5 @@ CREATE TABLE waypoints (
 | wp_decayRate | float | 0.01 | Durability lost per tick when unmaintained |
 | wp_autoLinkRange | int | 5 | Max distance (slots) for auto-linking new waypoints |
 | wp_maxLinksPerWaypoint | int | 4 | Max outgoing links from a single waypoint |
-| wp_sharedSlotAllowed | boolean | true | Allow waypoint + teleporter pad on same slot |
+| wp_sharedSlotAllowed | boolean | true | Allow waypoint + teleporter pad on same tile |
 | wp_invisibleWaypointEnabled | boolean | true | Enable auto-created invisible waypoints for guard loops |

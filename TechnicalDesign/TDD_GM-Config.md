@@ -45,7 +45,7 @@ CREATE TABLE config_override_values (
 
 ## Coordinate System & Distance
 
-All distances, ranges, and dimensions are measured in **slots** (1 slot = 1 grid cell).
+All distances, ranges, and dimensions are measured in **tiles** (1 tile = 1 grid cell).
 
 ### Tile Grid Dimensions
 
@@ -53,8 +53,8 @@ All distances, ranges, and dimensions are measured in **slots** (1 slot = 1 grid
 |---|---|---|
 | `maxTilesPerScreenX` | 30 | Width of every screen in tiles (1920 ÷ 64) |
 | `maxTilesPerScreenY` | 16 | Height of every screen in tiles (1024px, 56px for UI) |
-| `slotWidthInPixels` | 64 | Pixel width of one tile/slot (power of 2) |
-| `slotHeightInPixels` | 64 | Pixel height of one tile/slot (power of 2) |
+| `tileWidthInPixels` | 64 | Pixel width of one tile (power of 2) |
+| `tileHeightInPixels` | 64 | Pixel height of one tile (power of 2) |
 
 ### Render Buffer (Camera Viewport)
 
@@ -65,7 +65,7 @@ All distances, ranges, and dimensions are measured in **slots** (1 slot = 1 grid
 
 The render buffer is independent of screen tile dimensions — a screen may be partially visible. In windowed mode, the buffer stretches to fill the window.
 
-Conversion: `pixels = tiles × slotWidthInPixels`
+Conversion: `pixels = tiles × tileWidthInPixels`
 
 ---
 
@@ -337,15 +337,15 @@ DELETE FROM config_override_values WHERE override_id IN (
 
 ---
 
-## Tower Slot Occupation Rules
+## Tower Occupation Rules
 
-Every tower occupies **exactly 1 slot**. No tower upgrades or expansions increase its footprint. This is a hard constraint:
+Every tower occupies **exactly 1 tile**. No tower upgrades or expansions increase its footprint. This is a hard constraint:
 
 ```
 tower.footprint_slots = 1  (always, for all tower types, all upgrade levels)
 ```
 
-Multi-slot expansion is explicitly disallowed because:
+Multi-tile expansion is explicitly disallowed because:
 - Adjacent towers would be blocked from placement
 - Upgrade paths could invalidate neighboring tower positions
 - Pathfinding around towers would become unpredictable
@@ -392,4 +392,4 @@ The in-game config screen exposes:
 | **Towers** | `baseDetectionRange`, `baseDamage`, `attackSpeed` |
 | **Economy** | `mineSpawnRate`, `resourceRegenRate`, `gachaPullCost` |
 | **Difficulty** | `difficultyMultiplier`, `lootQualityMultiplier`, `permadeath` |
-| **Coordinates** | `slotWidthInPixels`, `slotHeightInPixels` |
+| **Coordinates** | `tileWidthInPixels`, `tileHeightInPixels` |

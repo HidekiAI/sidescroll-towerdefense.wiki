@@ -1,49 +1,46 @@
-# TDD: Map & World Structure
+# TDD: Corridor & Screen Structure
 
-> The game world is a nested spatial hierarchy. This document defines all levels — from the overworld map down to individual terrain tiles — and the gRPC queries that allow agents to interrogate them.
+> The game world consists of side-scrolling corridors connected to an isometric village hub. This document defines the corridor-to-tile hierarchy for side-scroll zones — screen templates, tile grid, slopes, Edgeways, stitching — and the gRPC queries that allow agents to interrogate them.
+>
+> See [TDD_Map-Village.md](TDD_Map-Village.md) for the isometric village definition.
 
 ---
 
 ## Hierarchy
 
 ```
-Overworld Map
-└── Extends N/S/E/W from village hub
-    └── Grows as player unlocks new roads
-    └── Continuous — player & mobile entities traverse freely
-    │
-    ├── Scenario (side-scrolling defense zone)
-    │   ├── 2–3 screens wide (standard encounter)
-    │   ├── Active path checkpoint on overworld
-    │   └── Can be deep caves, high ridges, etc.
-    │   │
-    │   ├── Screen
-    │   │   ├── One viewport-sized chunk (e.g., 20×15 tiles)
-    │   │   ├── Position in scenario: screen_number from village
-    │   │   ├── Has terrain grid, entities, biome, elevation
-    │   │   ├── stage_unlock gates overworld access
-    │   │   └── Teleporter bypasses stage_unlock
-    │   │   │
-    │   │   └── Tile (atomic unit)
-    │   │       ├── Terrain type, elevation
-    │   │       ├── Walkable? Buildable?
-    │   │       ├── Surface (ice, mud, conveyor)
-    │   │       ├── Hazard (lava, spikes, poison)
-    │   │       ├── Destructible terrain? (HP, on_destroy)
-    │   │       ├── Zone (no_build, safe, spawn)
-    │   │       └── Occupier set at runtime from entity spatial index
-    │   │
-    │   │   Entity Layer (autonomous game objects)
-    │   │       ├── Towers, Enemies, Mines, Teleporter pads
-    │   │       ├── Waypoints, Gates, Switches, Pressure plates
-    │   │       ├── Stored as entity_instances with behaviors
-    │   │       └── Queried via PerceptionService (spatial index)
-    │   │
-    │   └── Screen+1 (next chunk)
-    │
-    ├── Scenario+1 (different direction/biome)
-    │
-    └── ... (as map grows)
+Corridor (side-scrolling zone)
+├── Chain of 2–3 screens wide (standard encounter)
+├── Connected to village via one Edgeway
+├── Can be deep caves, high ridges, surface paths, etc.
+│   │
+│   ├── Screen
+│   │   ├── One viewport-sized chunk (e.g., 20×15 tiles)
+│   │   ├── Position in corridor: screen_number
+│   │   ├── Has terrain grid, entities, biome, elevation
+│   │   ├── stage_unlock gates corridor access
+│   │   └── Teleporter bypasses stage_unlock
+│   │   │
+│   │   └── Tile (atomic unit)
+│   │       ├── Terrain type, elevation
+│   │       ├── Walkable? Buildable?
+│   │       ├── Surface (ice, mud, conveyor)
+│   │       ├── Hazard (lava, spikes, poison)
+│   │       ├── Destructible terrain? (HP, on_destroy)
+│   │       ├── Zone (no_build, safe, spawn)
+│   │       └── Occupier set at runtime from entity spatial index
+│   │
+│   │   Entity Layer (autonomous game objects)
+│   │       ├── Towers, Enemies, Mines, Teleporter pads
+│   │       ├── Waypoints, Gates, Switches, Pressure plates
+│   │       ├── Stored as entity_instances with behaviors
+│   │       └── Queried via PerceptionService (spatial index)
+│   │
+│   └── Screen+1 (next chunk)
+│
+├── Corridor+1 (different biome/difficulty)
+│
+└── ... (as more corridors unlock)
 ```
 
 ---
@@ -51,38 +48,26 @@ Overworld Map
 ## Definitions
 
 ```protobuf
-message OverworldMap {
-  string map_id = 1;                 // unique identifier
-  string name = 2;                   // localization key
-  int32 village_x = 3;               // village hub position (world coords)
-  int32 village_y = 4;
-  // Dimensions sourced from GM Config: maxTilesPerScreenX, maxTilesPerScreenY
-  repeated Road roads = 5;           // roads extending N/S/E/W
-  repeated ScenarioDefinition scenarios = 6;
-}
-
-message Road {
-  enum Direction { NORTH = 0; EAST = 1; SOUTH = 2; WEST = 3; }
-  Direction direction = 1;
-  string status = 2;                 // "locked", "active", "completed"
-  int32 max_screens = 3;             // how far this road extends
-  repeated int32 scenario_ids = 4;   // scenarios along this road
-}
-
-message ScenarioDefinition {
-  int32 scenario_id = 1;
+message CorridorDefinition {
+  string corridor_id = 1;
   string name_id = 2;                // localization key
-  int32 road_direction = 3;          // which road this scenario is on
-  int32 screen_offset = 4;           // distance from village (in screens)
-  int32 screen_count = 5;            // how many screens wide (2–3 standard)
-  string biome = 6;                  // "grassland", "cave", "dungeon", "volcano"
-  bool is_dungeon = 7;               // enclosed = dungeon, open = surface
+  int32 screen_count = 3;            // how many screens wide (2–3 standard)
+  string biome = 4;                  // "grassland", "cave", "dungeon", "volcano"
+  bool is_dungeon = 5;               // enclosed = dungeon, open = surface
+  string village_edgeway_id = 6;     // which VillageEdgeway this corridor connects to
+  repeated CorridorScreen screens = 7;
+}
+
+message CorridorScreen {
+  int32 screen_number = 1;           // 0-based within corridor
+  string template_filename = 2;      // source template, e.g. 'desert_corridor_2edgeway_ew.screen.sqlite3'
+  int32 stage_unlock = 3;            // 0 = always, 5 = requires stage 5+
 }
 
 message ScreenInstance {
-  int32 scenario_id = 1;             // which scenario this screen belongs to
-  int32 screen_number = 2;           // 0-based within scenario
-  string template_filename = 3;      // source template, e.g. 'Desert_Road_2Edgeway_EW.screen.sqlite3'
+  int32 corridor_id = 1;             // which corridor this screen belongs to
+  int32 screen_number = 2;           // 0-based within corridor
+  string template_filename = 3;      // source template, e.g. 'desert_corridor_2edgeway_ew.screen.sqlite3'
   int32 stage_unlock = 4;            // 0 = always, 5 = requires stage 5+
   
   // Terrain grid (loaded from template at runtime): tiles[y][x]
@@ -237,9 +222,9 @@ Each screen template is a standalone SQLite3 file. They live in `screens/` along
 
 ```
 screens/
-├── Desert_Road_2Edgeway_EW.screen.sqlite3
-├── Icy_Roads_001.screen.sqlite3
-├── Muddy_Road_003.screen.sqlite3
+├── desert_corridor_2edgeway_ew.screen.sqlite3
+├── icy_corridor_001.screen.sqlite3
+├── muddy_corridor_003.screen.sqlite3
 ├── Cave_Crossroads.screen.sqlite3
 ├── Cave_Tunnel_Narrow.screen.sqlite3
 └── Cave_Tunnel_Wide.screen.sqlite3
@@ -300,10 +285,10 @@ CREATE TABLE meta (
     value TEXT NOT NULL
 );
 
-INSERT INTO meta VALUES ('name_id', 'screen.desert_road_2edgeways_ew.name');
+INSERT INTO meta VALUES ('name_id', 'screen.desert_corridor_2edgeways_ew.name');
 INSERT INTO meta VALUES ('biome', 'desert');
 INSERT INTO meta VALUES ('is_dungeon', '0');
-INSERT INTO meta VALUES ('tags', '["desert","road","2edgeways","ew"]');
+INSERT INTO meta VALUES ('tags', '["desert","corridor","2edgeways","ew"]');
 INSERT INTO meta VALUES ('checksum', 'abc123...');
 INSERT INTO meta VALUES ('schema_version', '0.1.0');
 
@@ -348,20 +333,20 @@ CREATE TABLE edges (
 - **`elevation` per tile** — hills, ramps, and multi-depth paths are expressed as per-tile height offsets. A ramp from (0,5) to (19,8) has `elevation` increasing by 1 every few columns.
 - **`checksum` in meta** — SHA256 of sorted tiles + edges data, validated on scenario load.
 
-## Screen Instance (Placed in a Scenario)
+## Screen Instance (Placed in a Corridor)
 
-When a screen template is placed into a scenario, an instance record maps `(scenario_id, screen_number) → template_filename`. Terrain and edges come from the template file; everything else is per-instance.
+When a screen template is placed into a corridor, an instance record maps `(corridor_id, screen_number) → template_filename`. Terrain and edges come from the template file; everything else is per-instance.
 
-### DDL (in the map/scenario `.sqlite3`)
+### DDL (in the corridor `.sqlite3`)
 
 ```sql
 CREATE TABLE screen_instances (
     id                  INTEGER PRIMARY KEY,
-    scenario_id         INTEGER NOT NULL REFERENCES scenario_definitions(id),
-    screen_number       INTEGER NOT NULL,              -- 0-based position in scenario
-    template_filename   TEXT NOT NULL,                  -- 'Desert_Road_2Edgeway_EW.screen.sqlite3'
+    corridor_id         INTEGER NOT NULL REFERENCES corridor_definitions(id),
+    screen_number       INTEGER NOT NULL,              -- 0-based position in corridor
+    template_filename   TEXT NOT NULL,                  -- 'desert_corridor_2edgeway_ew.screen.sqlite3'
     stage_unlock        INTEGER NOT NULL DEFAULT 0,     -- 0 = always accessible
-    UNIQUE(scenario_id, screen_number)
+    UNIQUE(corridor_id, screen_number)
 );
 
 -- Terrain and edges come from the template file — not stored here.
@@ -390,12 +375,12 @@ CREATE TABLE placed_entities (
 ### Same Template, Different Instances
 
 ```
-Scenario "East Road" (3 screens wide):
-  Screen[0] ← Desert_Road_2Edgeway_EW.screen.sqlite3, stage_unlock=0
+Corridor "East Mine" (3 screens wide):
+  Screen[0] ← desert_corridor_2edgeway_ew.screen.sqlite3, stage_unlock=0
               placed_entities: tower(5,7), tower(12,7), waypoint(0,7→19,7)
-  Screen[1] ← Desert_Road_2Edgeway_EW.screen.sqlite3, stage_unlock=3
+  Screen[1] ← desert_corridor_2edgeway_ew.screen.sqlite3, stage_unlock=3
               placed_entities: tower(8,5), gate(10,7), waypoint(0,7→19,7)
-  Screen[2] ← Icy_Roads_001.screen.sqlite3, stage_unlock=5
+  Screen[2] ← icy_corridor_001.screen.sqlite3, stage_unlock=5
               placed_entities: tower(3,9), trap(15,11)
 ```
 
@@ -504,7 +489,7 @@ world_tile_x = screen_x * maxTilesPerScreenX + local_tile_x
 world_tile_y = screen_y * maxTilesPerScreenY + local_tile_y
 ```
 
-Screen Example (at default 20×15): Screen at grid (5, 0) on east road:
+Screen Example (at default 20×15): Screen at grid (5, 0) on eastward corridor:
   world_x_min = 100  (5 × 20 tiles/screen)
   world_x_max = 119  (20 tiles wide)
   world_y_min = 0
@@ -584,7 +569,7 @@ A junction tile at the fork point allows one Edgeway edge to reach multiple Edge
 
 | Pattern | Example | Description |
 |---------|---------|-------------|
-| **W→{E,N}** | West Edgeway splits: east (flat road) and north (hill ramp) | Flat road + hill climb in one screen |
+| **W→{E,N}** | West Edgeway splits: east (flat path) and north (hill ramp) | Flat path + hill climb in one screen |
 | **W→{N,S}** | West Edgeway splits: north ramp (up) and south ramp (down) | Multi-level terrain with upper and lower paths |
 | **E→{N,S}** | East Edgeway splits: north ramp and south ramp | Mirror of above |
 | **S→{E,N}** | South Edgeway (from screen below) splits: continue east or climb north | Vertical-to-horizontal transition |
@@ -716,15 +701,15 @@ message ScreenTemplate {
 
 ## Screen Unlock & Teleporter Bypass
 
-`Screen.stage_unlock` gates **overworld traversal** — walking/rolling from one screen to the next. Teleporter pads bypass this check entirely because they're entity-to-entity links, not overworld path traversal.
+`Screen.stage_unlock` gates **corridor traversal** — walking/rolling from one screen to the next within a corridor. Teleporter pads bypass this check entirely because they're entity-to-entity links, not corridor path traversal.
 
 ```
 Example: Pinch-point tactic
 
-  Overworld: Screen 4 (unlocked) → Screen 5 (locked) → Screen 6 (locked) → Screen 7 (stage_unlock=7)
-                                                                              │
-                                                                              │ Teleporter pad (bypass)
-                                                                              │
+  Corridor: Screen 4 (unlocked) → Screen 5 (locked) → Screen 6 (locked) → Screen 7 (stage_unlock=7)
+                                                                               │
+                                                                               │ Teleporter pad (bypass)
+                                                                               │
   Player at Screen 4 sends unit: "use teleporter at Screen 4"
   → Unit teleports to Screen 7 (ignores stage_unlock on screens 5-6)
   → Unit waits behind enemy lines
@@ -733,7 +718,7 @@ Example: Pinch-point tactic
 ```
 
 This means:
-- **Overworld progression** is linear (walk through screens in order, `stage_unlock` gates each)
+- **Corridor progression** is linear (walk through screens in order, `stage_unlock` gates each)
 - **Teleporter network** is nonlinear (any link, any screen, regardless of `stage_unlock`)
 - **Map editor** must ensure teleporter destinations don't break the intended progression curve (optional — designer's choice)
 - **AI agent** can plan teleporter routes (`FindTeleporterRoute`) even to locked screens, creating ambush strategies
@@ -744,19 +729,19 @@ See [TDD_Scenario-Builder](TDD_Scenario-Builder) for stage definition and progre
 
 ## Teleporter Network (World-Level)
 
-Teleporter pads connect world positions across scenarios, roads, and screens. The map owns these links — they are not per-screen data.
+Teleporter pads connect world positions across corridors and screens. The map owns these links — they are not per-screen data.
 
 ```
-Scenario "Magma Fissures" (stage 5, east road)
+Corridor "Magma Fissures" (stage 5, eastward)
 └── Screen 2: [Teleporter Pad A] at world (220, 7)
                         │
                         │ (world-level link — owned by Map, not by screen)
                         ▼
-Scenario "Crystal Caverns" (stage 2, west road)
+Corridor "Crystal Caverns" (stage 2, westward)
 └── Screen 0: [Teleporter Pad B] at world (-40, 5)
 ```
 
-A mobile entity stepping on Pad A at (220, 7) is instantly moved to Pad B at (-40, 5) — crossing scenario, road, and screen boundaries.
+A mobile entity stepping on Pad A at (220, 7) is instantly moved to Pad B at (-40, 5) — crossing corridor and screen boundaries.
 
 ### Teleporter Link Definition
 
@@ -768,35 +753,30 @@ message TeleporterLink {
   // Origin pad (world coordinates)
   int32 origin_world_x = 3;
   int32 origin_world_y = 4;
-  int32 origin_scenario_id = 5;
+  int32 origin_corridor_id = 5;
   int32 origin_screen_number = 6;
   
   // Destination pad (world coordinates)
   int32 dest_world_x = 7;
   int32 dest_world_y = 8;
-  int32 dest_scenario_id = 9;
+  int32 dest_corridor_id = 9;
   int32 dest_screen_number = 10;
   
   // Link properties
   bool bidirectional = 11;        // if true, dest also teleports back to origin
   string link_type = 12;          // "one_way", "bidirectional", "conditional"
-  string unlock_condition = 13;   // optional: requires scenario clear to activate
-}
-
-// Add to OverworldMap
-message OverworldMap {
-  // ... existing fields ...
-  repeated TeleporterLink teleporter_links = 7;  // all world-level teleporter connections
-  // Dimensions come from GM Config, not here.
+  string unlock_condition = 13;   // optional: requires corridor clear to activate
 }
 ```
+
+Teleporter links are stored in the map SQLite3 as a top-level table alongside corridor definitions and the village definition — there is no `OverworldMap` message.
 
 ### Relationship to TDD_Teleporter-Network.md
 
 | Concern | Defined In | Scope |
 |---------|-----------|-------|
-| **World-level links** (cross-scenario) | `OverworldMap.teleporter_links` | Map owns all inter-scenario connections |
-| **Per-scenario pads** (local waypoints) | SQLite3 scenario data | Individual scenario teleporter entity placements |
+| **World-level links** (cross-corridor) | Map SQLite3 `teleporter_links` table | Map owns all inter-corridor connections |
+| **Per-corridor pads** (local waypoints) | SQLite3 corridor data | Individual corridor teleporter entity placements |
 | **Cost formulas, range, load, aperture** | [TDD_Teleporter-Network.md](TDD_Teleporter-Network.md) | Gameplay mechanics of teleportation |
 | **Tower stats for teleporter entities** | [TDD_Tower-Stats.md](TDD_Tower-Stats.md) | Entity-level teleporter attributes |
 | **AI agent queries** | `PerceptionService.GetWorldTeleporters` | gRPC for AI agent route planning |
@@ -811,10 +791,10 @@ rpc FindTeleporterRoute(FindRouteRequest) returns (TeleporterRoute);
 message FindRouteRequest {
   int32 from_world_x = 1;
   int32 from_world_y = 2;
-  int32 from_scenario_id = 3;
+  int32 from_corridor_id = 3;
   int32 to_world_x = 4;
   int32 to_world_y = 5;
-  int32 to_scenario_id = 6;
+  int32 to_corridor_id = 6;
 }
 
 message TeleporterRoute {
@@ -831,8 +811,8 @@ message TeleporterRoute {
 Designer: "Route the supply cart from stage5 storage to stage2 forge"
 
 1. AI calls FindTeleporterRoute({
-     from_scenario_id: 5, from_world_x: 220, from_world_y: 7,
-     to_scenario_id: 2, to_world_x: -40, to_world_y: 5
+     from_corridor_id: 5, from_world_x: 220, from_world_y: 7,
+     to_corridor_id: 2, to_world_x: -40, to_world_y: 5
    })
    → {
        possible: true,
@@ -872,8 +852,8 @@ A saved game consists of three tiers:
 │  EDITOR TIME (Designer)                                      │
 │                                                              │
 │  Creates: SQLite3 database containing:                       │
-│  ├── Overworld map layout (roads, connections)               │
-│  ├── Scenario definitions (which screens, what enemies)      │
+│  ├── Village definition + corridor definitions               │
+│  ├── Screen palette (reusable side-scroll screen templates)  │
 │  ├── Screen palette (reusable screen templates)              │
 │  ├── All terrain, editor-placed entities (towers,            │
 │  │   teleporter pads, waypoints, gates, switches)            │
@@ -888,12 +868,12 @@ A saved game consists of three tiers:
 │                                                              │
 │  Reads: SQLite3 (read-only, never written by game)           │
 │  ├── Static map — pre-authored terrain + editor entities     │
-│  ├── Roads are "gated" by progression flags                  │
-│  │   (e.g., road_west.completed → unlock road_east)          │
-│  └── All scenarios exist in DB, locked doors just hidden     │
+│  ├── Corridors are "gated" by progression flags              │
+│  │   (e.g., corridor_desert.completed → unlock corridor_crystal) │
+│  └── All corridors exist in DB, locked doors just hidden     │
 │                                                              │
 │  Reads/Writes: JSONC (auto-saved on transitions)             │
-│  ├── completed_scenarios, unlocked_roads                     │
+│  ├── completed_scenarios, unlocked_corridors                 │
 │  ├── player_inventory, skill_points, ExP                     │
 │  ├── player-deployed entity instances                        │
 │  │   (position, type, HP, owner, state, modifiers)           │
@@ -918,7 +898,7 @@ A saved game consists of three tiers:
 The JSONC world state is written on:
 1. **Scenario complete** — player clears the last screen of a scenario
 2. **Scenario transition** — player moves from one scenario to another (e.g., Stage 5 → Stage 7)
-3. **Road change** — player enters/exits a road
+3. **Corridor transition** — player enters/exits a corridor (village ↔ corridor boundary)
 4. **Quit** — clean exit triggers auto-save
 5. **Crash** — last good auto-save is used (data between last auto-save and crash is lost)
 
@@ -941,8 +921,7 @@ These query RPCs live on **PerceptionService** and **MetaService** — available
 
 ```protobuf
 // PerceptionService — terrain queries
-rpc GetOverworldMap(Empty) returns (OverworldMap);
-rpc GetScenarioInfo(ScenarioRequest) returns (ScenarioDefinition);
+rpc GetCorridorInfo(CorridorRequest) returns (CorridorDefinition);
 rpc GetScreenInfo(GetScreenRequest) returns (ScreenInstance);
 rpc GetScreenRange(GetScreenRangeRequest) returns (repeated ScreenInstance);
 rpc FindContiguousRun(FindRunRequest) returns (RunResult);
@@ -961,19 +940,23 @@ rpc FindNearestEntity(FindNearestRequest) returns (EntityInstance);
 rpc GetEntityDefDimensions(Empty) returns (repeated EntityDefDimension);
 ```
 
+message CorridorRequest {
+  string corridor_id = 1;
+}
+
 message GetScreenRequest {
-  int32 scenario_id = 1;
+  int32 corridor_id = 1;
   int32 screen_number = 2;
 }
 
 message GetScreenRangeRequest {
-  int32 scenario_id = 1;
+  int32 corridor_id = 1;
   int32 start_screen = 2;
   int32 end_screen = 3;
 }
 
 message FindRunRequest {
-  int32 scenario_id = 1;
+  int32 corridor_id = 1;
   int32 screen_number = 2;
   string terrain_type = 3;
   int32 min_width = 4;
@@ -1016,7 +999,7 @@ message EntityDefDimension {
 
 ## Related Pages
 
+- [TDD_Map-Village.md](TDD_Map-Village.md) — Isometric village definition, structures, village Edgeways
 - [TDD_Agent-Action-Architecture.md](TDD_Agent-Action-Architecture.md) — Agent-action model, transport layer, all gRPC services
 - [TDD_GM-Config.md](TDD_GM-Config.md) — Config parameter registry
 - [TDD_Enum-Tables.md](TDD_Enum-Tables.md) — Enum lookup tables for terrain types, biomes, etc.
-- [GDD_World-Layout.md](../GameDesign/GDD_World-Layout.md) — Game design view of the overworld map

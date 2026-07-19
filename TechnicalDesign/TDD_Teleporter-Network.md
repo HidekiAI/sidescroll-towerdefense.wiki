@@ -69,10 +69,10 @@ Route(A → C) via bridge B:
 
 ## Hybrid Waypoint-Teleporter Loops
 
-- A teleporter pad and a waypoint can share the same slot (different entity types with separate routing tables).
-- When a unit arrives at a slot with both a teleporter pad and a waypoint, it checks: teleporter link first (if available and destination exists), then waypoint chain.
-- **Ping-pong prevention**: if the teleporter link back to the previous slot is unidirectional, the unit cannot return via teleporter and must proceed via waypoint or stop.
-- Detection: the game engine scans for slot-coincident teleporter-waypoint pairs on placement and auto-suggests route continuation links.
+- A teleporter pad and a waypoint can share the same tile (different entity types with separate routing tables).
+- When a unit arrives at a position with both a teleporter pad and a waypoint, it checks: teleporter link first (if available and destination exists), then waypoint chain.
+- **Ping-pong prevention**: if the teleporter link back to the previous position is unidirectional, the unit cannot return via teleporter and must proceed via waypoint or stop.
+- Detection: the game engine scans for tile-coincident teleporter-waypoint pairs on placement and auto-suggests route continuation links.
 
 ## Spaghetti Prevention Logic
 
@@ -103,15 +103,15 @@ Route(A → C) via bridge B:
 | tp_apertureConditionT2 | string | "リラ Barrier Field Lv2 + バニラ Clockwork Lv3" | Unlock condition for aperture tier 2 |
 | tp_apertureConditionT3 | string | "ゲママ Forge Lv3 + バニラ Frame Lv4" | Unlock condition for aperture tier 3 |
 | tp_apertureSyncCount | string | "multi_pad_sync:3" | Requires 3 synchronized receivers |
-| tp_autoDetectSharing | boolean | true | Auto-detect teleporter-waypoint slot sharing |
+| tp_autoDetectSharing | boolean | true | Auto-detect teleporter-waypoint tile sharing |
 
 ## SQL Tables
 
 ```sql
 CREATE TABLE teleporter_pads (
     id INTEGER PRIMARY KEY,
-    slot_x INTEGER NOT NULL,
-    slot_y INTEGER NOT NULL,
+    tile_x INTEGER NOT NULL,
+    tile_y INTEGER NOT NULL,
     generator_id INTEGER REFERENCES generators(id),
     range_tier INTEGER DEFAULT 1,
     load_tier INTEGER DEFAULT 1,

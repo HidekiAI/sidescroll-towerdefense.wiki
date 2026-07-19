@@ -26,7 +26,7 @@
 
 ### The Problem
 
-Suppose `maxSpeed = 1 slot/second` feels too slow. There are multiple ways to fix it:
+Suppose `maxSpeed = 1 tile/second` feels too slow. There are multiple ways to fix it:
 
 | # | Method | Scope | Persistence |
 |---|--------|-------|-------------|

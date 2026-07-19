@@ -482,7 +482,7 @@ INSERT INTO zone_types (key, description) VALUES
 
 ## Biome Types
 
-**Replaces:** `ScenarioDefinition.biome`, `Screen.biome` string
+**Replaces:** `CorridorDefinition.biome`, `Screen.biome` string
 
 ```sql
 CREATE TABLE biome_types (
