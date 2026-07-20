@@ -1,10 +1,10 @@
 # TDD: Tile Grid & Terrain
 
-> The atomic grid unit of SSTD — all world positions, distances, areas, and ranges are measured in tiles. This document defines the tile grid, terrain types, surface/hazard/zone systems, entity overlays, coordinate conventions, and the constraints that govern tile-level gameplay.
+> The atomic grid unit of SSTD — all world positions, distances, areas, and ranges are measured in tiles. This document defines the tile grid, terrain types, surface/hazard/zone systems, coordinate conventions, and the constraints that govern tile-level gameplay.
 >
-> **Tiles are immutable.** The `.screen.sqlite3` files are read-only terrain geometry. All runtime-mutable behavior is delegated to **entity overlays** — `stationary` entities that sit on tiles and modify their effective properties. See [Entity Overlays](#entity-overlays).
+> **Tiles are immutable.** The `.screen.sqlite3` files are read-only terrain geometry. All runtime-mutable behavior is delegated to entities in the entity spatial index — bridge, destructible wall, spikes, and similar tile-affecting entities live among the regular entity layer. See [Tile-Affecting Entities](#tile-affecting-entities).
 >
-> See [TDD_Map-World.md](TDD_Map-World.md) for corridor and screen composition. The tile is the bottom layer of the hierarchy: `Corridor → Screen → Tile → Overlay`.
+> See [TDD_Map-World.md](TDD_Map-World.md) for corridor and screen composition.
 
 ---
 
@@ -22,15 +22,8 @@ World
     │   │   ├── surface (normal, ice, mud...)
     │   │   ├── hazard (none, lava...)
     │   │   └── zone (normal, no_build, safe...)
-    │   ├── Overlay layer (runtime HashMap, sparse)
-    │   │   ├── bridge (walkable over air/water)
-    │   │   ├── destructible_wall (blocking, has HP)
-    │   │   ├── trap_door (toggle pit)
-    │   │   ├── spikes (hazard on ground)
-    │   │   ├── conveyor (forced movement)
-    │   │   ├── tarpit (slow zone)
-    │   │   └── ice_patch (surface override)
     │   └── Entity layer (towers, enemies, waypoints...)
+    │       └── Tile-affecting entities (bridge, wall, spikes...)
     └── Screen+1
 ```
 
@@ -124,7 +117,7 @@ Positional fields encode their coordinate system and unit directly in the name:
 
 ## TerrainTile Schema
 
-**Read-only.** The `tiles` table in `.screen.sqlite3` template files is authored once at design time and never modified at runtime. All dynamic behavior is delegated to [entity overlays](#entity-overlays).
+**Read-only.** The `tiles` table in `.screen.sqlite3` template files is authored once at design time and never modified at runtime. All dynamic behavior is delegated to entities in the entity spatial index.
 
 ```sql
 CREATE TABLE tiles (
@@ -148,22 +141,22 @@ CREATE TABLE tiles (
 - **Dimensions implicit** — grid is always `maxTilesPerScreenX` × `maxTilesPerScreenY`.
 - **Enum values use TEXT keys** — file independence. Validation against lookup tables at editor time.
 - **`elevation_tiles` per tile** — hills, ramps, and multi-depth paths expressed as per-tile height offsets.
-- **`movement_speed_multiplier`** removed — moved to overlay entity definitions.
-- **`tile_class` / `damageable_hp` / `on_destroy`** removed — `destructible` is now an overlay entity type.
-- **`hazard_damage_per_tick` / `hazard_effect`** removed — damage parameters live on overlay entity defs.
+- **`movement_speed_multiplier`** removed — moved to tile-affecting entity definitions.
+- **`tile_class` / `damageable_hp` / `on_destroy`** removed — destructible behavior is now a tile-affecting entity type.
+- **`hazard_damage_per_tick` / `hazard_effect`** removed — damage parameters live on tile-affecting entity defs.
 - **`entity_occupier_id`** — runtime-only field from the entity spatial index, not stored in the template.
 
 ---
 
 ## Tile Classes
 
-**Removed.** The `tile_class` discriminator (`standard` / `destructible`) no longer exists on the tile schema. Destructible behavior is now an [entity overlay](#entity-overlays) — a `destructible_wall` or `trap_door` entity sits on the tile and manages its own HP, state, and destruction effects.
+**Removed.** The `tile_class` discriminator (`standard` / `destructible`) no longer exists on the tile schema. Destructible behavior is now a tile-affecting entity — a `destructible_wall` or `trap_door` entity in the spatial index manages its own HP, state, and destruction effects.
 
 ---
 
 ## Terrain Types
 
-Defines the physical material of a tile — **immutable geometry only**. Surface-level effects (spikes, conveyor, tarpit) and dynamic terrain (bridge, destructible walls) are now [entity overlays](#entity-overlays).
+Defines the physical material of a tile — **immutable geometry only**. Surface-level effects (spikes, conveyor, tarpit) and dynamic terrain (bridge, destructible walls) are now tile-affecting entities.
 
 | Key | Walkable | Buildable | Notes |
 |---|---|---|---|
@@ -173,15 +166,7 @@ Defines the physical material of a tile — **immutable geometry only**. Surface
 | `water` | Partial | No | Liquid, slow movement, non-buildable |
 | `lava` | No | No | Lethal liquid — damage each tick (inherent hazard) |
 
-**Removed from terrain enum** (moved to overlays):
-
-| Former Terrain | Overlay Entity | Rationale |
-|---|---|---|
-| `spikes` | `spikes` overlay | HP/damage state changes at runtime |
-| `bridge` | `bridge` overlay | Can be destroyed, walkability changes |
-| `tarpit` | `tarpit` overlay | Speed modifier is a dynamic effect |
-| `conveyor` | `conveyor` overlay | Direction/activation toggles |
-| `ice` | `ice_patch` overlay | Surface modifier placed on ground |
+**Removed from terrain enum** (became tile-affecting entities): `spikes`, `bridge`, `tarpit`, `conveyor`, `ice`.
 
 Full enum DDL in [TDD_Enum-Tables.md](TDD_Enum-Tables.md#terrain-types).
 
@@ -197,7 +182,7 @@ Immutable sub-qualifier that modifies movement physics. Applied on top of the te
 | `ice` | 1.2× | Low friction — entities slide |
 | `mud` | 0.5× | Heavy movement penalty |
 
-**`conveyor_left` / `conveyor_right`** removed — forced movement is now a [conveyor overlay entity](#entity-overlays).
+**`conveyor_left` / `conveyor_right`** removed — forced movement is now a tile-affecting entity.
 
 Full enum DDL in [TDD_Enum-Tables.md](TDD_Enum-Tables.md#surface-types).
 
@@ -205,74 +190,45 @@ Full enum DDL in [TDD_Enum-Tables.md](TDD_Enum-Tables.md#surface-types).
 
 ## Hazard System
 
-Tile-level damage effects. Only **lava** remains as an inherent tile hazard (part of the immutable terrain). All other hazard types are now applied via [entity overlays](#entity-overlays) (e.g., a `spikes` overlay applies contact damage; a `trap_door` in open state applies `pit`).
+Tile-level damage effects. Only **lava** remains as an inherent tile hazard (part of the immutable terrain). All other hazard types are applied by tile-affecting entities (e.g., a `spikes` entity applies contact damage; a `trap_door` in open state applies `pit`).
 
 | Key | Source | Behavior |
 |---|---|---|
 | `none` | — | No hazard |
 | `lava` | Tile (immutable) | Burning damage each tick — inherent to `terrain_type = lava` |
 
-**Removed from tile hazard enum** (moved to overlays): `spikes`, `poison`, `void`, `pit`.
+**Removed from tile hazard enum** (moved to tile-affecting entities): `spikes`, `poison`, `void`, `pit`.
 
 Full enum DDL in [TDD_Enum-Tables.md](TDD_Enum-Tables.md#hazard-types).
 
 ---
 
-## Entity Overlays
+## Tile-Affecting Entities
 
-Runtime-mutable entities that sit on top of tiles and modify their effective properties. Tiles are immutable; overlays are where change happens.
+Certain entities modify the effective properties of the tile they occupy. These are regular entities in the entity spatial index — no separate overlay layer, no dedicated HashMap. The tile provides base terrain; entities override or augment it through their entity definitions.
 
-### Data Structure
-
-```rust
-/// Sparse runtime collection. Only tiles with active overlays have entries.
-runtime_overlays: HashMap<(world_x, world_y), Vec<EntityId>>
-```
-
-- **`(world_x, world_y)`** — tile position in world coordinates.
-- **`Vec<EntityId>`** — ordered list of overlay entities on this tile. Resolution follows insertion order or entity type priority (see [Resolution Order](#resolution-order)).
-- **Sparse** — no entry means no overlay. Empty tile ↔ no allocation.
-- **Auto-cleanup** — when the last entity in the vector is removed (destroyed, deactivated, moved), the entry is deleted from the map. No stale `[]` values.
-- **Runtime only** — not stored in `.screen.sqlite3`. Reconstructed from entity instance data on load (auto-save JSONC).
-
-### Overlay Entity Types
-
-All overlay entities are `stationary` class, `tile_overlay` subtype. They always occupy exactly 1 tile.
+### Entity Types
 
 | Entity | Target Terrain | Effect | Destruction |
 |---|---|---|---|
-| `bridge` | `air`, `water` | Overrides `is_walkable = true`, `is_buildable = true`. Creates a passable surface over gaps. | Destroyed → reverts to underlying terrain (gap reopens). |
-| `destructible_wall` | `air`, `wall` | Overrides `is_walkable = false`, `is_buildable = false`. Blocks passage. Has HP. | HP reaches 0 → removed (path opens). |
-| `trap_door` | `ground` | State machine: **closed** = walkable normal, **open** = applies `pit` hazard (entities fall through), **broken** = permanently open. | Toggled by pressure plate, switch, or timer. No HP-based destruction. |
-| `spikes` | `ground` | Overrides `is_walkable = true` + adds `hazard = spikes` with contact damage. Retractable variant: state machine toggles hazard on/off. | Destroyed → removed, ground reverts to safe. |
-| `conveyor` | `ground` | Applies forced-movement direction (`left` / `right`) and speed override over the tile. Can be toggled on/off. | Destroyed → conveyor stops, tile reverts to normal movement. |
-| `tarpit` | `ground` | Applies `movement_speed_multiplier = 0.5` while active. Visual: tar surface overlay. | Destroyed → speed penalty removed. |
-| `ice_patch` | `ground` | Overrides tile `surface` to `ice` (reduced friction). Player-placed or environmental. | Melts/destroyed → surface reverts to tile's base surface. |
+| `bridge` | `air`, `water` | Makes tile walkable and buildable. Creates a passable surface over gaps. | Destroyed → reverts to underlying terrain. |
+| `destructible_wall` | `air`, `wall` | Blocks passage. Has HP. Not buildable. | HP reaches 0 → removed (path opens). |
+| `trap_door` | `ground` | State machine: **closed** = walkable, **open** = pit hazard, **broken** = permanently open. | Toggled by pressure plate, switch, or timer. |
+| `spikes` | `ground` | Adds contact-damage hazard to the tile. Retractable variant toggles hazard on/off. | Destroyed → hazard removed. |
+| `conveyor` | `ground` | Applies forced-movement direction and speed override. | Destroyed → movement reverts. |
+| `tarpit` | `ground` | Applies movement speed penalty while active. | Destroyed → penalty removed. |
+| `ice_patch` | `ground` | Overrides tile surface to `ice`. | Melts/destroyed → surface reverts. |
 
-### Multiple Overlays Per Tile
-
-A tile may have more than one overlay simultaneously. Resolution is by entity type priority (highest wins for each property):
-
-| Priority | Entity Type | Overrides |
-|---|---|---|
-| 1 (highest) | `trap_door` (open) | walkability, hazard |
-| 2 | `destructible_wall` | walkability |
-| 3 | `bridge` | walkability, buildability |
-| 4 | `conveyor` | movement direction, speed |
-| 5 | `tarpit` | movement speed |
-| 6 | `ice_patch` | surface type |
-| 7 (lowest) | `spikes` | hazard |
-
-Conflicting overlays of the same type on the same tile are prevented by editor validation.
+These entity types are **not stackable with towers or other immobile objects** on the same tile during Phase 1. A bridge tile cannot also hold a tower. See [Entity Occupation Rules](#entity-occupation-rules).
 
 ### Resolution Order
 
-When querying a tile's effective state at runtime:
+A tile's effective runtime state is resolved as:
 
 ```
-1. Base terrain properties     — terrain_type, elevation, is_walkable, is_buildable, surface, hazard (immutable)
-2. Zone modifiers               — no_build overrides is_buildable, safe_zone overrides hazard
-3. Entity overlay modifiers     — bridge overrides walkable, spikes adds hazard, conveyor sets speed
+1. Base terrain properties     — terrain_type, elevation, is_walkable, is_buildable, surface, hazard
+2. Zone modifiers               — no_build overrides buildable, safe_zone overrides hazard
+3. Tile-affecting entities      — bridge overrides walkable, spikes adds hazard, conveyor sets speed
 4. Runtime entity occupiers     — tower blocks buildable, transport blocks pathing
 ```
 
@@ -280,19 +236,10 @@ Each step reads the output of the previous step and may override specific proper
 
 ### Lifecycle
 
-- **Authoring** — overlays are placed in the editor and stored as `placed_entities` on the screen instance.
-- **Load** — `runtime_overlays` is reconstructed from entity instance data (auto-save JSONC). Only tiles with active overlays get entries.
-- **Runtime** — entities are added/removed from `runtime_overlays` as they are created, destroyed, or toggled. HashMap handles the sparse storage.
-- **Persistence** — overlay state is part of the entity instance data in auto-save. The `.screen.sqlite3` template is never modified.
-
-### Spatial Queries
-
-Overlay-aware RPCs (extensions to [Coordinate Service](TDD_Map-World.md#coordinate-service)):
-
-| RPC | Input | Output |
-|---|---|---|
-| `GetOverlaysAtTile` | `(world_x, world_y)` | `Vec<EntityId>` of overlays at that tile |
-| `GetEffectiveTileState` | `(world_x, world_y)` | Resolved state after overlay + zone + occupier |
+- **Authoring** — tile-affecting entities are placed in the editor and stored as `placed_entities`.
+- **Load** — reconstructed from entity instance data (auto-save JSONC).
+- **Runtime** — entities are created, destroyed, or toggled through the entity system. No separate overlay data structure.
+- **Persistence** — state is part of the entity instance data in auto-save. The `.screen.sqlite3` template is never modified.
 
 ---
 
@@ -349,12 +296,22 @@ When two screens connect, the edge tiles are validated for compatibility:
 
 1. **Every tower occupies exactly 1 tile** — hard constraint, no multi-tile expansion. All types, all upgrade levels.
 2. **No two waypoints may occupy the same tile** — exception: teleporter pad + waypoint can share.
-3. **Buildable** — `is_buildable = 1` required for tower/trap placement. Overridable by overlay (bridge makes air buildable) or zone (no_build blocks placement).
-4. **Walkable** — `is_walkable = 1` required for entity pathing. Overridable by overlay (bridge makes air walkable) or zone.
-5. **Edge-to-edge path** — every screen must have at least one continuous walkable path from west to east edge. Overlays (bridge, destructible_wall) are considered — a bridge counts as walkable, a destructible_wall counts as blocked until destroyed.
+3. **Buildable** — `is_buildable = 1` required for tower/trap placement. Overridable by tile-affecting entity (bridge makes air buildable) or zone (no_build blocks placement).
+4. **Walkable** — `is_walkable = 1` required for entity pathing. Overridable by tile-affecting entity (bridge makes air walkable) or zone.
+5. **Edge-to-edge path** — every screen must have at least one continuous walkable path from west to east edge. Tile-affecting entities are considered — a bridge counts as walkable, a destructible_wall counts as blocked until destroyed.
 6. **Stranded transports block the tile** — immobile vehicles count as occupiers.
 7. **Zone overrides** — `no_build` zones block placement; `safe_zone` grants invulnerability.
-8. **Overlay resolution** — effective tile state is computed as: base terrain → zone → overlay → occupier. See [Resolution Order](#resolution-order).
+8. **Entity occupation rules** — not all entities can share a tile. See below.
+9. **Resolution order** — effective tile state is computed as: base terrain → zone → tile-affecting entity → occupier. See [Resolution Order](#resolution-order).
+
+### Entity Occupation Rules
+
+| Rule | Description |
+|---|---|
+| **No tower on destructible** | Towers and immobile objects cannot be placed on tiles occupied by a tile-affecting entity (bridge, destructible_wall, spikes, etc.). |
+| **Stackable by type** | Some entity types can share a tile based on height — e.g., a 1.5-tile tower and a ground-level teleporter in front of it do not conflict. |
+| **No double tower** | Two towers on the same tile is always illegal. |
+| **Stacking defined per entity def** | Whether an entity is stackable with others is a property of its entity definition, not a global rule. |
 
 **No adjacency restrictions** — there are no constraints on which terrain types may neighbor each other within a screen. Any terrain can be placed next to any other terrain. `water-ground-water` (island) and `water-lava-water` are both legal arrangements. Visual plausibility is left to the designer; gameplay validation only enforces the edge-to-edge walkable path requirement and stitching compatibility at screen boundaries.
 

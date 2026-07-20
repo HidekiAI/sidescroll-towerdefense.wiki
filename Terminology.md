@@ -43,7 +43,7 @@ All positional fields encode their coordinate system and unit directly in the fi
 | **Tile class** | *(removed)* — replaced by entity overlays. Destructible behavior is now a `destructible_wall` or `trap_door` overlay entity. | |
 | **Elevation** | Floor and ceiling heights of a screen, in tile units. Connecting edges must match. | |
 | **Hazard** | A tile-level damage-over-time effect applied to entities standing on the tile. Only `lava` remains as an inherent tile hazard — all others (`spikes`, `poison`, `void`, `pit`) come from entity overlays. | |
-| **Overlay** | A `stationary` entity that sits on a single tile and modifies its effective runtime properties (walkability, buildability, hazard, speed, surface). Overrides base terrain without mutating the tile. Implemented as a sparse `HashMap<(world_x, world_y), Vec<EntityId>>`. Types: `bridge`, `destructible_wall`, `trap_door`, `spikes`, `conveyor`, `tarpit`, `ice_patch`. | [TDD_Tiles § Entity Overlays](TechnicalDesign/TDD_Tiles#entity-overlays) |
+| **Overlay** | A regular entity that sits on a single tile and modifies its effective runtime properties (walkability, buildability, hazard, speed, surface). Overrides base terrain without mutating the tile. No separate data structure — lives in the entity spatial index. Types: `bridge`, `destructible_wall`, `trap_door`, `spikes`, `conveyor`, `tarpit`, `ice_patch`. | [TDD_Tiles § Tile-Affecting Entities](TechnicalDesign/TDD_Tiles#tile-affecting-entities) |
 
 ## Scenario, Stage & Wave
 
