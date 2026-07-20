@@ -35,6 +35,7 @@
 
 | Page | Description |
 |------|-------------|
+| [Terminology](TDD_Terminology) | Canonical glossary of all gameplay and technical terms — coordinate conventions, tile class, entity hierarchy, scenario/stage/wave, and more |
 | [GM Config](TDD_GM-Config) | Master parameter registry: inventory, ExP, towers, mines, beasts, difficulty, respec, gacha, ascension (SQLite3 schema) |
 | [Entity Instance System](TDD_Entity-Instance-System) | Config templates → modifier system → per-instance resolution: entity defs, modifier defs, instance registry, per-stack expiry, composition order, runtime update model (needsRefresh/nextTurn/needsAttention), entity limits, auto-save persistence |
 | [Localization System](TDD_Localization-System) | Multi-language text pipeline: config tooltips, help screens, hover-text, UI, dialogue (SQLite3 + locale fallback) |
@@ -55,6 +56,6 @@
 | [Enum & Lookup Tables](TDD_Enum-Tables) | All enum/lookup tables: ownership_types, entity_state_types, config_domains, modifier_categories, modifier_operations, modifier_sources, entity_classes, entity_types, prereq_types, link_types, value_types |
 | [Village Structure](TDD_Map-Village) | Isometric free-scroll village hub: 6 placeable structures, Edgeways → corridors, no tile grid, scene-load transition to side-scroll zones |
 | [Corridor & Screen Structure](TDD_Map-World) | Side-scroll corridor chains: screen templates, tile grid (30×16), slopes (30° standard), Edgeway stitching, junction/fork tiles, teleporter network, loading pipeline, spatial query RPCs for AI agents |
-| [Scenario Builder](TDD_Scenario-Builder) | **Placeholder** — wave definitions, completion requirements, stage progression, difficulty scaling |
+| [Scenario Builder](TDD_Scenario-Builder) | Scenario/stage/wave definitions, completion requirements, stage progression, replay at higher difficulty tiers |
 | [Schema Versioning](TDD_Schema-Versioning) | Schema version tracking (SemVer), SHA256 checksums of table structure, structural diffing between database files |
 | [Remaining Items Planning](Planning_Remaining-Items) | Decisions pending: trap formula string, teleporter sync encoding, Python tooling scripts |
