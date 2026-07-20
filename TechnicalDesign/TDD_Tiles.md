@@ -290,6 +290,8 @@ When two screens connect, the edge tiles are validated for compatibility:
 7. **Zone overrides** — `no_build` zones block placement; `safe_zone` grants invulnerability.
 8. **Destructible transition** — destroying a destructible tile may change walkability/built status depending on `on_destroy` effect.
 
+**No adjacency restrictions** — there are no constraints on which terrain types may neighbor each other within a screen. Any terrain can be placed next to any other terrain. `water-ground-water` (island) and `water-lava-water` are both legal arrangements. Visual plausibility is left to the designer; gameplay validation only enforces the edge-to-edge walkable path requirement and stitching compatibility at screen boundaries.
+
 ---
 
 ## Spatial Queries (Tile RPCs)
