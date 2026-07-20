@@ -7,7 +7,7 @@ Canonical glossary of all gameplay and technical terms. Every TDD and GDD docume
 | Term | Definition | Example | Section |
 |------|------------|---------|---------|
 | **Tile** | The atomic grid unit. All world positions, extents, distances, and radii are in tile units. No pixels or meters at this layer — the renderer translates to pixels at draw time. | `width_tiles = 30` | [TDD_Tiles § Grid Dimensions](TechnicalDesign/TDD_Tiles#grid-dimensions) |
-| **World coordinate** | A position in the continuous world grid, in tile units. Unambiguous across all screens and corridors. | `world_x = 105, world_y = 3` | [TDD_Tiles § World Coordinates](TechnicalDesign/TDD_Tiles#world-coordinates) |
+| **World coordinate** | A position in the continuous world grid, in tile units. Unambiguous across all screens and corridors. Entity positions are stored in pixels (`world_pixel_x`) and converted to tile coordinates via `floor(pixel / tileWidthInPixels)`. | `world_x = 105, world_y = 3` | [TDD_Tiles § Pixel Coordinates](TechnicalDesign/TDD_Tiles#pixel-coordinates-continuous-position) |
 | **Local coordinate** | A position within a single screen's tile grid. Range depends on screen dimensions. | `local_tile_x = 5, local_tile_y = 12` | [TDD_Tiles § Screen-Local Coordinates](TechnicalDesign/TDD_Tiles#screen-local-coordinates) |
 | **AABB** | Axis-aligned bounding box defined by `(min_world_x, max_world_x, min_world_y, max_world_y)`. All area/range queries use AABBs, never circles. | `{min_world_x: 100, max_world_x: 120, min_world_y: 0, max_world_y: 15}` | |
 

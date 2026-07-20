@@ -86,19 +86,43 @@ local_x  = world_x % maxTilesPerScreenX
 
 Screen numbers are 0-based within a corridor.
 
-### Coordinate Units
+### Pixel Coordinates (Continuous Position)
 
-All measurements are in **tile units** — no pixels or meters at the gameplay layer.
+Entity positions are stored in **continuous pixel units** for smooth movement, not snapped to the tile grid. Tile coordinates are derived from pixel coordinates via conversion. A ballista moving at 10 px/turn covers one tile (64 px) in ~7 turns.
+
+```
+world_pixel_x = world_x × tileWidthInPixels + world_x_offset
+world_pixel_y = world_y × tileHeightInPixels + world_y_offset
+```
+
+Where `world_x_offset` and `world_y_offset` are the sub-tile offset within the tile (0..63 px).
+
+**Conversion formulas:**
+
+```
+// Tile from pixel (floor — which tile is this pixel inside?)
+world_x = floor(world_pixel_x / tileWidthInPixels)
+world_y = floor(world_pixel_y / tileHeightInPixels)
+
+// Sub-tile offset
+world_x_offset = world_pixel_x % tileWidthInPixels
+world_y_offset = world_pixel_y % tileHeightInPixels
+```
+
+Origin **(0, 0) is top-left** of the world grid, matching the screen-local coordinate convention. Y increases downward.
+
+### Coordinate Units
 
 | Quantity | Unit | Example |
 |---|---|---|
 | `world_x`, `world_y` | tiles | `world_x: 105` = tile column 105 |
+| `world_pixel_x`, `world_pixel_y` | pixels | `world_pixel_x: 6720` = 105 tiles × 64 px |
+| `world_x_offset` | pixels (0..63) | `world_x_offset: 10` = 10 px into tile |
 | Range / radius | tiles | `range: 5` = 5 tiles from center |
 | Rect (min/max) | tiles | `min_world_x: 100, max_world_x: 119` = 20-tile-wide band |
 | Area queries | tile-aligned rect | Always axis-aligned bounding box (AABB), never circle |
 | `local_x`, `local_y` | tiles (0..max-1) | `local_x: 5` = 5th tile within that screen |
-
-Pixel conversion happens at render time only.
+| Entity velocity | pixels/turn | `speed: 10` = 10 pixels per turn |
 
 ---
 
@@ -109,8 +133,11 @@ Positional fields encode their coordinate system and unit directly in the name:
 | Pattern | Meaning |
 |---|---|
 | `world_x`, `world_y` | World tile coordinate |
+| `world_pixel_x`, `world_pixel_y` | World pixel coordinate (continuous position) |
+| `world_x_offset`, `world_y_offset` | Sub-tile pixel offset (0..63) |
 | `local_tile_x`, `local_tile_y` | Screen-local tile coordinate |
 | `*_tiles` (e.g. `radius_tiles`, `width_tiles`) | Measurement in tile units |
+| `*_px` (e.g. `speed_px`, `velocity_px`) | Measurement in pixels |
 | `min_world_x`, `max_world_x` | World-coordinate bounds |
 
 ---
@@ -322,7 +349,7 @@ When two screens connect, the edge tiles are validated for compatibility:
 These gRPC queries (via [Coordinate Service](TDD_Map-World.md#coordinate-service) / [PerceptionService](TDD_Agent-Action-Architecture.md#3-perceptionservice)) operate at the tile level:
 
 | RPC | Input | Output |
-|---|---|---|
+|---|---|---|---|
 | `GetTileAtWorldPos` | `(world_x, world_y)` | `TerrainTile` at that position |
 | `GetTilesInWorldRect` | `(min_world_x, min_world_y, max_world_x, max_world_y)` | List of `TerrainTile` in the AABB |
 | `CheckClearance` | `(world_x, world_y, width_tiles, height_tiles)` | Whether the rectangle is free of blockers |
@@ -331,6 +358,9 @@ These gRPC queries (via [Coordinate Service](TDD_Map-World.md#coordinate-service
 | `ScreenToWorld` | `(screen_id, local_x, local_y)` | `(world_x, world_y)` |
 | `WorldRectToScreens` | `(min_world_x, min_world_y, max_world_x, max_world_y)` | List of screens intersected by the rect |
 | `GetEntityDefDimensions` | `entity_def_id` | `(width_tiles, height_tiles)` of entity footprint |
+| `PixelToTile` | `(world_pixel_x, world_pixel_y)` | `(world_x, world_y, offset_x, offset_y)` |
+| `TileToPixelCenter` | `(world_x, world_y)` | `(world_pixel_x, world_pixel_y)` tile center |
+| `TileRectToPixelRect` | `(min_world_x, min_world_y, max_world_x, max_world_y)` | `(min_px, min_py, max_px, max_py)` |
 
 ---
 
