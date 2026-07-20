@@ -9,6 +9,25 @@ Open items tracked across the SSTD wiki. Each item has a status, priority, and l
 
 ---
 
+## This Session (2026-07-20)
+
+| # | Item | Status | Doc |
+|---|---|---|---|
+| TS1 | Field naming audit: tile_x→world_x/local_tile_x, range→radius_tiles, etc. across 8 TDD files | `done` | [Terminology](Terminology) |
+| TS2 | Fixed column ruler alignment in 3-way fork ASCII diagrams | `done` | TDD_Map-World |
+| TS3 | Removed orphaned code fence trapping Screen Stitching heading | `done` | TDD_Map-World |
+| TS4 | Added tile_class discriminator (standard/destructible) with CHECK constraint | `done` | TDD_Map-World |
+| TS5 | Added Coordinate Service section (5 RPCs) | `done` | TDD_Map-World |
+| TS6 | Edgeway tiles clarification (regular tiles, not portals) | `done` | TDD_Map-World |
+| TS7 | Written full Scenario Builder (was placeholder): scenario_defs, wave_defs, completion requirements, stage progression, reward tables, unlock chaining | `done` | TDD_Scenario-Builder |
+| TS8 | Created Terminology glossary at wiki root (global, spans GDD+TDD) | `done` | [Terminology](Terminology) |
+| TS9 | GDD audit pass: fixed ambiguous "stage" → "scenario"/"gameplay", "path" → "corridor" across 5 GDD files | `done` | GDD_Executive-Summary, GDD_Defense-Mechanics, GDD_Game-Loop, GDD_World-Layout, GDD_Gameplay.Multiplayer |
+| TS10 | ExP System reconciliation: reward table reference, stage multiplier, cleaned GM Config keys | `done` | TDD_ExP-System |
+| TS11 | Moved Terminology from TechnicalDesign/ to wiki root | `done` | Home, Terminology |
+| TS12 | Home page restructuring: Terminology as top-level global link, Scenario Builder no longer placeholder | `done` | Home |
+
+---
+
 ## Design Decisions (Pending)
 
 | # | Item | Status | Doc | Notes |
@@ -20,6 +39,10 @@ Open items tracked across the SSTD wiki. Each item has a status, priority, and l
 | D5 | Schema versioning + checksums | `done` | [TDD_Schema-Versioning](TechnicalDesign/TDD_Schema-Versioning) | SemVer + SHA256 of table structure |
 | D6 | All TEXT columns → INTEGER FK to enum tables | `done` | [TDD_Enum-Tables](TechnicalDesign/TDD_Enum-Tables) | 11 new enum tables, eliminates typos |
 | D7 | Ownership types: player.1/player.2/enemy/neutral | `done` | [TDD_Enum-Tables](TechnicalDesign/TDD_Enum-Tables#ownership-types) | FK to ownership_types table |
+| D8 | Scenario stage numbering — explicit (designer sets) not auto-count | `done` | [TDD_Scenario-Builder](TechnicalDesign/TDD_Scenario-Builder) | S5: manual |
+| D9 | Scenario rewards — base + scaling formula, not fixed table only | `done` | [TDD_Scenario-Builder](TechnicalDesign/TDD_Scenario-Builder#rewards) | S6: base_exp × stage/wave multipliers |
+| D10 | Wave definition inheritance — cascade down to lower stage if not overridden | `done` | [TDD_Scenario-Builder](TechnicalDesign/TDD_Scenario-Builder#open-questions) | S7: cascade |
+| D11 | Scene is not a gameplay term — use "screen transition" instead | `done` | [Terminology](Terminology#what-scene-is-not) | Eliminated from gameplay context |
 | D14 | Three storage tiers: SQLite3 static, JSONC auto-save, memory transient | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System.md#design-decisions) | Revised — entities persist |
 | D15 | Auto-save on transitions, no manual saves | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System.md#design-decisions) | Revised — no save-scumming, but world persists |
 | D16 | needsRefresh visual dirty flag — on-screen only | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System.md#runtime-update-model) | Decouples logic from rendering |
@@ -82,7 +105,8 @@ Design discussions must cascade top-down through the spatial hierarchy. Do not g
 | 2 | **Screen (structure)** | Screen template schema, tile grid, edge profiles, biome, elevation, dimension constants in GM Config | `done` |
 | 3 | **Tile / Slot** | Atomic unit — decide terminology (`tile` vs `slot`), terrain types, walkable/buildable flags, elevation data, surface modifiers | `done` |
 | 4 | **Maps (global re-evaluation)** | After steps 1–3 are solid, re-evaluate the overall Map definition with complete bottom-up understanding | `done` |
-| 5 | **Scenario / Stage / Scene** | Tie maps to combat zone — settle terminology (`scenario` vs `stage` vs `scene`), wave definitions, completion requirements, stage progression, corridor-to-encounter binding | `next` |
+| 5 | **Scenario / Stage / Scene** | Tie maps to combat zone — settle terminology (`scenario` vs `stage` vs `scene`), wave definitions, completion requirements, stage progression, corridor-to-encounter binding | `done` |
+| 6 | **Cross-doc audit & glossary** | Field naming audit (tile_x→world_x, range→radius_tiles, etc.), terminology glossary, GDD audit pass, corridor rewrite, reward tables, ExP reconciliation | `done` |
 
 Existing hierarchy reference: [TDD_Map-World → Corridor & Screen](TechnicalDesign/TDD_Map-World.md#hierarchy), [TDD_Map-Village](TechnicalDesign/TDD_Map-Village.md) — isometric village hub
 
@@ -107,7 +131,8 @@ Existing hierarchy reference: [TDD_Map-World → Corridor & Screen](TechnicalDes
 | DD3 | Agent-Action Architecture — 8 gRPC services, perception, LoS, camera views, scoped skills | `open` | [TDD](TechnicalDesign/TDD_Agent-Action-Architecture.md) |
 | DD4 | Map-World — Teleporter network, screen stitching, data lifecycle (revised) | `open` | [TDD](TechnicalDesign/TDD_Map-World.md) |
 | DD5 | Entity Runtime Update Model — needsRefresh, nextTurn, needsAttention, limits | `open` | [TDD](TechnicalDesign/TDD_Entity-Instance-System.md) |
+| DD6 | Scenario/Stage/Wave hierarchy, reward tables, stage progression | `done` | [TDD_Scenario-Builder](TechnicalDesign/TDD_Scenario-Builder) |
 
 ---
 
-*Last updated: 2026-07-19 (session: Village isometric hub, Corridor restructure, Slot→Tile rename, OverworldMap→CorridorDefinition)*
+*Last updated: 2026-07-20 (session: cross-doc audit, Terminology glossary, Scenario Builder, corridor rewrite, reward tables, ExP reconciliation)
