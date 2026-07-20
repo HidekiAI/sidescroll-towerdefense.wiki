@@ -3,6 +3,7 @@
 ## Wiki Index
 
 - **[TODO](TODO.md)** — Open items, design decisions, and task tracker
+- **[Terminology](Terminology)** — Canonical glossary spanning both GDD and TDD docs: coordinate/spatial terms, tile class, entity hierarchy, scenario/stage/wave, field naming rules, deprecated terms
 
 ### Game Design
 
@@ -35,7 +36,6 @@
 
 | Page | Description |
 |------|-------------|
-| [Terminology](Terminology) | Canonical glossary of all gameplay and technical terms — spans both GDD and TDD docs. Coordinate conventions, tile class, entity hierarchy, scenario/stage/wave, field naming rules, and deprecated terms. |
 | [GM Config](TDD_GM-Config) | Master parameter registry: inventory, ExP, towers, mines, beasts, difficulty, respec, gacha, ascension (SQLite3 schema) |
 | [Entity Instance System](TDD_Entity-Instance-System) | Config templates → modifier system → per-instance resolution: entity defs, modifier defs, instance registry, per-stack expiry, composition order, runtime update model (needsRefresh/nextTurn/needsAttention), entity limits, auto-save persistence |
 | [Localization System](TDD_Localization-System) | Multi-language text pipeline: config tooltips, help screens, hover-text, UI, dialogue (SQLite3 + locale fallback) |
