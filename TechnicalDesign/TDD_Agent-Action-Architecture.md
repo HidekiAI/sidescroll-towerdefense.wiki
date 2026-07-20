@@ -229,8 +229,8 @@ The UI event handler calls these directly — no serialization, no network stack
 fn on_place_tower_click(tower_type: &str, x: i32, y: i32) {
     let result = engine.entity_service().place_tower(PlaceTowerRequest {
         tower_type: tower_type.into(),
-        tile_x: x,
-        tile_y: y,
+        world_x: x,
+        world_y: y,
         options: HashMap::new(),
     });
     // handle result...
@@ -310,10 +310,10 @@ service EntityService {
 }
 
 message PlaceTowerRequest {
-  string tower_type = 1;        // "arrow", "cannon", "ice", etc.
-  int32 tile_x = 2;
-  int32 tile_y = 3;
-  map<string, string> options = 4;  // e.g., {"flip_y": "true"}
+  string tower_type = 1;
+  int32 world_x = 2;
+  int32 world_y = 3;
+  map<string, string> options = 4;
 }
 
 message EntityResult {
@@ -331,7 +331,7 @@ message EntityResult {
 2. Engine validates: budget check, tile occupancy, cooldown
 3. Engine creates entity_instance with:
    - entity_def_id = ballista
-   - tile_x = 5, tile_y = 3
+   - world_x = 5, world_y = 3
    - owner_id = player.1
    - state_id = active
 4. Engine deducts resources
@@ -473,9 +473,9 @@ service PerceptionService {
 }
 
 message EntityRangeRequest {
-  int64 entity_id = 1;           // "from this entity's perspective"
-  float range = 2;               // sight radius in world units
-  bool los_required = 3;         // true = check line-of-sight, false = raw distance
+  int64 entity_id = 1;
+  float radius_tiles = 2;
+  bool los_required = 3;
 }
 
 message EntityList {
@@ -489,17 +489,17 @@ message InspectRequest {
 
 message EntityInfo {
   int64 instance_id = 1;
-  string entity_type = 2;         // "tower.arrow", "enemy.ogre"
-  int32 tile_x = 3;
-  int32 tile_y = 4;
+  string entity_type = 2;
+  int32 world_x = 3;
+  int32 world_y = 4;
   int32 current_hp = 5;
   int32 max_hp = 6;
-  string owner = 7;               // "player.1", "enemy"
-  string state = 8;               // "active", "disabled", "destroyed"
-  map<string, string> stats = 9;  // resolved attribute values
-  BehaviorConfig behavior = 10;   // current directives
-  int32 shield_hp = 11;           // if shielded
-  repeated string elements = 12;  // element types
+  string owner = 7;
+  string state = 8;
+  map<string, string> stats = 9;
+  BehaviorConfig behavior = 10;
+  int32 shield_hp = 11;
+  repeated string elements = 12;
 }
 ```
 
@@ -857,17 +857,17 @@ service EditorService {
 }
 
 message SetTerrainRequest {
-  int32 tile_x = 1;
-  int32 tile_y = 2;
+  int32 world_x = 1;
+  int32 world_y = 2;
   string terrain_type = 3;       // "grass", "road", "water", "cliff"
   map<string, string> options = 4;
 }
 
 message EditableBounds {
-  int32 min_x = 1;
-  int32 max_x = 2;
-  int32 min_y = 3;
-  int32 max_y = 4;
+  int32 min_world_x = 1;
+  int32 max_world_x = 2;
+  int32 min_world_y = 3;
+  int32 max_world_y = 4;
 }
 
 message TestPlayState {
@@ -1083,19 +1083,19 @@ The editor has a natural-language chat panel where a designer issues commands to
    - Floor at world_y=10, ceiling at world_y=3 (10 - 3 = 7 free space;
      4 + 4 + 1 gap = 9 → fits with 1 tile clearance)
 
-6. AI calls EditorService.SetTerrain({tile_x: 105, tile_y: 3, terrain_type:"wall"})
-   AI calls EditorService.SetTerrain({tile_x: 105, tile_y: 4, terrain_type:"wall"})
+6. AI calls EditorService.SetTerrain({world_x: 105, world_y: 3, terrain_type:"wall"})
+   AI calls EditorService.SetTerrain({world_x: 105, world_y: 4, terrain_type:"wall"})
    ... (sets tunnel walls at world_y=3..10 on both sides)
 
 7. AI calls EditorService.PaintRegion({
-     x1: 106, x2: 114, y1: 3, y2: 10, terrain_type: "air"
+     world_x1: 106, world_x2: 114, world_y1: 3, world_y2: 10, terrain_type: "air"
    })
    → clears the tunnel interior
 
-8. AI calls EntityService.PlaceTower({tower_type:"arrow", tile_x: 107, tile_y: 10})
-   AI calls EntityService.PlaceTower({tower_type:"arrow", tile_x: 110, tile_y: 10})
-   AI calls EntityService.PlaceTower({tower_type:"arrow", tile_x: 107, tile_y: 3})
-   AI calls EntityService.PlaceTower({tower_type:"arrow", tile_x: 110, tile_y: 3})
+8. AI calls EntityService.PlaceTower({tower_type:"arrow", world_x: 107, world_y: 10})
+   AI calls EntityService.PlaceTower({tower_type:"arrow", world_x: 110, world_y: 10})
+   AI calls EntityService.PlaceTower({tower_type:"arrow", world_x: 107, world_y: 3})
+   AI calls EntityService.PlaceTower({tower_type:"arrow", world_x: 110, world_y: 3})
    → floor towers and ceiling-mount towers (world coords)
 
 9. AI responds: "Done. Created tunnel from y=3 to y=10, placed 2 arrow
@@ -1120,9 +1120,9 @@ The editor has a natural-language chat panel where a designer issues commands to
    })
    → {clear: true}
 
-4. AI calls EditorService.SetTerrain({x:8, y:10, terrain_type:"bridge"})
+4. AI calls EditorService.SetTerrain({world_x:8, world_y:10, terrain_type:"bridge"})
 
-5. AI calls EntityService.PlaceTower({tower_type: "tarpit", tile_x: 9, tile_y: 11})
+5. AI calls EntityService.PlaceTower({tower_type: "tarpit", world_x: 9, world_y: 11})
    → places tarpit directly under the bridge (y+1 = ground level below)
 
 6. AI responds: "Found a 3-tile ground run at x=8..11. Placed bridge there

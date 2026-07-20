@@ -119,8 +119,8 @@ echo "$schema_string" | sha256sum | cut -d' ' -f1
 --   id INTEGER NOT NULL DEFAULT 0 PRIMARY KEY
 --   instance_key TEXT NOT NULL
 --   entity_def_id INTEGER NOT NULL
---   tile_x INTEGER
---   tile_y INTEGER
+--   world_x INTEGER
+--   world_y INTEGER
 --   owner INTEGER NOT NULL  -- FK to ownership_types(id)
 --   is_active BOOLEAN NOT NULL DEFAULT 1
 -- Unique: (instance_key)
@@ -132,8 +132,8 @@ echo "$schema_string" | sha256sum | cut -d' ' -f1
 -- id|INTEGER|1||1
 -- instance_key|TEXT|1||0
 -- entity_def_id|INTEGER|1||0
--- tile_x|INTEGER|0||0
--- tile_y|INTEGER|0||0
+-- world_x|INTEGER|0||0
+-- world_y|INTEGER|0||0
 -- owner|INTEGER|1||0
 -- is_active|BOOLEAN|1|1|0
 -- UNIQUE: instance_key

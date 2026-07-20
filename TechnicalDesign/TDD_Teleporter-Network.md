@@ -110,8 +110,8 @@ Route(A → C) via bridge B:
 ```sql
 CREATE TABLE teleporter_pads (
     id INTEGER PRIMARY KEY,
-    tile_x INTEGER NOT NULL,
-    tile_y INTEGER NOT NULL,
+    world_x INTEGER NOT NULL,
+    world_y INTEGER NOT NULL,
     generator_id INTEGER REFERENCES generators(id),
     range_tier INTEGER DEFAULT 1,
     load_tier INTEGER DEFAULT 1,

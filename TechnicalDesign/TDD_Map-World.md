@@ -93,17 +93,17 @@ message TerrainRow {
 
 message TerrainTile {
   string terrain_type = 1;           // "ground", "wall", "air", "water", "spikes", "bridge", "tarpit"
-  int32 elevation = 2;               // height offset from base (0 = flat)
+  int32 elevation_tiles = 2;         // height offset from base (0 = flat)
   
   // Movement (static, from editor)
   bool is_walkable = 3;              // can entities path through this tile?
   bool is_buildable = 4;             // can towers be placed on this tile?
   string surface = 5;                // "normal", "ice", "mud", "conveyor_left", "conveyor_right"
-  float speed_modifier = 6;          // 1.0 = normal, 0.5 = half speed, 2.0 = double
+  float movement_speed_multiplier = 6;  // 1.0 = normal, 0.5 = half speed, 2.0 = double
   
   // Hazards (static, from editor)
   string hazard = 7;                 // "none", "lava", "spikes", "poison", "void", "pit"
-  int32 hazard_damage = 8;           // damage per tick (0 if no hazard)
+  int32 hazard_damage_per_tick = 8;  // damage per tick (0 if no hazard)
   string hazard_effect = 9;          // "burn", "poison", "stun", "instant_kill"
   
   // Tile class discriminator — determines which sets of fields apply
@@ -120,14 +120,14 @@ message TerrainTile {
   string zone_rules = 14;            // JSONC of zone-specific rules
   
   // Runtime-only (populated from entity spatial index at load — not in static SQLite3)
-  int64 occupier_id = 15;            // entity_instances.id if occupied, 0 if empty
+  int64 entity_occupier_id = 15;     // entity_instances.id if occupied, 0 if empty
 }
 
 message Bounds {
-  int32 min_x = 1;
-  int32 max_x = 2;
-  int32 min_y = 3;
-  int32 max_y = 4;
+  int32 min_world_x = 1;
+  int32 max_world_x = 2;
+  int32 min_world_y = 3;
+  int32 max_world_y = 4;
 }
 ```
 
@@ -176,8 +176,8 @@ These global values define the screen grid dimensions — shared by all template
 | `maxTilesPerScreenY` | 16 | Height of every screen in tiles (1024px, 56px for UI) |
 | `tileWidthInPixels` | 64 | Pixel width of one tile (power of 2) |
 | `tileHeightInPixels` | 64 | Pixel height of one tile (power of 2) |
-| `maxViewPortX` | 1920 | Render buffer width in pixels (camera viewport) |
-| `maxViewPortY` | 1080 | Render buffer height in pixels (camera viewport) |
+| `maxViewPortPixelsX` | 1920 | Render buffer width in pixels (camera viewport) |
+| `maxViewPortPixelsY` | 1080 | Render buffer height in pixels (camera viewport) |
 
 > **Note:** The render buffer (`maxViewPortX`/`Y`) is independent of screen tile dimensions. A screen (`maxTilesPerScreenX`×`maxTilesPerScreenY`) may be partially visible within the viewport. In windowed mode, the buffer stretches to fill the window. The camera can show partial screens at edges when positioned at screen boundaries.
 
@@ -298,22 +298,22 @@ INSERT INTO meta VALUES ('schema_version', '0.1.0');
 -- Tile grid: terrain + surface + hazard + zone per cell
 -- tiles[x][y], origin (0,0) top-left, Y-down
 CREATE TABLE tiles (
-    x               INTEGER NOT NULL,
-    y               INTEGER NOT NULL,
-    terrain_type    TEXT NOT NULL REFERENCES terrain_types(key),
-    elevation       INTEGER NOT NULL DEFAULT 0,   -- height offset; hills/slopes per tile
-    is_walkable     BOOLEAN NOT NULL DEFAULT 0,
-    is_buildable    BOOLEAN NOT NULL DEFAULT 0,
-    surface         TEXT NOT NULL DEFAULT 'normal' REFERENCES surface_types(key),
-    speed_modifier  REAL NOT NULL DEFAULT 1.0,
-    hazard          TEXT NOT NULL DEFAULT 'none' REFERENCES hazard_types(key),
-    hazard_damage   INTEGER NOT NULL DEFAULT 0,
-    hazard_effect   TEXT,
-    tile_class      TEXT NOT NULL DEFAULT 'standard' CHECK (tile_class IN ('standard', 'destructible')),
-    damageable_hp   INTEGER NOT NULL DEFAULT 0,
-    on_destroy      TEXT NOT NULL DEFAULT 'none',
-    zone            TEXT NOT NULL DEFAULT 'normal' REFERENCES zone_types(key),
-    zone_rules      TEXT,
+    x                   INTEGER NOT NULL,
+    y                   INTEGER NOT NULL,
+    terrain_type        TEXT NOT NULL REFERENCES terrain_types(key),
+    elevation_tiles     INTEGER NOT NULL DEFAULT 0,
+    is_walkable         BOOLEAN NOT NULL DEFAULT 0,
+    is_buildable        BOOLEAN NOT NULL DEFAULT 0,
+    surface             TEXT NOT NULL DEFAULT 'normal' REFERENCES surface_types(key),
+    movement_speed_multiplier REAL NOT NULL DEFAULT 1.0,
+    hazard              TEXT NOT NULL DEFAULT 'none' REFERENCES hazard_types(key),
+    hazard_damage_per_tick INTEGER NOT NULL DEFAULT 0,
+    hazard_effect       TEXT,
+    tile_class          TEXT NOT NULL DEFAULT 'standard' CHECK (tile_class IN ('standard', 'destructible')),
+    damageable_hp       INTEGER NOT NULL DEFAULT 0,
+    on_destroy          TEXT NOT NULL DEFAULT 'none',
+    zone                TEXT NOT NULL DEFAULT 'normal' REFERENCES zone_types(key),
+    zone_rules          TEXT,
     PRIMARY KEY (x, y),
     CHECK (
         (tile_class = 'standard'      AND is_buildable IN (0,1)) OR
@@ -323,12 +323,12 @@ CREATE TABLE tiles (
 
 -- Edge profiles: all 4 directions
 CREATE TABLE edges (
-    direction       TEXT NOT NULL,        -- 'north', 'south', 'west', 'east'
-    cell_index      INTEGER NOT NULL,     -- 0-based position along the edge
-    terrain_type    TEXT NOT NULL REFERENCES terrain_types(key),
-    elevation       INTEGER NOT NULL DEFAULT 0,
-    is_walkable     BOOLEAN NOT NULL DEFAULT 0,
-    PRIMARY KEY (direction, cell_index)
+    direction           TEXT NOT NULL,
+    edge_cell_index     INTEGER NOT NULL,
+    terrain_type        TEXT NOT NULL REFERENCES terrain_types(key),
+    elevation_tiles     INTEGER NOT NULL DEFAULT 0,
+    is_walkable         BOOLEAN NOT NULL DEFAULT 0,
+    PRIMARY KEY (direction, edge_cell_index)
 );
 ```
 
@@ -337,7 +337,7 @@ CREATE TABLE edges (
 - **Pure geometry** — terrain tiles + edge profiles only. No entities. No stage data.
 - **Dimensions implicit** — the tile grid is always `maxTilesPerScreenX`×`maxTilesPerScreenY` from GM Config.
 - **No FK to external tables** — enum values use TEXT keys (`terrain_type`, `biome`, etc.) for file independence. Validation against enum tables happens at editor time.
-- **`elevation` per tile** — hills, ramps, and multi-depth paths are expressed as per-tile height offsets. A ramp from (0,5) to (19,8) has `elevation` increasing by 1 every few columns.
+- **`elevation_tiles` per tile** — hills, ramps, and multi-depth paths are expressed as per-tile height offsets.
 - **`tile_class` discriminator** — `"standard"` and `"destructible"` are mutually exclusive. A `CHECK` constraint enforces that destructible tiles cannot be built on, and must have positive HP. `is_damageable` as a standalone bool is removed — it is implied by `tile_class`.
 - **`checksum` in meta** — SHA256 of sorted tiles + edges data, validated on scenario load.
 
@@ -363,10 +363,10 @@ CREATE TABLE placed_entities (
     id                  INTEGER PRIMARY KEY,
     screen_instance_id  INTEGER NOT NULL REFERENCES screen_instances(id) ON DELETE CASCADE,
     entity_type         TEXT NOT NULL,                  -- 'tower.arrow', 'waypoint', 'gate', etc.
-    tile_x              INTEGER NOT NULL,               -- 0 .. maxTilesPerScreenX - 1
-    tile_y              INTEGER NOT NULL,               -- 0 .. maxTilesPerScreenY - 1
-    config              TEXT,                            -- JSONC for entity-specific properties
-    UNIQUE(screen_instance_id, tile_x, tile_y)           -- one entity per tile
+    local_tile_x        INTEGER NOT NULL,
+    local_tile_y        INTEGER NOT NULL,
+    config              TEXT,
+    UNIQUE(screen_instance_id, local_tile_x, local_tile_y)
 );
 ```
 
@@ -409,7 +409,7 @@ When a scenario loads, entities are not baked into the template. The loader foll
 2. Deploy instance entities onto the map
    → Read placed_entities per screen_instance_id
    → For each row: EntityService.CreateEntity({
-       entity_type, tile_x, tile_y, config
+       entity_type, local_tile_x, local_tile_y, config
      })
    → Static entities (towers, waypoints, gates, teleporter pads, etc.)
      now exist as entity_instances in the spatial index
@@ -516,7 +516,7 @@ The world is a **sparse grid of screens** (maxScreenX, maxScreenY), not a dense 
 | **Position** | `world_tile_x` = large int, no hierarchy | `(screen_x, screen_y, local_x, local_y)` — 3 small ints |
 | **Culling** | Must compute screen bounds from tile ranges | `is_screen_loaded(screen_x, screen_y)` — O(1) |
 | **Pathfinding** | A* over individual tiles (expensive) | Hierarchical: screen-graph A* → tile-graph A* |
-| **Camera** | `camera_focus = (tile_x, tile_y)` — needs modulo | `camera_focus = (screen_x, screen_y)` — trivial |
+| **Camera** | `camera_focus = (world_x, world_y)` — needs modulo | `camera_focus = (screen_x, screen_y)` — trivial |
 | **Entity query** | `WHERE x BETWEEN a AND b` (range scan) | `GetEntitiesOnScreen(screen_x, screen_y)` — direct |
 | **Stitching** | Validate edge tile-by-tile | Validate edge profile once per screen pair |
 | **Serialization** | Full tile array per screen (wasteful) | Sparse: only authored screens in DB |
@@ -540,17 +540,15 @@ Each screen defines **all 4 edges** — stitching connects a screen's edge to it
 
 ```protobuf
 message ScreenEdge {
-  // One column/row of tiles at the edge
-  // e.g., west edge = column at screen.min_x, north edge = row at screen.min_y
-  repeated EdgeTile tiles = 1;     // one tile per cell along the edge
-  int32 elevation_floor = 2;       // floor height at edge (must match neighbor)
-  int32 elevation_ceiling = 3;     // ceiling height at edge (0 = open sky)
+  repeated EdgeTile tiles = 1;
+  int32 elevation_floor_tiles = 2;
+  int32 elevation_ceiling_tiles = 3;
 }
 
 message EdgeTile {
-  string terrain_type = 1;         // must match neighbor's adjacent tile
-  int32 elevation = 2;             // must match neighbor
-  bool is_walkable = 3;            // path continuity check
+  string terrain_type = 1;
+  int32 elevation_tiles = 2;
+  bool is_walkable = 3;
 }
 ```
 
@@ -560,7 +558,7 @@ Stitching validates that two adjacent screen edges are compatible. The same rule
 
 | Rule | Description |
 |------|-------------|
-| **Elevation** | Connecting edges must have matching `elevation_floor` and `elevation_ceiling` |
+| **Elevation** | Connecting edges must have matching `elevation_floor_tiles` and `elevation_ceiling_tiles` |
 | **Terrain** | Edge tiles must be mirror-match (wall ↔ wall, ground ↔ ground) |
 | **Continuity** | Walkable tiles on edge → walkable tiles on adjacent screen's edge |
 | **Length** | Both connected edges must have the same tile count (uniform screen dimensions guarantee this) |
@@ -679,7 +677,7 @@ message StitchResult {
 }
 
 message StitchError {
-  int32 cell_index = 1;
+  int32 edge_cell_index = 1;
   string expected_terrain = 2;
   string actual_terrain = 3;
 }
@@ -976,23 +974,23 @@ message FindRunRequest {
   int32 corridor_id = 1;
   int32 screen_number = 2;
   string terrain_type = 3;
-  int32 min_width = 4;
-  int32 y_level = 5;
+  int32 min_width_tiles = 4;
+  int32 world_y = 5;
 }
 
 message RunResult {
   bool found = 1;
-  int32 start_x = 2;
-  int32 end_x = 3;
-  int32 y = 4;
-  int32 width = 5;
+  int32 start_world_x = 2;
+  int32 end_world_x = 3;
+  int32 run_world_y = 4;
+  int32 width_tiles = 5;
 }
 
 message ClearanceRequest {
   int32 world_x = 1;
   int32 world_y = 2;
-  int32 width = 3;
-  int32 height = 4;
+  int32 width_tiles = 3;
+  int32 height_tiles = 4;
 }
 
 message ClearanceResult {
@@ -1003,8 +1001,8 @@ message ClearanceResult {
 message EntityDefDimension {
   string entity_type = 1;
   string category = 2;
-  int32 width = 3;
-  int32 height = 4;
+  int32 width_tiles = 3;
+  int32 height_tiles = 4;
   bool requires_ground = 5;
   bool requires_ceiling = 6;
   bool requires_floor = 7;
