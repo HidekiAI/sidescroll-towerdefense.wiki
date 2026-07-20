@@ -30,8 +30,8 @@ A 4-waypoint loop () would require W4 and W1 to share a tile for the return link
 ```sql
 CREATE TABLE waypoints (
     id INTEGER PRIMARY KEY,
-    world_x INTEGER NOT NULL,
-    world_y INTEGER NOT NULL,
+    world_tile_x INTEGER NOT NULL,
+    world_tile_y INTEGER NOT NULL,
     is_invisible BOOLEAN DEFAULT 0,
     parent_id INTEGER REFERENCES waypoints(id),
     maintenance_timer INTEGER DEFAULT 0

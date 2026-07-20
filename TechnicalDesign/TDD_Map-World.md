@@ -150,19 +150,19 @@ Y     ┌───┬───┬───┬       ───┐
       └───┴───┴───┘
 ```
 
-World coordinates: `world_x = screen_x * maxTilesPerScreenX + local_x`
+World coordinates: `world_tile_x = screen_id * maxTilesPerScreenX + local_tile_x`
 
 ### Coordinate Units
 
-All world coordinates, extents, distances, and radii are in **tile units**. A position of `world_x: 5` means tile column 5. A range of `10` means 10 tiles away.
+All tile-level coordinate fields use explicit suffixes (`_tile`, `_pixel`) to disambiguate units. See [TDD_Tiles: Coordinate System](TDD_Tiles.md#coordinate-system) for the full coordinate model.
 
 | Quantity | Unit | Example |
 |----------|------|---------|
-| world_x, world_y | tiles | `world_x: 105` = tile column 105 |
+| `world_tile_x`, `world_tile_y` | tiles | `world_tile_x: 105` = tile column 105 |
 | Range / radius | tiles | `range: 5` = 5 tiles from center |
-| Rect (min/max) | tiles | `min_world_x: 100, max_world_x: 119` = 20-tile-wide band |
+| Rect (min/max) | tiles | `min_world_tile_x: 100, max_world_tile_x: 119` = 20-tile-wide band |
 | Area queries | tile-aligned rect | Always axis-aligned bounding box, never circle |
-| local_x, local_y | tiles (0..maxTilesPerScreen-1) | `local_x: 5` = 5th tile within that screen |
+| `local_tile_x`, `local_tile_y` | tiles (0..maxTilesPerScreen-1) | `local_tile_x: 5` = 5th tile within that screen |
 
 No pixel or meter conversion exists at this layer. Renderer translates tiles to pixels at draw time.
 
@@ -457,7 +457,7 @@ The engine maintains a **spatial index** (quadtree / grid bucket) mapping world 
 ```
 Editor paints a tile: terrain_type = "ground", is_walkable = true
 Editor places an entity on that tile:
-  → entity_instances row: { type: "teleporter", world_x: 105, world_y: 7, ... }
+  → entity_instances row: { type: "teleporter", world_tile_x: 105, world_tile_y: 7, ... }
   → No change to tile data — terrain and entities are separate layers
 ```
 
@@ -493,8 +493,8 @@ rpc MoveEntity(MoveEntityRequest) returns (Empty);                  // updates s
 All positions use **absolute world coordinates** — not per-screen local coordinates. All screens share the same dimensions (sourced from GM Config `maxTilesPerScreenX` × `maxTilesPerScreenY`), so world bounds are derived, not stored:
 
 ```
-world_tile_x = screen_x * maxTilesPerScreenX + local_tile_x
-world_tile_y = screen_y * maxTilesPerScreenY + local_tile_y
+world_tile_x = screen_id * maxTilesPerScreenX + local_tile_x
+world_tile_y = screen_id_y * maxTilesPerScreenY + local_tile_y
 ```
 
 Screen Example (at default 20×15): Screen at grid (5, 0) on eastward corridor:
@@ -513,18 +513,18 @@ The world is a **sparse grid of screens** (maxScreenX, maxScreenY), not a dense 
 | Concern | Tile-Grid World | Screen-Grid World |
 |---------|----------------|-------------------|
 | **Memory** | Allocate every tile in world bounds (huge) | Only allocate screens that exist (sparse) |
-| **Position** | `world_tile_x` = large int, no hierarchy | `(screen_x, screen_y, local_x, local_y)` — 3 small ints |
-| **Culling** | Must compute screen bounds from tile ranges | `is_screen_loaded(screen_x, screen_y)` — O(1) |
+| **Position** | `world_tile_x` = large int, no hierarchy | `(screen_id, screen_id_y, local_tile_x, local_tile_y)` — 3 small ints |
+| **Culling** | Must compute screen bounds from tile ranges | `is_screen_loaded(screen_id, screen_id_y)` — O(1) |
 | **Pathfinding** | A* over individual tiles (expensive) | Hierarchical: screen-graph A* → tile-graph A* |
-| **Camera** | `camera_focus = (world_x, world_y)` — needs modulo | `camera_focus = (screen_x, screen_y)` — trivial |
-| **Entity query** | `WHERE x BETWEEN a AND b` (range scan) | `GetEntitiesOnScreen(screen_x, screen_y)` — direct |
+| **Camera** | `camera_focus = (world_tile_x, world_tile_y)` — needs modulo | `camera_focus = (screen_id, screen_id_y)` — trivial |
+| **Entity query** | `WHERE x BETWEEN a AND b` (range scan) | `GetEntitiesOnScreen(screen_id, screen_id_y)` — direct |
 | **Stitching** | Validate edge tile-by-tile | Validate edge profile once per screen pair |
 | **Serialization** | Full tile array per screen (wasteful) | Sparse: only authored screens in DB |
 
 The key insight: **screens are to the world what tiles are to a screen** — a uniform grid cell that simplifies every spatial operation.
 
-Mobile entity at world (105, 7) → screen 0, local (5, 7)
-Player scrolls to next screen → world (120, 0)..(139, 14) → screen 1
+Mobile entity at world_tile (105, 7) → screen 0, local_tile (5, 7)
+Player scrolls to next screen → world_tile (120, 0)..(139, 14) → screen 1
 
 This means entities can move continuously across screen boundaries — the engine uses world coords; the screen is just a viewport partitioning.
 
@@ -574,7 +574,7 @@ Edgeway tiles are **not** portals, zones, or special geometry. An Edgeway tile a
 
 - Towers can be built on Edgeway tiles (if `is_buildable`)
 - Entities path through them normally — no "edge transition" logic
-- Range queries and area effects cross screen boundaries naturally: a tower at world (60,0) with radius 5 tiles queries `world_x BETWEEN 55 AND 65`, which spans screen 1 and 2 regardless of the screen seam
+- Range queries and area effects cross screen boundaries naturally: a tower at world_tile (60,0) with radius 5 tiles queries `world_tile_x BETWEEN 55 AND 65`, which spans screen 1 and 2 regardless of the screen seam
 - No collision, no trigger volume, no special-case behavior at screen edges
 
 ### Junction Tile — Branch Patterns
@@ -975,20 +975,20 @@ message FindRunRequest {
   int32 screen_number = 2;
   string terrain_type = 3;
   int32 min_width_tiles = 4;
-  int32 world_y = 5;
+  int32 world_tile_y = 5;
 }
 
 message RunResult {
   bool found = 1;
-  int32 start_world_x = 2;
-  int32 end_world_x = 3;
-  int32 run_world_y = 4;
+  int32 start_world_tile_x = 2;
+  int32 end_world_tile_x = 3;
+  int32 run_world_tile_y = 4;
   int32 width_tiles = 5;
 }
 
 message ClearanceRequest {
-  int32 world_x = 1;
-  int32 world_y = 2;
+  int32 world_tile_x = 1;
+  int32 world_tile_y = 2;
   int32 width_tiles = 3;
   int32 height_tiles = 4;
 }
@@ -1010,20 +1010,20 @@ message EntityDefDimension {
 }
 
 message WorldPosRequest {
-  int32 world_x = 1;
-  int32 world_y = 2;
+  int32 world_tile_x = 1;
+  int32 world_tile_y = 2;
 }
 
 message WorldRectRequest {
-  int32 min_world_x = 1;
-  int32 max_world_x = 2;
-  int32 min_world_y = 3;
-  int32 max_world_y = 4;
+  int32 min_world_tile_x = 1;
+  int32 max_world_tile_x = 2;
+  int32 min_world_tile_y = 3;
+  int32 max_world_tile_y = 4;
 }
 
 message RangeRequest {
-  int32 center_world_x = 1;
-  int32 center_world_y = 2;
+  int32 center_world_tile_x = 1;
+  int32 center_world_tile_y = 2;
   int32 radius_tiles = 3;   // axis-aligned box: [center±radius] in tile units
 }
 
@@ -1056,10 +1056,10 @@ service CoordinateService {
   rpc GetAdjacentScreens(ScreenRef) returns (AdjacentScreenMap);
 }
 
-message WorldPosition    { int32 world_x = 1; int32 world_y = 2; }
-message WorldRect        { int32 min_world_x = 1; int32 max_world_x = 2; int32 min_world_y = 3; int32 max_world_y = 4; }
-message ScreenBreakdown  { int32 corridor_id = 1; int32 screen_number = 2; int32 local_x = 3; int32 local_y = 4; }
-message ScreenLocalPos   { int32 corridor_id = 1; int32 screen_number = 2; int32 local_x = 3; int32 local_y = 4; }
+message WorldPosition    { int32 world_tile_x = 1; int32 world_tile_y = 2; }
+message WorldRect        { int32 min_world_tile_x = 1; int32 max_world_tile_x = 2; int32 min_world_tile_y = 3; int32 max_world_tile_y = 4; }
+message ScreenBreakdown  { int32 corridor_id = 1; int32 screen_number = 2; int32 local_tile_x = 3; int32 local_tile_y = 4; }
+message ScreenLocalPos   { int32 corridor_id = 1; int32 screen_number = 2; int32 local_tile_x = 3; int32 local_tile_y = 4; }
 message ScreenRef        { int32 corridor_id = 1; int32 screen_number = 2; }
 message AdjacentScreenMap {
   optional ScreenRef north = 1;
@@ -1071,9 +1071,9 @@ message AdjacentScreenMap {
 
 Clicking an entity:
 ```
-EntityInstance { world_x: 105, world_y: 7 }
-  → CoordinateService.WorldToScreen({ world_x: 105, world_y: 7 })
-  → { corridor_id: 1, screen_number: 0, local_x: 5, local_y: 7 }
+EntityInstance { world_tile_x: 105, world_tile_y: 7 }
+  → CoordinateService.WorldToScreen({ world_tile_x: 105, world_tile_y: 7 })
+  → { corridor_id: 1, screen_number: 0, local_tile_x: 5, local_tile_y: 7 }
 ```
 
 ---

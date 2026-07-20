@@ -1,6 +1,6 @@
 This page indexes the gameplay systems that govern moment-to-moment and run-to-run strategy. Each sub-page documents a discrete mechanical domain.
 
-> See [Defense Mechanics](GDD_Defense-Mechanics) for tower augment, staff role, and resource gathering fundamentals.
+> See [Combat & Defense Mechanics](GDD_Combat-Mechanics) for tower augment, staff role, and resource gathering fundamentals.
 > See [Game Loop](GDD_Game-Loop) for the structural flow (Hub Prep → Path Deployment → Live Defense → Maintenance).
 
 ---

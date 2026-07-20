@@ -1,6 +1,6 @@
 # TDD: Tile Grid & Terrain
 
-> The atomic grid unit of SSTD — all world positions, distances, areas, and ranges are measured in tiles. This document defines the tile grid, terrain types, surface/hazard/zone systems, coordinate conventions, and the constraints that govern tile-level gameplay.
+> The atomic grid unit of SSTD — world positions use **pixel coordinates** as the default continuous unit. Tile and screen coordinates are derived and used where grid-level queries are natural (spatial queries, buildable checks, range in tiles). This document defines the tile grid, terrain types, surface/hazard/zone systems, coordinate conventions, and the constraints that govern tile-level gameplay.
 >
 > **Tiles are immutable.** The `.screen.sqlite3` files are read-only terrain geometry. All runtime-mutable behavior is delegated to entities in the entity spatial index — bridge, destructible wall, spikes, and similar tile-affecting entities live among the regular entity layer. See [Tile-Affecting Entities](#tile-affecting-entities).
 >
@@ -66,47 +66,48 @@ Y     ┌───┬───┬───┬       ───┐
         30 tiles
 ```
 
-Range: `local_x: 0..maxTilesPerScreenX-1`, `local_y: 0..maxTilesPerScreenY-1`.
+Range: `local_tile_x: 0..maxTilesPerScreenX-1`, `local_tile_y: 0..maxTilesPerScreenY-1`.
 
-### World Coordinates
+### World Tile Coordinates
 
-Continuous across all screens and corridors. Unambiguous — an entity at `world_x: 105` is always tile column 105, regardless of which screen it currently occupies.
+Grid-level positions. Explicitly suffixed with `_tile` to distinguish from pixel coordinates.
 
 **Conversion Formula:**
 ```
-world_x = screen_x × maxTilesPerScreenX + local_x
-world_y = screen_y × maxTilesPerScreenY + local_y
+world_tile_x = screen_id × maxTilesPerScreenX + local_tile_x
+world_tile_y = screen_id_y × maxTilesPerScreenY + local_tile_y
 ```
 
 **Derived:**
 ```
-screen_x = floor(world_x / maxTilesPerScreenX)
-local_x  = world_x % maxTilesPerScreenX
+screen_id    = floor(world_tile_x / maxTilesPerScreenX)
+local_tile_x = world_tile_x % maxTilesPerScreenX
+local_tile_y = world_tile_y % maxTilesPerScreenY
 ```
 
-Screen numbers are 0-based within a corridor.
+`screen_id` is 0-based within a corridor. `local_tile_x/y` are 0-indexed within the screen grid.
 
 ### Pixel Coordinates (Continuous Position)
 
-Entity positions are stored in **continuous pixel units** for smooth movement, not snapped to the tile grid. Tile coordinates are derived from pixel coordinates via conversion. A ballista moving at 10 px/turn covers one tile (64 px) in ~7 turns.
+Entity positions are stored in **continuous pixel units** for smooth movement, not snapped to the tile grid. Tile coordinates are derived from pixel coordinates via conversion. A ballista moving at 640 pps covers one tile (64 px) in 0.1s.
 
 ```
-world_pixel_x = world_x × tileWidthInPixels + world_x_offset
-world_pixel_y = world_y × tileHeightInPixels + world_y_offset
+world_pixel_x = world_tile_x × tileWidthInPixels + world_pixel_offset_x
+world_pixel_y = world_tile_y × tileHeightInPixels + world_pixel_offset_y
 ```
 
-Where `world_x_offset` and `world_y_offset` are the sub-tile offset within the tile (0..63 px).
+Where `world_pixel_offset_x` and `world_pixel_offset_y` are the sub-tile offset within the tile (0..63 px).
 
 **Conversion formulas:**
 
 ```
 // Tile from pixel (floor — which tile is this pixel inside?)
-world_x = floor(world_pixel_x / tileWidthInPixels)
-world_y = floor(world_pixel_y / tileHeightInPixels)
+world_tile_x = floor(world_pixel_x / tileWidthInPixels)
+world_tile_y = floor(world_pixel_y / tileHeightInPixels)
 
 // Sub-tile offset
-world_x_offset = world_pixel_x % tileWidthInPixels
-world_y_offset = world_pixel_y % tileHeightInPixels
+world_pixel_offset_x = world_pixel_x % tileWidthInPixels
+world_pixel_offset_y = world_pixel_y % tileHeightInPixels
 ```
 
 Origin **(0, 0) is top-left** of the world grid, matching the screen-local coordinate convention. Y increases downward.
@@ -115,14 +116,48 @@ Origin **(0, 0) is top-left** of the world grid, matching the screen-local coord
 
 | Quantity | Unit | Example |
 |---|---|---|
-| `world_x`, `world_y` | tiles | `world_x: 105` = tile column 105 |
+| `world_tile_x`, `world_tile_y` | tiles | `world_tile_x: 105` = tile column 105 |
 | `world_pixel_x`, `world_pixel_y` | pixels | `world_pixel_x: 6720` = 105 tiles × 64 px |
-| `world_x_offset` | pixels (0..63) | `world_x_offset: 10` = 10 px into tile |
+| `world_pixel_offset_x`, `world_pixel_offset_y` | pixels (0..63) | `world_pixel_offset_x: 10` = 10 px into tile |
 | Range / radius | tiles | `range: 5` = 5 tiles from center |
-| Rect (min/max) | tiles | `min_world_x: 100, max_world_x: 119` = 20-tile-wide band |
+| Rect (min/max) | tiles | `min_world_tile_x: 100, max_world_tile_x: 119` = 20-tile-wide band |
 | Area queries | tile-aligned rect | Always axis-aligned bounding box (AABB), never circle |
-| `local_x`, `local_y` | tiles (0..max-1) | `local_x: 5` = 5th tile within that screen |
-| Entity velocity | pixels/turn | `speed: 10` = 10 pixels per turn |
+| `local_tile_x`, `local_tile_y` | tiles (0..max-1) | `local_tile_x: 5` = 5th tile within that screen |
+| Entity velocity | pixels/sec (pps) | `speed_pps: 640` = 640 pixels per second (1 tile/sec) |
+
+---
+
+## Time Scale & Tick Conversion
+
+All timing and velocity values are authored in **per-second** units to remain human-readable and tooling-friendly. A global `time_scale` multiplier (default `1.0`) is applied at entity load to convert to per-tick engine values. This enables fast-forward (2×, 4×, etc.) uniformly across all systems.
+
+### Conversion
+
+```
+speed_per_tick     = speed_pps × time_scale / tick_rate
+cooldown_per_tick  = cooldown_seconds × tick_rate / time_scale
+duration_per_tick  = duration_seconds × tick_rate / time_scale
+animation_frame    = animation_fps × time_scale    // auto-scaled
+```
+
+At `time_scale = 2.0`:
+- Entities move 2× faster
+- Animations play 2× faster
+- Cooldowns expire 2× faster
+- DOT ticks deal damage 2× as often
+
+Everything stays in sync — no per-system special-casing.
+
+### Config Storage
+
+| Field | Unit | Example |
+|---|---|---|
+| `speed_pps` | pixels/sec | `speed_pps: 640` |
+| `cooldown_seconds` | seconds | `cooldown_seconds: 2.0` |
+| `duration_seconds` | seconds | `duration_seconds: 15.0` |
+| `time_scale` | multiplier | `time_scale: 1.0` (in GM Config) |
+
+The engine stores `tick_rate` as a global constant (default 60 ticks/sec). Velocity, cooldown, and duration values undergo the conversion above once at entity or action load — zero runtime overhead per tick.
 
 ---
 
@@ -131,14 +166,15 @@ Origin **(0, 0) is top-left** of the world grid, matching the screen-local coord
 Positional fields encode their coordinate system and unit directly in the name:
 
 | Pattern | Meaning |
-|---|---|
-| `world_x`, `world_y` | World tile coordinate |
+|---|---|---|
+| `world_tile_x`, `world_tile_y` | World tile coordinate |
 | `world_pixel_x`, `world_pixel_y` | World pixel coordinate (continuous position) |
-| `world_x_offset`, `world_y_offset` | Sub-tile pixel offset (0..63) |
+| `world_pixel_offset_x`, `world_pixel_offset_y` | Sub-tile pixel offset (0..63) |
 | `local_tile_x`, `local_tile_y` | Screen-local tile coordinate |
 | `*_tiles` (e.g. `radius_tiles`, `width_tiles`) | Measurement in tile units |
-| `*_px` (e.g. `speed_px`, `velocity_px`) | Measurement in pixels |
-| `min_world_x`, `max_world_x` | World-coordinate bounds |
+| `*_pps` (e.g. `speed_pps`, `velocity_pps`) | Velocity in pixels per second |
+| `*_px` (e.g. `offset_px`, `width_px`) | Measurement in pixels (distance, size) |
+| `min_world_tile_x`, `max_world_tile_x` | World-tile-coordinate bounds |
 
 ---
 
@@ -349,18 +385,18 @@ When two screens connect, the edge tiles are validated for compatibility:
 These gRPC queries (via [Coordinate Service](TDD_Map-World.md#coordinate-service) / [PerceptionService](TDD_Agent-Action-Architecture.md#3-perceptionservice)) operate at the tile level:
 
 | RPC | Input | Output |
-|---|---|---|---|
-| `GetTileAtWorldPos` | `(world_x, world_y)` | `TerrainTile` at that position |
-| `GetTilesInWorldRect` | `(min_world_x, min_world_y, max_world_x, max_world_y)` | List of `TerrainTile` in the AABB |
-| `CheckClearance` | `(world_x, world_y, width_tiles, height_tiles)` | Whether the rectangle is free of blockers |
-| `FindContiguousRun` | `(start_x, start_y, min_width_tiles, direction)` | Longest contiguous run of walkable tiles |
-| `WorldToScreen` | `(world_x, world_y)` | `(screen_id, local_x, local_y)` |
-| `ScreenToWorld` | `(screen_id, local_x, local_y)` | `(world_x, world_y)` |
-| `WorldRectToScreens` | `(min_world_x, min_world_y, max_world_x, max_world_y)` | List of screens intersected by the rect |
+|---|---|---|
+| `GetTileAtWorldPos` | `(world_tile_x, world_tile_y)` | `TerrainTile` at that position |
+| `GetTilesInWorldRect` | `(min_world_tile_x, min_world_tile_y, max_world_tile_x, max_world_tile_y)` | List of `TerrainTile` in the AABB |
+| `CheckClearance` | `(world_tile_x, world_tile_y, width_tiles, height_tiles)` | Whether the rectangle is free of blockers |
+| `FindContiguousRun` | `(start_tile_x, start_tile_y, min_width_tiles, direction)` | Longest contiguous run of walkable tiles |
+| `WorldToScreen` | `(world_tile_x, world_tile_y)` | `(screen_id, local_tile_x, local_tile_y)` |
+| `ScreenToWorld` | `(screen_id, local_tile_x, local_tile_y)` | `(world_tile_x, world_tile_y)` |
+| `WorldRectToScreens` | `(min_world_tile_x, min_world_tile_y, max_world_tile_x, max_world_tile_y)` | List of screens intersected by the rect |
 | `GetEntityDefDimensions` | `entity_def_id` | `(width_tiles, height_tiles)` of entity footprint |
-| `PixelToTile` | `(world_pixel_x, world_pixel_y)` | `(world_x, world_y, offset_x, offset_y)` |
-| `TileToPixelCenter` | `(world_x, world_y)` | `(world_pixel_x, world_pixel_y)` tile center |
-| `TileRectToPixelRect` | `(min_world_x, min_world_y, max_world_x, max_world_y)` | `(min_px, min_py, max_px, max_py)` |
+| `PixelToTile` | `(world_pixel_x, world_pixel_y)` | `(world_tile_x, world_tile_y, world_pixel_offset_x, world_pixel_offset_y)` |
+| `TileToPixelCenter` | `(world_tile_x, world_tile_y)` | `(world_pixel_x, world_pixel_y)` tile center |
+| `TileRectToPixelRect` | `(min_world_tile_x, min_world_tile_y, max_world_tile_x, max_world_tile_y)` | `(min_px, min_py, max_px, max_py)` |
 
 ---
 

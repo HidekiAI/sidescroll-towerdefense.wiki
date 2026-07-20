@@ -97,7 +97,7 @@ Each subsystem TDD below has a **GM Config** section with its full parameter tab
 | Support Staff Ranks | [`TDD_Skill-Dependency-Graph#support-ranks-config`](TDD_Skill-Dependency-Graph#support-ranks-config) | [GDD_Skill_Trees.Characters](../GameDesign/GDD_Skill_Trees.Characters) |
 | Waypoints | [`TDD_Waypoint-System#gm-config`](TDD_Waypoint-System#gm-config) | — |
 | Towers (base stats) | [`TDD_Tower-Stats#gm-config`](TDD_Tower-Stats#gm-config) | [GDD_Gameplay.Towers](../GameDesign/GDD_Gameplay.Towers) |
-| Towers (per-instance modifiers) | [`TDD_Tower-Stats#per-tower-modifiers`](TDD_Tower-Stats#per-tower-modifiers) | [GDD_Defense-Mechanics](../GameDesign/GDD_Defense-Mechanics) |
+| Towers (per-instance modifiers) | [`TDD_Tower-Stats#per-tower-modifiers`](TDD_Tower-Stats#per-tower-modifiers) | [GDD_Combat-Mechanics](../GameDesign/GDD_Combat-Mechanics) |
 | Mines & Resources | [`TDD_Transport-Infrastructure#mines-config`](TDD_Transport-Infrastructure#mines-config) | [GDD_Gameplay.Economy](../GameDesign/GDD_Gameplay.Economy) |
 | Beasts & 魔石 | [`TDD_AI-Director#beast-config`](TDD_AI-Director#beast-config) | [GDD_Gameplay.Enemies](../GameDesign/GDD_Gameplay.Enemies) |
 | Difficulty & Loot | [`TDD_Tower-Stats#difficulty-config`](TDD_Tower-Stats#difficulty-config) | [GDD_Progression-Gacha](../GameDesign/GDD_Progression-Gacha) |
@@ -107,7 +107,7 @@ Each subsystem TDD below has a **GM Config** section with its full parameter tab
 | Teleporter Network | [`TDD_Teleporter-Network#gm-config`](TDD_Teleporter-Network#gm-config) | [GDD_Gameplay.Teleportation](../GameDesign/GDD_Gameplay.Teleportation) |
 | Transport Infrastructure | [`TDD_Transport-Infrastructure#gm-config`](TDD_Transport-Infrastructure#gm-config) | [GDD_Gameplay.Transport](../GameDesign/GDD_Gameplay.Transport) |
 | Combat Elements & Combos | [`TDD_Combat-Elements#gm-config`](TDD_Combat-Elements#gm-config) | [GDD_Combat-Elements](#) _(planned)_ |
-| Trap System | [`TDD_Trap-System#gm-config`](TDD_Trap-System#gm-config) | [GDD_Defense-Mechanics](../GameDesign/GDD_Defense-Mechanics) |
+| Trap System | [`TDD_Trap-System#gm-config`](TDD_Trap-System#gm-config) | [GDD_Combat-Mechanics](../GameDesign/GDD_Combat-Mechanics) |
 | AI Director | [`TDD_AI-Director#gm-config`](TDD_AI-Director#gm-config) | [GDD_Gameplay.Enemies](../GameDesign/GDD_Gameplay.Enemies) |
 | Training Center & Guild Hall | [`TDD_Training-Center#gm-config`](TDD_Training-Center#gm-config) | — |
 | Multiplayer Modes | [`TDD_Multiplayer-Modes#gm-config`](TDD_Multiplayer-Modes#gm-config) | [GDD_Gameplay.Multiplayer](../GameDesign/GDD_Gameplay.Multiplayer) |

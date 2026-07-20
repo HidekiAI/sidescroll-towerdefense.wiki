@@ -6,10 +6,10 @@ Canonical glossary of all gameplay and technical terms. Every TDD and GDD docume
 
 | Term | Definition | Example | Section |
 |------|------------|---------|---------|
-| **Tile** | The atomic grid unit. All world positions, extents, distances, and radii are in tile units. No pixels or meters at this layer — the renderer translates to pixels at draw time. | `width_tiles = 30` | [TDD_Tiles § Grid Dimensions](TechnicalDesign/TDD_Tiles#grid-dimensions) |
-| **World coordinate** | A position in the continuous world grid, in tile units. Unambiguous across all screens and corridors. Entity positions are stored in pixels (`world_pixel_x`) and converted to tile coordinates via `floor(pixel / tileWidthInPixels)`. | `world_x = 105, world_y = 3` | [TDD_Tiles § Pixel Coordinates](TechnicalDesign/TDD_Tiles#pixel-coordinates-continuous-position) |
+| **Tile** | The atomic grid unit. Tile-level queries (ranges, radii, buildable checks) use tile units. Entity positions, velocities, and physics use pixels. The renderer translates to screen pixels at draw time. | `width_tiles = 30` | [TDD_Tiles § Grid Dimensions](TechnicalDesign/TDD_Tiles#grid-dimensions) |
+| **World coordinate** | A position in the continuous world grid, in tile units. Unambiguous across all screens and corridors. Entity positions are stored in pixels (`world_pixel_x`) and converted to tile coordinates via `floor(pixel / tileWidthInPixels)`. | `world_tile_x = 105, world_tile_y = 3` | [TDD_Tiles § Pixel Coordinates](TechnicalDesign/TDD_Tiles#pixel-coordinates-continuous-position) |
 | **Local coordinate** | A position within a single screen's tile grid. Range depends on screen dimensions. | `local_tile_x = 5, local_tile_y = 12` | [TDD_Tiles § Screen-Local Coordinates](TechnicalDesign/TDD_Tiles#screen-local-coordinates) |
-| **AABB** | Axis-aligned bounding box defined by `(min_world_x, max_world_x, min_world_y, max_world_y)`. All area/range queries use AABBs, never circles. | `{min_world_x: 100, max_world_x: 120, min_world_y: 0, max_world_y: 15}` | |
+| **AABB** | Axis-aligned bounding box defined by `(min_world_tile_x, max_world_tile_x, min_world_tile_y, max_world_tile_y)`. All area/range queries use AABBs, never circles. | `{min_world_tile_x: 100, max_world_tile_x: 120, min_world_tile_y: 0, max_world_tile_y: 15}` | |
 
 ### Field Name Convention
 
@@ -17,11 +17,12 @@ All positional fields encode their coordinate system and unit directly in the fi
 
 | Pattern | Meaning | Section |
 |---------|---------|---------|
-| `world_x`, `world_y` | World tile coordinate | |
+| `world_tile_x`, `world_tile_y` | World tile coordinate | |
 | `local_tile_x`, `local_tile_y` | Screen-local tile coordinate | |
 | `*_tiles` (e.g. `radius_tiles`, `width_tiles`) | Measurement in tile units | |
-| `*_pixels*` (e.g. `maxViewPortPixelsX`) | Measurement in pixels (renderer only) | |
-| `min_world_x`, `max_world_x` | World-coordinate bounds | |
+| `*_px` (e.g. `offset_px`) | Measurement in pixels (distance, size) |
+| `*_pps` (e.g. `speed_pps`, `velocity_pps`) | Velocity in pixels per second | |
+| `min_world_tile_x`, `max_world_tile_x` | World-tile-coordinate bounds | |
 
 ## Map & Screen
 
@@ -61,7 +62,7 @@ All positional fields encode their coordinate system and unit directly in the fi
 | **Entity** | Any game object — tower, enemy, projectile, trap, waypoint, gate, etc. | [TDD_Entity-Instance-System § Architecture Overview](TechnicalDesign/TDD_Entity-Instance-System#architecture-overview) |
 | **Entity class** | Hierarchy: `stationary` (tower, trap, structure), `mobile` (vehicle, beast, projectile), `organic` (hero, adventurer, soldier, enemy), `composite` (convoy, wave). | [TDD_Entity-Instance-System § Entity Autonomy & Override Model](TechnicalDesign/TDD_Entity-Instance-System#entity-autonomy--override-model) |
 | **Entity definition** | The template/config for an entity type: base stats, attribute map, behavior defaults. Lives in `entity_defs` table. | [TDD_Entity-Instance-System § Entity Definitions](TechnicalDesign/TDD_Entity-Instance-System#entity-definitions) |
-| **Entity instance** | A specific deployed entity with a position (`world_x`, `world_y`), current HP, owner, state. Lives in `entity_instances` table. | [TDD_Entity-Instance-System § Layer 2: Instance Registry](TechnicalDesign/TDD_Entity-Instance-System#layer-2-instance-registry) |
+| **Entity instance** | A specific deployed entity with a position (`world_tile_x`, `world_tile_y`), current HP, owner, state. Lives in `entity_instances` table. | [TDD_Entity-Instance-System § Layer 2: Instance Registry](TechnicalDesign/TDD_Entity-Instance-System#layer-2-instance-registry) |
 | **Modifier** | A temporary or permanent stat adjustment applied to an entity instance. Composable (multiply → add → replace order). Per-stack expiry. | [TDD_Entity-Instance-System § Modifier Definitions](TechnicalDesign/TDD_Entity-Instance-System#modifier-definitions) |
 | **Convoy** | A group of enemies with 4 roles: Vanguard (front tank), Line (mid damage), Rear (siege/healer), Flankers (fast side-path). | [TDD_AI-Director § Convoy Composition](TechnicalDesign/TDD_AI-Director#convoy-composition) |
 
@@ -89,9 +90,9 @@ The following terms appeared in earlier drafts and are **deprecated**. Do not us
 
 | Obsolete | Replacement | Reason | Section |
 |----------|-------------|--------|---------|
-| `tile_x`, `tile_y` (bare) | `world_x`, `world_y` or `local_tile_x`, `local_tile_y` | Ambiguous — could mean either world or local | |
+| `tile_x`, `tile_y` (bare) | `world_tile_x`, `world_tile_y` or `local_tile_x`, `local_tile_y` | Ambiguous — could mean either world or local | |
 | `range` (bare) | `radius_tiles`, `attack_range_tiles`, `vision_range_tiles` | No unit encoded | |
-| `min_x`, `max_x`, `min_y`, `max_y` | `min_world_x`, `max_world_x`, `min_world_y`, `max_world_y` | Ambiguous coordinate system | |
+| `min_x`, `max_x`, `min_y`, `max_y` | `min_world_tile_x`, `max_world_tile_x`, `min_world_tile_y`, `max_world_tile_y` | Ambiguous coordinate system | |
 | `scene` (gameplay context) | `screen transition` / `scenario transition` | Collides with graphics engine term | |
 | `stage` (plain English "phase") | `scenario` / `gameplay phase` / `encounter` | Collides with technical Stage tier | |
 | `is_damageable` | `tile_class = 'destructible'` | Replaced by discriminated tile_class | |

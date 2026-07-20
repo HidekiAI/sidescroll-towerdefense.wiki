@@ -23,8 +23,7 @@
 | — [エララ (Head Maid)](GDD_Skill_Trees.Characters.Elara) | Logistics, Efficiency — workshop management, team coordination |
 | — [セラフィナ (Battle Maid)](GDD_Skill_Trees.Characters.Serafina) | Perimeter CQC, Tactical Response — combat guard, alarms, traps |
 | — [魔王 (Player)](GDD_Skill_Trees.Characters.Maou) | 4 tier-gated branches — personal combat, demon magic, calamity form |
-| [Defense Mechanics](GDD_Defense-Mechanics) | Towers, mobile units, traps, enemies, resources + Blueprint 2 ASCII layout |
-| [Combat Mechanics](GDD_Combat-Mechanics) | Deterministic resolution, no RNG hit/miss, damage formula, projectile types, buff/debuff stacking, edge cases |
+| [Combat & Defense Mechanics](GDD_Combat-Mechanics) | Deterministic resolution, no RNG, damage formula, projectile types, buff/debuff stacking, edge cases + resource gathering, unit roles, enemy factions, Blueprint 2, open design questions |
 | [Game Loop](GDD_Game-Loop) | Core structural flow, hardcore permadeath rules |
 | [Gameplay Systems](GDD_Gameplay) | Towers, transport, tower reload, hazards, teleportation, multiplayer, economy — sub-page index |
 | [Progression & Gacha](GDD_Progression-Gacha) | Reward system, difficulty scaling, dynamic escalation |

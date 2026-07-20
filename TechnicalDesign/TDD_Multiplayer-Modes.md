@@ -322,9 +322,9 @@ impl SstDAgent {
 ```rust
 fn validate_action(action: &Action, state: &GameState) -> Result<ActionResult, InvalidAction> {
     match action {
-        Action::PlaceTower { world_x, world_y, .. } => {
-            if !is_within_bounds(*world_x, *world_y) { return Err(OutOfBounds); }
-            if is_slot_occupied(*world_x, *world_y, state) { return Err(TileOccupied); }
+        Action::PlaceTower { world_tile_x, world_tile_y, .. } => {
+            if !is_within_bounds(*world_tile_x, *world_tile_y) { return Err(OutOfBounds); }
+            if is_slot_occupied(*world_tile_x, *world_tile_y, state) { return Err(TileOccupied); }
             if !player_has_resources(action, state) { return Err(InsufficientMaseki); }
             Ok(ActionResult { success: true, reward_delta: -cost, .. })
         }

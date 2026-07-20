@@ -76,8 +76,8 @@ Where  = reduced burn from road/track bonuses applied as a multiplier to the bas
 ```sql
 CREATE TABLE refueling_stations (
     id INTEGER PRIMARY KEY,
-    world_x INTEGER NOT NULL,
-    world_y INTEGER NOT NULL,
+    world_tile_x INTEGER NOT NULL,
+    world_tile_y INTEGER NOT NULL,
     waypoint_id INTEGER REFERENCES waypoints(id),
     maseki_buffer INTEGER DEFAULT 0,
     buffer_capacity INTEGER DEFAULT 500,

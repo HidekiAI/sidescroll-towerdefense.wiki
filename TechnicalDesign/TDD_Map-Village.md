@@ -38,16 +38,16 @@ message VillageDefinition {
 message VillageStructure {
   string structure_type = 1;             // "architect", "engineer", "blacksmith",
                                          // "alchemist", "guild_hall", "maseki_storage"
-  float world_x = 2;                     // free position in isometric world (pixels)
-  float world_y = 3;
+  float world_pixel_x = 2;               // free position in isometric world (pixels)
+  float world_pixel_y = 3;
 }
 
 message VillageEdgeway {
   string edgeway_id = 1;
   string label = 2;                      // "Desert Mine", "Crystal Caverns"
   string target_corridor_id = 3;         // which side-scroll corridor this leads to
-  float world_x = 4;                     // position in village isometric world
-  float world_y = 5;
+  float world_pixel_x = 4;               // position in village isometric world
+  float world_pixel_y = 5;
   string direction = 6;                  // "left", "right", "top", "bottom"
                                          // visual indicator on village world edge
 }
