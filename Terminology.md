@@ -40,9 +40,10 @@ All positional fields encode their coordinate system and unit directly in the fi
 
 | Term | Definition | Section |
 |------|------------|---------|
-| **Tile class** | Discriminator: `standard` (buildable terrain) or `destructible` (has HP, not buildable, not pathable, can be destroyed). Mutually exclusive — enforced by CHECK constraint. | |
+| **Tile class** | *(removed)* — replaced by entity overlays. Destructible behavior is now a `destructible_wall` or `trap_door` overlay entity. | |
 | **Elevation** | Floor and ceiling heights of a screen, in tile units. Connecting edges must match. | |
-| **Hazard** | A tile-level damage-over-time effect applied to entities standing on the tile. | [GDD_Gameplay.Hazards § Terrain Hazards](GameDesign/GDD_Gameplay.Hazards#terrain-hazards) |
+| **Hazard** | A tile-level damage-over-time effect applied to entities standing on the tile. Only `lava` remains as an inherent tile hazard — all others (`spikes`, `poison`, `void`, `pit`) come from entity overlays. | |
+| **Overlay** | A `stationary` entity that sits on a single tile and modifies its effective runtime properties (walkability, buildability, hazard, speed, surface). Overrides base terrain without mutating the tile. Implemented as a sparse `HashMap<(world_x, world_y), Vec<EntityId>>`. Types: `bridge`, `destructible_wall`, `trap_door`, `spikes`, `conveyor`, `tarpit`, `ice_patch`. | [TDD_Tiles § Entity Overlays](TechnicalDesign/TDD_Tiles#entity-overlays) |
 
 ## Scenario, Stage & Wave
 
