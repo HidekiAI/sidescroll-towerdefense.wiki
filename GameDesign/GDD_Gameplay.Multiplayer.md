@@ -1,7 +1,7 @@
 ## Single-Player
 
-- Village has **1 path** leading to the 魔石 mine.
-- Linear progression: defend the single path as you push deeper toward the mine.
+- Village has **1 corridor** leading to the 魔石 mine.
+- Linear progression: defend the single corridor as you push deeper toward the mine.
 - All resources and attention focus on one front. Simpler logistics, no split-attention pressure.
 
 ## Multiplayer
@@ -10,9 +10,9 @@
 
 #### Map Layout
 
-- The village has **4 cardinal paths**.
-- **3 of the 4 paths** lead to 魔石 mines — one per player plus a contested central mine.
-- Each player starts on their own path with access to one guaranteed mine.
+- The village has **4 cardinal corridors** (see [Corridor & Screen Structure](TDD_Map-World)).
+- **3 of the 4 corridors** lead to 魔石 mines — one per player plus a contested central mine.
+- Each player starts on their own corridor with access to one guaranteed mine.
 - The third (central) mine is accessible by both players — contestable, often the first flashpoint.
 
 #### The Mining-Defense Trade-off
@@ -26,11 +26,11 @@ The tension: mine just enough to fund a strong military, but not so much that yo
 
 #### Combat & Win Condition
 
-- Players send swarms of units down the contested path(s) toward each other:
+- Players send swarms of units down the contested corridor(s) toward each other:
   - **Ballistas**, **catapults**, **archers** — standard siege/ranged
   - **Mamono** (monster spawns), **orcs** — melee rush
   - **Golems**, **dragons** — heavy late-game breakthrough units
-- Each player also defends their own path against the opponent's incursions.
+- Each player also defends their own corridor against the opponent's incursions.
 
 #### Win Condition Options (TBD)
 
@@ -51,10 +51,10 @@ Two human players share a village and cooperate against an AI opponent.
 
 #### Map Layout
 
-- The village has **4 cardinal paths**.
-- **P1's south path** and **P2's north path** converge on the same **shared mine** — both players draw from this central reserve.
-- **P1's unshared mine** is on P1's north path (or east/west — whichever path isn't shared or the AI's approach).
-- **P2's unshared mine** is on P2's south path (or the remaining unclaimed direction).
+- The village has **4 cardinal corridors**.
+- **P1's south corridor** and **P2's north corridor** converge on the same **shared mine** — both players draw from this central reserve.
+- **P1's unshared mine** is on P1's north corridor (or east/west — whichever corridor isn't shared or the AI's approach).
+- **P2's unshared mine** is on P2's south corridor (or the remaining unclaimed direction).
 - The **AI approaches from the west** (or east — the direction opposite the players' cluster).
 - The AI has **3 mines** of its own, giving it a raw economic advantage that the players must overcome through efficiency and cooperation.
 
@@ -74,5 +74,5 @@ All mine parameters are tunable via [GM Config](TDD_GM-Config#mines--resources).
 - **Shared mine = faster depletion** — both players draw from the same pool, so the shared mine empties roughly twice as fast as an unshared mine. The  config (default 10 魔石 per miner per trip) determines how quickly each extract cycle drains the reserve. GMs can tune this to control shared-mine pressure.
 - **Depletion queue (first-come-first-served)** — when the shared mine is exhausted, miners queue. Only one miner extracts per turn while the other waits. This enforces fair sharing: a player who monopolised the mine while it was full will find themselves waiting in line after depletion. Players must coordinate mining schedules or risk idle miners.
 - **Strategic takeaway** — the shared mine is a tempo asset. Early game, both players mine freely and deplete it fast. Mid-game, it becomes a trickle source with turn-taking. Late-game, unshared mines and teleporters matter more.
-- **Division of labor** — P1 might specialise in defending the shared path while P2 pushes the AI's flank. Or both hold their respective unshared mines and pool resources for a joint push.
+- **Division of labor** — P1 might specialise in defending the shared corridor while P2 pushes the AI's flank. Or both hold their respective unshared mines and pool resources for a joint push.
 - **The AI's 3-mine advantage** means the players cannot win a pure economy war — they must be more efficient (better tech, better coordination, better defense-per-魔石) to overcome the raw income gap.

@@ -14,7 +14,7 @@ The game splits its perspective between the peaceful development of the hub and 
 
 ### Side-Scrolling Defense Zones
 
-When entering an active path checkpoint, the view transitions into a side-scroller.
+When entering an active corridor checkpoint, the view transitions into a side-scroller.
 
 - **Scale:** Standard encounter maps span **2 to 3 screens wide**, allowing players to scout ahead, fortify layouts, and fall back if a position is overrun.
 - **Topography & Verticality:** Maps feature complex layers mimicking classic tactical platformers (_Abuse, Super Metroids, Lemmings, Prince of Persia_). Levels include:

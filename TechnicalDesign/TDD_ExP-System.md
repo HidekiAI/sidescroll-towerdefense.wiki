@@ -9,11 +9,10 @@ exp_to_level(N) = base_exp × N^geometric_exponent
 ## ExP Sources
 
 | Source | ExP Value | Config Key |
-|---|---|---|
+|-------|-----------|------------|
 | Per tower kill | +1 | `xpPerTowerKill` |
-| Per scenario clear | +100 | `xpPerScenarioClear` |
 | Per enemy kill (by ally) | +1 | `xpPerEnemyKill` |
-| Scenario completion bonus | +50 per screen past first | `xpCompletionBonus` |
+| Scenario completion | `scenario_rewards.base_exp` × stage/wave multipliers | Defined per scenario in reward table (see [TDD_Scenario-Builder](TDD_Scenario-Builder#rewards)) |
 
 ## Three-Tier Distribution Model
 
@@ -56,8 +55,8 @@ Notes:
 ```
 Algorithm: ClanExP(scenario_end)
   pool = accumulate all excess ExP not consumed by Radius/Group distributions across the scenario
-  pool += scenario_clear_bonus
-  pool ×= difficulty_multiplier (easy: 0.8, normal: 1.0, hard: 1.2)
+  pool += scenario_rewards.base_exp  (see [TDD_Scenario-Builder](TDD_Scenario-Builder#rewards))
+  pool ×= stage_multiplier  (see reward scaling formula)
   Player can bank pool across multiple scenarios (no cap)
 
 Distribution Templates:
@@ -123,12 +122,12 @@ Affected entities: warhorses, lesser dragons, wyverns, wilderbeast, fire newts, 
 | `baseXP` | int | 100 | ExP required for Level 1→2 |
 | `xpMultiplierPerLevel` | float | 1.5 | ExP ceiling growth exponent |
 | `xpPerTowerKill` | int | 1 | ExP per tower kill |
-| `xpPerScenarioClear` | int | 100 | ExP per scenario clear |
+| `xpPerEnemyKill` | int | 1 | ExP per enemy kill (by ally) |
 | `maxXPMultiplier` | int | 10 | Max ExP buff multiplier |
 | `xpShareRadius` | int | 1 | Default ExP radius in screens |
 | `maxLevelUpsPerSource` | int | 1 | Max 1 level-up per ExP event |
 | `xpFlatBonus` | int | 50 | Flat bonus for group objective completion |
 | `formationShareRadius` | int | 2 | Max distance in tiles for group share |
-| `difficultyExPMultiplierEasy` | float | 0.8 | Clan ExP multiplier for Easy |
-| `difficultyExPMultiplierNormal` | float | 1.0 | Clan ExP multiplier for Normal |
-| `difficultyExPMultiplierHard` | float | 1.2 | Clan ExP multiplier for Hard |
+| `reward_stage_multiplier_base` | float | 1.0 | Stage multiplier = base + (stage − 1) × increment |
+| `reward_stage_multiplier_increment` | float | 0.3 | Added per stage above 1 |
+| `reward_wave_clear_bonus` | float | 0.2 | Bonus multiplier for clearing all waves |

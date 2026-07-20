@@ -176,6 +176,64 @@ Replaying does not regress the player's stage — only the highest completed sta
 
 ---
 
+## Rewards
+
+Rewards use a **base + scaling** model: a fixed table per scenario provides base values; stage and wave-clear ratio apply multipliers.
+
+### Reward Table
+
+```sql
+CREATE TABLE scenario_rewards (
+    id                  INTEGER PRIMARY KEY,
+    scenario_id         INTEGER NOT NULL REFERENCES scenario_defs(id) ON DELETE CASCADE,
+    stage               INTEGER NOT NULL,          -- which stage this reward row applies to
+    base_exp            INTEGER NOT NULL DEFAULT 0,
+    base_maseki         INTEGER NOT NULL DEFAULT 0,
+    item_key            TEXT,                      -- optional guaranteed item drop
+    item_count          INTEGER DEFAULT 1,         -- quantity of guaranteed item
+    unlock_scenario_id  INTEGER REFERENCES scenario_defs(id),  -- scenario to unlock on completion
+    UNIQUE(scenario_id, stage)
+);
+```
+
+### Scaling Formula
+
+```
+final_exp    = base_exp    × stage_multiplier × wave_clear_ratio
+final_maseki = base_maseki × stage_multiplier × wave_clear_ratio
+```
+
+| Variable | Source | Example |
+|----------|--------|---------|
+| `base_exp`, `base_maseki` | `scenario_rewards` row `WHERE scenario_id = X AND stage = Y` | `base_exp = 500` |
+| `stage_multiplier` | GM Config key `reward_stage_multiplier_{stage}` | Stage 3 → 1.5×, Stage 5 → 2.5× |
+| `wave_clear_ratio` | `waves_cleared / total_waves` at completion | 4/5 waves → 0.8× |
+
+GM Config defaults:
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| `reward_stage_multiplier_base` | float | 1.0 | Stage multiplier = base + (stage - 1) × increment |
+| `reward_stage_multiplier_increment` | float | 0.3 | Added per stage above 1 |
+| `reward_wave_clear_bonus` | float | 0.2 | Bonus multiplier for clearing all waves (applied on top of ratio) |
+
+Example: Scenario "Magma Caverns" at Stage 3, 5/5 waves cleared:
+- `stage_multiplier` = 1.0 + (3-1) × 0.3 = 1.6
+- `wave_clear_ratio` = 5/5 = 1.0 (all cleared; `reward_wave_clear_bonus` = 1.2×)
+- `final_exp` = 500 × 1.6 × 1.2 = 960
+
+### Unlock Chaining
+
+When `unlock_scenario_id` is set, completing this scenario makes that scenario visible on the world map (its `min_stage_unlock` must also be satisfied). This creates linear unlock chains:
+
+```
+Stage 1: "The Frozen Pass" → unlocks "Magma Caverns"
+Stage 3: "Magma Caverns"  → unlocks "Abyssal Depths"
+Stage 5: "Abyssal Depths"  → unlocks "The Core"
+```
+
+---
+
 ## Relationship to Existing Systems
 
 | System | Link |
@@ -190,8 +248,8 @@ Replaying does not regress the player's stage — only the highest completed sta
 
 ## Open Questions
 
-| # | Question | Options |
-|---|----------|---------|
-| **S5** | Should `stage` on `scenario_defs` default to `min_stage_unlock` at creation time? | A: Auto-copy / B: Manual (designer sets both) |
-| **S6** | How are scenario-completion rewards defined? | A: Fixed table per scenario / B: Formula based on stage + waves cleared / C: Both (base + scaling) |
-| **S7** | Should wave definitions inherit from a lower stage if not overridden? (e.g., Stage 5 uses Stage 4's wave 3 if Stage 5 has no wave 3) | A: No — explicit only / B: Yes — cascade down |
+| # | Question | Resolution |
+|---|----------|------------|
+| **S5** | Should `stage` on `scenario_defs` default to `min_stage_unlock` at creation time? | **B: Manual** — designer always sets both explicitly. No auto-copy. |
+| **S6** | How are scenario-completion rewards defined? | **C: Base + scaling** — fixed `scenario_rewards` table × stage multiplier × wave-clear ratio. Implemented above. |
+| **S7** | Should wave definitions inherit from a lower stage if not overridden? | **B: Yes, cascade down** — Stage 5 uses Stage 4's wave 3 if no Stage-5 wave 3 exists. Reduces duplication for incremental difficulty bumps. |
