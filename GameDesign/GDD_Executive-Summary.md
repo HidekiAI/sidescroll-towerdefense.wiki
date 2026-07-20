@@ -2,6 +2,6 @@
 
 ### Core Pillars
 
-- **The Connected Front (Live RTS World):** Combat zones are not isolated levels; they are physical extensions of the village paths. Defenses built on prior stages remain active and can be attacked simultaneously if the enemy breaks through structural lines.
+- **The Connected Front (Live RTS World):** Combat zones are not isolated levels; they are physical extensions of the village paths. Defenses built in prior scenarios remain active and can be attacked simultaneously if the enemy breaks through structural lines.
 - **Hardcore Engineering Stakes:** Your infrastructure depends entirely on a specialized support team. If any specialist dies, the project fails permanently.
 - **Hybrid Dimensional Combat:** Transitioning seamlessly from strategic top-down structural upgrades to deep, side-scrolling physical layouts featuring complex vertical topography (caves, hills, and multi-tier platforms).

@@ -2,7 +2,7 @@
 
 ### Resource Gathering
 
-During active side-scrolling stages, players must harvest raw components to feed the war machine:
+During active side-scrolling gameplay, players must harvest raw components to feed the war machine:
 
 - **Basic Tier:** Trees (Wood) and Rocks (Stone).
 - **Intermediate Tier:** Cement (Structural mortar).
