@@ -1,4 +1,4 @@
-# TDD: Terminology
+# Terminology
 
 Canonical glossary of all gameplay and technical terms. Every TDD and GDD document uses these definitions.
 
