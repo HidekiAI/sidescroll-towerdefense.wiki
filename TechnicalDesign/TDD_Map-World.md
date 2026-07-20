@@ -904,7 +904,7 @@ A saved game consists of three tiers:
 | Data | Format | Created By | Persistence | Contents |
 |------|--------|-----------|-------------|----------|
 | **Map** (static world) | `.sqlite3` | **Editor** | Committed to git | Terrain, screens, scenarios, editor-placed entities, configs |
-| **World state** (auto-save) | `.jsonc` | **Game on transition** | Per player, updated every scene change | Player-deployed entities, progression flags, inventory, modifiers |
+| **World state** (auto-save) | `.jsonc` | **Game on transition** | Per player, updated on scenario/screen transition | Player-deployed entities, progression flags, inventory, modifiers |
 | **Transient** (memory) | — | **Game each frame** | Lost on exit | Projectiles, pathfinding, anim interpolation |
 
 ### Auto-Save Triggers

@@ -933,7 +933,7 @@ message EntityLimits {
 | Tier | Storage | Content | Persistence |
 |------|---------|---------|-------------|
 | **Static map** | SQLite3 | Terrain, editor-placed entities (towers, teleporter pads, waypoints, gates, switches) | Committed to git, never changes at runtime |
-| **World state** | JSONC (auto-save) | Player-deployed entity instances (position, type, HP, owner, state), runtime modifiers, scenario completion flags | Written on scenario/scene transition, read on game load |
+| **World state** | JSONC (auto-save) | Player-deployed entity instances (position, type, HP, owner, state), runtime modifiers, scenario completion flags | Written on scenario/screen transition, read on game load |
 | **Transient** | Memory | Current frame state (projectile positions, animation interpolation, active effects, pathfinding queues) | Lost on exit — rebuilt from auto-save |
 
 ```
@@ -1263,7 +1263,7 @@ TypeScript wins on **ecosystem unity** — the editor, the AI agent, and the ent
 | **Q19** | Should entity limit caps be configurable per scenario? | A: No — fixed constants for CPU guarantee / B: Yes — JSONC override per scenario |
 | **Q20** | Should needsAttention have priority tiers? (damage > aggro > environmental) | A: Flat queue (FIFO) / B: Priority queue (damage interrupts first) |
 | **Q21** | Auto-save frequency — transitions only, or timed intervals too? | A: Transitions only (scenario/road/screen) / B: Periodic + transitions |
-| **Q22** | Off-screen combat resolution — full simulation or simplified? | A: Full simulation (needsAttention handles it) / B: Simplified (batch resolve at scene transition) |
+| **Q22** | Off-screen combat resolution — full simulation or simplified? | A: Full simulation (needsAttention handles it) / B: Simplified (batch resolve at screen transition) |
 
 ---
 
