@@ -154,7 +154,7 @@ World coordinates: `world_tile_x = screen_id * maxTilesPerScreenX + local_tile_x
 
 ### Coordinate Units
 
-All tile-level coordinate fields use explicit suffixes (`_tile`, `_pixel`) to disambiguate units. See [TDD_Tiles: Coordinate System](TDD_Tiles.md#coordinate-system) for the full coordinate model.
+All tile-level coordinate fields use explicit suffixes (`_tile`, `_pixel`) to disambiguate units. See [TDD_Tiles: Coordinate System](TDD_Tiles#coordinate-system) for the full coordinate model.
 
 | Quantity | Unit | Example |
 |----------|------|---------|
