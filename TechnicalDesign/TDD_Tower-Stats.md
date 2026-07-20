@@ -42,6 +42,7 @@ GuardRadius is independent (no constraint vs AttackRange or VisibilityRange)
 | RepairCost | -5% per level | ゲママ | `repairCostReductionPerLevel` |
 | RepairSpeed | -10% time per level | ゲママ + Training Center | `repairTimeReductionPerLevel` |
 
+<a id="difficulty-config"></a>
 ## Tower State Machine
 
 ```

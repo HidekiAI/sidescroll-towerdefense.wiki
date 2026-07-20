@@ -434,7 +434,7 @@ INSERT INTO skill_node_prerequisites (...) SELECT ...;
 - [TDD_Skill-Dependency-Graph.md](./TDD_Skill-Dependency-Graph.md) - Core schema and resolver
 - [GDD_Skill_Trees.General.md](../GameDesign/GDD_Skill_Trees.General.md) - Design principles
 - [TDD_GM-Config.md](./TDD_GM-Config.md) - Configurable parameters
-- Character-specific skill trees in [GameDesign/](../GameDesign/)
+- Character-specific skill trees in [GDD_Skill_Trees.Characters.md](../GameDesign/GDD_Skill_Trees.Characters.md)
 
 ---
 

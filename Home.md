@@ -56,6 +56,7 @@
 | [Enum & Lookup Tables](TDD_Enum-Tables) | All enum/lookup tables: ownership_types, entity_state_types, config_domains, modifier_categories, modifier_operations, modifier_sources, entity_classes, entity_types, prereq_types, link_types, value_types |
 | [Village Structure](TDD_Map-Village) | Isometric free-scroll village hub: 6 placeable structures, Edgeways → corridors, no tile grid, scene-load transition to side-scroll zones |
 | [Corridor & Screen Structure](TDD_Map-World) | Side-scroll corridor chains: screen templates, tile grid (30×16), slopes (30° standard), Edgeway stitching, junction/fork tiles, teleporter network, loading pipeline, spatial query RPCs for AI agents |
+| [Tile Grid & Terrain](TDD_Tiles) | Atomic tile unit: grid dimensions, coordinate system, TerrainTile schema, tile classes, terrain/surface/hazard/zone types, elevation, edgeway tiles, stitching constraints, spatial queries |
 | [Scenario Builder](TDD_Scenario-Builder) | Scenario/stage/wave definitions, completion requirements, stage progression, replay at higher difficulty tiers |
 | [Schema Versioning](TDD_Schema-Versioning) | Schema version tracking (SemVer), SHA256 checksums of table structure, structural diffing between database files |
 | [Remaining Items Planning](Planning_Remaining-Items) | Decisions pending: trap formula string, teleporter sync encoding, Python tooling scripts |

@@ -105,4 +105,4 @@ The following are **魔王軍 exclusive** — only a demon lord can command them
 
 ## GM Config Integration
 
-See [GM Config](TDD_GM-Config) for tunable enemy parameters — speeds, HP scaling, convoy formation rules, wave composition weights, and AI director aggression.
+See [GM Config](../TechnicalDesign/TDD_GM-Config) for tunable enemy parameters — speeds, HP scaling, convoy formation rules, wave composition weights, and AI director aggression.

@@ -1080,6 +1080,7 @@ EntityInstance { world_x: 105, world_y: 7 }
 
 ## Related Pages
 
+- [TDD_Tiles.md](TDD_Tiles.md) — Tile grid, terrain types, surface/hazard/zone system, coordinate conventions, tile-level RPCs
 - [TDD_Map-Village.md](TDD_Map-Village.md) — Isometric village definition, structures, village Edgeways
 - [TDD_Agent-Action-Architecture.md](TDD_Agent-Action-Architecture.md) — Agent-action model, transport layer, all gRPC services
 - [TDD_GM-Config.md](TDD_GM-Config.md) — Config parameter registry

@@ -9,7 +9,7 @@ Players acquire randomized chests containing structural buffs, tactical debuffs 
 
 ### Difficulty Scaling Matrix
 
-Rather than tweaking base damage sliders, selecting a difficulty directly alters the underlying drop economy and dynamic enemy behavior. The table below shows default values — all rates and multipliers are configurable via the [GM Config](TDD_GM-Config) under the  keys:
+Rather than tweaking base damage sliders, selecting a difficulty directly alters the underlying drop economy and dynamic enemy behavior. The table below shows default values — all rates and multipliers are configurable via the [GM Config](../TechnicalDesign/TDD_GM-Config) under the  keys:
 
 | Chosen Difficulty | R / SR Drop Rate | SSR / UR Drop Rate | Enemy HP / MP / SP Multiplier    | Dynamic Escalation Trigger         |
 | :---------------- | :--------------- | :----------------- | :------------------------------- | :--------------------------------- |

@@ -70,6 +70,7 @@ Where  = reduced burn from road/track bonuses applied as a multiplier to the bas
 - If the stranded transport is carrying 魔石 cargo, that cargo is accessible to enemy sappers (they can steal it).
 - If destroyed while stranded, the cargo is lost (no refund).
 
+<a id="mines-config"></a>
 ## Refueling Stations
 
 ```sql

@@ -25,6 +25,8 @@ Open items tracked across the SSTD wiki. Each item has a status, priority, and l
 | TS10 | ExP System reconciliation: reward table reference, stage multiplier, cleaned GM Config keys | `done` | TDD_ExP-System |
 | TS11 | Moved Terminology from TechnicalDesign/ to wiki root | `done` | Home, Terminology |
 | TS12 | Home page restructuring: Terminology as top-level global link, Scenario Builder no longer placeholder | `done` | Home |
+| TS13 | Added Section column to Terminology tables pointing to dedicated doc headings | `done` | Terminology |
+| TS14 | Created standalone TDD_Tiles page: grid, schema, terrain/surface/hazard/zone types, coordinates, constraints, spatial queries | `done` | TDD_Tiles |
 
 ---
 
@@ -32,9 +34,9 @@ Open items tracked across the SSTD wiki. Each item has a status, priority, and l
 
 | # | Item | Status | Doc | Notes |
 |---|---|---|---|---|
-| D1 | `trap_detectionLevelFormula` — keep as formula string or validate at load? | `pending` | [Planning](Planning_Remaining-Items.md#1-trap_detectionlevelformula) | Options A/D |
-| D2 | `tp_apertureSyncCount` — split into two keys? | `pending` | [Planning](Planning_Remaining-Items.md#2-tp_aperturesynccount) | Option B recommended |
-| D3 | TDD_Skill Python → shell scripts? | `done` | [Planning](Planning_Remaining-Items.md#3-tdd_skill-python-references) | Option C chosen, scripts in ~/tmp/sstd-tools/validators/ |
+| D1 | `trap_detectionLevelFormula` — keep as formula string or validate at load? | `pending` | [Planning](TechnicalDesign/Planning_Remaining-Items.md#1-trap_detectionlevelformula) | Options A/D |
+| D2 | `tp_apertureSyncCount` — split into two keys? | `pending` | [Planning](TechnicalDesign/Planning_Remaining-Items.md#2-tp_aperturesynccount) | Option B recommended |
+| D3 | TDD_Skill Python → shell scripts? | `done` | [Planning](TechnicalDesign/Planning_Remaining-Items.md#3-tdd_skill-python-references) | Option C chosen, scripts in ~/tmp/sstd-tools/validators/ |
 | D4 | Entity Instance Override System — modifier immutability vs scenario overrides | `open` | [Discussion](TechnicalDesign/Discussion_Entity-Instance-Overrides.md) | 3 options: A (allow overrides), B (immutable modifiers), C (hybrid presets) |
 | D5 | Schema versioning + checksums | `done` | [TDD_Schema-Versioning](TechnicalDesign/TDD_Schema-Versioning) | SemVer + SHA256 of table structure |
 | D6 | All TEXT columns → INTEGER FK to enum tables | `done` | [TDD_Enum-Tables](TechnicalDesign/TDD_Enum-Tables) | 11 new enum tables, eliminates typos |

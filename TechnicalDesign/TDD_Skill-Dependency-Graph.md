@@ -93,6 +93,7 @@ CREATE TABLE skill_node_prerequisites (
 
 **** is the new gate for title milestones — the entity must hold a rank with id >=  before the node can be purchased. This is separate from  (which applies exclusively to the 魔王's ascension tiers).
 
+<a id="support-ranks-config"></a>
 ### Support Staff Ranks (Title Milestones)
 
 Support staff ranks are auto-granted at level thresholds. A rank gates category visibility ( on ) and individual nodes ( in ).

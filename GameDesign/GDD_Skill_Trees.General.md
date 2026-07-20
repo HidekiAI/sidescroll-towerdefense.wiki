@@ -78,7 +78,7 @@ When a node is locked by any gate, it appears in a distinct visual state so the 
 - **Skill Points (SP):** Earned upon leveling up (default 3 SP per level, configurable via ). SP serves as a distinct resource spent to navigate and buy nodes within character progression trees.
 - **Modification Windows:** Tree adjustment is restricted to the pre-level setup interface at the absolute start of a scenario map. Once a node is purchased, the character is locked to that branch path for the duration of the match.
 - **Branch Reversion & Retraction:** Players can manually dissolve active nodes starting from the tip down to a specified reversion node to unlock a different branch structure.
-    - _The Respec Tax:_ Dissolving chosen nodes refunds the spent SP but applies a strict tax penalty (default **25%**) on all investments along the terminated branch. The exact rate is configurable by the GM (see [GM Config](TDD_GM-Config)).
+    - _The Respec Tax:_ Dissolving chosen nodes refunds the spent SP but applies a strict tax penalty (default **25%**) on all investments along the terminated branch. The exact rate is configurable by the GM (see [GM Config](../TechnicalDesign/TDD_GM-Config)).
     - _Anti-Exploit Buff Sanitization:_ When a player rolls back a branch, a thorough rollback protocol sanitizes the character sheet. All physical attribute increases (such as permanent HP, MP, or status bonuses built into high-cost node properties) are cleanly stripped instantly. This prevents structural exploits where a player could buy a high-cost node for the stat boost and then attempt to migrate the metrics over to an alternate path.
 - **Node Pricing Hierarchy:** Progression trees feature tiered point allocations balancing mechanical scale against utility. For instance, a basic node may cost 3 SP, while an adjacent elite sibling costs 5 SP but unlocks a vastly more powerful trait. If a player holds 10 SP, they can buy the 5 SP node, the 3 SP sibling, and a subsequent 2 SP sub-node. Note that node costs are examples — actual prices are defined per node and configurable via GM Config. If they roll back the elite path, the configured tax penalty accurately processes against the 5 SP base.
 
@@ -202,7 +202,7 @@ Such interdependencies demand careful technical planning at the data layer:
 - **Circular dependency guards:** The resolver must detect and reject cycles — ゲママ's Fire Handling cannot depend on Catapult Fireball if Catapult Fireball already depends on ゲママ's Fire Handling.
 - **Visual diagnostic layer:** When a node is locked by a cross-entity dependency, the tooltip should show the broken link in the chain — not just "Requires: ゲママ — Fire Handling Lv.3", but ideally a traceable path: "Catapult Fireball → ゲママ Fire Handling → ゲママ Anvil Temper → 魔王 Tier 2". This is a significant UX engineering challenge.
 
-The result is a yarn-ball of dependencies that makes each investment decision feel consequential — touching one thread pulls on half a dozen others. A dedicated dependency-graph service (see [TDD_Skill-Dependency-Graph](TDD_Skill-Dependency-Graph)) is recommended to manage this at scale.
+The result is a yarn-ball of dependencies that makes each investment decision feel consequential — touching one thread pulls on half a dozen others. A dedicated dependency-graph service (see [TDD_Skill-Dependency-Graph](../TechnicalDesign/TDD_Skill-Dependency-Graph)) is recommended to manage this at scale.
 
 > _There is a rumour among the village artisans. They speak of the 魔王 who stayed. Who looked at the open gate to the next form and simply... did not walk through. Day after day. Wave after wave. Until the skill trees themselves seemed to give up and lay every branch bare. "Maybe," リラ mutters while adjusting blueprints, "maybe you don't need to become greater. Maybe you just need to become more."_
 
@@ -230,7 +230,7 @@ To maintain a rigid operational boundary between the player character and the AI
     - Governs specialized, static skill trees that require human interactive points (SP) to progress. Support staff cannot change their profession or reset their baseline level to 1; they level linearly up to their designated ceilings.
     - **Title Milestones:** At certain level thresholds, the artisan's professional rank upgrades automatically (no player choice, no reset). The rank gates access to advanced skill branches and acts as a prerequisite gate for cross-entity dependency checks.
         - Lv1 → , Lv20 → , Lv40 → 
-        - The exact thresholds are defined per entity in the  table (see [TDD_Skill-Dependency-Graph](TDD_Skill-Dependency-Graph)).
+        - The exact thresholds are defined per entity in the  table (see [TDD_Skill-Dependency-Graph](../TechnicalDesign/TDD_Skill-Dependency-Graph)).
         - A rank upgrade is purely additive — all existing SP investments, node purchases, and level-scaling stats carry forward. The character is never weaker after promotion.
     - _The Permadeath Factor:_ Because a profession represents decades of mastery, these characters are completely irreplaceable. If an artisan's HP hits 0 on a side-scrolling map, they cannot be resurrected or swapped out for another worker—their death triggers an immediate terminal Game Over.
 
