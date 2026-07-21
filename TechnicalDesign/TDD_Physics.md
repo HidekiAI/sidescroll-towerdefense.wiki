@@ -133,15 +133,80 @@ y_t = start_y + vy × t + 0.5 × g × t²
 if aabb_contains(target_aabb, x_t, y_t):
     apply_damage(target, final_damage)
     apply_splash(x_t, y_t, splash_radius_tiles)
+    if bounce_count > 0:
+        handle_bounce()            // continue flight
+    else:
+        destroy(projectile)
+
+// Also check tile collision for bouncers
+tile_x = floor(x_t / tileWidthInPixels)
+tile_y = floor(y_t / tileHeightInPixels)
+
+if is_wall(tile_x, tile_y) and bounce_count > 0:
+    handle_bounce()
+elif is_wall(tile_x, tile_y):
+    apply_splash(x_t, y_t, splash_radius_tiles)
     destroy(projectile)
 
-// Also destroy if below floor level (miss)
+// Destroy if below floor level (miss)
 if y_t > floor_pixel_y:
-    apply_splash(x_t, y_t, splash_radius_tiles)  // impact on ground
-    destroy(projectile)
+    if bounce_count > 0 and floor_is_bounceable:
+        handle_bounce()            // floor bounce (skip if mud/sand)
+    else:
+        apply_splash(x_t, y_t, splash_radius_tiles)
+        destroy(projectile)
 ```
 
 Splash damage AoE is a tile-aligned AABB centered at the impact pixel, extending `splash_radius_tiles` in each direction.
+
+### Projectile Bounce & Ricochet
+
+Some projectiles (cannonball, reinforced boulder, magic bolt) can **bounce off walls and floors** instead of being destroyed on impact. This is defined per projectile entity def:
+
+```
+bounce_count:    2    // how many times it can bounce before destroyed (0 = no bounce)
+bounce_restitution: 0.6  // velocity fraction retained per bounce (0..1)
+```
+
+#### Bounce Reflection
+
+When a projectile hits a wall tile, the velocity is reflected across the surface normal with energy loss:
+
+```
+// Wall collision (vertical surface — hit left or right wall tile)
+vx_post = -vx × bounce_restitution
+vy_post =  vy × bounce_restitution
+
+// Floor/ceiling collision (horizontal surface — hit floor or ceiling tile)
+vx_post =  vx × bounce_restitution
+vy_post = -vy × bounce_restitution
+
+// Corner collision (hit both a wall and floor tile in same tick)
+vx_post = -vx × bounce_restitution
+vy_post = -vy × bounce_restitution
+
+bounce_count -= 1
+```
+
+The projectile re-positions to the tile edge on bounce (not inside the wall) to prevent re-triggering.
+
+#### Bounce Surface Filter
+
+Not all surfaces allow bounce. Configured per tile on the tile-affecting entity or terrain type:
+
+| Surface | Bounceable | Visual |
+|---------|-----------|--------|
+| Stone wall | Yes | Spark, ricochet sound |
+| Dirt wall | No (absorb) | Thud, dust puff |
+| Wood wall | Partial (0.3 restitution) | Splinter burst |
+| Ice wall | Yes (1.0 restitution) | No energy loss |
+| Water surface | Yes (skip — 0.8 restitution) | Skipping stone effect |
+
+A non-bounceable surface destroys the projectile on contact regardless of `bounce_count`.
+
+#### Chain Bounce (Pinball)
+
+If a projectile has `bounce_count > 1` and the environment is tight, it can chain-bounce off multiple walls in a single flight. Each bounce reduces `bounce_count`. Damage is applied **only on the first entity impact** (subsequent bounces pass through already-hit entities), but splash applies on every bounce impact point.
 
 ### Gravity Constant
 
@@ -165,7 +230,10 @@ Collision is **tile-level and explicit** — no continuous collision detection, 
 | Tower placement | Tile occupancy check | Reject if occupied |
 | Mobile entity overlaps stationary | AABB check | Stop movement, pathfind around |
 | Mobile-mobile overlap | AABB check | Both stop, re-path next tick |
-| Projectile hits entity | AABB contains point | Apply damage, destroy projectile |
+| Projectile hits entity (non-bounce) | AABB contains point | Apply damage, apply splash, destroy |
+| Projectile hits entity (bounce) | AABB contains point | Apply damage. If `bounce_count > 0`, continue flight. Splash on every wall/floor bounce impact. |
+| Projectile hits wall (non-bounce) | Tile collision | Apply splash at impact point, destroy |
+| Projectile hits wall (bounce) | Tile collision | Reflect velocity × `bounce_restitution`, decrement `bounce_count`. Splash at impact point. |
 
 ### Tile Collision
 
@@ -203,6 +271,8 @@ max_py = world_pixel_y + (height_tiles × tileWidthInPixels) / 2
 | `tick_rate` | 60 | Engine ticks per second |
 | `ice_friction_decay` | 0.85 | Velocity fraction retained per tick on ice (after input stops) |
 | `ice_stop_threshold` | 0.5 | Pixels/sec below which sliding stops |
+| `default_bounce_restitution` | 0.6 | Default velocity fraction retained on bounce (overridable per entity def) |
+| `max_bounce_count` | 5 | Hard cap on bounce chain length per projectile |
 
 Movement speed modifiers for surface types and tile-affecting entities are defined in their respective enum tables (see [TDD_Enum-Tables](TDD_Enum-Tables#surface-types) and [TDD_Tiles § Tile-Affecting Entities](TDD_Tiles#tile-affecting-entities)).
 
