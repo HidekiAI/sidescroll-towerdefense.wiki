@@ -355,11 +355,97 @@ Collision is **tile-level and explicit** — no continuous collision detection, 
 |------------|-----------|------------|
 | Tower placement | Tile occupancy check | Reject if occupied |
 | Mobile entity overlaps stationary | AABB check | Stop movement, pathfind around |
-| Mobile-mobile overlap | AABB check | Both stop, re-path next tick |
+| Mobile-mobile overlap (non-vehicle) | AABB check | Both stop, re-path next tick |
+| Vehicle-vehicle head-on | AABB check + velocity dot product | Momentum exchange — see [Vehicle Ramming](#vehicle-ramming) |
+| Vehicle hits entity (non-vehicle) | AABB check | Entity takes collision damage, vehicle continues at reduced speed |
 | Projectile hits entity (non-bounce) | AABB contains point | Apply damage, apply splash, destroy |
 | Projectile hits entity (bounce) | AABB contains point | Apply damage. If `bounce_count > 0`, continue flight. Splash on every wall/floor bounce impact. |
 | Projectile hits wall (non-bounce) | Tile collision | Apply splash at impact point, destroy |
 | Projectile hits wall (bounce) | Tile collision | Reflect velocity × `bounce_restitution`, decrement `bounce_count`. Splash at impact point. |
+
+#### Vehicle Ramming
+
+When two mobile vehicles (entities with `mass_scale > 0`) collide head-on (velocity vectors face each other with dot product < -0.7), a **momentum exchange** resolves the collision instead of a simple stop.
+
+**Momentum calculation:**
+
+```
+momentum_a = mass_scale_a × abs(velocity_a) + collision_bonus_a
+momentum_b = mass_scale_b × abs(velocity_b) + collision_bonus_b
+
+total_momentum = momentum_a + momentum_b
+```
+
+Where `collision_bonus` comes from downhill gravity assist:
+
+| Terrain | `collision_bonus` |
+|---------|------------------|
+| Flat | 0 |
+| Downhill (active descent) | `mass_scale × gravity_pps2 × sin(slope_angle) × dt × 2` |
+| Uphill (climbing) | `-mass_scale × gravity_pps2 × sin(slope_angle) × dt` |
+
+**Resolution by momentum ratio:**
+
+```
+momentum_ratio_a = momentum_a / total_momentum  // 0..1
+momentum_ratio_b = momentum_b / total_momentum  // 0..1
+
+if momentum_ratio_a > 0.7:
+    // A dominates — B is destroyed or pushed aside
+    destroy(B)
+    A.speed *= 0.7                           // A loses some speed
+    apply_damage(A, collision_damage × (1 - momentum_ratio_a))
+
+elif momentum_ratio_b > 0.7:
+    // B dominates — A is destroyed
+    destroy(A)
+    B.speed *= 0.7
+    apply_damage(B, collision_damage × (1 - momentum_ratio_b))
+
+else:
+    // Mutual stop — both take damage proportional to relative velocity
+    relative_v = abs(velocity_a - velocity_b)  // closing speed in pps
+    collision_damage = relative_v × 0.01       // scaled to HP range
+    apply_damage(A, collision_damage × momentum_ratio_b)
+    apply_damage(B, collision_damage × momentum_ratio_a)
+    A.speed = 0
+    B.speed = 0
+    // Both re-path next tick
+```
+
+#### Example: Ballista Charges Downhill Into Catapult
+
+**Setup:**
+- Ballista (empty): `mass_scale = 0.3`, `speed = 500 pps` (downhill, 30°)
+- Ballista downhill bonus: `0.3 × 980 × sin(30°) × dt × 2 = 0.3 × 980 × 0.5 × 0.017 × 2 = ~5.0`
+- Catapult (loaded): `mass_scale = 0.8`, `speed = 200 pps` (climbing, 30°)
+- Catapult uphill penalty: `-0.8 × 980 × sin(30°) × dt = -0.8 × 980 × 0.5 × 0.017 = ~-6.7`
+
+```
+momentum_ballista = 0.3 × 500 + 5.0 = 155.0
+momentum_catapult = 0.8 × 200 - 6.7 = 153.3
+total = 308.3
+
+ratio_ballista = 155.0 / 308.3 = 0.503  // ~50%
+ratio_catapult = 153.3 / 308.3 = 0.497  // ~50%
+
+// Both under 0.7 → mutual stop
+// Ballista takes damage × 0.497, catapult takes damage × 0.503
+// Both stop, both take similar damage — near tie
+```
+
+If the ballista were **fully loaded** (`mass_scale = 1.0`) charging downhill:
+
+```
+momentum_ballista = 1.0 × 500 + 16.7 = 516.7
+ratio_ballista = 516.7 / 670.0 = 0.771  // > 0.7 → ballista dominates
+
+// Catapult is destroyed
+// Ballista continues at 500 × 0.7 = 350 pps
+// Ballista takes 23% of collision damage
+```
+
+This creates a tactical layer: **positioning and momentum matter**. A downhill charge with a heavy cart can destroy an uphill climber. Light scouts should avoid head-on collisions with heavy haulers.
 
 ### Tile Collision
 
@@ -401,6 +487,8 @@ max_py = world_pixel_y + (height_tiles × tileWidthInPixels) / 2
 | `max_bounce_count` | 5 | Hard cap on bounce chain length per projectile |
 | `ice_slide_mass_factor` | 0.5 | Additional slide acceleration per unit mass_scale on icy slopes |
 | `escape_ramp_decel` | 800 | Deceleration applied by escape ramp tiles (pixels/s²) — stops runaway carts |
+| `collision_damage_scale` | 0.01 | Damage multiplier for vehicle ramming (`relative_velocity × scale`) |
+| `ramming_dominance_threshold` | 0.7 | Momentum ratio above which the dominant vehicle destroys the other |
 
 Movement speed modifiers for surface types and tile-affecting entities are defined in their respective enum tables (see [TDD_Enum-Tables](TDD_Enum-Tables#surface-types) and [TDD_Tiles § Tile-Affecting Entities](TDD_Tiles#tile-affecting-entities)).
 
