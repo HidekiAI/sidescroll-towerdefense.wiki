@@ -14,17 +14,27 @@
 
 ### Why Not a Physics Engine?
 
-Full 2D physics engines are designed for games with complex collision response, stacking, joints, and impulse-based simulation (platformers, fighting games, physics puzzles). SSTD's physics needs are narrower:
+Everything in this document — slope decomposition, surface traction, mass loading, momentum exchange, ice sliding, conveyor override, projectile bounce, escape ramps — is **arithmetic with lookup tables**. None of it requires a rigid body solver.
 
-| Need | SSTD Approach | Physics Engine Overhead |
-|------|--------------|------------------------|
-| Entity movement | `speed_pps × time_scale / tick_rate` per tick | Rigid body creation, friction/ restitution tuning, continuous collision detection |
-| Projectile arc | Parametric parabola: `x(t), y(t)` | Body + gravity + velocity + contact filtering |
-| Surface modifiers | Per-tick tile sample → multiplier | Per-contact friction material, edge handling |
-| Collision | AABB overlap check at resolution | Contact manifold generation, solver iterations |
-| Determinism | Trivial — no iterative solver | Requires fixed timestep + deterministic solver settings |
+| Feature | What SSTD Actually Computes | Would Box2D/Rapier Help? |
+|---------|---------------------------|--------------------------|
+| Tile speed modifier | `speed × multiplier` (table lookup) | No — per-body friction, can't change mid-step per tile |
+| Slope decomposition | `speed × cos(30°)` (elementary trig) | No — would need custom joint or motor |
+| Ice sliding | `vel × 0.85` per tick (exponential decay) | No — friction model tuned per-contact, not per-tick |
+| Surface traction | `accel × 0.3` (ice), `× 1.5` (tarpit) (scalar mult) | No — friction = μN, not a direct scalar |
+| Mass loading | `accel / (1 + mass_scale)` (division) | No — mass affects forces, not direct velocity |
+| Conveyor | `pos += forced_vel × dt` (position override) | No — would fight constraint solver |
+| Escape ramp | `vel -= 800 × dt` (linear decel) | No — needs custom controller |
+| Wall bounce | `vx = -vx × 0.6` (negation) | No — restitution only on full collision solve |
+| Momentum ramming | `ratio = m1v1 / (m1v1 + m2v2)` (one division) | No — needs contact manifold + impulse solver |
+| Downhill bonus | `mass × g × sin(θ) × dt` (trig + mult) | No — gravity already applied, can't add per-body bonus |
+| Tile change per frame | Sample tile, recompute mult (array lookup) | No — changing body friction each frame is a hack |
+| Time scale | `speed × time_scale` (one mult) | No — engine time step hacks, stability issues |
+| Determinism | No solver, no iteration, no floating-point jitter | Hard — need fixed timestep, identical solver settings, no nondeterminism |
 
-**Recommendation:** Custom kinematic physics. Reserve a physics engine only if later needs demand it (e.g., physics-based puzzles, destructible terrain with debris simulation, player-controlled character with complex collision). Even then, sandbox it to that subsystem.
+**Each one of these features is 1-5 lines of arithmetic.** A physics engine would require creating rigid bodies, configuring friction/restitution materials, managing contact listeners, fighting the constraint solver, and tuning stability settings — for zero gameplay gain.
+
+**Recommendation:** Custom kinematic physics. Reserve a physics engine only if later needs demand it (physics-based puzzles, destructible debris simulation, player-controlled character with complex collision). Even then, sandbox it to that subsystem — the core movement system stays kinematic and deterministic.
 
 ---
 
