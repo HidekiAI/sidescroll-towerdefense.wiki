@@ -713,9 +713,9 @@ var data = JSON.parse_string(result)
 |------|-----------|--------|
 | 1 | sstd-core data model + storage | **Done** — `crates/sstd-core/` with terrain, entity, map, storage, error modules; 10 unit tests pass |
 | 2 | Editor 1: Terrain Tile Editor | **Done** — `editor/scenes/terrain_editor.tscn` + `editor/scripts/terrain_editor.gd`; 7 default tiles, property panel, import/export JSON, bridge validation |
-| 3 | Editor 3: Map Editor | Pending |
-| 4 | Editor 2: Entity Tile Editor | Pending |
-| 5 | Editor 4: Entity Placement | Pending |
+| 3 | Editor 3: Map Editor | **Done** — `editor/scenes/map_editor.tscn` + `editor/scripts/map_editor.gd` + `editor/scripts/tile_grid_display.gd`; TileGrid draw, palette paint/erase, screen nav, import/export |
+| 4 | Editor 2: Entity Tile Editor | **Done** — `editor/scenes/entity_editor.tscn` + `editor/scripts/entity_editor.gd`; 12 entity classes, 6 elements, full stat editor, 7 defaults |
+| 5 | Editor 4: Entity Placement | **Done** — `editor/scenes/placement_editor.tscn` + `editor/scripts/placement_editor.gd` + `editor/scripts/placement_grid_display.gd`; entity palette, click-to-place/right-click-remove, terrain-aware validation, import map |
 | 6 | sstd-core physics engine | **Planned (Phase 2)** — `physics.rs` |
 | 7 | Editor 5: Simulator | **Planned (Phase 2)** |
 
