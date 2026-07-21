@@ -57,22 +57,25 @@ The Rust `sstd-core` library is a **shared crate** — both the Editor and the G
 
 Define tile types that form the palette for the Map Editor.
 
+**Implemented** — `editor/scenes/terrain_editor.tscn` + `editor/scripts/terrain_editor.gd`
+
 ```
-┌──────────────────────────────────────────┐
-│  Terrain Tile Editor             [Save]  │
-├──────────────────────────────────────────┤
-│  ┌────────────────┐  ┌─────────────────┐ │
-│  │  Tile Palette   │  │  Properties     │ │
-│  │                 │  │                 │ │
-│  │  [grass]        │  │  Key:   grass   │ │
-│  │  [dirt]         │  │  Walk:  ✓       │ │
-│  │  [stone]        │  │  Build: ✓       │ │
-│  │  [water]        │  │  Surf:  normal  │ │
-│  │  [wall]         │  │  Elev:  0       │ │
-│  │  [ice]          │  │  Hazard: none   │ │
-│  │  [+ New]        │  │                 │ │
-│  └────────────────┘  └─────────────────┘ │
-└──────────────────────────────────────────┘
+┌──────────────────────────────────────────────────┐
+│  Terrain Tile Editor                      [Save]  │
+├─────────────────────┬────────────────────────────┤
+│  Tile List           │  Properties               │
+│                     │                           │
+│  [Grass]    ◄       │  Key:         grass        │
+│  [Dirt]             │  Display:     Grass        │
+│  [Stone]            │  Walkable:    [✓]          │
+│  [Wall]             │  Buildable:   [✓]          │
+│  [Water]            │  Surface:     [normal ▼]  │
+│  [Lava]             │  Hazard:      [none ▼]    │
+│  [Air]              │  Elevation:   [0]          │
+│  [+ Add]  [Delete]  │  Color:       [#4a7c3f ■] │
+│                     │              [Preview ■■■] │
+│                     │  [Import...] [Export...]   │
+└─────────────────────┴────────────────────────────┘
 ```
 
 **Attributes per tile:**
@@ -88,7 +91,13 @@ Define tile types that form the palette for the Map Editor.
 | `elevation_tiles` | int | 0 | Floor height offset |
 | `color_hex` | string | `#888888` | Editor preview color |
 
-Data stored in `terrain_types.json`.
+**Default tiles** populated on new project: grass, dirt, stone, wall, water, lava, air.
+
+**UI behavior:** Selecting a tile from the list populates the property panel. Editing any property auto-updates the list item and preview swatch. Adding a tile auto-selects it. Deleting clears the property panel.
+
+**Bridge validation:** On Save, the GDScript serializes all tiles to a `terrain_types.json` structure and passes it to `SstdBridge.import_terrain_types()` for validation.
+
+**Import/Export:** `FileDialog` for loading and saving `terrain_types.json` files.
 
 ---
 
@@ -703,7 +712,7 @@ var data = JSON.parse_string(result)
 | Step | Component | Status |
 |------|-----------|--------|
 | 1 | sstd-core data model + storage | **Done** — `crates/sstd-core/` with terrain, entity, map, storage, error modules; 10 unit tests pass |
-| 2 | Editor 1: Terrain Tile Editor | Pending |
+| 2 | Editor 1: Terrain Tile Editor | **Done** — `editor/scenes/terrain_editor.tscn` + `editor/scripts/terrain_editor.gd`; 7 default tiles, property panel, import/export JSON, bridge validation |
 | 3 | Editor 3: Map Editor | Pending |
 | 4 | Editor 2: Entity Tile Editor | Pending |
 | 5 | Editor 4: Entity Placement | Pending |
@@ -888,7 +897,275 @@ Upgrade the Phase 1 Simulator to run full autonomous behavior:
 
 ---
 
-## Related Pages
+## gRPC Integration
+
+The editor exposes a gRPC API for external clients (AI agents, CI/headless tests, multiplayer coordinator). The server runs as a background thread within the editor process, or as a standalone headless binary.
+
+### Crate: `sstd-grpc`
+
+```
+crates/
+└── sstd-grpc/
+    ├── Cargo.toml                  # tonic, prost, sstd-core, tokio
+    ├── proto/
+    │   └── sstd_editor.proto       # Service + message definitions
+    └── src/
+        ├── lib.rs                  # Re-exports
+        ├── server.rs               # tonic Server impl (start/stop lifecycle)
+        ├── client.rs               # tonic Client impl (for headless tooling)
+        └── conversion.rs           # proto ↔ sstd-core struct conversions
+```
+
+### Proto Definition
+
+```protobuf
+syntax = "proto3";
+package sstd;
+
+service WorldEditor {
+  // --- Queries ---
+  rpc GetWorldInfo(Empty) returns (WorldInfo);
+  rpc GetScreen(ScreenRequest) returns (ScreenData);
+  rpc GetTerrainTypes(Empty) returns (TerrainTypeList);
+  rpc GetEntityDefs(Empty) returns (EntityDefList);
+
+  // --- Mutations ---
+  rpc PlaceEntity(PlacementRequest) returns (PlacementResponse);
+  rpc RemoveEntity(EntityRef) returns (Empty);
+  rpc ModifyTerrain(ModifyTerrainRequest) returns (Empty);
+
+  // --- Simulation ---
+  rpc StepSimulation(StepRequest) returns (StepResult);
+  rpc ResetSimulation(Empty) returns (Empty);
+  rpc GetSimState(Empty) returns (SimState);
+
+  // --- File I/O ---
+  rpc OpenProject(FilePath) returns (OpenResult);
+  rpc SaveProject(FilePath) returns (Empty);
+  rpc ExportJson(FilePath) returns (Empty);
+  rpc ImportJson(FilePath) returns (ImportResult);
+}
+
+message Empty {}
+
+message FilePath {
+  string path = 1;
+}
+
+message OpenResult {
+  bool success = 1;
+  string error = 2;
+  WorldInfo info = 3;
+}
+
+message ImportResult {
+  bool success = 1;
+  string error = 2;
+  int32 items_imported = 3;
+}
+
+message WorldInfo {
+  string name = 1;
+  int32 screen_count = 2;
+  string schema_version = 3;
+}
+
+message ScreenRequest {
+  int32 screen_id = 1;
+}
+
+message ScreenData {
+  int32 screen_id = 1;
+  int32 width_tiles = 2;
+  int32 height_tiles = 3;
+  int32 elevation_floor = 4;
+  int32 elevation_ceiling = 5;
+  repeated TileEntry tiles = 6;
+  repeated PlacedEntity entities = 7;
+}
+
+message TileEntry {
+  int32 x = 1;
+  int32 y = 2;
+  string terrain_key = 3;
+}
+
+message PlacedEntity {
+  string entity_key = 1;
+  int32 tile_x = 2;
+  float tile_y = 3;
+  float rotation = 4;
+}
+
+message TerrainTypeList {
+  repeated TerrainTypeDef types = 1;
+}
+
+message TerrainTypeDef {
+  string key = 1;
+  string display_name = 2;
+  bool is_walkable = 3;
+  bool is_buildable = 4;
+  string surface = 5;
+  string hazard = 6;
+  int32 elevation_tiles = 7;
+  string color_hex = 8;
+}
+
+message EntityDefList {
+  repeated EntityDefEntry entities = 1;
+}
+
+message EntityDefEntry {
+  string key = 1;
+  string class = 2;
+  double width_tiles = 3;
+  double height_tiles = 4;
+  int32 max_hp = 5;
+  int32 speed_pps = 6;
+  int32 attack_range_tiles = 7;
+  int32 attack_power = 8;
+  string element = 9;
+  int32 action_cooldown_ticks = 10;
+  string projectile_type = 11;
+  bool requires_ground = 12;
+  bool requires_ceiling = 13;
+}
+
+message PlacementRequest {
+  int32 screen_id = 1;
+  string entity_key = 2;
+  int32 tile_x = 3;
+  float tile_y = 4;
+  float rotation = 5;
+}
+
+message PlacementResponse {
+  bool valid = 1;
+  string error = 2;
+}
+
+message EntityRef {
+  int32 screen_id = 1;
+  string entity_key = 2;
+  int32 tile_x = 3;
+  int32 tile_y = 4;
+}
+
+message ModifyTerrainRequest {
+  int32 screen_id = 1;
+  int32 tile_x = 2;
+  int32 tile_y = 3;
+  string terrain_key = 4;
+}
+
+message StepRequest {
+  int32 tick_count = 1;       // number of ticks to advance
+}
+
+message StepResult {
+  repeated SimEvent events = 1;
+}
+
+message SimEvent {
+  string event_type = 1;      // "damage" | "destroy" | "bounce" | "spawn"
+  string description = 2;
+}
+
+message SimState {
+  repeated EntitySnapshot entities = 1;
+}
+
+message EntitySnapshot {
+  string entity_key = 1;
+  float pixel_x = 2;
+  float pixel_y = 3;
+  int32 current_hp = 4;
+  string state = 5;           // "active" | "disabled" | "destroyed"
+}
+```
+
+### Server Lifecycle
+
+The gRPC server runs on a background threadpool (tokio multi-thread runtime), started when the editor launches and stopped on exit.
+
+```
+Editor process
+┌──────────────────────────────────────────────────────┐
+│  Main Thread (Godot UI)     │  gRPC Thread (tokio)    │
+│                             │                         │
+│  Bridge.serve(port) ───────▶│  WorldEditorImpl        │
+│    spawns bg thread         │    ├── GetScreen()      │
+│                             │    ├── PlaceEntity()    │
+│  Bridge.stop() ────────────▶│    ├── StepSimulation() │
+│    graceful shutdown        │    └── ...              │
+│                             │                         │
+│  Access via SstdBridge:      │  State: Arc<RwLock<...>>│
+│  bridge.grpc_port → 50051  │                         │
+└──────────────────────────────────────────────────────┘
+```
+
+**State access:** The gRPC handler holds an `Arc<RwLock<EditorState>>` shared with the bridge. The main thread (GDScript calls) and gRPC threads access the same state. Lock contention is minimal — most calls are short-lived reads.
+
+### Port Configuration
+
+| Mode | Port | Config |
+|------|------|--------|
+| Editor embedded | `50051` | Default, configurable via `EditorSettings` |
+| Headless binary | `50051` | Same default, overridable via `--port` CLI arg |
+
+### Headless Mode
+
+A standalone binary `sstd-headless` that starts the gRPC server without the Godot UI. Useful for:
+
+- CI/CD test suites (load a project, run simulations, assert results)
+- AI agent training (batch simulation with no rendering)
+- Multi-instance load testing
+
+```
+crates/sstd-headless/
+├── Cargo.toml          # sstd-grpc, sstd-core, clap
+└── src/
+    └── main.rs          # CLI: --project path --port 50051
+```
+
+```bash
+# Usage
+cargo run -p sstd-headless -- --project my_map.sstd_project --port 50051
+```
+
+### Use Cases vs Phase
+
+| Use Case | Client | Mechanism | Phase |
+|----------|--------|-----------|-------|
+| AI agent playtesting | External Python/bot process | gRPC → editor server | 1 |
+| CI headless test | CI runner script | gRPC → sstd-headless | 1 |
+| Multi-editor sync | Another editor instance | gRPC → editor server (writes merged) | 2 |
+| Live game debug | Running game client | gRPC → game server | 2 |
+
+### Proto Generation
+
+The proto compile step runs in `sstd-grpc/build.rs` using `tonic-build`:
+
+```rust
+// crates/sstd-grpc/build.rs
+fn main() {
+    tonic_build::compile_protos("proto/sstd_editor.proto")
+        .expect("proto compilation failed");
+}
+```
+
+```
+cargo build -p sstd-grpc    # generates sstd_editor.rs from proto
+```
+
+### Related Pages
+
+- [gRPC Concepts](https://grpc.io/docs/what-is-grpc/introduction/) — Service definitions, HTTP/2, streaming
+- [tonic docs](https://docs.rs/tonic/) — Rust gRPC implementation
+- [prost docs](https://docs.rs/prost/) — Protocol Buffers for Rust
+
+---
 
 - [TDD_Tiles](TDD_Tiles) — TerrainTile schema, coordinate system, tile-affecting entities
 - [TDD_Physics](TDD_Physics) — Kinematic engine spec (shared with simulator)
