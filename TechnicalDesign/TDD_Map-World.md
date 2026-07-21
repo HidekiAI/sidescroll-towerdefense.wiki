@@ -1084,4 +1084,4 @@ EntityInstance { world_tile_x: 105, world_tile_y: 7 }
 - [TDD_Map-Village.md](TDD_Map-Village.md) — Isometric village definition, structures, village Edgeways
 - [TDD_Agent-Action-Architecture.md](TDD_Agent-Action-Architecture.md) — Agent-action model, transport layer, all gRPC services
 - [TDD_GM-Config.md](TDD_GM-Config.md) — Config parameter registry
-- [TDD_Enum-Tables.md](TDD_Enum-Tables.md) — Enum lookup tables for terrain types, biomes, etc.
+- [TDD_Enum-Tables](TDD_Enum-Tables) — Enum lookup tables for terrain types, biomes, etc.

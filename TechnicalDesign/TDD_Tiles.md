@@ -231,7 +231,7 @@ Defines the physical material of a tile — **immutable geometry only**. Surface
 
 **Removed from terrain enum** (became tile-affecting entities): `spikes`, `bridge`, `tarpit`, `conveyor`, `ice`.
 
-Full enum DDL in [TDD_Enum-Tables.md](TDD_Enum-Tables.md#terrain-types).
+Full enum DDL in [TDD_Enum-Tables](TDD_Enum-Tables#terrain-types).
 
 ---
 
@@ -247,7 +247,7 @@ Immutable sub-qualifier that modifies movement physics. Applied on top of the te
 
 **`conveyor_left` / `conveyor_right`** removed — forced movement is now a tile-affecting entity.
 
-Full enum DDL in [TDD_Enum-Tables.md](TDD_Enum-Tables.md#surface-types).
+Full enum DDL in [TDD_Enum-Tables](TDD_Enum-Tables#surface-types).
 
 ---
 
@@ -262,7 +262,7 @@ Tile-level damage effects. Only **lava** remains as an inherent tile hazard (par
 
 **Removed from tile hazard enum** (moved to tile-affecting entities): `spikes`, `poison`, `void`, `pit`.
 
-Full enum DDL in [TDD_Enum-Tables.md](TDD_Enum-Tables.md#hazard-types).
+Full enum DDL in [TDD_Enum-Tables](TDD_Enum-Tables#hazard-types).
 
 ---
 
@@ -403,7 +403,7 @@ These gRPC queries (via [Coordinate Service](TDD_Map-World.md#coordinate-service
 ## Related Pages
 
 - [Corridor & Screen Structure](TDD_Map-World.md) — where tiles live in the spatial hierarchy
-- [Enum & Lookup Tables](TDD_Enum-Tables.md) — terrain_types, surface_types, hazard_types, zone_types DDL
+- [Enum & Lookup Tables](TDD_Enum-Tables) — terrain_types, surface_types, hazard_types, zone_types DDL
 - [GM Config](TDD_GM-Config.md) — tile grid dimension constants
 - [Entity Instance System](TDD_Entity-Instance-System.md) — entity position in tile coordinates, spatial index
 - [Agent-Action Architecture](TDD_Agent-Action-Architecture.md) — tile-level gRPC queries (PerceptionService)
