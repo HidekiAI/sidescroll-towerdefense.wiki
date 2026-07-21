@@ -74,17 +74,143 @@ Entities on a conveyor tile have `forced_velocity` added to their movement each 
 
 ### Acceleration & Deceleration
 
-Entities may define `acceleration_pps2` and `deceleration_pps2` in their entity def:
+Entities may define `acceleration_pps2` and `deceleration_pps2` in their entity def. These are the base values on flat terrain with normal surface:
 
 ```
-// Acceleration (ramp up)
+// Acceleration (ramp up toward max)
 current_speed = min(current_speed + acceleration_pps2 × dt, max_speed_pps)
 
-// Deceleration (braking)
+// Deceleration (braking toward stop)
 current_speed = max(current_speed - deceleration_pps2 × dt, 0)
 ```
 
-If not defined, the entity snap to `max_speed_pps` instantly (no acceleration curve).
+If not defined, the entity snaps to `max_speed_pps` instantly (no acceleration curve).
+
+#### Surface & Slope Modifiers on Accel/Brake
+
+```
+effective_accel = base_accel × surface_traction × slope_factor
+effective_brake = base_decel × surface_traction × slope_factor
+```
+
+Where:
+
+| Surface | `surface_traction` | Effect on accel/brake |
+|---------|-------------------|----------------------|
+| Normal | 1.0 | Standard |
+| Ice | 0.3 | Poor traction — long acceleration ramp, very long braking distance |
+| Mud | 0.6 | Reduced traction — sluggish accel, long brake |
+| Tarpit | 1.5 | High grip — quick accel, very short brake (at cost of low max speed) |
+| Rail | 1.0 (dry), 0.5 (wet/icy) | Steel-on-steel traction depends on weather |
+
+And `slope_factor`:
+| Slope Direction | `slope_factor` |
+|----------------|----------------|
+| Flat | 1.0 |
+| Uphill (climbing) | `cos(angle) - (mass_scale × sin(angle))` |
+| Downhill (descending) | `cos(angle) + (mass_scale × sin(angle))` |
+
+Where `mass_scale` = current load / max capacity (0..1). A fully loaded minecart has `mass_scale = 1.0`, meaning:
+- **Uphill**: `cos(30°) - 1.0 × sin(30°) = 0.87 - 0.5 = 0.37` — severely reduced acceleration
+- **Downhill**: `cos(30°) + 1.0 × sin(30°) = 0.87 + 0.5 = 1.37` — gravity-assisted acceleration
+
+#### Ice Downhill on 30° Slope
+
+On ice, the combination of poor traction and gravity creates extreme downhill behavior:
+
+- **Climbing**: `effective_accel = base_accel × 0.3 × 0.37` = ~11% of base acceleration. The entity creeps uphill at best. If it stops, it cannot resume climbing without external help.
+- **Descending**: `effective_brake = base_decel × 0.3 × 1.37` = ~41% of base deceleration. Braking distance is ~2.4× longer than flat normal. The entity rockets downhill and struggles to stop.
+- **Stopped**: Gravity slide takes over (see [Ice Slope Sliding](#ice-slope-sliding-formula)). The cart slides until it hits flat ground or a wall.
+
+Compare to mud downhill: `effective_brake = base_decel × 0.6 × 1.37` = ~82% of base — much more controllable.
+
+### Slope Movement
+
+All elevation changes use a **30° gradient** (1 tile rise per ~1.73 tiles horizontal). When an entity moves across a slope, the effective horizontal speed is reduced because一部分 of the movement budget goes to vertical displacement.
+
+#### Slope Speed Decomposition
+
+```
+slope_angle_deg = 30
+slope_angle_rad = slope_angle_deg × π / 180
+
+// Horizontal component of movement on a slope
+horizontal_speed = effective_speed × cos(slope_angle_rad)
+vertical_speed   = effective_speed × sin(slope_angle_rad)
+
+// Result: at 30°, ~87% of speed goes to horizontal, ~50% to vertical
+// Moving 640 pps on flat → 554 pps horizontal + 320 pps vertical on 30° slope
+```
+
+This applies per tick while the entity is on a slope tile (tile where `elevation_tiles` differs from the previous tile). The entity's pixel Y position changes each tick to follow the slope profile.
+
+#### Surface Interaction on Slopes
+
+| Surface | Climbing Effect | Descending Effect | Sliding |
+|---------|----------------|-------------------|---------|
+| **Normal** | Standard slope decomposition | Standard slope decomposition | No sliding when stopped |
+| **Ice** (1.2×) | Speed bonus applies, but **reduced traction** — entity slips back `gravity × sin(angle) × tick` per tick if not actively climbing | Speed bonus applies + gravity assist. Entity accelerates downhill. | Slides downhill when stopped at `ice_friction_decay` until flat ground |
+| **Mud** (0.5×) | Slow climb. 0.5× speed mult makes uphill very slow. No sliding. | 0.5× speed mult + gravity assist partially cancels. | No slide — mud grips |
+| **Tarpit** (0.3×) | Extremely slow climb — entity may be unable to ascend. | Slow descent. Gravity assist negated by stickiness. | No slide — tarpit stops all sliding immediately |
+
+#### Ice Slope Sliding Formula
+
+When an entity stops on an icy slope (intended velocity = 0), gravity pulls it downhill:
+
+```
+slide_accel = gravity_pps2 × sin(slope_angle_rad) × ice_friction_decay × (1 + mass_scale × 0.5)
+
+// Per tick while on icy slope with no input:
+velocity_x += slide_accel × cos(slope_angle_rad) × dt
+velocity_y += slide_accel × sin(slope_angle_rad) × dt
+
+// Stop sliding when entity reaches flat ground (elevation change = 0)
+// or when captured by a waypoint/tether
+// or when hitting a wall tile at the bottom (collision stop)
+```
+
+A full minecart on an icy 30° hill slides ~1.5× faster than an empty one. This makes runaway carts a real danger — design catch points or escape ramps at the base of long icy descents.
+
+#### Tarpit Stickiness
+
+Tarpit applies an additional **anti-slide force** that overrides all sliding:
+- On flat: entity stops instantly when input stops (no deceleration curve)
+- On slope: entity stays in place when stopped (no gravity slide)
+- Climbing speed reduced to 0.3× base (but the entity can still move with input)
+
+---
+
+### Vehicle Loading (Minecart)
+
+Minecarts and other haulers have a `capacity` (max load in 魔石 units). Their current `load` affects physics:
+
+```
+mass_scale = current_load / max_capacity  // 0 = empty, 1 = full
+
+effective_accel = base_accel / (1 + mass_scale)
+effective_brake = base_decel × (1 + mass_scale × 0.5)
+max_speed_pps   = base_max_speed / (1 + mass_scale × 0.3)
+```
+
+A full cart:
+- Accelerates slower (50% of empty acceleration)
+- Brakes harder (75% more braking power — more weight = more friction)
+- Has lower top speed (~77% of empty)
+
+This interacts with slope physics: a full cart climbing a 30° hill has severely reduced acceleration (weight fights gravity). On descent, the extra weight assists acceleration but also improves braking traction (more weight on wheels).
+
+#### Stopping Distance Examples (30° slope, 640 pps initial speed)
+
+| Condition | Braking Distance | Notes |
+|-----------|-----------------|-------|
+| Flat, normal | ~5 tiles | Quick stop |
+| Flat, ice | ~18 tiles | Slides forever |
+| Downhill 30°, normal | ~8 tiles | Gravity fights brakes |
+| Downhill 30°, ice | ~30+ tiles | Nearly unstoppable — design escape ramps |
+| Downhill 30°, mud | ~11 tiles | Manageable |
+| Downhill 30°, tarpit | ~3 tiles | Sticky grip, instant stop |
+| Uphill 30°, normal | ~3 tiles | Gravity assists braking |
+| Uphill 30°, ice | ~7 tiles | Still slides back |
 
 ---
 
@@ -273,6 +399,8 @@ max_py = world_pixel_y + (height_tiles × tileWidthInPixels) / 2
 | `ice_stop_threshold` | 0.5 | Pixels/sec below which sliding stops |
 | `default_bounce_restitution` | 0.6 | Default velocity fraction retained on bounce (overridable per entity def) |
 | `max_bounce_count` | 5 | Hard cap on bounce chain length per projectile |
+| `ice_slide_mass_factor` | 0.5 | Additional slide acceleration per unit mass_scale on icy slopes |
+| `escape_ramp_decel` | 800 | Deceleration applied by escape ramp tiles (pixels/s²) — stops runaway carts |
 
 Movement speed modifiers for surface types and tile-affecting entities are defined in their respective enum tables (see [TDD_Enum-Tables](TDD_Enum-Tables#surface-types) and [TDD_Tiles § Tile-Affecting Entities](TDD_Tiles#tile-affecting-entities)).
 
