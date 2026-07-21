@@ -126,11 +126,12 @@ Define entity types (towers, traps, projectiles) with their attributes, dimensio
 └──────────────────────────────────────────┘
 ```
 
-**Entity dimension** is in **tile units** but can be fractional for height (e.g., `1.5` tiles tall means the entity occupies 1 tile width × 1.5 tile heights of vertical space — it overhangs into the tile above). Internally stored as:
+**Entity dimension** is in **tile units** but can be fractional for height (e.g., `1.5` tiles tall means the entity occupies 1 tile width × 1.5 tile heights of vertical space — it overhangs into the tile above). Pixel dimensions are derived from `GridConfig.tile_width_in_pixels` and `tile_height_in_pixels` (stored in the project's `meta` table, sourced from [TDD_GM-Config](TDD_GM-Config) as the `maxTilesPerScreenX`/`Y` dimension group):
 
 ```
 entity_width_tiles: 1
-entity_height_tiles: 1.5     // pixel height = 1.5 × 64 = 96 px
+entity_height_tiles: 1.5
+// pixel height = entity_height_tiles × tile_height_in_pixels
 ```
 
 **Attributes per entity def:**
@@ -195,20 +196,20 @@ Paint terrain tiles onto a grid. Uses a custom `TileGridDisplay` Control with `d
 └─────────────────────────────────────────────┘
 ```
 
-**Screen properties:**
+**Screen properties** — defaults sourced from `GridConfig` (stored in project `meta` table, constants defined in [TDD_Tiles § Grid Dimensions](TDD_Tiles#grid-dimensions) via [TDD_GM-Config](TDD_GM-Config)):
 
-| Property | Default | Description |
-|----------|---------|-------------|
-| `width_tiles` | 30 | Tiles per row |
-| `height_tiles` | 16 | Tile rows per screen |
-| `elevation_floor_tiles` | 0 | Floor elevation in tiles |
-| `elevation_ceiling_tiles` | 4 | Ceiling elevation in tiles |
+| Property | Default Source | Description |
+|----------|---------------|-------------|
+| `width_tiles` | `GridConfig.max_tiles_per_screen_x` | Tiles per row |
+| `height_tiles` | `GridConfig.max_tiles_per_screen_y` | Tile rows per screen |
+| `elevation_floor_tiles` | `ScreenFile.elevation_floor_tiles` (per-screen) | Floor elevation in tiles |
+| `elevation_ceiling_tiles` | `ScreenFile.elevation_ceiling_tiles` (per-screen) | Ceiling elevation in tiles |
 
 Data stored as `screens/screen_{id}.json`.
 
 **UI behavior:** Palette list on the left (color-coded terrain names). Paint/Erase toggle buttons. Left-click or drag to paint tiles, cursor highlights the hovered tile. Screen spinner navigates between screens (1-99). Cursor position tracked in status bar.
 
-**Grid rendering:** Custom `TileGridDisplay` Control draws each tile as a colored 48×48 rectangle with a subtle border. The hovered tile gets a white highlight. Uses `queue_redraw()` for efficient partial updates.
+**Grid rendering:** Custom `TileGridDisplay` Control draws each tile as a colored rectangle sized to `GridConfig.tile_width_in_pixels × tile_height_in_pixels` (set at runtime via `set_grid_config()` sourced from [TDD_Tiles § Grid Dimensions](TDD_Tiles#grid-dimensions) / [TDD_GM-Config](TDD_GM-Config)) with a subtle border. The hovered tile gets a white highlight. Uses `queue_redraw()` for efficient partial updates.
 
 **Bridge validation:** On Save, serializes to `screen_{id}.json` format and passes to `SstdBridge.import_screen()` for validation.
 
@@ -260,7 +261,7 @@ Place entity instances on the painted map. Entities snap to the tile grid.
 
 **UI behavior:** Entity palette on the left (color-coded by class: tower=yellow, structure=gray, trap=red). Click an entity in the palette to select it, then left-click on the grid to place. Right-click on a placed entity to remove it. Screen spinner navigates between screens.
 
-**Entity rendering:** Placed entities are drawn as colored rectangles with a white border and their key label. The entity's dimensions (`width_tiles`, `height_tiles`) are converted to pixel size (×48) for rendering.
+**Entity rendering:** Placed entities are drawn as colored rectangles with a white border and their key label. The entity's dimensions (`width_tiles`, `height_tiles`) are converted to pixel size (× `tile_width_in_pixels` / `tile_height_in_pixels` from `GridConfig`, defined in [TDD_Tiles § Grid Dimensions](TDD_Tiles#grid-dimensions)) for rendering.
 
 **Validation:** Terrain-aware — cannot place on `wall` or `lava` tiles. Duplicate positions are rejected. Existing screen data can be imported via "Import Map..." which loads both tiles and existing placements.
 
@@ -321,8 +322,13 @@ Simulator controls:
 |---------|----------|
 | Play/Pause | Toggle simulation |
 | Tick step | Advance one tick manually |
-| Speed 1×/2×/4× | Time scale multiplier |
+| Speed 1×/2×/4× | `TimeConfig.time_scale` multiplier ([TDD_GM-Config](TDD_GM-Config)) |
 | Reset | Re-load initial state from map data |
+
+**Physics timing** — tick rate, time scale, and gravity are sourced from [TDD_GM-Config](TDD_GM-Config):
+- `TimeConfig.tick_rate` (default 60) — ticks per real second
+- `TimeConfig.time_scale` (default 1.0) — game-speed multiplier
+- `gravity_pps2` (default 980 px/s²) — gravitational constant ([TDD_Physics § GM Config Parameters](TDD_Physics#gm-config-parameters))
 
 ---
 
@@ -412,12 +418,16 @@ editor_data/
 
 ### screen_{id}.json
 
+`width_tiles` and `height_tiles` are sourced from `GridConfig.max_tiles_per_screen_x/y` (constants defined in [TDD_Tiles § Grid Dimensions](TDD_Tiles#grid-dimensions) via [TDD_GM-Config](TDD_GM-Config)) at screen creation time; `tile_width_px` and `tile_height_px` record the tile dimensions at the time of saving (see [Tile Dimension Versioning](#tile-dimension-versioning--porting)).
+
 ```json
 {
   "version": "0.1.0",
   "screen_id": 1,
   "width_tiles": 30,
   "height_tiles": 16,
+  "tile_width_px": 64,
+  "tile_height_px": 64,
   "elevation_floor_tiles": 0,
   "elevation_ceiling_tiles": 4,
   "tiles": [
@@ -471,13 +481,15 @@ sidescroll-towerdefense/
 
 ### Physics Engine (Phase 2 — not yet implemented)
 
+All constants are sourced from GM Config — `tick_rate` and `time_scale` from `TimeConfig`, `gravity_pps2` from `physics.gravity_pps2` (see [TDD_Physics § GM Config Parameters](TDD_Physics#gm-config-parameters)).
+
 ```rust
 // sstd-core/src/physics.rs (planned for Phase 2, step 6)
 
 pub struct KinematicEngine {
-    pub tick_rate: u32,
-    pub time_scale: f64,
-    pub gravity_pps2: f64,
+    pub tick_rate: u32,      // TimeConfig.tick_rate (GM Config)
+    pub time_scale: f64,     // TimeConfig.time_scale (GM Config)
+    pub gravity_pps2: f64,   // GM Config physics.gravity_pps2
 }
 
 impl KinematicEngine {
@@ -535,6 +547,8 @@ CREATE TABLE entity_defs (
 );
 
 -- One row per screen in the world
+-- width_tiles/height_tiles default to GridConfig.max_tiles_per_screen_x/y
+-- sourced from TDD_Tiles § Grid Dimensions via TDD_GM-Config
 CREATE TABLE screens (
     screen_id           INTEGER PRIMARY KEY,
     width_tiles         INTEGER NOT NULL DEFAULT 30,
@@ -605,7 +619,7 @@ The `export/` directory is optional and only present after the user triggers Exp
 
 | Action | Behavior |
 |--------|----------|
-| **New** | Close current project. If dirty, prompt Save/Cancel/Discard. Open empty state with defaults (1 screen, 30×16). |
+| **New** | Close current project. If dirty, prompt Save/Cancel/Discard. Open empty state with a single screen (dimensions from `GridConfig.max_tiles_per_screen_x/y`, defined in [TDD_Tiles § Grid Dimensions](TDD_Tiles#grid-dimensions) via [TDD_GM-Config](TDD_GM-Config)). |
 | **Open** | File dialog filtered to `*.sqlite3`. If dirty, prompt first. Load SQLite3 into memory, validate schema, populate all editor tabs. |
 | **Save** | Write current in-memory state to the existing `.sqlite3` file. If no file is open (never saved), redirect to **Save As**. |
 | **Save As** | File dialog to pick a new `.sqlite3` path. Copy current DB if re-saving, or create fresh. |
@@ -636,7 +650,7 @@ Every project stores tile coordinates (x, y) in `ScreenFile.tiles[]` and `Screen
 
 ### Source of Truth
 
-The editor reads grid dimensions from a **project-local `GridConfig`** (stored in the SQLite3 `meta` table or JSON metadata), **not** hardcoded constants:
+The editor reads grid dimensions from a **project-local `GridConfig`** (stored in the SQLite3 `meta` table or JSON metadata, constant definitions from [TDD_Tiles § Grid Dimensions](TDD_Tiles#grid-dimensions) sourced via [TDD_GM-Config](TDD_GM-Config)), **not** hardcoded constants:
 
 ```json
 {
@@ -649,7 +663,7 @@ The editor reads grid dimensions from a **project-local `GridConfig`** (stored i
 }
 ```
 
-GDScript editors receive `tile_size`, `grid_w`, `grid_h` from `main.gd` (loaded from the bridge). All drawing and input code uses these runtime values — no hardcoded tile sizes.
+GDScript editors receive `tile_size`, `grid_w`, `grid_h` from `main.gd` (loaded from the bridge which reads from the project's `GridConfig`, itself sourced from [TDD_Tiles § Grid Dimensions](TDD_Tiles#grid-dimensions) / [TDD_GM-Config](TDD_GM-Config)). All drawing and input code uses these runtime values — no hardcoded tile sizes.
 
 ### Schema Versioning
 
@@ -896,7 +910,7 @@ Extends the entity editor from Phase 1 with behavior configuration. Each autonom
 └──────────────────────────────────────────────────┘
 ```
 
-**AI Profile attributes added to entity def:**
+**AI Profile attributes added to entity def** — stat values and thresholds are sourced from [TDD_GM-Config](TDD_GM-Config); AI-specific parameters are in [TDD_AI-Director § GM Config Parameters](TDD_AI-Director#gm-config-parameters):
 
 | Attribute | Type | Example | Description |
 |-----------|------|---------|-------------|
@@ -936,7 +950,7 @@ Define where enemies enter the map and configure wave compositions for simulatio
 └──────────────────────────────────────────────────┘
 ```
 
-**Spawn gate** — a map-placed tile entity that emits enemy waves:
+**Spawn gate** — a map-placed tile entity that emits enemy waves. Timing values (intervals, tick counts) are sourced from [TDD_GM-Config](TDD_GM-Config); wave-spawning parameters are in [TDD_AI-Director § GM Config Parameters](TDD_AI-Director#gm-config-parameters).
 
 | Attribute | Type | Example | Description |
 |-----------|------|---------|-------------|
