@@ -382,7 +382,7 @@ When two screens connect, the edge tiles are validated for compatibility:
 
 ## Spatial Queries (Tile RPCs)
 
-These gRPC queries (via [Coordinate Service](TDD_Map-World.md#coordinate-service) / [PerceptionService](TDD_Agent-Action-Architecture.md#3-perceptionservice)) operate at the tile level:
+These gRPC queries (via [Coordinate Service](TDD_Map-World#coordinate-service) / [PerceptionService](TDD_Agent-Action-Architecture#3-perceptionservice)) operate at the tile level:
 
 | RPC | Input | Output |
 |---|---|---|

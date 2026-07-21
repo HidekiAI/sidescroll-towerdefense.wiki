@@ -34,9 +34,9 @@ Open items tracked across the SSTD wiki. Each item has a status, priority, and l
 
 | # | Item | Status | Doc | Notes |
 |---|---|---|---|---|
-| D1 | `trap_detectionLevelFormula` — keep as formula string or validate at load? | `pending` | [Planning](TechnicalDesign/Planning_Remaining-Items.md#1-trap_detectionlevelformula) | Options A/D |
-| D2 | `tp_apertureSyncCount` — split into two keys? | `pending` | [Planning](TechnicalDesign/Planning_Remaining-Items.md#2-tp_aperturesynccount) | Option B recommended |
-| D3 | TDD_Skill Python → shell scripts? | `done` | [Planning](TechnicalDesign/Planning_Remaining-Items.md#3-tdd_skill-python-references) | Option C chosen, scripts in ~/tmp/sstd-tools/validators/ |
+| D1 | `trap_detectionLevelFormula` — keep as formula string or validate at load? | `pending` | [Planning](TechnicalDesign/Planning_Remaining-Items#1-trap_detectionlevelformula) | Options A/D |
+| D2 | `tp_apertureSyncCount` — split into two keys? | `pending` | [Planning](TechnicalDesign/Planning_Remaining-Items#2-tp_aperturesynccount) | Option B recommended |
+| D3 | TDD_Skill Python → shell scripts? | `done` | [Planning](TechnicalDesign/Planning_Remaining-Items#3-tdd_skill-python-references) | Option C chosen, scripts in ~/tmp/sstd-tools/validators/ |
 | D4 | Entity Instance Override System — modifier immutability vs scenario overrides | `open` | [Discussion](TechnicalDesign/Discussion_Entity-Instance-Overrides.md) | 3 options: A (allow overrides), B (immutable modifiers), C (hybrid presets) |
 | D5 | Schema versioning + checksums | `done` | [TDD_Schema-Versioning](TechnicalDesign/TDD_Schema-Versioning) | SemVer + SHA256 of table structure |
 | D6 | All TEXT columns → INTEGER FK to enum tables | `done` | [TDD_Enum-Tables](TechnicalDesign/TDD_Enum-Tables) | 11 new enum tables, eliminates typos |
@@ -45,15 +45,15 @@ Open items tracked across the SSTD wiki. Each item has a status, priority, and l
 | D9 | Scenario rewards — base + scaling formula, not fixed table only | `done` | [TDD_Scenario-Builder](TechnicalDesign/TDD_Scenario-Builder#rewards) | S6: base_exp × stage/wave multipliers |
 | D10 | Wave definition inheritance — cascade down to lower stage if not overridden | `done` | [TDD_Scenario-Builder](TechnicalDesign/TDD_Scenario-Builder#open-questions) | S7: cascade |
 | D11 | Scene is not a gameplay term — use "screen transition" instead | `done` | [Terminology](Terminology#what-scene-is-not) | Eliminated from gameplay context |
-| D14 | Three storage tiers: SQLite3 static, JSONC auto-save, memory transient | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System.md#design-decisions) | Revised — entities persist |
-| D15 | Auto-save on transitions, no manual saves | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System.md#design-decisions) | Revised — no save-scumming, but world persists |
-| D16 | needsRefresh visual dirty flag — on-screen only | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System.md#runtime-update-model) | Decouples logic from rendering |
-| D17 | nextTurn scheduling — entities skip when not their turn | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System.md#runtime-update-model) | Off-screen delay ×4, far ×10 |
-| D18 | needsAttention event-driven wakeup — resets nextTurn to NOW | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System.md#runtime-update-model) | Events: damage, aggro, env, switch, gRPC |
-| D19 | Entity caps: 500 world, 100 scenario, 30 screen, 50 player | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System.md#runtime-update-model) | Hard caps for CPU budget |
-| D20 | 30 entities/frame max, off-screen capped at 10 | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System.md#runtime-update-model) | Remaining deferred to next frame |
-| D21 | Entity FSMs use direct PerceptionHandle, not gRPC | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System.md#entity-perception-dual-interface) | One engine impl, two callers — zero-cost for entities |
-| D22 | Entity behaviors are TypeScript scripts (QuickJS), Rust calls per nextTurn | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System.md#typescript-entity-scripts) | Scripts <1ms with profiler. Shared per entity_type. Deterministic, no I/O. |
+| D14 | Three storage tiers: SQLite3 static, JSONC auto-save, memory transient | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System#design-decisions) | Revised — entities persist |
+| D15 | Auto-save on transitions, no manual saves | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System#design-decisions) | Revised — no save-scumming, but world persists |
+| D16 | needsRefresh visual dirty flag — on-screen only | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System#runtime-update-model) | Decouples logic from rendering |
+| D17 | nextTurn scheduling — entities skip when not their turn | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System#runtime-update-model) | Off-screen delay ×4, far ×10 |
+| D18 | needsAttention event-driven wakeup — resets nextTurn to NOW | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System#runtime-update-model) | Events: damage, aggro, env, switch, gRPC |
+| D19 | Entity caps: 500 world, 100 scenario, 30 screen, 50 player | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System#runtime-update-model) | Hard caps for CPU budget |
+| D20 | 30 entities/frame max, off-screen capped at 10 | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System#runtime-update-model) | Remaining deferred to next frame |
+| D21 | Entity FSMs use direct PerceptionHandle, not gRPC | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System#entity-perception-dual-interface) | One engine impl, two callers — zero-cost for entities |
+| D22 | Entity behaviors are TypeScript scripts (QuickJS), Rust calls per nextTurn | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System#typescript-entity-scripts) | Scripts <1ms with profiler. Shared per entity_type. Deterministic, no I/O. |
 
 ---
 
@@ -110,7 +110,7 @@ Design discussions must cascade top-down through the spatial hierarchy. Do not g
 | 5 | **Scenario / Stage / Scene** | Tie maps to combat zone — settle terminology (`scenario` vs `stage` vs `scene`), wave definitions, completion requirements, stage progression, corridor-to-encounter binding | `done` |
 | 6 | **Cross-doc audit & glossary** | Field naming audit (tile_x→world_x, range→radius_tiles, etc.), terminology glossary, GDD audit pass, corridor rewrite, reward tables, ExP reconciliation | `done` |
 
-Existing hierarchy reference: [TDD_Map-World → Corridor & Screen](TechnicalDesign/TDD_Map-World.md#hierarchy), [TDD_Map-Village](TechnicalDesign/TDD_Map-Village.md) — isometric village hub
+Existing hierarchy reference: [TDD_Map-World → Corridor & Screen](TechnicalDesign/TDD_Map-World#hierarchy), [TDD_Map-Village](TechnicalDesign/TDD_Map-Village) — isometric village hub
 
 ---
 
@@ -133,7 +133,7 @@ Existing hierarchy reference: [TDD_Map-World → Corridor & Screen](TechnicalDes
 | DD2 | SQLite3 integrity & AI Agent gRPC API | `open` | [Discussion](TechnicalDesign/Discussion_Entity-Instance-Overrides.md#topic-sqlite3-integrity--ai-agent-integration) |
 | DD3 | Agent-Action Architecture — 8 gRPC services, perception, LoS, camera views, scoped skills | `open` | [TDD](TechnicalDesign/TDD_Agent-Action-Architecture.md) |
 | DD4 | Map-World — Teleporter network, screen stitching, data lifecycle (revised) | `open` | [TDD](TechnicalDesign/TDD_Map-World.md) |
-| DD5 | Entity Runtime Update Model — needsRefresh, nextTurn, needsAttention, limits | `open` | [TDD](TechnicalDesign/TDD_Entity-Instance-System.md) |
+| DD5 | Entity Runtime Update Model — needsRefresh, nextTurn, needsAttention, limits | `open` | [TDD](TechnicalDesign/TDD_Entity-Instance-System) |
 | DD6 | Scenario/Stage/Wave hierarchy, reward tables, stage progression | `done` | [TDD_Scenario-Builder](TechnicalDesign/TDD_Scenario-Builder) |
 
 ---

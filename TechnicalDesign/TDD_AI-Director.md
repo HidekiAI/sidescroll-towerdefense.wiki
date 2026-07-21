@@ -166,7 +166,7 @@ Enemy roster availability is gated by distance:
 
 ## AI Agent Integration
 
-> The AI Director's parameters can be tuned by an external AI agent (LLM) via **ConfigService** (see [TDD_Agent-Action-Architecture.md](TDD_Agent-Action-Architecture.md#5-configservice)).
+> The AI Director's parameters can be tuned by an external AI agent (LLM) via **ConfigService** (see [TDD_Agent-Action-Architecture.md](TDD_Agent-Action-Architecture#5-configservice)).
 
 ### Tunable Parameters for AI Agent
 

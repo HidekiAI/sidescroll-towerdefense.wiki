@@ -620,7 +620,7 @@ message ExportResult {
 
 ### Tunable AI Director Parameters
 
-See [TDD_AI-Director.md](TDD_AI-Director.md#ai-agent-integration) for the full parameter table. Key parameters:
+See [TDD_AI-Director.md](TDD_AI-Director#ai-agent-integration) for the full parameter table. Key parameters:
 
 | Key | Type | Default | AI Agent Suggestion |
 |-----|------|---------|---------------------|
