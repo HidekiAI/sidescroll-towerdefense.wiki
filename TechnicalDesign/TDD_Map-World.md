@@ -515,7 +515,7 @@ The world is a **sparse grid of screens** (maxScreenX, maxScreenY), not a dense 
 | **Memory** | Allocate every tile in world bounds (huge) | Only allocate screens that exist (sparse) |
 | **Position** | `world_tile_x` = large int, no hierarchy | `(screen_id, screen_id_y, local_tile_x, local_tile_y)` — 3 small ints |
 | **Culling** | Must compute screen bounds from tile ranges | `is_screen_loaded(screen_id, screen_id_y)` — O(1) |
-| **Pathfinding** | A* over individual tiles (expensive) | Hierarchical: screen-graph A* → tile-graph A* |
+| **Pathfinding** | A* over individual tiles (expensive — unnecessary for side-scroller) | Waypoint-route: at fork joints, pick by priority rule (nearest/weakest enemy, waypoint route). Linear corridors have no pathfinding — entities just walk forward. |
 | **Camera** | `camera_focus = (world_tile_x, world_tile_y)` — needs modulo | `camera_focus = (screen_id, screen_id_y)` — trivial |
 | **Entity query** | `WHERE x BETWEEN a AND b` (range scan) | `GetEntitiesOnScreen(screen_id, screen_id_y)` — direct |
 | **Stitching** | Validate edge tile-by-tile | Validate edge profile once per screen pair |
@@ -896,7 +896,7 @@ A saved game consists of three tiers:
 │                                                              │
 │  Memory-only (transient, rebuilt on load):                   │
 │  ├── Projectile positions, animation interpolation           │
-│  ├── Active pathfinding queues                               │
+│  ├── Active routing queues (waypoint-follow, fork decisions)  │
 │  └── Current frame state (lost on quit/crash)                │
 └──────────────────────────────────────────────────────────────┘
 ```
@@ -905,7 +905,7 @@ A saved game consists of three tiers:
 |------|--------|-----------|-------------|----------|
 | **Map** (static world) | `.sqlite3` | **Editor** | Committed to git | Terrain, screens, scenarios, editor-placed entities, configs |
 | **World state** (auto-save) | `.jsonc` | **Game on transition** | Per player, updated on scenario/screen transition | Player-deployed entities, progression flags, inventory, modifiers |
-| **Transient** (memory) | — | **Game each frame** | Lost on exit | Projectiles, pathfinding, anim interpolation |
+| **Transient** (memory) | — | **Game each frame** | Lost on exit | Projectiles, routing queue, anim interpolation |
 
 ### Auto-Save Triggers
 

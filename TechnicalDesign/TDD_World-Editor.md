@@ -336,7 +336,7 @@ The Simulator runs the physics engine **in-process** via the bridge — same `Ss
 - Ice sliding and friction decay
 
 **What the physics engine does NOT run** (Phase 2 scope):
-- Enemy AI pathfinding (waypoint navigation, A*)
+- Enemy AI pathfinding — side-scroller corridors have no A* needed; forks use priority rules (nearest/weakest enemy, waypoint route)
 - Targeting priority (tower selects nearest, leader, or random)
 - Wave spawning (AI Director composition)
 - Support staff skill tree effects
@@ -1027,7 +1027,7 @@ Upgrade the Phase 1 physics engine (in `sstd-core`) to run full autonomous behav
 | System | What It Does | Source |
 |--------|-------------|--------|
 | **AI Director** | Composes waves from config, spawns at gates on timer | Wave + spawn config |
-| **Pathfinding** | Entities navigate waypoints or A* toward target | Entity AI profile |
+| **Pathfinding** | Entities follow waypoint routes; at fork joints, pick by priority rule (nearest/weakest enemy) | Entity AI profile |
 | **Targeting** | Entities select targets per priority rule | Entity AI profile |
 | **Faction combat** | Player-aligned vs enemy-aligned entities fight | Entity faction |
 | **Waypoint following** | Entities patrol between assigned waypoints | Waypoint system |
@@ -1036,7 +1036,7 @@ Upgrade the Phase 1 physics engine (in `sstd-core`) to run full autonomous behav
 
 **What sstd-core runs (new in v2):**
 - All Phase 1 physics (movement, projectiles, collision, bounce, slopes, surfaces)
-- Autonomous entity movement (A* pathfinding, waypoint patrol, free roam)
+- Autonomous entity movement (waypoint-route follow, fork-priority decisions — no A*)
 - Target selection and combat actions
 - Wave spawning from spawn gates
 - Faction-based hostility (player entities attack enemy entities)
@@ -1054,7 +1054,7 @@ Upgrade the Phase 1 physics engine (in `sstd-core`) to run full autonomous behav
 |------|-----------|-----------------|
 | 8 | AI profile fields on entity def | Define autonomous behavior per entity type |
 | 9 | Editor 6: Autonomous Entity Editor | Configure AI profiles in the UI |
-| 10 | A* pathfinding + waypoint system | Entities can navigate the map |
+| 10 | Waypoint-route system + fork-priority AI | Entities navigate side-scroll corridors via waypoint chains |
 | 11 | Targeting + combat AI | Entities select targets and fight |
 | 12 | Spawn gate + wave config schema | Define where and what spawns |
 | 13 | Editor 7: Spawn Point & Wave Editor | Place spawn gates, configure waves in UI |
