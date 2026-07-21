@@ -399,27 +399,35 @@ editor_data/
 
 ## Shared sstd-core Rust Library
 
-The `sstd-core` library is the **single source of truth** for all game data structures and physics. Both the Editor and the Game link it.
+The `sstd-core` library is the **single source of truth** for all game data structures and physics. Both the Editor and the Game link it. It lives at `crates/sstd-core/` in the Rust workspace.
 
-### Crate Structure
+### Crate Structure (Phase 1)
 
 ```
-sstd-core/
-├── Cargo.toml
-└── src/
-    ├── lib.rs              # Re-exports
-    ├── terrain.rs          # TerrainTile, TerrainType enum, validation
-    ├── entity.rs           # EntityDef, EntityInstance, stats, modifiers
-    ├── map.rs              # Screen, TileGrid, placement query, occlusion
-    ├── physics.rs          # KinematicEngine, Movement, Projectile, Collision
-    ├── storage.rs          # JSON read/write, schema versioning
-    └── error.rs            # Error types, validation results
+sidescroll-towerdefense/
+├── Cargo.toml                  # Workspace root
+└── crates/
+    └── sstd-core/
+        ├── Cargo.toml          # Dependencies: serde, serde_json
+        └── src/
+            ├── lib.rs          # Re-exports all public types
+            ├── error.rs        # ValidationResult, StorageError, SstdResult
+            ├── terrain.rs      # TerrainType/SurfaceType/HazardType/ZoneType enums,
+            │                   #   TerrainTypeDef (serde), TerrainTile, GridConfig, TimeConfig,
+            │                   #   BiomeType, OwnershipType, EntityStateType
+            ├── entity.rs       # EntityClass (4 subclasses), EntityDef, EntityDefEditor (serde),
+            │                   #   EntityInstance, ModifierDef, ModifierGroup, modifier resolution,
+            │                   #   AttributeDef, InstanceModifier, InstanceStatus, EntityLimits
+            ├── map.rs          # Screen, TileEntry, PlacedEntity, TileGrid, coordinate conversions,
+            │                   #   ClearanceResult
+            └── storage.rs      # TerrainTypesFile, EntityDefsFile, ScreenFile (serde JSON),
+                              #   schema versioning, validation, round-trip tests
 ```
 
-### Physics Engine Interface
+### Physics Engine (Phase 2 — not yet implemented)
 
 ```rust
-// sstd-core/src/physics.rs
+// sstd-core/src/physics.rs (planned for Phase 2, step 6)
 
 pub struct KinematicEngine {
     pub tick_rate: u32,
@@ -441,7 +449,7 @@ impl KinematicEngine {
 }
 ```
 
-The Editor's Simulator calls `engine.step()` per tick and renders the resulting `SimState`. The Game will call the same `engine.step()` in its game loop. Zero divergence.
+The Editor's Simulator will call `engine.step()` per tick and render the resulting `SimState`. The Game will call the same `engine.step()` in its game loop. Zero divergence.
 
 ---
 
@@ -453,6 +461,125 @@ The Editor's Simulator calls `engine.step()` per tick and renders the resulting 
 | `editor_version` | Future | Editor tool version that last saved this file |
 
 On load, if `version` does not match the runtime's expected version, the editor runs a migration (stored in `storage.rs`) before parsing. This allows the editor to evolve without breaking existing map files.
+
+---
+
+## Save/Load System
+
+### Primary Format: SQLite3 Database
+
+The `.sqlite3` file is a single SQLite3 database containing all project data. This is the primary format — everything lives in one file.
+
+**Database tables:**
+
+```sql
+-- Terrain type definitions (from terrain_types.json import)
+CREATE TABLE terrain_types (
+    key         TEXT PRIMARY KEY,
+    label       TEXT NOT NULL,
+    surface     TEXT NOT NULL,       -- enum: solid, platform, slope_up, slope_down, empty
+    elevation   INTEGER NOT NULL,
+    traction    TEXT NOT NULL DEFAULT 'normal',  -- normal, ice, mud, tarpit, rail
+    color       TEXT NOT NULL        -- hex #RRGGBB
+);
+
+-- Entity definitions (from entity_defs.json import)
+CREATE TABLE entity_defs (
+    key         TEXT PRIMARY KEY,
+    data        TEXT NOT NULL        -- full JSONC blob (stats, dimensions, modifiers, etc.)
+);
+
+-- One row per screen in the world
+CREATE TABLE screens (
+    screen_id           INTEGER PRIMARY KEY,
+    width_tiles         INTEGER NOT NULL DEFAULT 30,
+    height_tiles        INTEGER NOT NULL DEFAULT 16,
+    elevation_floor     INTEGER NOT NULL DEFAULT 0,
+    elevation_ceiling   INTEGER NOT NULL DEFAULT 4
+);
+
+-- Tile grid — one row per painted tile
+CREATE TABLE tiles (
+    screen_id   INTEGER NOT NULL,
+    x           INTEGER NOT NULL,
+    y           INTEGER NOT NULL,
+    terrain_key TEXT NOT NULL,
+    PRIMARY KEY (screen_id, x, y),
+    FOREIGN KEY (screen_id) REFERENCES screens(screen_id),
+    FOREIGN KEY (terrain_key) REFERENCES terrain_types(key)
+);
+
+-- Placed entities — one row per instance
+CREATE TABLE placed_entities (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    screen_id   INTEGER NOT NULL,
+    entity_key  TEXT NOT NULL,
+    tile_x      INTEGER NOT NULL,
+    tile_y      REAL NOT NULL,       -- fractional allowed (e.g. 1.5 tiles height)
+    rotation    REAL NOT NULL DEFAULT 0.0,
+    properties  TEXT,                -- optional JSON overrides
+    FOREIGN KEY (screen_id) REFERENCES screens(screen_id),
+    FOREIGN KEY (entity_key) REFERENCES entity_defs(key)
+);
+
+-- Schema version for migration
+CREATE TABLE meta (
+    key   TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
+INSERT INTO meta (key, value) VALUES ('version', '0.1.0');
+```
+
+### Interchange Format: JSON / JSONC Files
+
+JSON files are **import/export only** — not used for live editing. The editor reads/writes the SQLite3 DB; JSON is for version control diffs, sharing individual components, or bootstrapping from scratch.
+
+| File | Import Action | Export Action |
+|------|--------------|---------------|
+| `terrain_types.json` | Replaces terrain_types table | Dumps terrain_types table |
+| `entity_defs.json` | Replaces entity_defs table | Dumps entity_defs table |
+| `screen_{id}.json` | Replaces tiles + placed_entities for one screen | Dumps one screen's data |
+| `world.json` | Replaces screens table (screen list + dimensions) | Dumps screens table |
+
+### Directory Layout
+
+```
+my_project/
+├── my_project.sqlite3    # Primary SQLite3 file — all data
+└── export/                    # JSON interchange (generated on export)
+    ├── terrain_types.json
+    ├── entity_defs.json
+    ├── world.json
+    ├── screen_1.json
+    └── screen_2.json
+```
+
+The `export/` directory is optional and only present after the user triggers Export. The editor works entirely from the `.sqlite3` file.
+
+### UI Flow
+
+| Action | Behavior |
+|--------|----------|
+| **New** | Close current project. If dirty, prompt Save/Cancel/Discard. Open empty state with defaults (1 screen, 30×16). |
+| **Open** | File dialog filtered to `*.sqlite3`. If dirty, prompt first. Load SQLite3 into memory, validate schema, populate all editor tabs. |
+| **Save** | Write current in-memory state to the existing `.sqlite3` file. If no file is open (never saved), redirect to **Save As**. |
+| **Save As** | File dialog to pick a new `.sqlite3` path. Copy current DB if re-saving, or create fresh. |
+| **Export** | Write all JSON interchange files to `export/` subdirectory next to the `.sqlite3` file. |
+| **Import** | File dialog for JSON. Parse into in-memory data, merge into current project (overwrite on key collision). Mark dirty. |
+
+### Dirty Flag
+
+- A boolean `is_dirty` on `main.gd` — set `true` on any edit in any editor tab
+- Reset to `false` after Save
+- On close/new/open, if dirty, show confirmation dialog: `"Save changes to <project name> before closing?"` (Save / Cancel / Discard)
+- Title bar shows: `"SSTD World Editor — My Project [unsaved]"` when dirty
+
+### Auto-Save Timer
+
+- 5-minute interval after the last edit (debounced)
+- Only triggers if `is_dirty` is `true`
+- Saves to the current `.sqlite3` file path
+- A brief toast notification: `"Auto-saved at 14:32"`
 
 ---
 
@@ -479,31 +606,263 @@ editor/
     └── editor_bridge.gdextension
 ```
 
-The `editor_bridge.gdextension` exposes Rust functions to GDScript:
+### Rust-GDScript Bridge (gdext)
+
+Communication between GDScript (UI) and sstd-core (data/physics) uses **gdext** (`godot` crate). A dedicated bridge crate `crates/sstd-editor-bridge/` compiles to a shared library that Godot loads via `editor_bridge.gdextension`.
+
+Architecture:
+
+```
+GDScript (UI)                  sstd-editor-bridge (gdext)     sstd-core (lib)
+┌──────────────────────┐       ┌────────────────────────┐     ┌──────────────┐
+│ main.gd               │       │ EditorBridge (Godot node) │     │ terrain.rs   │
+│   on_tick() ─────────call──▶ │   fn simulate_tick()      │──▶│ entity.rs    │
+│   save_project() ───call──▶ │   fn save_db()             │──▶│ map.rs       │
+│   validate_entity()─call──▶ │   fn validate()            │──▶│ storage.rs   │
+│   export_json() ────call──▶ │   fn export_json()         │──▶│ error.rs     │
+└──────────────────────┘       └────────────────────────┘     └──────────────┘
+```
+
+**Data across the boundary** is serialized as JSON strings. GDScript passes and receives plain strings — no complex type marshaling. The bridge parses with `serde_json` into sstd-core structs, computes, and serializes the result back.
+
+**Crate dependencies:**
+
+```
+sstd-core          # pure Rust, no Godot dependency
+sstd-editor-bridge # depends on: sstd-core, gdext (godot-bindings)
+```
+
+### GDExtension Entry Point
+
+The bridge registers a Godot `Node` class `EditorBridge` that GDScript loads:
 
 ```rust
-// Example: GDScript calls Rust to validate placement
+use godot::prelude::*;
+
+struct EditorBridge;
+
 #[gdextension]
-fn validate_placement(map_data: String, entity_key: String, tile_x: i32, tile_y: i32) -> String {
-    // Parse JSON, check terrain, check overlap, return validation result
+unsafe impl ExtensionLibrary for EditorBridge {}
+
+#[derive(GodotClass)]
+#[class(base=Node)]
+struct EditorBridgeNode {
+    base: Base<Node>,
 }
+
+#[godot_api]
+impl EditorBridgeNode {
+    #[func]
+    fn validate_placement(&self, map_json: GString, entity_key: GString, tile_x: i32, tile_y: i32) -> GString {
+        // Parse JSON → sstd-core structs → validate → return JSON result
+        GString::from("{\"valid\": true}")
+    }
+
+    #[func]
+    fn save_db(&self, path: GString) -> GString {
+        // Serialize editor state → SQLite3
+        GString::from("{\"ok\": true}")
+    }
+}
+```
+
+GDScript usage:
+
+```gdscript
+var bridge = load("res://rust/editor_bridge.gdextension").new()
+var result = bridge.validate_placement(map_json, "arrow_tower", 5, 3)
+var data = JSON.parse_string(result)
 ```
 
 ---
 
 ## Implementation Order
 
-| Step | Component | What It Enables |
-|------|-----------|-----------------|
-| 1 | sstd-core data model + storage | Foundation — all editors depend on terrain/entity/map structs |
-| 2 | Editor 1: Terrain Tile Editor | Create the tile palette |
-| 3 | Editor 3: Map Editor | Paint maps using the palette |
-| 4 | Editor 2: Entity Tile Editor | Create entity definitions |
-| 5 | Editor 4: Entity Placement | Place entities on maps |
-| 6 | sstd-core physics engine | Deterministic simulator backend |
-| 7 | Editor 5: Simulator | Run and visualize physics |
+| Step | Component | Status |
+|------|-----------|--------|
+| 1 | sstd-core data model + storage | **Done** — `crates/sstd-core/` with terrain, entity, map, storage, error modules; 10 unit tests pass |
+| 2 | Editor 1: Terrain Tile Editor | Pending |
+| 3 | Editor 3: Map Editor | Pending |
+| 4 | Editor 2: Entity Tile Editor | Pending |
+| 5 | Editor 4: Entity Placement | Pending |
+| 6 | sstd-core physics engine | **Planned (Phase 2)** — `physics.rs` |
+| 7 | Editor 5: Simulator | **Planned (Phase 2)** |
 
 Steps 1-5 can be built and tested independently. Step 6+7 depend on the data model being stable.
+
+---
+
+## Phase 2: Autonomous Entities, AI Simulator & Spawn System
+
+Phase 1 validates the static editor toolchain (tiles, entity defs, map painting, placement, deterministic physics). Phase 2 introduces **autonomous behavior** — entities that move, target, and act on their own, plus a wave spawner to drive simulation.
+
+### New Editors
+
+| # | Component | Description |
+|---|-----------|-------------|
+| 6 | **Autonomous Entity Editor** | Define entity AI behaviors (movement patterns, targeting priority, action triggers) |
+| 7 | **Spawn Point Editor** | Place spawn gates on the map, configure wave compositions |
+| — | **Simulator v2** | Upgrade Editor 5 to run autonomous behaviors + wave spawning |
+
+### Editor 6: Autonomous Entity Editor
+
+Extends the entity editor from Phase 1 with behavior configuration. Each autonomous entity has an AI profile attached to its entity def.
+
+```
+┌──────────────────────────────────────────────────┐
+│  Autonomous Entity Editor                [Save]  │
+├──────────────────────────────────────────────────┤
+│  ┌──────────────────┐ ┌──────────────────────┐   │
+│  │  Entity List      │ │  AI Profile          │   │
+│  │                   │ │                      │   │
+│  │  [player]         │ │  Movement:           │   │
+│  │  [serafina]       │ │    ● path_waypoint   │   │
+│  │  [minecart]       │ │    ○ free_roam       │   │
+│  │  [ballista]       │ │    ○ tethered (r: 5) │   │
+│  │  [catapult]       │ │    ○ stationary      │   │
+│  │  [barracks]       │ │                      │   │
+│  │  [mercenary]      │ │  Targeting:          │   │
+│  │  [goblin]         │ │    ○ nearest         │   │
+│  │  [troll]          │ │    ● weakest         │   │
+│  │  [+ New]          │ │    ○ strongest       │   │
+│  └──────────────────┘ │    ○ zone             │   │
+│                        │                      │   │
+│  ┌──────────────────┐  │  Action:             │   │
+│  │  Base Attributes  │  │    ● fire_at_target  │   │
+│  │                   │  │    ○ charge_toward   │   │
+│  │  HP:   800        │  │    ○ patrol_loop     │   │
+│  │  Speed: 320 pps   │  │    ○ flee_on_low_hp  │   │
+│  │  Range: 5 tiles   │  │                      │   │
+│  │  Damage: 150      │  │  Faction:            │   │
+│  │  Element: phys    │  │    [player] [enemy]  │   │
+│  └──────────────────┘  └──────────────────────┘   │
+└──────────────────────────────────────────────────┘
+```
+
+**AI Profile attributes added to entity def:**
+
+| Attribute | Type | Example | Description |
+|-----------|------|---------|-------------|
+| `movement_mode` | enum | `path_waypoint` | How entity navigates (`stationary`, `path_waypoint`, `free_roam`, `tethered`, `charge`) |
+| `target_priority` | enum | `nearest` | Target selection (`nearest`, `weakest`, `strongest`, `zone`, `closest_to_goal`) |
+| `action_type` | enum | `fire_at_target` | What entity does when in range (`fire_at_target`, `charge_toward`, `melee_attack`, `heal_ally`, `patrol_loop`) |
+| `faction` | enum | `player` | Allegiance (`player`, `enemy`, `neutral`, `wild`) |
+| `tether_radius_tiles` | int | `5` | Max distance from spawn/waypoint before returning (0 = unlimited) |
+| `flee_threshold_hp` | float | `0.2` | HP fraction below which entity flees (0 = never flee) |
+| `behavior_script` | string | `"archer_guard"` | Optional named script for custom AI (future) |
+
+### Editor 7: Spawn Point & Wave Editor
+
+Define where enemies enter the map and configure wave compositions for simulation.
+
+```
+┌──────────────────────────────────────────────────┐
+│  Spawn & Wave Editor                     [Save]  │
+├──────────────────────────────────────────────────┤
+│  ┌────────────────────┐ ┌──────────────────────┐ │
+│  │  Map View           │ │  Wave Config (selected)│
+│  │                     │ │                      │ │
+│  │  ███░░░░█░░░░░░░   │ │  Wave: [1] [2] [3]   │ │
+│  │  ██░░░░█░░░░░░░░   │ │  [+ Add Wave]         │ │
+│  │  █░░░░░█░░░░░░░░   │ │                      │ │
+│  │  ░░░░🚪░░░░░░░░░░   │ │  Spawns:             │ │
+│  │  ░░░░░░░░░░░░░░░░   │ │  ├─ goblin ×5        │ │
+│  │  ░░░░░░░░████░░░░   │ │  ├─ troll ×1         │ │
+│  │  ░░░░░░░░█░░██░░░   │ │  └─ shaman ×2        │ │
+│  │  ░░░░░░░█░░░░█░░░   │ │                      │ │
+│  │  ░░░░░░█░░░░░░█░░   │ │  Delay: 60 ticks     │ │
+│  │  ░░░░░░░░░░░░░░░░   │ │  Interval: 120 ticks │ │
+│  │                     │ │  Max concurrent: 10   │ │
+│  │  [🚪 Spawn Gate]    │ └──────────────────────┘ │
+│  │  Click map to place │                         │
+│  └────────────────────┘                         │
+└──────────────────────────────────────────────────┘
+```
+
+**Spawn gate** — a map-placed tile entity that emits enemy waves:
+
+| Attribute | Type | Example | Description |
+|-----------|------|---------|-------------|
+| `world_tile_x/y` | int | `(0, 7)` | Gate position on map |
+| `direction` | enum | `right` | Direction enemies face on spawn |
+| `spawn_interval_ticks` | int | `120` | Ticks between individual spawns within a wave |
+| `max_concurrent` | int | `10` | Max alive entities from this gate before spawn pauses |
+
+**Wave composition** (attached to each screen or scenario):
+
+```json
+{
+  "waves": [
+    {
+      "wave_number": 1,
+      "groups": [
+        {"entity_key": "goblin", "count": 5},
+        {"entity_key": "troll",  "count": 1}
+      ],
+      "gate_id": 0,
+      "delay_ticks": 60,
+      "spawn_interval_ticks": 30
+    },
+    {
+      "wave_number": 2,
+      "groups": [
+        {"entity_key": "shaman", "count": 2},
+        {"entity_key": "goblin", "count": 8}
+      ],
+      "gate_id": 0,
+      "delay_ticks": 120,
+      "spawn_interval_ticks": 20
+    }
+  ],
+  "spawn_gates": [
+    {"id": 0, "world_tile_x": 0, "world_tile_y": 7, "direction": "right", "spawn_interval_ticks": 120, "max_concurrent": 10}
+  ]
+}
+```
+
+### Simulator v2 (Phase 2)
+
+Upgrade the Phase 1 Simulator to run full autonomous behavior:
+
+**New systems enabled:**
+
+| System | What It Does | Source |
+|--------|-------------|--------|
+| **AI Director** | Composes waves from config, spawns at gates on timer | Wave + spawn config |
+| **Pathfinding** | Entities navigate waypoints or A* toward target | Entity AI profile |
+| **Targeting** | Entities select targets per priority rule | Entity AI profile |
+| **Faction combat** | Player-aligned vs enemy-aligned entities fight | Entity faction |
+| **Waypoint following** | Entities patrol between assigned waypoints | Waypoint system |
+| **Spawn queue** | Gate emits entities with configurable delay/interval | Wave config |
+| **Victory/defeat** | Sim ends when all waves cleared or core destroyed | Scenario rules |
+
+**What the Simulator v2 DOES run:**
+- All Phase 1 physics (movement, projectiles, collision, bounce, slopes, surfaces)
+- Autonomous entity movement (A* pathfinding, waypoint patrol, free roam)
+- Target selection and combat actions
+- Wave spawning from spawn gates
+- Faction-based hostility (player entities attack enemy entities)
+- Damage, destruction, and removal
+
+**What the Simulator v2 DOES NOT run:**
+- Support staff skill tree effects (buff/debuff from character abilities)
+- Player input (WASD movement, active abilities)
+- Economy/resource management (mining, crafting, ExP)
+- Meta-progression (gacha, leveling, unlocks)
+- Multiplayer / AI agent gRPC interactions
+
+### Implementation Order (Phase 2)
+
+| Step | Component | What It Enables |
+|------|-----------|-----------------|
+| 8 | AI profile fields on entity def | Define autonomous behavior per entity type |
+| 9 | Editor 6: Autonomous Entity Editor | Configure AI profiles in the UI |
+| 10 | A* pathfinding + waypoint system | Entities can navigate the map |
+| 11 | Targeting + combat AI | Entities select targets and fight |
+| 12 | Spawn gate + wave config schema | Define where and what spawns |
+| 13 | Editor 7: Spawn Point & Wave Editor | Place spawn gates, configure waves in UI |
+| 14 | Wave spawner engine | Gate emits entities per wave config |
+| 15 | Simulator v2 | Full autonomous simulation |
 
 ---
 
