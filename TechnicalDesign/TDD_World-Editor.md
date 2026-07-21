@@ -8,44 +8,56 @@
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
-│  GODOT 4 (UI Layer — GDScript)                                          │
+│  GODOT 4 (UI Layer — GDScript)                                    View │
 │                                                                          │
 │  ┌──────────────┐ ┌──────────────┐ ┌──────────┐ ┌──────────────┐       │
 │  │ Terrain      │ │ Entity       │ │ Map      │ │ Entity       │       │
 │  │ Tile Editor  │ │ Tile Editor  │ │ Editor   │ │ Placement    │       │
-│  │ (Tab 1)      │ │ (Tab 2)      │ │ (Tab 3)  │ │ (Tab 4)      │       │
+│  │ (Tab 1-4)    │ │              │ │          │ │              │       │
 │  └──────┬───────┘ └──────┬───────┘ └────┬─────┘ └──────┬───────┘       │
 │         │                │              │              │               │
 │         ▼                ▼              ▼              ▼               │
 │  ┌──────────────────────────────────────────────────────────────────┐   │
-│  │  GDExtension FFI Boundary                                        │   │
-│  │  (Rust functions exposed to GDScript via #[gdextension] API)     │   │
+│  │  SstdBridge (GDExtension FFI)                                    │   │
+│  │  validate, import/export, get_grid_config — direct sstd-core calls│   │
 │  └────────────────────────────────┬─────────────────────────────────┘   │
-└───────────────────────────────────┼─────────────────────────────────────┘
-                                    │
-┌───────────────────────────────────┼─────────────────────────────────────┐
-│  RUST sstd-core (Backend Layer)   │                                     │
-│                                   ▼                                     │
-│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐     │
-│  │  terrain │ │  entity  │ │   map    │ │ physics  │ │ storage  │     │
-│  │  .rs     │ │  .rs     │ │  .rs     │ │  .rs     │ │  .rs     │     │
-│  └────┬─────┘ └────┬─────┘ └────┬─────┘ └────┬─────┘ └────┬─────┘     │
-│       │            │            │            │            │           │
-│       ▼            ▼            ▼            ▼            ▼           │
-│  ┌──────────────────────────────────────────────────────────────────┐   │
-│  │  Data Files (JSON / SQLite3)                                    │   │
-│  │  terrain_types.json  entity_defs.json  screens/*.json           │   │
-│  └─────────────────────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────────────────────┘
+│                                    │                                    │
+│  ┌─────────────────────────────┐   │  ┌──────────────────────────────┐  │
+│  │  Simulator (Tab 5)          │   │  │  gRPC client (tonic)          │  │
+│  │  Thin View — renders state  │──│─▶│  StepSimulation(), GetSimState │  │
+│  │  from gRPC server           │   │  │  (localhost:50051)            │  │
+│  └─────────────────────────────┘   │  └──────────────┬───────────────┘  │
+└────────────────────────────────────┼────────────────────────────────────┘
+                                     │
+┌────────────────────────────────────┼─────────────────────────────────┐
+│  gRPC SERVER (tokio bg thread)     │  Controller + Model             │
+│                         ▼          │                                 │
+│  ┌───────────────────────────────────────────────────────────────┐   │
+│  │  WorldEditorImpl (tonic)                                      │   │
+│  │  GetScreen, PlaceEntity, StepSimulation, GetSimState, ...     │   │
+│  └──────┬───────────────────────────────────────────────────────┘   │
+│         │                                                           │
+│         ▼                                                           │
+│  ┌──────────────────────────────────────────────────────────────┐   │
+│  │  sstd-core (Rust lib)                                       │   │
+│  │  terrain, entity, map, physics, storage modules              │   │
+│  └──────┬──────────────────────────────────────────────────────┘   │
+│         │                                                          │
+│         ▼                                                          │
+│  ┌──────────────────────────────────────────────────────────────┐   │
+│  │  Data Files (JSON / SQLite3)                                 │   │
+│  │  terrain_types.json  entity_defs.json  screens/*.sqlite3     │   │
+│  └──────────────────────────────────────────────────────────────┘   │
+└──────────────────────────────────────────────────────────────────────┘
 ```
 
-### Layer Separation
+### Layer Separation (CMV — Controller-Model-View)
 
-| Layer | Language | Responsibility | Iteration Speed |
-|-------|----------|---------------|-----------------|
-| UI | GDScript | Layout, input, node tree, visual rendering | Fast (hot-reload) |
-| Backend | Rust | Data model, validation, serialization, physics simulation | Compiled |
-| Data | JSON/SQLite3 | Persistence — shared with game runtime | Any editor |
+| Layer | Language | Role | Responsibility | Iteration Speed |
+|-------|----------|------|---------------|-----------------|
+| View | GDScript | Godot 4 UI | Layout, input, node tree, visual rendering. **Simulator is a thin View** — it calls gRPC `StepSimulation()` and renders the returned state; all simulation runs on the server. | Fast (hot-reload) |
+| Controller + Model | Rust (gRPC server) | `sstd-grpc` / `sstd-headless` | gRPC service impl — receives RPCs, calls sstd-core, returns state. Simulation, validation, save/load all live here. | Compiled |
+| Data | JSON/SQLite3 | Files | Persistence — shared with game runtime. Accessed only through the gRPC server or bridge, never directly from GDScript. | Any editor |
 
 The Rust `sstd-core` library is a **shared crate** — both the Editor and the Game link it. This guarantees that tiles, entities, and physics behave identically in the editor simulator and the real game.
 
@@ -287,9 +299,9 @@ Data stored within the screen JSON as a `placed_entities` array.
 
 ---
 
-### Editor 5: Simulator
+### Editor 5: Simulator (CMV View)
 
-Run the deterministic physics engine on the current map + entity setup. All entities fire, move, collide, and interact — **except autonomous AI decisions** (no pathfinding, no targeting priority, no wave spawning).
+The Simulator is a **thin View** (CMV architecture). All simulation logic runs on the gRPC server — the Simulator just renders the result. It calls `StepSimulation()`/`GetSimState()` RPCs on the local gRPC server and draws the returned entity state.
 
 ```
 ┌─────────────────────────────────────────────┐
@@ -309,39 +321,44 @@ Run the deterministic physics engine on the current map + entity setup. All enti
 │  └──────────────────────────────────────┘   │
 │  ┌──────────────────────────────────────┐   │
 │  │  Tick: 142   │  Speed: 1× [2×] [4×]  │   │
-│  │  Entities: 23│  Physics time: 0.3ms   │   │
-│  │  Projectiles: 5 active                │   │
+│  │  Entities: 23│  gRPC roundtrip: 0.3ms│   │
 │  └──────────────────────────────────────┘   │
 └─────────────────────────────────────────────┘
 ```
 
-**What the Simulator DOES run:**
-- All projectile trajectory animation (linear, parabolic, bounce) — cosmetic only; hit is predetermined at action trigger
+**How it works:**
+1. User presses Play → Simulator calls `gRPC StepSimulation(tick_count=1)` in a loop
+2. gRPC server runs the physics engine on its `Arc<RwLock<EditorState>>` for N ticks
+3. Server returns `StepResult { events, ... }` and Simulator calls `GetSimState()` for full entity snapshot
+4. Simulator renders each entity's position, state, HP bar, and projectile visuals from the snapshot
+5. All state is authoritative — the Simulator never computes physics locally
+
+**What the server runs** (inside `sstd-core` physics):
 - Terrain-affected movement (surface modifiers, conveyor, slopes)
-- AABB collision for movement blocking and vehicle ramming (not for projectile hit — combat is predeterministic per [GDD_Combat-Mechanics](../GameDesign/GDD_Combat-Mechanics))
-- Damage application, splash, destroy triggers (triggered at action moment, not on visual impact)
-- Cooldown ticks, buff/debuff tick
+- AABB collision for movement blocking and vehicle ramming
+- Cooldown ticks, action triggers, damage application
+- Projectile trajectory animation (cosmetic — hit is predetermined per [GDD_Combat-Mechanics](../GameDesign/GDD_Combat-Mechanics))
 - Momentum-based vehicle ramming
 - Ice sliding and friction decay
 
-**What the Simulator DOES NOT run:**
+**What the server does NOT run** (Phase 2 scope):
 - Enemy AI pathfinding (waypoint navigation, A*)
 - Targeting priority (tower selects nearest, leader, or random)
 - Wave spawning (AI Director composition)
 - Support staff skill tree effects
 - Player input (movement, abilities)
 
-**Purpose:** Validate that towers fire, projectiles arc correctly, collisions register, and physics interactions behave as designed — without the complexity of a full game loop. This is the **regression test harness** for the physics engine.
+**Purpose:** The gRPC server is the **regression test harness** for the physics engine. The Simulator View lets you see the result. The same `StepSimulation()` RPC is callable by CI scripts, AI agents, or headless test runners — no Godot needed.
 
-Simulator controls:
-| Control | Behavior |
-|---------|----------|
-| Play/Pause | Toggle simulation |
-| Tick step | Advance one tick manually |
-| Speed 1×/2×/4× | `TimeConfig.time_scale` multiplier ([TDD_GM-Config](TDD_GM-Config)) |
-| Reset | Re-load initial state from map data |
+Simulator controls (all map to gRPC calls):
+| Control | gRPC Call | Server Behavior |
+|---------|-----------|-----------------|
+| Play/Pause | `StepSimulation(1)` hot loop | Advance server state, return events |
+| Tick step | `StepSimulation(1)` single call | Advance one tick, return state |
+| Speed 1×/2×/4× | `StepSimulation(N)` per frame | Server batches N ticks per frame |
+| Reset | `ResetSimulation()` | Re-load initial state from map data, re-initialize physics engine |
 
-**Physics timing** — tick rate, time scale, and gravity are sourced from [TDD_GM-Config](TDD_GM-Config):
+**Physics timing** — tick rate, time scale, and gravity are server-side constants from [TDD_GM-Config](TDD_GM-Config):
 - `TimeConfig.tick_rate` (default 60) — ticks per real second
 - `TimeConfig.time_scale` (default 1.0) — game-speed multiplier
 - `gravity_pps2` (default 980 px/s²) — gravitational constant ([TDD_Physics § GM Config Parameters](TDD_Physics#gm-config-parameters))
@@ -1009,9 +1026,9 @@ Define where enemies enter the map and configure wave compositions for simulatio
 
 ### Simulator v2 (Phase 2)
 
-Upgrade the Phase 1 Simulator to run full autonomous behavior:
+Upgrade the Phase 1 gRPC server to run full autonomous behavior. The Simulator View remains the same thin renderer — all new logic lives server-side.
 
-**New systems enabled:**
+**New systems enabled on the server:**
 
 | System | What It Does | Source |
 |--------|-------------|--------|
@@ -1023,7 +1040,7 @@ Upgrade the Phase 1 Simulator to run full autonomous behavior:
 | **Spawn queue** | Gate emits entities with configurable delay/interval | Wave config |
 | **Victory/defeat** | Sim ends when all waves cleared or core destroyed | Scenario rules |
 
-**What the Simulator v2 DOES run:**
+**What the server DOES run (new in v2):**
 - All Phase 1 physics (movement, projectiles, collision, bounce, slopes, surfaces)
 - Autonomous entity movement (A* pathfinding, waypoint patrol, free roam)
 - Target selection and combat actions
@@ -1031,12 +1048,12 @@ Upgrade the Phase 1 Simulator to run full autonomous behavior:
 - Faction-based hostility (player entities attack enemy entities)
 - Damage, destruction, and removal
 
-**What the Simulator v2 DOES NOT run:**
+**What the server DOES NOT run:**
 - Support staff skill tree effects (buff/debuff from character abilities)
 - Player input (WASD movement, active abilities)
 - Economy/resource management (mining, crafting, ExP)
 - Meta-progression (gacha, leveling, unlocks)
-- Multiplayer / AI agent gRPC interactions
+- Multiplayer / AI agent gRPC interactions (those are clients, not server-side)
 
 ### Implementation Order (Phase 2)
 
@@ -1055,7 +1072,9 @@ Upgrade the Phase 1 Simulator to run full autonomous behavior:
 
 ## gRPC Integration
 
-The editor exposes a gRPC API for external clients (AI agents, CI/headless tests, multiplayer coordinator). The server runs as a background thread within the editor process, or as a standalone headless binary.
+The editor exposes a gRPC API that serves as the **Controller + Model** in the CMV architecture. All simulation, validation, and data access happens here — the Godot UI is a View that renders state returned by gRPC calls. The Simulator (Tab 5) is the primary consumer, but external clients (AI agents, CI/headless tests, multiplayer coordinator) use the same API.
+
+The server runs as a background thread within the editor process, or as a standalone headless binary (`sstd-headless`).
 
 ### Crate: `sstd-grpc`
 
@@ -1246,19 +1265,22 @@ message EntitySnapshot {
 The gRPC server runs on a background threadpool (tokio multi-thread runtime), started when the editor launches and stopped on exit.
 
 ```
-Editor process
-┌──────────────────────────────────────────────────────┐
-│  Main Thread (Godot UI)     │  gRPC Thread (tokio)    │
-│                             │                         │
-│  Bridge.serve(port) ───────▶│  WorldEditorImpl        │
-│    spawns bg thread         │    ├── GetScreen()      │
-│                             │    ├── PlaceEntity()    │
-│  Bridge.stop() ────────────▶│    ├── StepSimulation() │
-│    graceful shutdown        │    └── ...              │
-│                             │                         │
-│  Access via SstdBridge:      │  State: Arc<RwLock<...>>│
-│  bridge.grpc_port → 50051  │                         │
-└──────────────────────────────────────────────────────┘
+Editor process (CMV — View calls Controller via gRPC)
+┌──────────────────────────────────────────────────────────────┐
+│  Main Thread (Godot UI — View)     │  gRPC Thread (tokio — C+M) │
+│                                    │                             │
+│  Simulator.StepSimulation(N) ──── gRPC ──▶│  WorldEditorImpl      │
+│  Simulator.GetSimState() ──────── gRPC ──▶│    ├── GetScreen()    │
+│  TerrainEditor.Save() ─── bridge ────────▶│    ├── PlaceEntity()  │
+│  MapEditor.Import() ─── bridge ──────────▶│    ├── StepSimulation │
+│                                    │    └── ...                  │
+│  Bridge.stop() ───────────────────────────▶│                      │
+│                                    │                             │
+│  SstdBridge: direct calls for      │  State: Arc<RwLock<        │
+│  validate + import/export;         │    EditorState>             │
+│  Simulator: gRPC for all           │                             │
+│  simulation RPCs                   │                             │
+└──────────────────────────────────────────────────────────────┘
 ```
 
 **State access:** The gRPC handler holds an `Arc<RwLock<EditorState>>` shared with the bridge. The main thread (GDScript calls) and gRPC threads access the same state. Lock contention is minimal — most calls are short-lived reads.
