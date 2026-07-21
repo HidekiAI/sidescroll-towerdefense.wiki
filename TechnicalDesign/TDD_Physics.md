@@ -261,20 +261,22 @@ world_pixel_y(t) = start_y + vy × t + 0.5 × g × t²
 
 ### Impact Detection
 
+Combat hit resolution is **predetermined at action trigger moment** ([GDD_Combat-Mechanics](../GameDesign/GDD_Combat-Mechanics)): if the target is in range and cooldown is ready, the action hits 100% of the time. The projectile animation that follows is **cosmetic** — the damage is already counted. The trajectory simulation below determines *when* the visual impact plays and *where* splash/bounce effects are centered, but not *whether* the primary target is hit.
+
 ```
-// Each tick, check if parabola crossed the target AABB
+// Each tick, advance projectile position for visual feedback
 x_t = start_x + vx × t
 y_t = start_y + vy × t + 0.5 × g × t²
 
+// Visual AABB check — triggers splash/destroy animation timing
 if aabb_contains(target_aabb, x_t, y_t):
-    apply_damage(target, final_damage)
-    apply_splash(x_t, y_t, splash_radius_tiles)
+    apply_splash(x_t, y_t, splash_radius_tiles)    // cosmetic splash center
     if bounce_count > 0:
-        handle_bounce()            // continue flight
+        handle_bounce()
     else:
-        destroy(projectile)
+        destroy(projectile_visual)
 
-// Also check tile collision for bouncers
+// Tile collision for bounce visuals
 tile_x = floor(x_t / tileWidthInPixels)
 tile_y = floor(y_t / tileHeightInPixels)
 
@@ -282,18 +284,18 @@ if is_wall(tile_x, tile_y) and bounce_count > 0:
     handle_bounce()
 elif is_wall(tile_x, tile_y):
     apply_splash(x_t, y_t, splash_radius_tiles)
-    destroy(projectile)
+    destroy(projectile_visual)
 
-// Destroy if below floor level (miss)
+// Destroy visual if below floor level
 if y_t > floor_pixel_y:
     if bounce_count > 0 and floor_is_bounceable:
-        handle_bounce()            // floor bounce (skip if mud/sand)
+        handle_bounce()
     else:
         apply_splash(x_t, y_t, splash_radius_tiles)
-        destroy(projectile)
+        destroy(projectile_visual)
 ```
 
-Splash damage AoE is a tile-aligned AABB centered at the impact pixel, extending `splash_radius_tiles` in each direction.
+Splash damage AoE position is computed from the projectile's impact point for visual consistency, but the actual damage application is resolved at the action trigger moment. See [GDD_Combat-Mechanics § Action Resolution](../GameDesign/GDD_Combat-Mechanics#action-resolution) for the deterministic hit flow.
 
 ### Projectile Bounce & Ricochet
 
@@ -357,6 +359,11 @@ If a projectile has `bounce_count > 1` and the environment is tight, it can chai
 
 ## Collision & Overlap
 
+**Important:** Combat hit resolution is **not** determined by physics collision. All entity-vs-entity combat actions are resolved at trigger time — 100% hit if in range and cooldown ready ([GDD_Combat-Mechanics](../GameDesign/GDD_Combat-Mechanics)). The collision system below handles:
+- **Movement blocking** — entities cannot walk through each other or walls
+- **Vehicle ramming** — momentum-based collision damage between vehicles
+- **Projectile visuals** — collision detection for projectile animations is cosmetic; the hit outcome is already predetermined
+
 ### Entity-Entity Collision
 
 Collision is **tile-level and explicit** — no continuous collision detection, no overlap resolution, no push-apart forces:
@@ -368,10 +375,10 @@ Collision is **tile-level and explicit** — no continuous collision detection, 
 | Mobile-mobile overlap (non-vehicle) | AABB check | Both stop, re-path next tick |
 | Vehicle-vehicle head-on | AABB check + velocity dot product | Momentum exchange — see [Vehicle Ramming](#vehicle-ramming) |
 | Vehicle hits entity (non-vehicle) | AABB check | Entity takes collision damage, vehicle continues at reduced speed |
-| Projectile hits entity (non-bounce) | AABB contains point | Apply damage, apply splash, destroy |
-| Projectile hits entity (bounce) | AABB contains point | Apply damage. If `bounce_count > 0`, continue flight. Splash on every wall/floor bounce impact. |
-| Projectile hits wall (non-bounce) | Tile collision | Apply splash at impact point, destroy |
-| Projectile hits wall (bounce) | Tile collision | Reflect velocity × `bounce_restitution`, decrement `bounce_count`. Splash at impact point. |
+| Projectile visual hits entity (non-bounce) | AABB contains point | Destroy projectile visual, trigger splash animation. Damage already applied at action trigger. |
+| Projectile visual hits entity (bounce) | AABB contains point | Decrement `bounce_count`, continue flight. Destroy visual when `bounce_count = 0`. Splash animation at each wall bounce. |
+| Projectile visual hits wall (non-bounce) | Tile collision | Destroy projectile visual, play impact effect at wall position |
+| Projectile visual hits wall (bounce) | Tile collision | Reflect velocity × `bounce_restitution`, decrement `bounce_count`. Splash animation at impact point. |
 
 #### Vehicle Ramming
 
@@ -473,7 +480,7 @@ if not is_walkable(tile_x, tile_y):
 
 ### Entity Bounding Box
 
-All entities use a tile-aligned AABB for collision, derived from their entity def `width_tiles` × `height_tiles`. The AABB is always centered on the entity's pixel position:
+All entities use a tile-aligned AABB for **movement blocking and vehicle ramming**, derived from their entity def `width_tiles` × `height_tiles`. The AABB is **purely cosmetic for combat** — hit/miss is determined by range + LoS at action trigger time, not by AABB overlap ([GDD_Combat-Mechanics](../GameDesign/GDD_Combat-Mechanics)). The AABB is always centered on the entity's pixel position:
 
 ```
 min_px = world_pixel_x - (width_tiles × tileWidthInPixels) / 2

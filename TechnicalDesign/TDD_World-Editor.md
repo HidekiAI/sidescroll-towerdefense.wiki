@@ -126,7 +126,11 @@ Define entity types (towers, traps, projectiles) with their attributes, dimensio
 └──────────────────────────────────────────┘
 ```
 
-**Entity dimension** is in **tile units** but can be fractional for height (e.g., `1.5` tiles tall means the entity occupies 1 tile width × 1.5 tile heights of vertical space — it overhangs into the tile above). Pixel dimensions are derived from `GridConfig.tile_width_in_pixels` and `tile_height_in_pixels` (stored in the project's `meta` table, sourced from [TDD_GM-Config](TDD_GM-Config) as the `maxTilesPerScreenX`/`Y` dimension group):
+**Entity dimension** (`width_tiles`, `height_tiles`) is purely **aesthetic/visual** — it controls sprite scale and the AABB used for movement blocking and vehicle ramming. It has **zero effect on combat hit resolution**.
+
+Combat in SSTD is fully deterministic ([GDD_Combat-Mechanics](../GameDesign/GDD_Combat-Mechanics)): if the target is in range, line of sight is clear, and cooldown is ready, the action hits 100% of the time. The hit is resolved at the moment the action is triggered — damage is calculated and applied immediately, regardless of projectile travel time. Projectile animations (arrow arc, cannonball parabola) are **cosmetic** — they play for visual feedback, but the hit outcome is already determined.
+
+Pixel dimensions are derived from `GridConfig.tile_width_in_pixels` and `tile_height_in_pixels` (from [TDD_GM-Config](TDD_GM-Config) / [TDD_Tiles](TDD_Tiles#grid-dimensions)):
 
 ```
 entity_width_tiles: 1
@@ -312,10 +316,10 @@ Run the deterministic physics engine on the current map + entity setup. All enti
 ```
 
 **What the Simulator DOES run:**
-- All projectile physics (linear, parabolic, bounce)
+- All projectile trajectory animation (linear, parabolic, bounce) — cosmetic only; hit is predetermined at action trigger
 - Terrain-affected movement (surface modifiers, conveyor, slopes)
-- Collision detection (entity-entity, entity-wall, projectile-entity)
-- Damage application, splash, destroy triggers
+- AABB collision for movement blocking and vehicle ramming (not for projectile hit — combat is predeterministic per [GDD_Combat-Mechanics](../GameDesign/GDD_Combat-Mechanics))
+- Damage application, splash, destroy triggers (triggered at action moment, not on visual impact)
 - Cooldown ticks, buff/debuff tick
 - Momentum-based vehicle ramming
 - Ice sliding and friction decay
