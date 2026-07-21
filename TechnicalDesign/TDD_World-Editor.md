@@ -1308,11 +1308,29 @@ cargo run -p sstd-headless -- --project my_map.sstd_project --port 50051
 
 ### Multi-Client / AI Agent Architecture
 
-The gRPC server is **client-agnostic** — it does not distinguish between a human in the Godot UI, a Python AI agent, a CI script, or another editor instance. All clients send the same commands (`PlaceEntity`, `StepSimulation`, `ModifyTerrain`, etc.) and receive the same responses.
+The gRPC server is **client-agnostic** — it does not distinguish between a human in the Godot UI, an AI bot, a CI script, or another editor instance. All clients send the same commands (`PlaceEntity`, `StepSimulation`, `ModifyTerrain`, etc.) and receive the same responses.
+
+**AI bot sees what a player sees.** An AI bot does not get god-view access to the full game state. It operates through the same interface a human player uses:
+
+- **Camera viewport** — the AI queries what tiles and entities are visible in its current viewport (same as the human's screen). It cannot see off-screen entities.
+- **Mini-map** — the AI reads the same mini-map data the player sees: explored terrain, visible enemy blips, objective markers.
+- **Actions are click/scroll** — the AI issues commands like "scroll to (screen_x, screen_y)" and "click at (viewport_x, viewport_y)" rather than directly injecting state. The server translates these to game actions.
+- **Recognition** — the AI identifies objects visible on screen (enemy type, HP bar, terrain color) just as a player would by reading the visual state returned by the server.
+
+This means an AI bot trained to play the game can be tested against a human opponent without either side having an unfair information advantage. Both see the same viewport data; both issue the same kind of actions.
+
+**Two tiers of gRPC access:**
+
+| Tier | Scope | Clients | RPCs |
+|------|-------|---------|------|
+| **Play** | What a player can see/do | AI play bots, human clients | Viewport query, mini-map, click, scroll, place entity in range |
+| **Admin** | Full state access | CI scripts, editor automation, headless testing | `ModifyTerrain`, `OpenProject`, `ExportJson`, raw `PlaceEntity` |
+
+The Admin tier is optional and guarded (localhost-only by default). The Play tier is what AI bots use in matches — they never access Admin RPCs.
 
 **Implications:**
-- **EvE / ZvZ capability** — multiple AI agents can each control a faction simultaneously via separate gRPC connections. The server applies all commands to the shared `EditorState`. No client knows another client exists.
-- **Editor control** — AI agents can design maps, place entities, run simulations, and save projects using the same RPCs the Godot UI calls through the bridge. The editor is fully headless-controllable.
+- **EvE / ZvZ capability** — multiple AI agents can each control a faction simultaneously via separate gRPC connections. Each bot has its own camera viewport and minimap; none can see what another bot sees unless their viewports overlap. The server applies all commands to the shared `EditorState`. No client knows another client exists.
+- **Editor control** — Admin-tier AI agents can design maps, place entities, run simulations, and save projects using direct RPCs (not click/scroll simulation).
 - **Authoritative server** — all state lives in the server's `Arc<RwLock<EditorState>>`. Clients are stateless command senders. This prevents desync between AI agents and the Godot renderer.
 
 ```
@@ -1329,13 +1347,16 @@ The gRPC server is **client-agnostic** — it does not distinguish between a hum
 │                         │                                     │
 │       ┌─────────────────┼─────────────────┐                   │
 │       ▼                 ▼                 ▼                   │
-│  ┌──────────┐    ┌──────────┐    ┌──────────────┐            │
-│  │ Godot UI │    │ AI Agent │    │ AI Agent 2   │            │
-│  │ (bridge) │    │ (gRPC)   │    │ (gRPC)       │            │
-│  │ human    │    │ faction A│    │ faction B    │            │
-│  └──────────┘    └──────────┘    └──────────────┘            │
-│  (local direct)   (remote gRPC)   (remote gRPC)              │
+│  ┌──────────┐    ┌──────────────┐  ┌──────────────┐          │
+│  │ Godot UI │    │ AI Bot       │  │ AI Bot       │          │
+│  │ (bridge) │    │ (Play tier)  │  │ (Play tier)  │          │
+│  │ human    │    │ faction A    │  │ faction B    │          │
+│  └──────────┘    └──────────────┘  └──────────────┘          │
+│  (local direct)   (viewport+click)  (viewport+click)          │
 └───────────────────────────────────────────────────────────────┘
+```
+
+Admin-tier clients (CI, editor automation) connect on a separate port or with an auth token, giving them access to all RPCs including `ModifyTerrain`, `OpenProject`, etc.
 ```
 
 ### Use Cases vs Phase
