@@ -166,7 +166,7 @@ The engine stores `tick_rate` as a global constant (default 60 ticks/sec). Veloc
 Positional fields encode their coordinate system and unit directly in the name:
 
 | Pattern | Meaning |
-|---|---|---|
+|---|---|
 | `world_tile_x`, `world_tile_y` | World tile coordinate |
 | `world_pixel_x`, `world_pixel_y` | World pixel coordinate (continuous position) |
 | `world_pixel_offset_x`, `world_pixel_offset_y` | Sub-tile pixel offset (0..63) |
