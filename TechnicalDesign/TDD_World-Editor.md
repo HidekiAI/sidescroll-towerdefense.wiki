@@ -947,7 +947,7 @@ Extends the entity editor from Phase 1 with behavior configuration. Each autonom
 | `faction` | enum | `player` | Allegiance (`player`, `enemy`, `neutral`, `wild`) |
 | `tether_radius_tiles` | int | `5` | Max distance from spawn/waypoint before returning (0 = unlimited) |
 | `flee_threshold_hp` | float | `0.2` | HP fraction below which entity flees (0 = never flee) |
-| `behavior_script` | string | `"archer_guard"` | Optional named script for custom AI (future) |
+| `behavior_script` | string | `"archer_guard"` | Named script (TypeScript or JSON) defining entity's behavior FSM — movement, targeting, actions. Simple/trivial per-entity; heavy logic lives in AI Director. If omitted, engine uses class-default behavior. |
 
 ### Editor 7: Spawn Point & Wave Editor
 

@@ -109,7 +109,8 @@ Every entity runs a **minimal behavior script** by default — simple FSM, no co
 | Crate/Barrel | `idle (destroy on damage)` | O(1), event-triggered |
 
 These scripts are:
-- **Hardcoded** in the engine (not Lua/Python — avoids runtime eval)
+- **Per-entity** — each entity def can specify a `behavior_script` (TypeScript or JSON) that defines its behavior FSM. If omitted, the engine uses a class-default hardcoded behavior.
+- **Simple/trivial** — scripts define basic FSM transitions (movement mode, targeting priority, action triggers). Heavy orchestration (wave composition, economy) lives in the AI Director, not per-entity scripts.
 - **Cheap** — no allocation, no coroutines, no GC pressure
 - **Deterministic** — same inputs → same outputs every frame
 
