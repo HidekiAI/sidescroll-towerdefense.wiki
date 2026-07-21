@@ -628,6 +628,96 @@ The `export/` directory is optional and only present after the user triggers Exp
 
 ---
 
+## Tile Dimension Versioning & Porting
+
+### Problem
+
+Every project stores tile coordinates (x, y) in `ScreenFile.tiles[]` and `ScreenFile.placed_entities[]`. These coordinates are **interpreted** through the `GridConfig.tile_width_in_pixels` and `tile_height_in_pixels` values. If tile dimensions change between GM Config versions, the same (5, 3) tile represents different physical pixels, breaking screen stitching and placement density.
+
+### Source of Truth
+
+The editor reads grid dimensions from a **project-local `GridConfig`** (stored in the SQLite3 `meta` table or JSON metadata), **not** hardcoded constants:
+
+```json
+{
+  "max_tiles_per_screen_x": 30,
+  "max_tiles_per_screen_y": 16,
+  "tile_width_in_pixels": 64,
+  "tile_height_in_pixels": 64,
+  "max_viewport_pixels_x": 1920,
+  "max_viewport_pixels_y": 1080
+}
+```
+
+GDScript editors receive `tile_size`, `grid_w`, `grid_h` from `main.gd` (loaded from the bridge). All drawing and input code uses these runtime values — no hardcoded tile sizes.
+
+### Schema Versioning
+
+| Field | Semantics |
+|-------|-----------|
+| `version` | Schema version string (e.g. `"0.1.0"`) |
+| `tile_width_px` | Tile pixel width at save time |
+| `tile_height_px` | Tile pixel height at save time |
+
+The `ScreenFile` stores `tile_width_px` and `tile_height_px` alongside the grid data. On load, the bridge checks:
+
+1. **Same major version, same tile dimensions** → Load normally.
+2. **Same major version, different tile dimensions** → Emit a `VERSION_MISMATCH` warning with the saved dimensions. Offer to **port** (rescale coordinates via `new_size / old_size` ratio).
+3. **Different major version** → Reject load with `StorageError::UnsupportedVersion`. Require the user to run a standalone porting tool.
+
+### Porting Algorithm
+
+When porting from `(old_w, old_h)` to `(new_w, new_h)`:
+
+```
+scale_x = new_w / old_w
+scale_y = new_h / old_h
+
+For each tile:
+  new_x = floor(tile.x * scale_x)
+  new_y = floor(tile.y * scale_y)
+
+For each entity placement:
+  new_x = floor(entity.world_tile_x * scale_x)
+  new_y = floor(entity.world_tile_y * scale_y)
+```
+
+The ported file is flagged with `ported_from: { tile_width_px: old_w, tile_height_px: old_h, schema_version: old_ver }` in metadata. This allows reverting or auditing.
+
+### Bridge API
+
+```rust
+#[func]
+fn get_grid_config(&self) -> GString {
+    let config = GridConfig::default(); // or from project meta
+    GString::from(serde_json::to_string(&config).unwrap())
+}
+
+#[func]
+fn check_dimension_compatibility(&self, screen_json: GString) -> GString {
+    // Returns { "compatible": true/false, "saved_px": {...}, "current_px": {...}, "message": "..." }
+}
+```
+
+### GDScript Integration
+
+```gdscript
+# main.gd loads config and distributes to editors
+func _ready() -> void:
+    _load_bridge()
+    _load_grid_config()
+    for ed in [terrain_editor, entity_editor, map_editor, placement_editor, simulator]:
+        if ed.has_method("set_grid_config"):
+            ed.set_grid_config(_grid_config)
+
+# Each editor replaces:
+#   const TILE_SIZE := 48   →  var _tile_size: int
+#   const GRID_W := 30      →  var _grid_w: int
+#   const GRID_H := 16      →  var _grid_h: int
+```
+
+---
+
 ## Godot Project Setup
 
 ```
