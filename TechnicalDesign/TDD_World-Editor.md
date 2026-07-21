@@ -634,34 +634,49 @@ sstd-editor-bridge # depends on: sstd-core, gdext (godot-bindings)
 
 ### GDExtension Entry Point
 
-The bridge registers a Godot `Node` class `EditorBridge` that GDScript loads:
+The bridge registers a Godot `Node` class `SstdBridge` that GDScript loads (the `Sstd` prefix avoids Godot's implicit name filtering on `Editor*` classes):
 
 ```rust
 use godot::prelude::*;
 
-struct EditorBridge;
+struct SstdEditorBridge;
 
 #[gdextension]
-unsafe impl ExtensionLibrary for EditorBridge {}
+unsafe impl ExtensionLibrary for SstdEditorBridge {}
 
 #[derive(GodotClass)]
-#[class(base=Node)]
-struct EditorBridgeNode {
+#[class(init, base=Node)]
+struct SstdBridge {
     base: Base<Node>,
 }
 
 #[godot_api]
-impl EditorBridgeNode {
+impl SstdBridge {
     #[func]
     fn validate_placement(&self, map_json: GString, entity_key: GString, tile_x: i32, tile_y: i32) -> GString {
         // Parse JSON → sstd-core structs → validate → return JSON result
-        GString::from("{\"valid\": true}")
+        let result = validate_placement_impl(map_json.to_string(), entity_key.to_string(), tile_x, tile_y);
+        GString::from(result.as_str())
     }
 
     #[func]
-    fn save_db(&self, path: GString) -> GString {
-        // Serialize editor state → SQLite3
-        GString::from("{\"ok\": true}")
+    fn import_terrain_types(&self, json: GString) -> GString {
+        // Validate + parse terrain_types.json
+    }
+
+    #[func]
+    fn import_entity_defs(&self, json: GString) -> GString {
+        // Validate + parse entity_defs.json
+    }
+
+    #[func]
+    fn import_screen(&self, json: GString) -> GString {
+        // Validate + parse screen_{id}.json
+    }
+
+    #[func]
+    fn validate_screen(&self, json: GString) -> GString {
+        // Validate screen data, return {"valid": true/false, "messages": [...]}
     }
 }
 ```
@@ -672,6 +687,13 @@ GDScript usage:
 var bridge = load("res://rust/editor_bridge.gdextension").new()
 var result = bridge.validate_placement(map_json, "arrow_tower", 5, 3)
 var data = JSON.parse_string(result)
+```
+
+### Build
+
+```bash
+./scripts/build-bridge.sh          # debug build + copy to editor/rust/
+./scripts/build-bridge.sh --release # release build
 ```
 
 ---
