@@ -136,23 +136,35 @@ entity_height_tiles: 1.5
 
 **Attributes per entity def:**
 
-| Attribute | Type | Example | Description |
-|-----------|------|---------|-------------|
-| `key` | string | `arrow_tower` | Unique identifier |
-| `class` | enum | `stationary` | Entity class (stationary, mobile, projectile, etc.) |
-| `width_tiles` | float | `1.0` | Tile footprint width |
-| `height_tiles` | float | `1.5` | Tile footprint height (can be fractional) |
-| `max_hp` | int | `500` | Base hit points |
-| `speed_pps` | int | `0` | Movement speed (0 = stationary) |
-| `attack_range_tiles` | int | `5` | Targeting range in tiles |
-| `attack_power` | int | `100` | Base damage per action |
-| `element` | string | `physical` | Damage element |
-| `action_cooldown_ticks` | int | `60` | Frames between actions |
-| `projectile_type` | string | `arrow` | Which projectile entity to spawn on fire |
-| `requires_ground` | bool | `true` | Must be placed on ground |
-| `requires_ceiling` | bool | `false` | Must be placed on ceiling (e.g., hanging turret) |
+| Attribute | Type | Example | Source of Default | Description |
+|-----------|------|---------|------------------|-------------|
+| `key` | string | `arrow_tower` | — | Unique identifier |
+| `class` | enum | `stationary` | — | Entity class (stationary, mobile, projectile, etc.) |
+| `width_tiles` | float | `1.0` | — | Tile footprint width |
+| `height_tiles` | float | `1.5` | — | Tile footprint height (can be fractional) |
+| `max_hp` | int | `500` | `hitPoints` in [TDD_Tower-Stats](TDD_Tower-Stats#base-stats-table) / [TDD_GM-Config](TDD_GM-Config) | Base hit points |
+| `speed_pps` | int | `0` | — | Movement speed (0 = stationary) |
+| `attack_range_tiles` | int | `5` | `attackRange` in [TDD_Tower-Stats](TDD_Tower-Stats#base-stats-table) | Targeting range in tiles |
+| `attack_power` | int | `100` | [TDD_GM-Config](TDD_GM-Config) `attackPower` | Base damage per action |
+| `element` | string | `physical` | [TDD_Combat-Elements](TDD_Combat-Elements) | Damage element |
+| `action_cooldown_ticks` | int | `60` | Derived from `firingRate` in [TDD_Tower-Stats](TDD_Tower-Stats#base-stats-table) × `TimeConfig.tick_rate` | Frames between actions |
+| `projectile_type` | string | `arrow` | — | Which projectile entity to spawn on fire |
+| `requires_ground` | bool | `true` | — | Must be placed on ground |
+| `requires_ceiling` | bool | `false` | — | Must be placed on ceiling (e.g., hanging turret) |
 
-**Default entities:** arrow_tower (500 HP, 100 dmg), ballista (800 HP, 250 dmg), catapult (1200 HP, 400 dmg), wall (2000 HP), bridge (1000 HP), tarpit (200 HP), mine (50 HP, 200 dmg AoE).
+**Default entities** (stat defaults from [TDD_Tower-Stats](TDD_Tower-Stats#base-stats-table) / [TDD_GM-Config](TDD_GM-Config)):
+
+| Entity | HP | Damage | Class | Rationale |
+|--------|----|--------|-------|-----------|
+| arrow_tower | 500 | 100 | tower | Baseline tower — `hitPoints` default (500), `attackPower` default (100) |
+| ballista | 800 | 250 | tower | Higher range/cost variant — HP +60%, damage ×2.5 |
+| catapult | 1200 | 400 | tower | Siege — high HP/damage, slow fire rate |
+| wall | 2000 | 0 | structure | Blocking — 4× baseline HP, no attack |
+| bridge | 1000 | 0 | structure | Crossing — 2× baseline HP |
+| tarpit | 200 | 0 | trap | Slow zone — low HP, no attack |
+| mine | 50 | 200 | trap | One-shot AoE — very low HP, burst damage |
+
+The HP/damage values above are **placeholders** — no confirmed balance baseline (TTK reference) exists yet. These numbers assume a ~5-second kill time for a baseline tower vs a baseline enemy at equal tier, but no formal TTK model has been validated. See [GDD_Combat-Mechanics](../GameDesign/GDD_Combat-Mechanics) for the damage formula and [TDD_GM-Config](TDD_GM-Config) for tunable parameters.
 
 **12 entity classes:** tower, trap, structure, vehicle, beast, projectile, hero, adventurer, soldier, enemy, convoy, wave.
 
