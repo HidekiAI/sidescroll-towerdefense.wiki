@@ -1306,6 +1306,38 @@ crates/sstd-headless/
 cargo run -p sstd-headless -- --project my_map.sstd_project --port 50051
 ```
 
+### Multi-Client / AI Agent Architecture
+
+The gRPC server is **client-agnostic** — it does not distinguish between a human in the Godot UI, a Python AI agent, a CI script, or another editor instance. All clients send the same commands (`PlaceEntity`, `StepSimulation`, `ModifyTerrain`, etc.) and receive the same responses.
+
+**Implications:**
+- **EvE / ZvZ capability** — multiple AI agents can each control a faction simultaneously via separate gRPC connections. The server applies all commands to the shared `EditorState`. No client knows another client exists.
+- **Editor control** — AI agents can design maps, place entities, run simulations, and save projects using the same RPCs the Godot UI calls through the bridge. The editor is fully headless-controllable.
+- **Authoritative server** — all state lives in the server's `Arc<RwLock<EditorState>>`. Clients are stateless command senders. This prevents desync between AI agents and the Godot renderer.
+
+```
+┌───────────────────────────────────────────────────────────────┐
+│  gRPC Server (tokio background thread)                       │
+│                                                               │
+│  ┌─────────────────────────────────────────────────────────┐  │
+│  │  Arc<RwLock<EditorState>>                                │  │
+│  │                                                         │  │
+│  │  world: World (terrain, entities, screens, project meta)│  │
+│  │  sim_state: SimState (entity positions, HP, projectiles) │  │
+│  │  engine: KinematicEngine (physics state)                 │  │
+│  └──────────────────────┬──────────────────────────────────┘  │
+│                         │                                     │
+│       ┌─────────────────┼─────────────────┐                   │
+│       ▼                 ▼                 ▼                   │
+│  ┌──────────┐    ┌──────────┐    ┌──────────────┐            │
+│  │ Godot UI │    │ AI Agent │    │ AI Agent 2   │            │
+│  │ (bridge) │    │ (Python) │    │ (C#/bot)     │            │
+│  │ human    │    │ faction A│    │ faction B    │            │
+│  └──────────┘    └──────────┘    └──────────────┘            │
+│  (local direct)   (remote gRPC)   (remote gRPC)              │
+└───────────────────────────────────────────────────────────────┘
+```
+
 ### Use Cases vs Phase
 
 | Use Case | Client | Mechanism | Phase |
@@ -1314,6 +1346,7 @@ cargo run -p sstd-headless -- --project my_map.sstd_project --port 50051
 | CI headless test | CI runner script | gRPC → sstd-headless | 1 |
 | Multi-editor sync | Another editor instance | gRPC → editor server (writes merged) | 2 |
 | Live game debug | Running game client | gRPC → game server | 2 |
+| Multi-agent EvE match | 2+ AI agents, one per faction | gRPC → headless, each issues commands | 2 |
 
 ### Proto Generation
 
