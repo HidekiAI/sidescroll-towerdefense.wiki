@@ -105,6 +105,8 @@ Define tile types that form the palette for the Map Editor.
 
 Define entity types (towers, traps, projectiles) with their attributes, dimensions, and behavior defaults.
 
+**Implemented** — `editor/scenes/entity_editor.tscn` + `editor/scripts/entity_editor.gd`
+
 ```
 ┌──────────────────────────────────────────┐
 │  Entity Tile Editor              [Save]  │
@@ -149,13 +151,27 @@ entity_height_tiles: 1.5     // pixel height = 1.5 × 64 = 96 px
 | `requires_ground` | bool | `true` | Must be placed on ground |
 | `requires_ceiling` | bool | `false` | Must be placed on ceiling (e.g., hanging turret) |
 
+**Default entities:** arrow_tower (500 HP, 100 dmg), ballista (800 HP, 250 dmg), catapult (1200 HP, 400 dmg), wall (2000 HP), bridge (1000 HP), tarpit (200 HP), mine (50 HP, 200 dmg AoE).
+
+**12 entity classes:** tower, trap, structure, vehicle, beast, projectile, hero, adventurer, soldier, enemy, convoy, wave.
+
+**6 elements:** physical, fire, ice, lightning, holy, dark.
+
+**UI behavior:** Selecting an entity from the list populates all 13 property fields. Editing auto-updates the list. Add creates a unique `new_entity_N` key. Delete removes the selected entry.
+
+**Bridge validation:** On Save, serializes to `entity_defs.json` format and passes to `SstdBridge.import_entity_defs()` for validation.
+
+**Import/Export:** `FileDialog` for loading and saving `entity_defs.json` files.
+
 Data stored in `entity_defs.json`.
 
 ---
 
 ### Editor 3: Map Editor (Terrain Placement)
 
-Paint terrain tiles onto a grid. Uses Godot's `TileMap` node for rendering.
+Paint terrain tiles onto a grid. Uses a custom `TileGridDisplay` Control with `draw_rect` rendering (not Godot's TileMap node, for runtime flexibility).
+
+**Implemented** — `editor/scenes/map_editor.tscn` + `editor/scripts/map_editor.gd` + `editor/scripts/tile_grid_display.gd`
 
 ```
 ┌─────────────────────────────────────────────┐
@@ -190,6 +206,16 @@ Paint terrain tiles onto a grid. Uses Godot's `TileMap` node for rendering.
 
 Data stored as `screens/screen_{id}.json`.
 
+**UI behavior:** Palette list on the left (color-coded terrain names). Paint/Erase toggle buttons. Left-click or drag to paint tiles, cursor highlights the hovered tile. Screen spinner navigates between screens (1-99). Cursor position tracked in status bar.
+
+**Grid rendering:** Custom `TileGridDisplay` Control draws each tile as a colored 48×48 rectangle with a subtle border. The hovered tile gets a white highlight. Uses `queue_redraw()` for efficient partial updates.
+
+**Bridge validation:** On Save, serializes to `screen_{id}.json` format and passes to `SstdBridge.import_screen()` for validation.
+
+**Import/Export:** `FileDialog` for loading and saving `screen_{id}.json` files. Import replaces the entire current screen's tiles.
+
+Data stored as `screens/screen_{id}.json`.
+
 **Grid constraints:**
 - 30° slope gradient enforced between adjacent elevation changes
 - Edge tiles validated for stitching compatibility
@@ -200,6 +226,8 @@ Data stored as `screens/screen_{id}.json`.
 ### Editor 4: Entity Placement Editor
 
 Place entity instances on the painted map. Entities snap to the tile grid.
+
+**Implemented** — `editor/scenes/placement_editor.tscn` + `editor/scripts/placement_editor.gd` + `editor/scripts/placement_grid_display.gd`
 
 ```
 ┌─────────────────────────────────────────────┐
@@ -229,6 +257,14 @@ Place entity instances on the painted map. Entities snap to the tile grid.
 - Tile-affecting entities override terrain properties (see [TDD_Tiles § Tile-Affecting Entities](TDD_Tiles#tile-affecting-entities))
 - Bridges require `air` or `water` terrain; towers require `ground`
 - Height-aware: entities with `height_tiles > 1` occupy vertical space across multiple tile rows
+
+**UI behavior:** Entity palette on the left (color-coded by class: tower=yellow, structure=gray, trap=red). Click an entity in the palette to select it, then left-click on the grid to place. Right-click on a placed entity to remove it. Screen spinner navigates between screens.
+
+**Entity rendering:** Placed entities are drawn as colored rectangles with a white border and their key label. The entity's dimensions (`width_tiles`, `height_tiles`) are converted to pixel size (×48) for rendering.
+
+**Validation:** Terrain-aware — cannot place on `wall` or `lava` tiles. Duplicate positions are rejected. Existing screen data can be imported via "Import Map..." which loads both tiles and existing placements.
+
+**Data sharing:** Entity definitions are shared from Editor 2 via `main.gd`. When switching to the Placement tab, `main.gd` calls `placement_editor.set_entity_defs(entity_editor.get_entity_defs())`.
 
 Data stored within the screen JSON as a `placed_entities` array.
 
