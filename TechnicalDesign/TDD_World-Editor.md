@@ -1342,7 +1342,7 @@ The gRPC server is **client-agnostic** — it does not distinguish between a hum
 
 | Use Case | Client | Mechanism | Phase |
 |----------|--------|-----------|-------|
-| AI agent playtesting | External bot / AI process | gRPC → editor server | 1 |
+| AI agent playtesting | External AI process | gRPC → editor server | 1 |
 | CI headless test | CI runner script | gRPC → sstd-headless | 1 |
 | Multi-editor sync | Another editor instance | gRPC → editor server (writes merged) | 2 |
 | Live game debug | Running game client | gRPC → game server | 2 |
