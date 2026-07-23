@@ -353,7 +353,7 @@ If a projectile has `bounce_count > 1` and the environment is tight, it can chai
 | `gravity_pps2` | 980 | Gravitational acceleration in pixels/s² |
 | `gravity_direction` | `down` | Direction of gravity (`down`, `up`, `left`, `right` for special maps) |
 
-980 px/s² = ~15.3 tiles/s² (at 64 px/tile), which is close to Earth gravity scaled to pixel units. Adjustable per scenario via config override.
+980 px/s² = ~30.6 tiles/s² (at 32 px/tile), which is close to Earth gravity scaled to pixel units. Adjustable per scenario via config override.
 
 ---
 

@@ -30,6 +30,8 @@
 | [Story](GDD_Story) | Premise, narrative integration of mechanics |
 | [魔王 Progression](GDD_Maou-Progression) | Dimensional Item Box, 鑑定 Appraisal system |
 | [Art Direction](GDD_Art-Direction) | Steampunk-nature blend, Timberborn reference, リラ's dark elf aesthetic, biome palette |
+| [Gemama Enchant](GDD_Gemama-Enchant) | Walk-By Enchantment aura mechanic, stacking damage buff, strategic positioning |
+| [Apprentice Repair](GDD_Apprentice-Repair) | Repair formula, config keys, constant formula vs optional TypeScript script (Phase 5+) |
 | [Appendix](GDD_Appendix) | Image asset index tables |
 
 ### Technical Design
@@ -55,10 +57,13 @@
 | [Multiplayer Modes & Agent Architecture](TDD_Multiplayer-Modes) | Agent-Action gRPC architecture, protobuf service definition, transport layer (TCP/Unix socket/loopback/pipe), HumanAgent client, AIAgent, ML training sandbox, self-play, curriculum learning; PvP/PvE/co-op map configurations |
 | [Enum & Lookup Tables](TDD_Enum-Tables) | All enum/lookup tables: ownership_types, entity_state_types, config_domains, modifier_categories, modifier_operations, modifier_sources, entity_classes, entity_types, prereq_types, link_types, value_types |
 | [Village Structure](TDD_Map-Village) | Isometric free-scroll village hub: 6 placeable structures, Edgeways → corridors, no tile grid, scene-load transition to side-scroll zones |
-| [Corridor & Screen Structure](TDD_Map-World) | Side-scroll corridor chains: screen templates, tile grid (30×16), slopes (30° standard), Edgeway stitching, junction/fork tiles, teleporter network, loading pipeline, spatial query RPCs for AI agents |
-| [Tile Grid & Terrain](TDD_Tiles) | Atomic tile unit: grid dimensions, coordinate system, TerrainTile schema, tile classes, terrain/surface/hazard/zone types, elevation, edgeway tiles, stitching constraints, spatial queries |
+| [Corridor & Screen Structure](TDD_Map-World) | Side-scroll corridor chains: screen templates, tile grid (60×33), slopes (30° standard), Edgeway stitching, junction/fork tiles, teleporter network, loading pipeline, spatial query RPCs for AI agents |
+| [Tile Grid & Terrain](TDD_Tiles) | Atomic tile unit: grid dimensions (60×33, 32×32 px), coordinate system, TerrainTile schema, tile classes, terrain/surface/hazard/zone types, elevation, edgeway tiles, stitching constraints, spatial queries |
 | [Scenario Builder](TDD_Scenario-Builder) | Scenario/stage/wave definitions, completion requirements, stage progression, replay at higher difficulty tiers |
 | [Schema Versioning](TDD_Schema-Versioning) | Schema version tracking (SemVer), SHA256 checksums of table structure, structural diffing between database files |
 | [Physics System](TDD_Physics) | Kinematic movement, projectile arcs (parabolic), terrain-affected physics, collision, gravity |
 | [World Editor](TDD_World-Editor) | Godot 4 + Rust GDExtension: terrain tile editor, entity def editor, map editor, entity placement, simulator |
+| [Repair System](TDD_Repair-System) | Repair formula spec (linear/logarithmic), Rust API, edge cases, populate_002 template |
+| [gRPC Architecture](TDD_gRPC-Architecture) | Three-context gRPC (Editor/Simulator/Game), CCMV (Config-Control-Model-View) architecture |
+| [Tile Art Pipeline](TDD_Tile-Art) | PNG storage, PixelCanvas, 3×3 tiled preview, hybrid external tool workflow, 32×32 migration |
 | [Remaining Items Planning](Planning_Remaining-Items) | Decisions pending: trap formula string, teleporter sync encoding, Python tooling scripts |

@@ -260,6 +260,28 @@ INSERT INTO schema_version (version, description) VALUES
 
 ---
 
+## Config Population Versioning
+
+Config population scripts (`populate_NNN` in `config.rs`) seed default values into `sstd_config.sqlite3`. Unlike schema migrations, population scripts have **relaxed versioning rules**:
+
+### Rules
+
+1. **Schema version bumps happen only** when the editor has a "save configs" feature that can persist changes. Until then, default values can be changed in-place in `populate_001` (or a subsequent script) without bumping the version.
+2. **Fresh databases** get the latest defaults from the most recent population script run.
+3. **Existing databases** retain whatever was seeded — population scripts use `INSERT OR IGNORE`, so they never overwrite existing rows.
+4. **Once the editor can save config overrides**, any new population script must bump the version and old scripts must not be modified retroactively.
+
+### Summary
+
+| Phase | Can change old populate scripts? | Version bump needed? |
+|-------|-------------------------------|---------------------|
+| Before editor save-config feature | Yes (in-place edits OK) | No |
+| After editor save-config feature | No (immutable once persisted) | Yes, for new scripts |
+
+The current population scripts (`populate_001`, prototype `populate_002`) are in the pre-save phase and may be freely updated.
+
+---
+
 ## Future Considerations
 
 1. **Auto-migration**: Tool that generates ALTER TABLE statements from checksum diffs

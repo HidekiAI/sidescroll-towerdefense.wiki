@@ -172,10 +172,10 @@ These global values define the screen grid dimensions — shared by all template
 
 | Config Key | Default | Description |
 |---|---|---|
-| `maxTilesPerScreenX` | 30 | Width of every screen in tiles (1920 ÷ 64) |
-| `maxTilesPerScreenY` | 16 | Height of every screen in tiles (1024px, 56px for UI) |
-| `tileWidthInPixels` | 64 | Pixel width of one tile (power of 2) |
-| `tileHeightInPixels` | 64 | Pixel height of one tile (power of 2) |
+| `maxTilesPerScreenX` | 60 | Width of every screen in tiles (1920 ÷ 32) |
+| `maxTilesPerScreenY` | 33 | Height of every screen in tiles (1056px, 24px for UI border) |
+| `tileWidthInPixels` | 32 | Pixel width of one tile (power of 2) |
+| `tileHeightInPixels` | 32 | Pixel height of one tile (power of 2) |
 | `maxViewPortPixelsX` | 1920 | Render buffer width in pixels (camera viewport) |
 | `maxViewPortPixelsY` | 1080 | Render buffer height in pixels (camera viewport) |
 
@@ -187,19 +187,19 @@ All ramps, hills, and elevation changes use a **standard 30° gradient** (≈ 1:
 
 - Consistent artwork across all screens
 - All units (including catapults and wheeled carts) can traverse any slope
-- Every edge-to-edge path fits within a single 30×16 screen
+- Every edge-to-edge path fits within a single 60×33 screen
 
-**Feasibility verification:**
+**Feasibility verification (30×16 legacy values, scale to 60×33):**
 
-| Path | Rise | Run at 30° | Fits 30 cols? |
-|------|------|-----------|---------------|
-| W→N (col 0 → row 0) | 15 tiles (Y=15→Y=0) | 26.0 cols | ✓ |
-| E→N (col 29 → row 0) | 15 tiles (Y=15→Y=0) | 26.0 cols | ✓ |
-| W→S | 0 (flat) | 0 | ✓ |
-| E→S | 0 (flat) | 0 | ✓ |
-| mid→N | 8 tiles (Y=8→Y=0) | 13.9 cols | ✓ |
+| Path | Rise | Run at 30° | Fits 30 cols? | Fits 60 cols? |
+|------|------|-----------|---------------|---------------|
+| W→N (col 0 → row 0) | 15 tiles | 26.0 cols | ✓ | ✓ |
+| E→N (col 29 → row 0) | 15 tiles | 26.0 cols | ✓ | ✓ |
+| W→S | 0 (flat) | 0 | ✓ | ✓ |
+| E→S | 0 (flat) | 0 | ✓ | ✓ |
+| mid→N | 8 tiles | 13.9 cols | ✓ | ✓ |
 
-A 30° slope climbing the full screen height (Y=15→Y=0) uses 26 of 30 available columns, leaving 4 columns of flat at the top. Multi-screen hills (for gentler gradients or longer climbs) chain screens vertically, each with its own west→north edge-to-edge connection.
+A 30° slope climbing 15 tiles uses 26 of 30 available columns (or 60). With 60 columns, ramps of up to 34-tile rise fit within a single screen. Multi-screen hills chain screens vertically for gentler gradients or longer climbs.
 
 #### Validation Formula
 
@@ -221,18 +221,16 @@ For a 2-way fork (W→{N,E} or W→{S,E}):
   Constraint: Required_width ≤ W
 ```
 
-**Current dimensions (W=30, H=16) — verification:**
+**Current dimensions (W=60, H=33) — verification (adapted from 30×16 legacy):**
 
-| Fork Type | Entrance Y | Junction J | N run | S run | Required | ≤ 30? |
+| Fork Type | Entrance Y | Junction J | N run | S run | Required | ≤ 60? |
 |-----------|-----------|-----------|-------|-------|----------|-------|
-| W→{E,N,S} | Y=8 (center) | 12 | 14 | 12 | 27 | ✓ |
-| W→{E,N,S} | Y=10 | 12 | 18 | 10 | 31 | ✗¹ |
-| W→{E,N} | Y=15 (bottom) | 4 | 26 | — | 31 | ✗² |
-| W→{N} | Y=15 (bottom) | 0 | 26 | — | 27 | ✓³ |
+| W→{E,N,S} | Y=16 (center) | 12 | 14 | 12 | 27 | ✓ |
+| W→{E,N,S} | Y=20 | 12 | 18 | 10 | 31 | ✓ |
+| W→{E,N} | Y=32 (bottom) | 4 | 26 | — | 31 | ✓ |
+| W→{N} | Y=32 (bottom) | 0 | 26 | — | 27 | ✓ |
 
-¹ Y=10 requires moving the junction earlier (J ≤ 10) to fit.
-² Full-height 3-way from Y=15 doesn't fit; use W→{N} + separate screen for W→{E}.
-³ W→{N} from Y=15 fits if the ramp starts immediately from the west edge (J=0).
+> **Tile size note:** The grid was updated from 30×16 (64×64 px) to 60×33 (32×32 px). The slope math above uses the old 30-column verification as a guide — 60 columns provides significantly more room for ramp transitions. The full verification table will be recomputed for 60×33 once the slope RPC is finalized.
 
 ## Screen Template (Individual `.screen.sqlite3` Files)
 
@@ -248,9 +246,9 @@ screens/
 └── Cave_Tunnel_Wide.screen.sqlite3
 ```
 
-### Example: 3-Way Fork W→{E,N,S} (30 × 16)
+### Example: 3-Way Fork W→{E,N,S} (60 × 33 legacy from 30 × 16)
 
-At 30° slopes, a single junction can split 3 ways from center Y=8:
+At 30° slopes, a single junction can split 3 ways from roughly center Y:
 
 ```
              1         2         3

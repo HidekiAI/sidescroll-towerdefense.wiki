@@ -201,7 +201,7 @@ Paint terrain tiles onto a grid. Uses a custom `TileGridDisplay` Control with `d
 │  Map Editor — Screen 1              [Save]  │
 ├─────────────────────────────────────────────┤
 │  ┌─────────────┐ ┌───────────────────────┐  │
-│  │  Tile Palette│ │  30 × 16 Grid        │  │
+│  │  Tile Palette│ │  60 × 33 Grid        │  │
 │  │             │ │                       │  │
 │  │  [grass]    │ │  ███░░░█░░░░░░░░░░░█  │  │
 │  │  [dirt]     │ │  ██░░░░█░░░░░░░░░░░█  │  │
@@ -451,10 +451,10 @@ editor_data/
 {
   "version": "0.1.0",
   "screen_id": 1,
-  "width_tiles": 30,
-  "height_tiles": 16,
-  "tile_width_px": 64,
-  "tile_height_px": 64,
+  "width_tiles": 60,
+  "height_tiles": 33,
+  "tile_width_px": 32,
+  "tile_height_px": 32,
   "elevation_floor_tiles": 0,
   "elevation_ceiling_tiles": 4,
   "tiles": [
@@ -681,10 +681,10 @@ The editor reads grid dimensions from a **project-local `GridConfig`** (stored i
 
 ```json
 {
-  "max_tiles_per_screen_x": 30,
-  "max_tiles_per_screen_y": 16,
-  "tile_width_in_pixels": 64,
-  "tile_height_in_pixels": 64,
+  "max_tiles_per_screen_x": 60,
+  "max_tiles_per_screen_y": 33,
+  "tile_width_in_pixels": 32,
+  "tile_height_in_pixels": 32,
   "max_viewport_pixels_x": 1920,
   "max_viewport_pixels_y": 1080
 }

@@ -51,10 +51,10 @@ All distances, ranges, and dimensions are measured in **tiles** (1 tile = 1 grid
 
 | Config Key | Default | Description |
 |---|---|---|
-| `maxTilesPerScreenX` | 30 | Width of every screen in tiles (1920 ÷ 64) |
-| `maxTilesPerScreenY` | 16 | Height of every screen in tiles (1024px, 56px for UI) |
-| `tileWidthInPixels` | 64 | Pixel width of one tile (power of 2) |
-| `tileHeightInPixels` | 64 | Pixel height of one tile (power of 2) |
+| `maxTilesPerScreenX` | 60 | Width of every screen in tiles (1920 ÷ 32) |
+| `maxTilesPerScreenY` | 33 | Height of every screen in tiles (1056px, 24px for UI border) |
+| `tileWidthInPixels` | 32 | Pixel width of one tile (power of 2) |
+| `tileHeightInPixels` | 32 | Pixel height of one tile (power of 2) |
 
 ### Render Buffer (Camera Viewport)
 

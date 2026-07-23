@@ -14,7 +14,7 @@
 World
 └── Village hub (isometric, no tile grid)
 └── Corridor (side-scrolling zone)
-    ├── Screen (viewport-sized chunk, 30×16 tiles)
+    ├── Screen (viewport-sized chunk, 60×33 tiles)
     │   ├── Tile (immutable atomic unit)
     │   │   ├── terrain_type (ground, wall, air...)
     │   │   ├── elevation_tiles (height offset)
@@ -35,14 +35,16 @@ Every screen has a uniform tile grid defined by [GM Config](TDD_GM-Config.md) co
 
 | Config Key | Default | Description |
 |---|---|---|
-| `maxTilesPerScreenX` | 30 | Width of every screen in tiles (1920 ÷ 64) |
-| `maxTilesPerScreenY` | 16 | Height of every screen in tiles (1024px, 56px for UI) |
-| `tileWidthInPixels` | 64 | Pixel width of one tile (power of 2) |
-| `tileHeightInPixels` | 64 | Pixel height of one tile (power of 2) |
+| `maxTilesPerScreenX` | 60 | Width of every screen in tiles (1920 ÷ 32) |
+| `maxTilesPerScreenY` | 33 | Height of every screen in tiles (1056px, 24px for UI) |
+| `tileWidthInPixels` | 32 | Pixel width of one tile (power of 2) |
+| `tileHeightInPixels` | 32 | Pixel height of one tile (power of 2) |
 | `maxViewPortPixelsX` | 1920 | Render buffer width in pixels |
 | `maxViewPortPixelsY` | 1080 | Render buffer height in pixels |
 
 **Render buffer** is independent of screen tile dimensions — a screen may be partially visible within the viewport. Conversion: `pixels = tiles × tileWidthInPixels`.
+
+> **Tile size change:** The grid was increased from 30×16 (64×64 px tiles) to **60×33 (32×32 px tiles)** to match 1920×1080 resolution with minimal UI border. See [TDD_Tile-Art](TDD_Tile-Art) for the pixel art pipeline migration.
 
 ---
 
@@ -89,14 +91,14 @@ local_tile_y = world_tile_y % maxTilesPerScreenY
 
 ### Pixel Coordinates (Continuous Position)
 
-Entity positions are stored in **continuous pixel units** for smooth movement, not snapped to the tile grid. Tile coordinates are derived from pixel coordinates via conversion. A ballista moving at 640 pps covers one tile (64 px) in 0.1s.
+Entity positions are stored in **continuous pixel units** for smooth movement, not snapped to the tile grid. Tile coordinates are derived from pixel coordinates via conversion. A ballista moving at 640 pps covers one tile (32 px) in 0.05s.
 
 ```
 world_pixel_x = world_tile_x × tileWidthInPixels + world_pixel_offset_x
 world_pixel_y = world_tile_y × tileHeightInPixels + world_pixel_offset_y
 ```
 
-Where `world_pixel_offset_x` and `world_pixel_offset_y` are the sub-tile offset within the tile (0..63 px).
+Where `world_pixel_offset_x` and `world_pixel_offset_y` are the sub-tile offset within the tile (0..31 px).
 
 **Conversion formulas:**
 
@@ -117,13 +119,13 @@ Origin **(0, 0) is top-left** of the world grid, matching the screen-local coord
 | Quantity | Unit | Example |
 |---|---|---|
 | `world_tile_x`, `world_tile_y` | tiles | `world_tile_x: 105` = tile column 105 |
-| `world_pixel_x`, `world_pixel_y` | pixels | `world_pixel_x: 6720` = 105 tiles × 64 px |
-| `world_pixel_offset_x`, `world_pixel_offset_y` | pixels (0..63) | `world_pixel_offset_x: 10` = 10 px into tile |
+| `world_pixel_x`, `world_pixel_y` | pixels | `world_pixel_x: 3360` = 105 tiles × 32 px |
+| `world_pixel_offset_x`, `world_pixel_offset_y` | pixels (0..31) | `world_pixel_offset_x: 10` = 10 px into tile |
 | Range / radius | tiles | `range: 5` = 5 tiles from center |
 | Rect (min/max) | tiles | `min_world_tile_x: 100, max_world_tile_x: 119` = 20-tile-wide band |
 | Area queries | tile-aligned rect | Always axis-aligned bounding box (AABB), never circle |
 | `local_tile_x`, `local_tile_y` | tiles (0..max-1) | `local_tile_x: 5` = 5th tile within that screen |
-| Entity velocity | pixels/sec (pps) | `speed_pps: 640` = 640 pixels per second (1 tile/sec) |
+| Entity velocity | pixels/sec (pps) | `speed_pps: 640` = 640 pixels per second (20 tiles/sec) |
 
 ---
 
@@ -169,7 +171,7 @@ Positional fields encode their coordinate system and unit directly in the name:
 |---|---|
 | `world_tile_x`, `world_tile_y` | World tile coordinate |
 | `world_pixel_x`, `world_pixel_y` | World pixel coordinate (continuous position) |
-| `world_pixel_offset_x`, `world_pixel_offset_y` | Sub-tile pixel offset (0..63) |
+| `world_pixel_offset_x`, `world_pixel_offset_y` | Sub-tile pixel offset (0..31) |
 | `local_tile_x`, `local_tile_y` | Screen-local tile coordinate |
 | `*_tiles` (e.g. `radius_tiles`, `width_tiles`) | Measurement in tile units |
 | `*_pps` (e.g. `speed_pps`, `velocity_pps`) | Velocity in pixels per second |

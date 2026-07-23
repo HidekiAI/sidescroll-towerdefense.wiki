@@ -9,7 +9,7 @@ Open items tracked across the SSTD wiki. Each item has a status, priority, and l
 
 ---
 
-## This Session (2026-07-20)
+## This Session (2026-07-23)
 
 | # | Item | Status | Doc |
 |---|---|---|---|
@@ -27,6 +27,15 @@ Open items tracked across the SSTD wiki. Each item has a status, priority, and l
 | TS12 | Home page restructuring: Terminology as top-level global link, Scenario Builder no longer placeholder | `done` | Home |
 | TS13 | Added Section column to Terminology tables pointing to dedicated doc headings | `done` | Terminology |
 | TS14 | Created standalone TDD_Tiles page: grid, schema, terrain/surface/hazard/zone types, coordinates, constraints, spatial queries | `done` | TDD_Tiles |
+| TS15 | Created GDD_Gemama-Enchant: Walk-By Enchantment aura mechanic, apprentice domain | `done` | GDD_Gemama-Enchant |
+| TS16 | Created GDD_Apprentice-Repair: repair formula (linear/log), config keys, TypeScript script deferral (Phase 5+) | `done` | GDD_Apprentice-Repair |
+| TS17 | Created TDD_Repair-System: Rust API, edge cases, populate_002 template | `done` | TDD_Repair-System |
+| TS18 | Created TDD_gRPC-Architecture: three-context gRPC (Editor/Simulator/Game), CCMV constraint | `done` | TDD_gRPC-Architecture |
+| TS19 | Created TDD_Tile-Art: PNG storage, PixelCanvas, 3×3 tiled preview, hybrid workflow, 64×64→32×32 migration | `done` | TDD_Tile-Art |
+| TS20 | Updated tile grid defaults: 30×16→60×33, tile 64×64→32×32 across TDD_Tiles, TDD_Map-World, TDD_GM-Config | `done` | TDD_Tiles, TDD_Map-World, TDD_GM-Config |
+| TS21 | Added Config Population Versioning rules to TDD_Schema-Versioning | `done` | TDD_Schema-Versioning |
+| TS22 | Documented mouse_filter=IGNORE fix in entity/scene editors | `done` | editor/scenes/*.tscn |
+| TS23 | Home page restructuring: added Gemama Enchant, Apprentice Repair, Repair System, gRPC Architecture, Tile Art Pipeline | `done` | Home |
 
 ---
 
@@ -138,4 +147,4 @@ Existing hierarchy reference: [TDD_Map-World → Corridor & Screen](TechnicalDes
 
 ---
 
-*Last updated: 2026-07-20 (session: cross-doc audit, Terminology glossary, Scenario Builder, corridor rewrite, reward tables, ExP reconciliation)
+*Last updated: 2026-07-23 (session: GDD Gemama/Apprentice repair, TDD Repair System, gRPC architecture, CCMV, Tile Art pipeline, config population versioning, tile size update 64→32, mouse_filter fix)
