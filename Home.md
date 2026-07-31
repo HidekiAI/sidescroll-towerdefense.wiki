@@ -59,9 +59,9 @@
 | [Village Structure](TDD_Map-Village) | Isometric free-scroll village hub: 6 placeable structures, Edgeways → corridors, no tile grid, scene-load transition to side-scroll zones |
 | [Corridor & Screen Structure](TDD_Map-World) | Side-scroll corridor chains: screen templates, tile grid (60×33), slopes (30° standard), Edgeway stitching, junction/fork tiles, teleporter network, loading pipeline, spatial query RPCs for AI agents |
 | [Tile Grid & Terrain](TDD_Tiles) | Atomic tile unit: grid dimensions (60×33, 32×32 px), coordinate system, TerrainTile schema, tile classes, terrain/surface/hazard/zone types, elevation, edgeway tiles, stitching constraints, spatial queries |
-| [Tile Data Structures](TechnicalDesign/TDD_Tile-Data-Structures) | Why three representations (authoring/export/runtime) exist; data flow through the pipeline; sub-tile system rationale — with embedded class diagram |
-| [SpriteSet Data Structures](TechnicalDesign/TDD_SpriteSet-Data-Structures) | Why SpriteSet wraps SpriteFrames; no sub-tile stitching rationale; timeline optimization — with embedded class diagram |
-| [Map Hierarchy](TechnicalDesign/TDD_Map-Hierarchy) | Why the world is partitioned into Village/Corridor/Screen/Tile; Edgeway as bridge; teleporter network — with embedded class diagram |
+| [Tile Data Structures](TDD_Tile-Data-Structures) | Why three representations (authoring/export/runtime) exist; data flow through the pipeline; sub-tile system rationale — with embedded class diagram |
+| [SpriteSet Data Structures](TDD_SpriteSet-Data-Structures) | Why SpriteSet wraps SpriteFrames; no sub-tile stitching rationale; timeline optimization — with embedded class diagram |
+| [Map Hierarchy](TDD_Map-Hierarchy) | Why the world is partitioned into Village/Corridor/Screen/Tile; Edgeway as bridge; teleporter network — with embedded class diagram |
 | [Scenario Builder](TDD_Scenario-Builder) | Scenario/stage/wave definitions, completion requirements, stage progression, replay at higher difficulty tiers |
 | [Schema Versioning](TDD_Schema-Versioning) | Schema version tracking (SemVer), SHA256 checksums of table structure, structural diffing between database files |
 | [Physics System](TDD_Physics) | Kinematic movement, projectile arcs (parabolic), terrain-affected physics, collision, gravity |
