@@ -5,6 +5,8 @@
 > **Tiles are immutable.** The `.screen.sqlite3` files are read-only terrain geometry. All runtime-mutable behavior is delegated to entities in the entity spatial index — bridge, destructible wall, spikes, and similar tile-affecting entities live among the regular entity layer. See [Tile-Affecting Entities](#tile-affecting-entities).
 >
 > See [TDD_Map-World.md](TDD_Map-World.md) for corridor and screen composition.
+>
+> **Data structure diagrams:** [Tile Data Structures (UML)](images/tile_data_structures.puml) — class diagram covering TerrainTile, TileSet, TileSetEntry, sub-tile system across all layers (authoring, export, runtime).
 
 ---
 
@@ -194,6 +196,10 @@ CREATE TABLE tiles (
     is_buildable            BOOLEAN NOT NULL DEFAULT 0,
     surface                 TEXT NOT NULL DEFAULT 'normal' REFERENCES surface_types(key),
     hazard                  TEXT NOT NULL DEFAULT 'none' REFERENCES hazard_types(key),
+    sub_tile_mask           INTEGER NOT NULL DEFAULT 15,  -- 4-bit: TL(0) TR(1) BL(2) BR(3), 0xF=all solid
+    hazard_damage_per_tick  INTEGER NOT NULL DEFAULT 0,   -- damage per tick applied to entities on this tile
+    flip_x                  BOOLEAN NOT NULL DEFAULT 0,   -- render mirror horizontal
+    flip_y                  BOOLEAN NOT NULL DEFAULT 0,   -- render mirror vertical
     zone                    TEXT NOT NULL DEFAULT 'normal' REFERENCES zone_types(key),
     zone_rules              TEXT,
     PRIMARY KEY (x, y)
@@ -202,13 +208,14 @@ CREATE TABLE tiles (
 
 **Schema notes:**
 - **Immutable** — written at design time, never updated at runtime. No `INSERT`, `UPDATE`, or `DELETE` in game code.
-- **Pure geometry** — terrain tiles + edge profiles only. No entities, no stage data, no HP, no destruction effects.
+- **Pure geometry** — terrain tiles + edge profiles only. No runtime state.
 - **Dimensions implicit** — grid is always `maxTilesPerScreenX` × `maxTilesPerScreenY`.
 - **Enum values use TEXT keys** — file independence. Validation against lookup tables at editor time.
 - **`elevation_tiles` per tile** — hills, ramps, and multi-depth paths expressed as per-tile height offsets.
-- **`movement_speed_multiplier`** removed — moved to tile-affecting entity definitions.
-- **`tile_class` / `damageable_hp` / `on_destroy`** removed — destructible behavior is now a tile-affecting entity type.
-- **`hazard_damage_per_tick` / `hazard_effect`** removed — damage parameters live on tile-affecting entity defs.
+- **`sub_tile_mask`** — 4-bit collision mask for 2×2 sub-tile grid (32×32 each within a 64×64 cell). See [TDD_Tile-Sub-Tile-Resolution](TDD_Tile-Sub-Tile-Resolution).
+- **`hazard_damage_per_tick`** — damage applied each tick an entity occupies this tile. Set per `terrain_type` at authoring time; overridable per-tile for special maps.
+- **`flip_x` / `flip_y`** — render-time horizontal/vertical mirror. Keeps canonical art while enabling reuse (e.g., one cliff tile = left + right cliff via flip_x; a ground tile mirrored vertically serves as a dungeon ceiling). **`sub_tile_mask` flips with the tile** — a left-cliff mask (`0x5`) under `flip_x` becomes a right-cliff mask (`0xA`). The mask is stored in canonical orientation; flipping is applied logically at the query point (see [TDD_Tile-Sub-Tile-Resolution: Flip + Sub-Tile Mask Interaction](TDD_Tile-Sub-Tile-Resolution#54-flip--sub-tile-mask-interaction)).
+- **`z_depth`** — render layer offset. `0` = ground (default), `-1` = background (decorative, no collision, entities pass in front), `+1` = foreground (overlay, no collision). Non-zero z_depth forces `is_walkable = false` and `is_buildable = false` at runtime — entities cannot path through background tiles and projectiles pass over them. See [TDD_Tile-Sub-Tile-Resolution §8.4](TDD_Tile-Sub-Tile-Resolution#84-z-depth-rendering).
 - **`entity_occupier_id`** — runtime-only field from the entity spatial index, not stored in the template.
 
 ---

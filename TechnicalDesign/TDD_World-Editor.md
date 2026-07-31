@@ -61,27 +61,33 @@ The Rust `sstd-core` library is a **shared crate** — both the Editor and the G
 
 ### Editor 1: Terrain Tile Editor
 
-Define tile types that form the palette for the Map Editor.
+Define tile types and browse TileSets that use them.
 
 **Implemented** — `editor/scenes/terrain_editor.tscn` + `editor/scripts/terrain_editor.gd`
 
+**TileSet preview panel (bottom-right):** When a terrain type is selected, the editor filters all loaded TileSets (from both `.tres` and native `.tileset` files) by matching `category:<terrain_key>` tags. Matching TileSets are shown in a preview list below the property panel.
+
 ```
-┌──────────────────────────────────────────────────┐
-│  Terrain Tile Editor                      [Save]  │
-├─────────────────────┬────────────────────────────┤
-│  Tile List           │  Properties               │
-│                     │                           │
-│  [Grass]    ◄       │  Key:         grass        │
-│  [Dirt]             │  Display:     Grass        │
-│  [Stone]            │  Walkable:    [✓]          │
-│  [Wall]             │  Buildable:   [✓]          │
-│  [Water]            │  Surface:     [normal ▼]  │
-│  [Lava]             │  Hazard:      [none ▼]    │
-│  [Air]              │  Elevation:   [0]          │
-│  [+ Add]  [Delete]  │  Color:       [#4a7c3f ■] │
-│                     │              [Preview ■■■] │
-│                     │  [Import...] [Export...]   │
-└─────────────────────┴────────────────────────────┘
+┌──────────────────────────────────────────────────────┐
+│  Terrain Tile Editor                          [Save]  │
+├─────────────────────┬────────────────────────────────┤
+│  Tile List           │  Properties                   │
+│                     │                               │
+│  [Grass]    ◄       │  Key:         grass            │
+│  [Dirt]             │  Display:     Grass            │
+│  [Stone]            │  Walkable:    [✓]              │
+│  [Wall]             │  Buildable:   [✓]              │
+│  [Water]            │  Surface:     [normal ▼]      │
+│  [Lava]             │  Hazard:      [none ▼]        │
+│  [Air]              │  Elevation:   [0]              │
+│  [+ Add]  [Delete]  │  Color:       [#4a7c3f ■]     │
+│                     │                 [Preview ■■■]   │
+│                     │  ─── TileSets using Grass ───  │
+│                     │  [▶ Grass 1×2       1×2]       │
+│                     │  [▶ 30° Grass Slope 4×2]       │
+│                     │  [grass-1x2.tres]   [click → Map Editor] │
+│                     │  [Import...] [Export...]       │
+└─────────────────────┴────────────────────────────────┘
 ```
 
 **Attributes per tile:**
@@ -100,6 +106,12 @@ Define tile types that form the palette for the Map Editor.
 **Default tiles** populated on new project: grass, dirt, stone, wall, water, lava, air.
 
 **UI behavior:** Selecting a tile from the list populates the property panel. Editing any property auto-updates the list item and preview swatch. Adding a tile auto-selects it. Deleting clears the property panel.
+
+**TileSet preview filtering:** When the selected terrain has `key = "grass"`, the editor calls `_bridge.get_tile_sets_for_terrain("grass")` which queries the `tile_set_categories` SQLite table (`sstd_config.sqlite3`). Returns a JSON array of matching `tile_set_key` values. The editor filters `_tile_set_groupings` against those keys. Each match is shown as a clickable row with the TileSet name and dimensions. Clicking a row switches to the Map Editor (Tab 2) and selects that TileSet.
+
+The `tile_set_categories` table has `(tile_set_key, terrain_key)` as a composite primary key. Bridge methods: `set_tile_set_category()`, `remove_tile_set_category()`, `get_tile_sets_for_terrain()`, `get_all_tile_set_categories()`.
+
+**Backward compatibility:** TileSet `.tres` files may include `"category:<terrain_key>"` tags. On first switch to the Terrain Editor, `_sync_tile_set_categories_to_db()` scans all loaded TileSets for such tags and upserts them into the DB. For TileSets without `category:` tags, the tag-based fallback still works (the filter checks tags only when DB returns empty).
 
 **Bridge validation:** On Save, the GDScript serializes all tiles to a `terrain_types.json` structure and passes it to `SstdBridge.import_terrain_types()` for validation.
 
@@ -188,15 +200,20 @@ The HP/damage values above are **placeholders** — no confirmed balance baselin
 
 Data stored in `entity_defs.json`.
 
+> **Future migration:** Entity definitions will move to per-entity `.tres` files in `res://assets/spritesets/` using the `SpriteSet` Resource (wrapping Godot's native `SpriteFrames` for animation). See [TDD_SpriteSet](TDD_SpriteSet).
+
 ---
 
-### Editor 3: Map Editor (Terrain Placement)
+### Editor 3: Map Editor (Terrain + TileSet Placement)
 
-Paint terrain tiles onto a grid. Uses a custom `TileGridDisplay` Control with `draw_rect` rendering (not Godot's TileMap node, for runtime flexibility).
+Paint terrain tiles and TileSet patterns onto a grid. Uses a custom `TileGridDisplay` Control with `draw_rect` / `draw_texture_rect_region` rendering (not Godot's TileMap node, for runtime flexibility).
 
 **Implemented** — `editor/scenes/map_editor.tscn` + `editor/scripts/map_editor.gd` + `editor/scripts/tile_grid_display.gd`
 
 ```
+┌─────────────────────────────────────────────┐
+│  Map Editor — Screen 1              [Save]  │
+├─────────────────────────────────────────────┤
 ┌─────────────────────────────────────────────┐
 │  Map Editor — Screen 1              [Save]  │
 ├─────────────────────────────────────────────┤
@@ -213,8 +230,9 @@ Paint terrain tiles onto a grid. Uses a custom `TileGridDisplay` Control with `d
 │  └─────────────┘ │  ░░░░░░░█░░░░█░░░░░░░  │  │
 │                  │  ░░░░░░█░░░░░░█░░░░░░  │  │
 │  Screen: 1/5     │  ░░░░░░░░░░░░░░░░░░░  │  │
-│  [←] [→]         │  ... (16 rows)         │  │
+│  [←] [→]         │  ... (33 rows)         │  │
 │                  └───────────────────────┘  │
+└─────────────────────────────────────────────┘
 └─────────────────────────────────────────────┘
 ```
 
@@ -229,15 +247,30 @@ Paint terrain tiles onto a grid. Uses a custom `TileGridDisplay` Control with `d
 
 Data stored as `screens/screen_{id}.json`.
 
-**UI behavior:** Palette list on the left (color-coded terrain names). Paint/Erase toggle buttons. Left-click or drag to paint tiles, cursor highlights the hovered tile. Screen spinner navigates between screens (1-99). Cursor position tracked in status bar.
+**UI behavior:** Two palettes on the left. The **Terrain Palette** lists terrain types (color-coded). The **TileSet Palette** lists `.tres` TileSet files loaded from `res://assets/tilesets/`. Paint/Erase toggle buttons. Left-click or drag to paint single tiles (terrain) or place TileSets as groups. Press **X** to toggle horizontal flip, **Y** to toggle vertical flip for TileSet placement (shown in Info label). Cursor highlights the hovered tile. Screen spinner navigates between screens (1-99). Cursor position tracked in Info label.
 
-**Grid rendering:** Custom `TileGridDisplay` Control draws each tile as a colored rectangle sized to `GridConfig.tile_width_in_pixels × tile_height_in_pixels` (set at runtime via `set_grid_config()` sourced from [TDD_Tiles § Grid Dimensions](TDD_Tiles#grid-dimensions) / [TDD_GM-Config](TDD_GM-Config)) with a subtle border. The hovered tile gets a white highlight. Uses `queue_redraw()` for efficient partial updates.
+**Grid rendering:** Custom `TileGridDisplay` Control draws each tile. Two rendering paths:
+- **Individual terrain tiles** — colored rectangle or loaded `Texture2D` from `assets/tiles/{key}_32x32.png` sized to `GridConfig.tile_width_in_pixels × tile_height_in_pixels`
+- **TileSet tiles** — spritesheet `draw_texture_rect_region` or individual PNG `draw_texture_rect`, both with optional flip transform via `draw_set_transform(Vector2(-1,1)/Vector2(1,-1))`
+
+The hovered tile gets a yellow highlight for TileSet preview (shows `width_tiles × height_tiles` footprint). Uses `queue_redraw()` for efficient partial updates.
+
+**Flip system:**
+- `X` key toggles `_flip_h_active` (horizontal mirror)
+- `Y` key toggles `_flip_v_active` (vertical mirror)
+- Active flips are shown in the Info label as `[H]` / `[V]`
+- Applied via `draw_set_transform` with negative scale at render time; no source file changes
+- Flip values are stored per-tile in the serialized screen data (`flip_h`, `flip_v` fields)
+
+**TileSet loading:** `_load_tile_sets()` scans `res://assets/tilesets/*.tres`, loads each as a `TileSetGrouping` (or `GodotTileSetGrouping`), and populates the TileSet palette. After loading `.tres` files, `_rebuild_terrain_tilesets()` converts each entry in `_terrain_types` into a 1×1 `TileSetGrouping` tagged `["terrain_default", "category:terrain"]` — these appear only in the terrain palette, not the TileSet palette. If a `.tres` file has the same key as a terrain default, the `.tres` version takes priority. Both `TileSetGrouping` and `GodotTileSetGrouping` produce the same resolved output — the wrapper abstracts native Godot TileSet import.
+
+**Placement logic:** When a TileSet is selected, `_paint_tile()` dispatches to `_place_tile_set()` which iterates the TileSet's `tiles` array, applies `_flip_h_active` / `_flip_v_active` as XOR with each entry's `flip_h` / `flip_v`, and resolves each to an absolute `(x, y, terrain_key, elevation_tiles, z_depth, sub_tile_mask, flip_h, flip_v)` in `_tile_data`.
 
 **Bridge validation:** On Save, serializes to `screen_{id}.json` format and passes to `SstdBridge.import_screen()` for validation.
 
-**Import/Export:** `FileDialog` for loading and saving `screen_{id}.json` files. Import replaces the entire current screen's tiles.
+**Import/Export:** `FileDialog` for loading and saving `screen_{id}.json` files. Import replaces the entire current screen's tiles and tile_data.
 
-Data stored as `screens/screen_{id}.json`.
+Data stored as `screens/screen_{id}.json` with additional `tile_data` dictionary containing per-tile metadata (flip, elevation overrides, etc.).
 
 **Grid constraints:**
 - 30° slope gradient enforced between adjacent elevation changes
@@ -248,7 +281,7 @@ Data stored as `screens/screen_{id}.json`.
 
 ### Editor 4: Entity Placement Editor
 
-Place entity instances on the painted map. Entities snap to the tile grid.
+Place entity instances on the painted map (towers, traps, structures). Entities snap to the tile grid. **Entity-only** — TileSet palette was removed from this editor and moved to the Map Editor (tab 3).
 
 **Implemented** — `editor/scenes/placement_editor.tscn` + `editor/scripts/placement_editor.gd` + `editor/scripts/placement_grid_display.gd`
 
@@ -768,7 +801,7 @@ editor/
 │   ├── main.tscn              # Tab container switching between 5 editors
 │   ├── terrain_editor.tscn    # Tab 1
 │   ├── entity_editor.tscn     # Tab 2
-│   ├── map_editor.tscn        # Tab 3 (uses TileMap node)
+│   ├── map_editor.tscn        # Tab 3 (uses TileGridDisplay Control + TileSet palette)
 │   ├── placement_editor.tscn  # Tab 4
 │   └── simulator.tscn         # Tab 5 (uses Control + draw)
 ├── scripts/
@@ -880,7 +913,7 @@ var data = JSON.parse_string(result)
 |------|-----------|--------|
 | 1 | sstd-core data model + storage | **Done** — `crates/sstd-core/` with terrain, entity, map, storage, error modules; 10 unit tests pass |
 | 2 | Editor 1: Terrain Tile Editor | **Done** — `editor/scenes/terrain_editor.tscn` + `editor/scripts/terrain_editor.gd`; 7 default tiles, property panel, import/export JSON, bridge validation |
-| 3 | Editor 3: Map Editor | **Done** — `editor/scenes/map_editor.tscn` + `editor/scripts/map_editor.gd` + `editor/scripts/tile_grid_display.gd`; TileGrid draw, palette paint/erase, screen nav, import/export |
+| 3 | Editor 3: Map Editor | **Done** — `editor/scenes/map_editor.tscn` + `editor/scripts/map_editor.gd` + `editor/scripts/tile_grid_display.gd`; TileGrid draw, terrain palette + TileSet palette, spritesheet+flip rendering, screen nav, import/export, flip keybinds (X/Y) |
 | 4 | Editor 2: Entity Tile Editor | **Done** — `editor/scenes/entity_editor.tscn` + `editor/scripts/entity_editor.gd`; 12 entity classes, 6 elements, full stat editor, 7 defaults |
 | 5 | Editor 4: Entity Placement | **Done** — `editor/scenes/placement_editor.tscn` + `editor/scripts/placement_editor.gd` + `editor/scripts/placement_grid_display.gd`; entity palette, click-to-place/right-click-remove, terrain-aware validation, import map |
 | 6 | sstd-core physics engine | **Planned (Phase 2)** — `physics.rs` |
@@ -1399,3 +1432,4 @@ cargo build -p sstd-grpc    # generates sstd_editor.rs from proto
 - [TDD_Map-World](TDD_Map-World) — Screen structure, elevation, stitching
 - [TDD_Enum-Tables](TDD_Enum-Tables) — Enum values for surface types, entity classes
 - [GDD_Combat-Mechanics](../GameDesign/GDD_Combat-Mechanics) — Damage formula, projectile types
+- [TDD_SpriteSet](TDD_SpriteSet) — Entity-as-SpriteSet visual definition, animation states, SpriteFrames wrapper

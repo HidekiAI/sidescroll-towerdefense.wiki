@@ -1,0 +1,55 @@
+@startuml
+skinparam packageStyle rectangle
+
+package "Agents" {
+  [Human Player] as HP
+  [AI Agent (LLM)] as AIA
+  [AI Director] as AID
+  [Game Master] as GM
+}
+
+package "Transport Layer" {
+  [Direct Dispatch] as DD
+  [gRPC Server] as GRPC
+}
+
+package "Logical Services (Action Model)" {
+  [EntityService] as ES
+  [BehaviorService] as BS
+  [PerceptionService] as PS
+  [MetaService] as MS
+  [ConfigService] as CS
+  [CameraService] as CAS
+  [AdminService] as ADS
+}
+
+package "Engine" {
+  [Entity Resolver] as ER
+  [Directive Manager] as DM
+  [Behavior System] as BEH
+  [AI Director Engine] as ADE
+}
+
+HP --> DD : same process
+AIA --> GRPC : network/socket
+GM --> DD : same process
+GM --> GRPC : remote
+
+DD --> ES : direct fn call
+DD --> BS : direct fn call
+DD --> PS : direct fn call
+
+GRPC --> ES : deserialize -> call
+GRPC --> BS : deserialize -> call
+GRPC --> PS : deserialize -> call
+GRPC --> CS : deserialize -> call
+GRPC --> CAS : deserialize -> call
+GRPC --> ADS : deserialize -> call
+
+AID --> ADE : ComposeWave (internal)
+
+ES --> ER : resolve
+BS --> DM : attach directive
+DM --> BEH : per-frame eval
+
+@enduml

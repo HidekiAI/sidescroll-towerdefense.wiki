@@ -59,6 +59,9 @@
 | [Village Structure](TDD_Map-Village) | Isometric free-scroll village hub: 6 placeable structures, Edgeways → corridors, no tile grid, scene-load transition to side-scroll zones |
 | [Corridor & Screen Structure](TDD_Map-World) | Side-scroll corridor chains: screen templates, tile grid (60×33), slopes (30° standard), Edgeway stitching, junction/fork tiles, teleporter network, loading pipeline, spatial query RPCs for AI agents |
 | [Tile Grid & Terrain](TDD_Tiles) | Atomic tile unit: grid dimensions (60×33, 32×32 px), coordinate system, TerrainTile schema, tile classes, terrain/surface/hazard/zone types, elevation, edgeway tiles, stitching constraints, spatial queries |
+| [Tile Data Structures (UML)](TechnicalDesign/images/tile_data_structures.puml) | Class diagram: TerrainTile, TileSet, TileSetEntry — authoring (Godot native + custom), export (Rust JSON), runtime flattened tiles, sub-tile system |
+| [SpriteSet Data Structures (UML)](TechnicalDesign/images/sprite_data_structures.puml) | Class diagram: SpriteSet, SpriteFrames, AnimState, AnimFrame — Godot resources, export to Rust SpriteSetDef, GodotSpriteSet future variant |
+| [Map vs Screen Hierarchy (UML)](TechnicalDesign/images/map_vs_screen_hierarchy.puml) | Class diagram: World → Village + Corridor + Screen + Tile — stitching, teleporter network, scenario composition |
 | [Scenario Builder](TDD_Scenario-Builder) | Scenario/stage/wave definitions, completion requirements, stage progression, replay at higher difficulty tiers |
 | [Schema Versioning](TDD_Schema-Versioning) | Schema version tracking (SemVer), SHA256 checksums of table structure, structural diffing between database files |
 | [Physics System](TDD_Physics) | Kinematic movement, projectile arcs (parabolic), terrain-affected physics, collision, gravity |

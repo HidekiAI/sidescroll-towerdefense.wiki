@@ -3,6 +3,8 @@
 > The game world consists of side-scrolling corridors connected to an isometric village hub. This document defines the corridor-to-tile hierarchy for side-scroll zones — screen templates, tile grid, slopes, Edgeways, stitching — and the gRPC queries that allow agents to interrogate them.
 >
 > See [TDD_Map-Village.md](TDD_Map-Village.md) for the isometric village definition.
+>
+> **Data structure diagram:** [Map vs Screen Hierarchy (UML)](images/map_vs_screen_hierarchy.puml) — class diagram covering World → Village + Corridor + Screen + Tile hierarchy, stitching, teleporter network, scenario composition.
 
 ---
 

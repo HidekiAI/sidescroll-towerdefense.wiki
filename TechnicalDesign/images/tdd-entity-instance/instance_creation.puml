@@ -1,0 +1,29 @@
+@startuml
+start
+
+:Player places tower at tile (10, 3);
+
+:Look up entity_def for "tower.ballista";
+note right: Reads base attributes\nfrom entity_def_attributes table
+
+:Create entity_instance row;
+note right: instance_key = "tower#31"\nworld_tile_x = 10, world_tile_y = 3\nstate = 'active'
+
+:Create instance_status row;
+note right: current_hp = 500 (base)\ncurrent_mp = 50 (base)
+
+:Check for auto-applied modifiers;
+note right: Does "tower.ballista"\nhave any entity_def_modifier_slots\nthat auto-apply?
+
+if (auto-modifiers exist?) then (yes)
+  :Insert instance_modifiers rows;
+else (no)
+endif
+
+:Resolve all attributes;
+note right: For each attribute in entity_def.attributes:\n  base -> override -> modifiers -> final
+
+:Entity is live;
+
+stop
+@enduml

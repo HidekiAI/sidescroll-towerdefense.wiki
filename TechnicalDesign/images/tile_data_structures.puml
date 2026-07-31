@@ -1,0 +1,232 @@
+@startuml
+' Tile Data Structures — SSTD
+' Covers: TerrainTile, TileSet, TileSetEntry, sub-tile system, authoring, export
+
+skinparam backgroundcolor white
+skinparam class {
+  BackgroundColor #FEFEFE
+  BorderColor #333333
+  ArrowColor #333333
+}
+skinparam package {
+  BackgroundColor #F0F8FF
+  BorderColor #4472C4
+}
+skinparam note {
+  BackgroundColor #FFF8DC
+  BorderColor #D4A017
+}
+
+package "Authoring: Screen Template (SQLite)" as AUTHORING {
+  class "TerrainTile" as TERRAIN_TILE {
+    + x: INTEGER [PK]
+    + y: INTEGER [PK]
+    + terrain_type: TEXT [FK→terrain_types]
+    + elevation_tiles: INTEGER
+    + is_walkable: BOOLEAN
+    + is_buildable: BOOLEAN
+    + surface: TEXT [FK→surface_types]
+    + hazard: TEXT [FK→hazard_types]
+    + sub_tile_mask: INTEGER (4-bit)
+    + hazard_damage_per_tick: INTEGER
+    + flip_x: BOOLEAN
+    + flip_y: BOOLEAN
+    + zone: TEXT [FK→zone_types]
+    + zone_rules: TEXT
+    --
+    Immutable — written at design time only
+  }
+
+  class "TerrainType" as TERRAIN_TYPE {
+    + ground: walkable+buildable
+    + wall: impassable
+    + air: empty space
+    + water: partial walk
+    + lava: lethal + DOT
+  }
+
+  class "SurfaceType" as SURFACE_TYPE {
+    + normal: 1.0x speed
+    + ice: 1.2x speed
+    + mud: 0.5x speed
+  }
+
+  class "HazardType" as HAZARD_TYPE {
+    + none
+    + lava (inherent DOT)
+  }
+
+  class "ZoneType" as ZONE_TYPE {
+    + normal
+    + no_build
+    + safe_zone
+  }
+}
+
+package "Authoring: TileSet (Godot Resources)" as AUTHORING_TS {
+  class "TileSetGrouping\n(custom .tres)" as TSG {
+    + key: String
+    + display_name: String
+    + width_tiles: int (1..32)
+    + height_tiles: int (1..32)
+    + tiles: Array[Dictionary]
+    + tags: Array[String]
+    + source_image: String
+    + src_margins: Vector2i
+    + src_cell_size: Vector2i
+    + src_separation: Vector2i
+    --
+    + resolve() → Array[Dictionary]
+    + resolve_to_json() → Dictionary
+    + validate() → bool
+    <<Resource>>
+  }
+
+  class "GodotTileSetGrouping\n(native .tileset wrapper)" as GTSG {
+    + key: String
+    + godot_tileset: TileSet
+    + display_name: String
+    + width_tiles: int
+    + height_tiles: int
+    + tile_coords: Array[Dictionary]
+    + tags: Array[String]
+    --
+    + resolve() → Array[Dictionary]
+    + validate() → bool
+    <<Resource>>
+  }
+
+  class "TileSetEntryRes\n(per-cell entry)" as TSER {
+    + local_x: int
+    + local_y: int
+    + terrain_key: String
+    + elevation_tiles: int
+    + z_depth: int (-1..1)
+    + sub_tile_mask: int (0..15)
+    + flip_h: bool
+    + flip_v: bool
+    + source_image: String
+    + source_col: int
+    + source_row: int
+    <<Resource>>
+  }
+
+  class "CustomDataLayer\n(native TileSet)" as CDL {
+    + elevation_tiles: int
+    + z_depth: int
+    + sub_tile_mask: int (0..15)
+    + flip_h: bool
+    + flip_v: bool
+    + terrain_key: String
+  }
+}
+
+package "Export: Rust (JSON)" as RUST {
+  class "TileSetsFile" as TS_FILE {
+    + version: String
+    + tile_sets: Vec<TileSet>
+    --
+    + validate() → ValidationResult
+  }
+
+  class "TileSet" as RUST_TS {
+    + key: String
+    + display_name: String
+    + width_tiles: i32
+    + height_tiles: i32
+    + tiles: Vec<TileSetEntry>
+    + tags: Vec<String>
+    --
+    + validate() → ValidationResult
+  }
+
+  class "TileSetEntry" as RUST_TSE {
+    + local_x: i32
+    + local_y: i32
+    + terrain_key: String
+    + elevation_tiles: i32
+    + z_depth: i32
+    + sub_tile_mask: u8 (4-bit)
+  }
+
+  note right of RUST_TSE
+    Note: flip_h/flip_v NOT in
+    Rust struct — applied at
+    render time only.
+    sub_tile_mask stored in
+    canonical orientation;
+    flipping applied logically.
+  end note
+}
+
+package "Runtime: Resolved Flattened Tiles" as RUNTIME {
+  class "ResolvedTile" as RESOLVED {
+    + world_x: i32
+    + world_y: i32
+    + terrain_key: String
+    + elevation_tiles: i32
+    + z_depth: i32
+    + sub_tile_mask: u8
+    + flip_h: bool
+    + flip_v: bool
+    + source_image: String
+    + source_rect: Rect2i
+    --
+    Placed into .screen.sqlite3 tiles table
+    TileSet grouping lost after placement
+  }
+}
+
+' --- Relationships ---
+
+TERRAIN_TILE --> TERRAIN_TYPE : terrain_type FK
+TERRAIN_TILE --> SURFACE_TYPE : surface FK
+TERRAIN_TILE --> HAZARD_TYPE : hazard FK
+TERRAIN_TILE --> ZONE_TYPE : zone FK
+
+TSG "1" *--> "tiles[*]" TSER : inline dict entries
+GTSG --> CDL : reads via\ngodot_tileset\nget_tile_data()
+
+TSG --> RUST_TS : resolve_to_json()\nproduces same schema
+GTSG --> RUST_TS : resolve()\nproduces same schema
+
+TS_FILE "1" *--> "tile_sets[*]" RUST_TS
+RUST_TS "1" *--> "tiles[*]" RUST_TSE
+
+note top of RUST_TS
+  Both GodotTileSetGrouping and
+  TileSetGrouping resolve() to the
+  same format — exporter doesn't
+  care which authoring path.
+end note
+
+RUST_TSE --> RESOLVED : placed →\nabsolute (x,y)
+RESOLVED --> TERRAIN_TILE : stored as\nscreen tiles
+
+' Sub-tile detail
+package "Sub-Tile System (32×32 within 64×64)" as SUB {
+  class "SubTileQuadrant" as SUBQ {
+    + TL: bit 0 (top-left)
+    + TR: bit 1 (top-right)
+    + BL: bit 2 (bottom-left)
+    + BR: bit 3 (bottom-right)
+    --
+    mask 0x0 = all air
+    mask 0xF = all solid
+    mask 0x5 = left half solid
+    mask 0xA = right half solid
+    mask 0x3 = top half solid
+    mask 0xC = bottom half solid
+  }
+}
+
+note bottom of SUBQ
+  sub_tile_mask = 4-bit field
+  on TerrainTile, TileSetEntry,
+  and TileSetEntryRes.
+
+  Logical 64×64 tile holds
+  2×2 sub-tiles of 32×32 each.
+end note
+
+@enduml

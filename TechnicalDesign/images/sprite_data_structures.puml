@@ -1,0 +1,158 @@
+@startuml
+' Sprite Data Structures — SSTD
+' Covers: SpriteSet, SpriteFrames, AnimState, AnimFrame, GodotSpriteSet, entity definitions
+
+skinparam backgroundcolor white
+skinparam class {
+  BackgroundColor #FEFEFE
+  BorderColor #333333
+  ArrowColor #333333
+}
+skinparam package {
+  BackgroundColor #FFF0F5
+  BorderColor #C4456E
+}
+skinparam note {
+  BackgroundColor #FFF8DC
+  BorderColor #D4A017
+}
+
+package "Authoring: SpriteSet (Godot Resource .tres)" as AUTHORING {
+  class "SpriteSet" as SPRITESET {
+    + key: String
+    + display_name: String
+    + class_name: String ("tower"/"trap"/"structure"/"vehicle")
+    + tags: Array[String]
+    --
+    + width_tiles: float (e.g. 1.5)
+    + height_tiles: float
+    + max_hp: int
+    + speed_pps: int
+    + attack_range_tiles: int
+    + attack_power: int
+    + element: String
+    + action_cooldown_ticks: int
+    + projectile_type: String
+    + requires_ground: bool
+    + requires_ceiling: bool
+    --
+    + sprite_frames: SpriteFrames
+    --
+    + resolve() → Dictionary
+    <<Resource>>
+  }
+
+  class "SpriteFrames\n(Godot Native)" as SPRITEFRAMES {
+    + animations: Array[SpriteFrameAnimation]
+    --
+    Animation sequence:
+    "idle" / "attack" / "walk" / "die"
+    Each: speed (FPS), loop, frames[]
+    Each frame: Texture2D + duration
+    <<Resource>>
+  }
+
+  class "SpriteFrameAnimation" as SFA {
+    + name: String
+    + speed: float (FPS)
+    + loop: bool
+    + frames: Array[SpriteFrame]
+  }
+
+  class "SpriteFrame" as SF {
+    + texture: Texture2D
+    + duration: float (seconds)
+  }
+}
+
+package "Export Format (Rust JSON)" as RUST {
+  class "SpriteSetDef" as RUST_SS {
+    + key: String
+    + display_name: String
+    + class: String
+    + width_tiles: f32
+    + height_tiles: f32
+    + max_hp: i32
+    + speed_pps: i32
+    + attack_range_tiles: i32
+    + attack_power: i32
+    + element: String
+    + action_cooldown_ticks: i32
+    + projectile_type: String
+    + requires_ground: bool
+    + requires_ceiling: bool
+    + states: Vec<AnimState>
+    + tags: Vec<String>
+  }
+
+  class "AnimState" as ANIMSTATE {
+    + name: String
+    + loop: bool
+    + frames: Vec<AnimFrame>
+  }
+
+  class "AnimFrame" as ANIMFRAME {
+    + duration_ticks: u32
+    + texture_path: String
+    + source_rect: Option<SourceRect>
+  }
+
+  note right of ANIMFRAME
+    ticks = ceil(seconds × tick_rate)
+    tick_rate = 60 (GM Config)
+  end note
+}
+
+package "Future: GodotSpriteSet\n(Tile-Based Modular)" as FUTURE {
+  class "GodotSpriteSet" as GSS {
+    + godot_tileset: TileSet
+    + states: Array[AnimState]
+    + stat_block: Dictionary
+    --
+    + resolve() → Dictionary
+    --
+    For modular entities that need
+    sub-tile stitching (e.g. boss).
+    Each frame = tiles[] array with
+    source_rect from TileSet atlas.
+    Deferred — not implemented.
+    <<Resource>>
+  }
+}
+
+' --- Relationships ---
+
+SPRITESET "1" *--> "sprite_frames\n1" SPRITEFRAMES : wraps
+SPRITEFRAMES "1" *--> "animations[*]" SFA
+SFA "1" *--> "frames[*]" SF
+
+SPRITESET --> RUST_SS : resolve() →\nSpriteSetDef JSON
+
+RUST_SS "1" *--> "states[*]" ANIMSTATE
+ANIMSTATE "1" *--> "frames[*]" ANIMFRAME
+
+GSS --> ANIMSTATE : same AnimState
+GSS --> RUST_SS : same SpriteSetDef
+
+' --- Lifecycle ---
+
+package "Lifecycle & Storage" as LIFE {
+  note "Authoring\n.tres file\nres://assets/spritesets/{key}.tres" as AUTH
+  note "Palette\nloaded into\nPlacementEditor\nRuntime memory" as PAL
+  note "Placement\nentity instance\nrefs SpriteSet key\n_placed_entities[]" as PLACE
+  note "Export\nJSON via resolve()\n.screen.json\nplaced_entities[]" as EXP
+  note "Runtime\nSQLite + engine\nRust physics +\nrenderer" as RT
+}
+
+' --- Timeline optimization ---
+
+note bottom of ANIMSTATE
+  Single-frame optimization:
+  if state.frames.len() == 1:
+    skip frame-advance logic
+    render frame[0] until state change
+    zero animation CPU cost
+  Covers: walls, traps, most towers
+end note
+
+@enduml

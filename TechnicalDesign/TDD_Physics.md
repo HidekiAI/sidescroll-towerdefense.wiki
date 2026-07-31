@@ -224,7 +224,85 @@ This interacts with slope physics: a full cart climbing a 30° hill has severely
 
 ---
 
-## Projectile Physics
+## Surface Load Capacity (Weight & Collapse)
+
+### Concept
+
+Certain walkable surfaces (bridges, wooden platforms, rope bridges) can support only a limited weight. An entity whose `weight` exceeds the surface's `max_weight` causes the surface to collapse — destroying the surface entity and dropping the entity to the terrain below.
+
+### Entity Weight
+
+Every entity definition may specify a `weight` value:
+
+| Entity | weight | Notes |
+|---|---|---|
+| Adventurer (humanoid) | 1.0 | Light — can cross any bridge |
+| Soldier (armored) | 2.0 | Medium — most bridges hold |
+| Repairer (bot) | 0.8 | Light — smallest load |
+| Minecart (empty) | 3.0 | Heavy — requires reinforced bridge |
+| Minecart (full) | 5.0+ | Very heavy — needs stone bridge |
+| Catapult | 8.0 | Extremely heavy — most bridges collapse |
+| Mammoth | 15.0 | Destroys all but the strongest bridges |
+
+Weight is authored per entity def in `EntityDefEditor.weight` (default 0.0 = weightless, never triggers collapse).
+
+### Surface Max Weight
+
+Walkable surface entities (bridge, platform) define `max_weight`:
+
+| Surface | max_weight | Collapses under |
+|---|---|---|
+| Rope bridge | 2.0 | Armored soldier, minecarts, catapults |
+| Wooden bridge | 5.0 | Full minecart, catapults |
+| Stone bridge | 10.0 | Catapult (just barely), mammoths |
+| Reinforced bridge | 20.0 | Everything safe |
+| Ground (terrain) | 0.0 (unlimited) | Never collapses |
+
+`max_weight = 0.0` means unlimited (default for terrain tiles). `max_weight > 0.0` triggers the collapse check.
+
+### Collapse Resolution
+
+Every physics tick, after position update:
+
+```
+for each entity on a walkable surface entity (bridge, platform):
+    if surface.max_weight > 0.0 and entity.weight > surface.max_weight:
+        // Surface collapses
+        destroy(surface)
+        // Entity falls to underlying terrain
+        entity.world_pixel_y += fall_distance
+        // If underlying tile is non-walkable, entity takes fall damage
+        if not is_walkable(underlying_tile):
+            apply_damage(entity, fall_damage(underlying_elevation_delta))
+```
+
+**Collapse consequences:**
+1. The surface entity is destroyed (removed from spatial index)
+2. The entity drops to the tile below (underlying terrain type)
+3. If the underlying tile is air, lava, or water — the entity takes fall damage proportional to the drop height
+4. Other entities on the same surface at the time of collapse also fall
+5. The collapsed bridge tile reverts to its underlying terrain (no bridge entity → tile-affecting entity removed → terrain resolves to base terrain)
+
+### Weight-Value Interaction
+
+Weight also affects slope physics (see [Slope Factor](#surface--slope-modifiers-on-accelbrake)):
+
+```
+slope_factor (uphill) = cos(angle) - (mass_scale × sin(angle))
+// where mass_scale = entity.weight / reference_weight (GM Config, default 5.0)
+```
+
+A heavy entity climbing a 30° slope is penalized more severely than a light one. This naturally discourages catapults from taking steep routes — they should use gentle slopes or reinforced bridges.
+
+### GM Config Parameters
+
+| Config Key | Default | Description |
+|---|---|---|
+| `weight_reference_pps` | 5.0 | Reference weight for slope mass_scale calculation |
+| `fall_damage_per_tile` | 10 | HP damage per tile of free fall |
+| `fall_damage_min_tiles` | 3 | No fall damage for drops under this height |
+
+---
 
 ### Parabolic Arc
 
@@ -516,6 +594,7 @@ Movement speed modifiers for surface types and tile-affecting entities are defin
 - [TDD_Tiles § Surface Types](TDD_Tiles#surface-types) — speed modifier definitions
 - [TDD_Tiles § Tile-Affecting Entities](TDD_Tiles#tile-affecting-entities) — conveyor, tarpit, ice_patch
 - [TDD_Tiles § Time Scale & Tick Conversion](TDD_Tiles#time-scale--tick-conversion) — per-second to per-tick conversion
+- [TDD_Tile-Sub-Tile-Resolution](TDD_Tile-Sub-Tile-Resolution) — sub-tile collision masks, tile sets, z-depth
 - [TDD_GM-Config](TDD_GM-Config) — master parameter registry
 - [TDD_Enum-Tables](TDD_Enum-Tables#surface-types) — surface types DDL
 - [Discussion_Entity-Instance-Overrides](Discussion_Entity-Instance-Overrides) — friction modifier, acceleration design

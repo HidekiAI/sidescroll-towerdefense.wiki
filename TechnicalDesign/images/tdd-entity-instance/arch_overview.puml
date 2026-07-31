@@ -1,0 +1,34 @@
+@startuml
+skinparam packageStyle rectangle
+
+package "Layer 1: Config Templates (GM-Config)" {
+  [entity_defs] as ED
+  [entity_def_attributes] as EDA
+  [entity_def_modifier_slots] as EDMS
+  [modifier_defs] as MD
+  [attribute_defs] as AD
+}
+
+package "Layer 2: Instance Registry" {
+  [entity_instances] as EI
+  [instance_modifiers] as IM
+  [instance_status] as IS
+}
+
+package "Layer 3: Runtime Resolution" {
+  [resolver] as R
+  [resolved_values] as RV
+}
+
+ED --> R : base attributes
+EDA --> R : default values
+EDMS --> R : slot categories + priority
+MD --> R : modifier definitions
+AD --> R : attribute metadata
+EI --> R : instance identity
+IM --> R : per-instance overrides
+IS --> R : current HP/MP/etc
+
+R --> RV
+
+@enduml

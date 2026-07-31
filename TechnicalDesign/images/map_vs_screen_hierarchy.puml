@@ -1,0 +1,211 @@
+@startuml
+' Map (World) vs Screen -- SSTD Hierarchical Structure
+
+skinparam backgroundcolor white
+skinparam class {
+  BackgroundColor #FEFEFE
+  BorderColor #333333
+  ArrowColor #333333
+}
+skinparam package {
+  BackgroundColor #F5FFFA
+  BorderColor #2E8B57
+}
+skinparam note {
+  BackgroundColor #FFF8DC
+  BorderColor #D4A017
+}
+
+package "World (Entire Game)" as WORLD {
+  package "Isometric Village Hub" as VILLAGE {
+    class "VillageDefinition" as V_DEF {
+      + village_id: String
+      + name_id: String
+      + scroll_width: i32 (pixels)
+      + scroll_height: i32 (pixels)
+      + background_tileset: String
+      ..
+      No tile grid, free pixel placement
+    }
+
+    class "VillageStructure" as V_STRUCT {
+      + structure_type: String
+      + world_pixel_x: float
+      + world_pixel_y: float
+      ..
+      6 types: Architect, Engineer,
+      Blacksmith, Alchemist,
+      Guild Hall, Maseki Storage
+    }
+
+    class "VillageEdgeway" as V_EDGE {
+      + edgeway_id: String
+      + label: String
+      + target_corridor_id: String
+      + world_pixel_x: float
+      + world_pixel_y: float
+      + direction: String (L/R/T/B)
+      ..
+      Scene-load boundary
+      to side-scroll corridor
+    }
+  }
+
+  package "Side-Scroll Corridors" as CORRIDORS {
+    class "CorridorDefinition" as CORR_DEF {
+      + corridor_id: String
+      + name_id: String
+      + screen_count: i32 (2-3)
+      + biome: String
+      + is_dungeon: bool
+      + village_edgeway_id: String
+    }
+
+    class "CorridorScreen" as CORR_SCR {
+      + screen_number: i32 (0-based)
+      + template_filename: String
+      + stage_unlock: i32
+    }
+
+    class "ScreenInstance" as SCR_INST {
+      + corridor_id: i32
+      + screen_number: i32
+      + template_filename: String
+      + stage_unlock: i32
+      ..
+      Terrain grid from template
+      Edge profiles (N/S/E/W)
+      Placed entities
+      Biome + dungeon flag
+    }
+
+    class "ScreenTemplate\n(.screen.sqlite3)" as SCR_TPL {
+      + tiles: TerrainTile[][] (30x16)
+      + edge_north: ScreenEdge
+      + edge_south: ScreenEdge
+      + edge_west: ScreenEdge
+      + edge_east: ScreenEdge
+      + placed_entities: EntityInfo[]
+      + meta: biome, dungeon
+      ..
+      Immutable, authored once
+      Shared across instances
+    }
+
+    class "ScreenEdge" as SCR_EDGE {
+      + tiles: EdgeTile[]
+      + elevation_floor_tiles: i32
+      + elevation_ceiling_tiles: i32
+      ..
+      Used for stitching validation
+    }
+
+    class "EdgeTile" as EDGE_TILE {
+      + terrain_type: String
+      + elevation_tiles: i32
+      + is_walkable: bool
+    }
+  }
+
+  package "Tile Layer (Atomic Unit)" as TILE_LAYER {
+    class "TerrainTile" as TILE_PROTO {
+      + terrain_type: String
+      + elevation_tiles: i32
+      + is_walkable: bool
+      + is_buildable: bool
+      + surface: String
+      + hazard: String
+      + hazard_damage_per_tick: i32
+      + tile_class: String
+      + zone: String
+      + zone_rules: String
+      ..
+      Runtime: entity_occupier_id
+      from spatial index
+    }
+  }
+
+  package "Stitching & Connectivity" as STITCH {
+    note "Stitching Validation Rules" as STITCH_RULES
+    note "C1: Every screen must have a\ncontinuous walkable path connecting\nany two edges (W<->E, W<->N, etc.)" as C1
+    note "C2: Junction tiles (entity)\nsplit one Edgeway path into\nmultiple branch edges" as C2
+    note "Elevation: connecting edges\nmust match floor/ceiling heights" as ELEV
+    note "Terrain: edge tiles must\nmirror-match across seam" as TERR
+  }
+
+  package "Teleporter Network" as TELE {
+    class "TeleporterLink" as TELE_LINK {
+      + link_id: i32
+      + origin_world_x: i32
+      + origin_world_y: i32
+      + origin_corridor_id: i32
+      + origin_screen_number: i32
+      + dest_world_x: i32
+      + dest_world_y: i32
+      + dest_corridor_id: i32
+      + dest_screen_number: i32
+      + bidirectional: bool
+      + link_type: String
+      + unlock_condition: String
+      ..
+      Cross-corridor teleportation
+      Stored in map SQLite3 top-level
+    }
+  }
+
+  package "Scenario (Playable Mission)" as SCENARIO {
+    class "Scenario" as SCEN {
+      + name_id: String
+      + corridors: CorridorRef[]
+      + stages: StageProgression[]
+      + waves: WaveDefinition[]
+      + completion_requirements: Condition[]
+      + reward_tables: Reward[]
+    }
+  }
+}
+
+' === Relationships ===
+
+V_DEF "1" *--> "6" V_STRUCT : contains
+V_DEF "1" *--> "1..*" V_EDGE : contains
+
+V_EDGE "1" --> "1" CORR_DEF : links to
+
+CORR_DEF "1" *--> "screen_count" CORR_SCR : screens[]
+
+SCR_TPL "1" <.. SCR_INST : loaded from
+
+CORR_DEF "1" --> "1..*" SCR_INST : owns
+CORR_SCR --> SCR_INST : resolves to
+
+SCR_INST "1" *--> "4" SCR_EDGE : edges (N/S/E/W)
+SCR_EDGE "1" *--> "1..*" EDGE_TILE : tiles[]
+
+SCR_INST "1" *--> "30x16" TILE_PROTO : terrain grid
+SCR_INST --> "1" SCR_TPL : references
+
+SCR_EDGE ..> STITCH_RULES : validated against
+STITCH_RULES ..> C1
+STITCH_RULES ..> C2
+STITCH_RULES ..> ELEV
+STITCH_RULES ..> TERR
+
+SCR_INST ..> SCEN : composed into scenario
+SCEN "1" *--> "1..*" CORR_DEF : owns corridor refs
+
+TELE_LINK ..> CORR_DEF : cross-corridor
+TELE_LINK ..> SCR_INST : origin / dest
+
+' Legend
+legend top
+  |= Layer        =| = Scale / Property                =|
+  | World         | Entire game world                  |
+  | Village       | Isometric hub, free-scroll         |
+  | Corridor      | Side-scroll zone, 2-3 screens      |
+  | Screen        | Viewport chunk, 30x16 tiles        |
+  | Tile          | Atomic unit, 64x64 px (2x2 sub)    |
+  | Scenario      | Playable mission owns corridors    |
+end legend
+
+@enduml
