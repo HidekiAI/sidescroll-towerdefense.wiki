@@ -39,9 +39,9 @@ Without explicit separation, the Rust engine would carry Godot editor baggage, a
 
 ## The Diagram
 
-![Tile Data Structures](images/tile_data_structures.png)
+![Tile Data Structures](TechnicalDesign/images/tile_data_structures.png)
 
-> **Source:** [`tile_data_structures.puml`](images/tile_data_structures.puml)
+> **Source:** [`TechnicalDesign/images/tile_data_structures.puml`](TechnicalDesign/images/tile_data_structures.puml)
 
 ### What Each Package Represents
 

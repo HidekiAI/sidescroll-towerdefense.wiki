@@ -21,9 +21,9 @@ Entities (towers, enemies, traps) need both **visual** (animation frames) and **
 
 ## The Diagram
 
-![SpriteSet Data Structures](images/sprite_data_structures.png)
+![SpriteSet Data Structures](TechnicalDesign/images/sprite_data_structures.png)
 
-> **Source:** [`sprite_data_structures.puml`](images/sprite_data_structures.puml)
+> **Source:** [`TechnicalDesign/images/sprite_data_structures.puml`](TechnicalDesign/images/sprite_data_structures.puml)
 
 ### What Each Package Represents
 
