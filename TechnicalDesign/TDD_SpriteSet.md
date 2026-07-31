@@ -295,7 +295,7 @@ This is deferred — most entities should use the single-texture-per-frame appro
 ## 9. Related Pages
 
 - [TDD_Tile-Sub-Tile-Resolution.md](TDD_Tile-Sub-Tile-Resolution.md) — Shared frame concept, terrain ambient animation
-- [Sprite Data Structures (UML)](images/sprite_data_structures.puml) — Class diagram covering SpriteSet, SpriteFrames, AnimState, AnimFrame, Rust export format
+- [Sprite Data Structures (TDD_SpriteSet-Data-Structures)](TDD_SpriteSet-Data-Structures) — Why SpriteSet wraps SpriteFrames, no sub-tile stitching rationale, timeline optimization, class diagram
 - [TDD_World-Editor.md](TDD_World-Editor.md) — Editor 4 (Entity Placement) uses SpriteSet palette
 - [TDD_Entity-Instance-System.md](TDD_Entity-Instance-System.md) — Entity instance schema, modifiers, resolution
 - [TDD_Tower-Stats.md](TDD_Tower-Stats.md) — Stat default values

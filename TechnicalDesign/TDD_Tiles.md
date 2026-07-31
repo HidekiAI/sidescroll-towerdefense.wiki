@@ -6,7 +6,7 @@
 >
 > See [TDD_Map-World.md](TDD_Map-World.md) for corridor and screen composition.
 >
-> **Data structure diagrams:** [Tile Data Structures (UML)](images/tile_data_structures.puml) — class diagram covering TerrainTile, TileSet, TileSetEntry, sub-tile system across all layers (authoring, export, runtime).
+> **Data structure diagrams:** [Tile Data Structures (TDD_Tile-Data-Structures)](TDD_Tile-Data-Structures) — why three representations exist, data flow, sub-tile system rationale, class diagram across all layers.
 
 ---
 

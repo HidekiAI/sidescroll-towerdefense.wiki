@@ -4,7 +4,7 @@
 >
 > See [TDD_Map-Village.md](TDD_Map-Village.md) for the isometric village definition.
 >
-> **Data structure diagram:** [Map vs Screen Hierarchy (UML)](images/map_vs_screen_hierarchy.puml) — class diagram covering World → Village + Corridor + Screen + Tile hierarchy, stitching, teleporter network, scenario composition.
+> **Data structure diagram:** [Map Hierarchy (TDD_Map-Hierarchy)](TDD_Map-Hierarchy) — Why the world is partitioned into Village/Corridor/Screen/Tile, Edgeway as bridge, teleporter network, class diagram.
 
 ---
 
