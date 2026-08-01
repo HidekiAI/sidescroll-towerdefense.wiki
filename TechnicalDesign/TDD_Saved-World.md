@@ -1,0 +1,171 @@
+# TDD: Saved World (Screen JSON)
+
+> Canonical JSON format for what the SSTD editors persist to disk — the screen files shared between the Map Editor and the Placement Editor, plus the terrain/entity definition files they depend on.
+
+---
+
+## Overview
+
+The [World Editor](TDD_World-Editor) persists three kinds of JSON files:
+
+| File | Writer | Contents |
+|------|--------|----------|
+| `terrain_types.json` | Terrain Editor (Tab 1) | Terrain type definitions |
+| `entity_defs.json` | Entity Editor (Tab 2) | Entity definitions |
+| `screen_{id}.json` | **Map Editor (Tab 3) and Placement Editor (Tab 4)** | One screen: tiles + placed entities |
+
+Both Tab 3 and Tab 4 read/write the **same** screen file schema. There is no per-editor screen format — a file saved from either editor can be opened in the other. The two editors differ only in *which fields they fill in* and *how they nest tile metadata*, not in the file's top-level shape.
+
+---
+
+## Editor Output Summary
+
+### Map Editor (Tab 3)
+
+- Save opens a `FileDialog` defaulting to `screen_%d.json` (`map_editor.gd:342`).
+- Serializes tiles with metadata **nested** under a `tile_data` object (`map_editor.gd:318-340`).
+- Always writes `"placed_entities": []` (`map_editor.gd:339`) — the Map Editor does not load or manage placed entities.
+- Validates through the bridge (`import_screen`) before writing (`map_editor.gd:352-357`).
+- Tracks the last map path via `main.gd:_save_last_map_path()`.
+
+### Placement Editor (Tab 4)
+
+- Save opens a `FileDialog` defaulting to `screen_%d.json` (`placement_editor.gd:223`).
+- Serializes tiles with metadata **flattened** onto each tile entry (`placement_editor.gd:190-202`).
+- Writes the `placed_entities` array (`placement_editor.gd:203-209`).
+- Validates through the bridge (`validate_screen`) before writing (`placement_editor.gd:233-238`).
+
+---
+
+## Screen File Schema (`screen_{id}.json`)
+
+Top-level keys, as emitted by both editors:
+
+```json
+{
+  "version": "0.1.0",
+  "screen_id": 1,
+  "width_tiles": 60,
+  "height_tiles": 33,
+  "tile_width_px": 32,
+  "tile_height_px": 32,
+  "elevation_floor_tiles": 0,
+  "elevation_ceiling_tiles": 4,
+  "tiles": [],
+  "placed_entities": []
+}
+```
+
+### Top-level fields
+
+| Field | Type | Source / Notes |
+|-------|------|----------------|
+| `version` | string | SemVer. Must match `CURRENT_SCHEMA_VERSION` (see [Schema Versioning](TDD_Schema-Versioning)); mismatch is a **warning**, not an error |
+| `screen_id` | int | Screen number; `FileDialog` default filename derives from it |
+| `width_tiles` / `height_tiles` | int | Grid dimensions, sourced from `GridConfig` (`max_tiles_per_screen_x/y`) at screen creation |
+| `tile_width_px` / `tile_height_px` | int | Tile dimensions **recorded at save time**; validated against the current `GridConfig` default (32×32) — mismatch is a warning ("Porting recommended") |
+| `elevation_floor_tiles` / `elevation_ceiling_tiles` | int | Screen elevation bounds |
+| `tiles` | array | Tile entries (see below) |
+| `placed_entities` | array | Entity instance entries (see below) |
+
+### Tile entries — Map Editor shape
+
+Nested `tile_data` object (`map_editor.gd:318-328`, populated in `_place_tile_set`, `map_editor.gd:272-283`):
+
+```json
+{
+  "x": 21,
+  "y": 30,
+  "terrain": "slope_30deg_0_0",
+  "tile_data": {
+    "sub_tile_mask": 15,
+    "elevation_tiles": 0,
+    "z_depth": 0,
+    "flip_h": false,
+    "flip_v": false,
+    "source_image": "res://assets/tilesets/terrain.png",
+    "source_rect": { "x": 0, "y": 0, "w": 32, "h": 32 }
+  }
+}
+```
+
+- `tile_data` is omitted when the tile has no metadata (`map_editor.gd:326-327`).
+- `source_image` / `source_rect` are present only for spritesheet-based TileSets (`map_editor.gd:279-282`); they are render-time hints (see [Tile Data Structures](TDD_Tile-Data-Structures)).
+
+### Tile entries — Placement Editor shape
+
+Metadata **flattened** onto the tile entry (`placement_editor.gd:195-201`):
+
+```json
+{
+  "x": 21,
+  "y": 30,
+  "terrain": "slope_30deg_0_0",
+  "sub_tile_mask": 15,
+  "elevation_tiles": 0,
+  "z_depth": 0
+}
+```
+
+Each of `sub_tile_mask` / `elevation_tiles` / `z_depth` is only emitted if present in the editor's `_tile_data` for that cell. The Placement Editor does not emit `flip_h` / `flip_v` / `source_image` / `source_rect` — those keys are dropped on round-trip through Tab 4.
+
+### Placed entity entries
+
+```json
+{
+  "entity_key": "arrow_tower",
+  "world_tile_x": 5,
+  "world_tile_y": 3
+}
+```
+
+Emitted by the Placement Editor (`placement_editor.gd:203-209`); always `[]` from the Map Editor.
+
+---
+
+## Rust Validation Contract
+
+The Rust `ScreenFile` struct is the canonical validated schema (`crates/sstd-core/src/storage.rs:139-165`):
+
+- `ScreenTileEntry` is `{ x, y, terrain }` (`storage.rs:153-158`) — all extra editor keys (nested `tile_data`, flattened `sub_tile_mask`, etc.) are **ignored by serde**, not rejected.
+- `ScreenPlacedEntity` is `{ entity_key, world_tile_x, world_tile_y }` (`storage.rs:160-165`).
+- `ScreenFile::validate()` (`storage.rs:167-245`):
+  - Version mismatch → warning `VERSION_MISMATCH`.
+  - Tile dimension mismatch vs `GridConfig::default()` → warning `TILE_DIMENSION_MISMATCH`.
+  - Out-of-bounds tile → error `TILE_OUT_OF_BOUNDS`.
+  - Empty terrain key → error `TILE_EMPTY_TERRAIN`.
+  - Duplicate `(x, y)` tile positions → error `SCREEN_DUPLICATE_TILE`.
+- Parsing happens through `ScreenFile::from_json()` (`storage.rs:247`).
+
+> **Schema vs runtime:** the JSON files are the **authoring/export** representation. The runtime flattens into per-tile data in SQLite (see [Tile Data Structures](TDD_Tile-Data-Structures) and [Schema Versioning](TDD_Schema-Versioning)).
+
+---
+
+## Cross-Editor Compatibility
+
+Because both editors share one schema, you can point either at the same file — but there are two asymmetries to be aware of:
+
+| Direction | Terrain keys | Tile metadata | Entities |
+|-----------|-------------|---------------|----------|
+| Map Editor → save → Placement import | ✅ | ✅ nested `tile_data` **not** read by Tab 4 (`placement_editor.gd:278-286` reads only flattened keys) | ✅ (`placed_entities` imported) |
+| Placement → save → Map import | ✅ | ⚠️ flattened keys **not** read by Tab 3 (`map_editor.gd:400-403` reads only nested `tile_data`) | ❌ ignored; Map re-save writes `[]` |
+
+**⚠️ Data-loss gotcha:** the Map Editor neither imports nor serializes `placed_entities`. Editing a placement-saved screen in Tab 3 and pressing Save **replaces `placed_entities` with `[]`**. Do your entity work last, or keep the entity data in the Placement Editor.
+
+**⚠️ Metadata drop:** tile metadata (`sub_tile_mask`, `elevation_tiles`, `z_depth`, flips) is dropped when a file crosses editors in either direction, because each editor's import only understands its own nesting. The terrain key itself always survives.
+
+---
+
+## Coordinate Interpretation
+
+`x`, `y`, `world_tile_x`, `world_tile_y` are **tile coordinates**; the same `(5, 3)` tile represents different physical pixels if `tile_width_px` / `tile_height_px` change between versions. The `tile_width_px` / `tile_height_px` fields exist precisely to detect this on load (see [World Editor — Tile Dimension Versioning](TDD_World-Editor#tile-dimension-versioning--porting) and [Tiles — Grid Dimensions](TDD_Tiles#grid-dimensions)).
+
+---
+
+## Related Pages
+
+- [TDD_World-Editor](TDD_World-Editor) — the editors that write these files
+- [TDD_Tiles](TDD_Tiles) — grid dimensions, terrain types, tile-affecting entities
+- [TDD_Tile-Data-Structures](TDD_Tile-Data-Structures) — authoring/export/runtime three-layer model
+- [TDD_Schema-Versioning](TDD_Schema-Versioning) — SemVer version bumps and immutability rules
+- [Terminology — Screen instance / Placed entity](Terminology)
