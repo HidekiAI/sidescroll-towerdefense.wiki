@@ -476,7 +476,7 @@ extracted_configs:
   respec_tax_rate: { default: 0.25, min: 0, max: 0.5 }
   
 # Becomes GM Config entries
-INSERT INTO sp (key, value, default_value, descriptionID) VALUES
+INSERT INTO sp (key, value, default_value, description_id) VALUES
     ('sp_per_level', '3', '3', 'sp.sp_per_level.desc');
 ```
 

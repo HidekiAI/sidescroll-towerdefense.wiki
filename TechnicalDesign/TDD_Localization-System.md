@@ -43,7 +43,7 @@ Every config domain table (, , , etc.) includes a  column that references :
 CREATE TABLE inventory (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
-    descriptionID TEXT REFERENCES localization(id),
+    description_id TEXT REFERENCES localization(id),
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 ```
@@ -53,7 +53,7 @@ A  at runtime resolves the description in the player's chosen language:
 ```sql
 SELECT c.key, c.value, l.jp AS description
 FROM inventory c
-JOIN localization l ON c.descriptionID = l.id;
+JOIN localization l ON c.description_id = l.id;
 ```
 
 This allows the GM Config screen to render descriptions in the active locale without any additional configuration.

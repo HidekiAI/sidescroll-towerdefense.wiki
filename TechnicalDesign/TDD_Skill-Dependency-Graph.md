@@ -542,7 +542,7 @@ The unified approach is strictly simpler to implement, query, and maintain. The 
 The rank thresholds are pulled from GM Config rather than hardcoded, allowing GMs to adjust pacing:
 
 ```sql
-INSERT INTO support_ranks_gm (entity_key, rank_key, level_threshold, descriptionID) VALUES
+INSERT INTO support_ranks_gm (entity_key, rank_key, level_threshold, description_id) VALUES
     ('gemama', 'master_blacksmith',  '20', 'support_ranks.gemama.master_blacksmith.desc'),
     ('gemama', 'grand_blacksmith',   '40', 'support_ranks.gemama.grand_blacksmith.desc');
 ```

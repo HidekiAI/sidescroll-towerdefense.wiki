@@ -31,9 +31,9 @@ CREATE TABLE config_override_values (
 
 | Preset | Intended Use | Typical Changes |
 |---|---|---|
-| **Easy** | Casual / story-focused | `difficultyMultiplier=0.5`, `hardLevelCap=50`, `enemyHpMultiplier=0.6`, `mineSpawnRate=0.8` |
-| **Hell-mode** | Veteran challenge | `difficultyMultiplier=3.0`, `permadeath=true`, `ironman=true`, `enemyLevelUpEnabled=true`, `lootQuantityMultiplier=0.3` |
-| **PvP** | Player-vs-player balance | `permadeath=false`, `singleSave=false`, `noPause=true`, `gachaPullCost=50`, flat stat ceilings for all towers |
+| **Easy** | Casual / story-focused | `difficulty.multiplier=0.5`, `[PERSON_NAME]`, `difficulty.enemy_hp_multiplier=0.6`, `economy.mine_spawn_rate=0.8` |
+| **Hell-mode** | Veteran challenge | `difficulty.multiplier=3.0`, `hardcore.permadeath=true`, `hardcore.ironman=true`, `difficulty.enemy_level_up_enabled=true`, `difficulty.loot_quantity_multiplier=0.3` |
+| **PvP** | Player-vs-player balance | `hardcore.permadeath=false`, `hardcore.single_save=false`, `hardcore.no_pause=true`, `economy.gacha_pull_cost=50`, flat stat ceilings for all towers |
 
 ### Resolution Order
 
@@ -51,21 +51,21 @@ All distances, ranges, and dimensions are measured in **tiles** (1 tile = 1 grid
 
 | Config Key | Default | Description |
 |---|---|---|
-| `maxTilesPerScreenX` | 60 | Width of every screen in tiles (1920 ÷ 32) |
-| `maxTilesPerScreenY` | 33 | Height of every screen in tiles (1056px, 24px for UI border) |
-| `tileWidthInPixels` | 32 | Pixel width of one tile (power of 2) |
-| `tileHeightInPixels` | 32 | Pixel height of one tile (power of 2) |
+| `grid.max_tiles_per_screen_x` | 60 | Width of every screen in tiles (1920 ÷ 32) |
+| `grid.max_tiles_per_screen_y` | 33 | Height of every screen in tiles (1056px, 24px for UI border) |
+| `grid.tile_width_in_pixels` | 32 | Pixel width of one tile (power of 2) |
+| `grid.tile_height_in_pixels` | 32 | Pixel height of one tile (power of 2) |
 
 ### Render Buffer (Camera Viewport)
 
 | Config Key | Default | Description |
 |---|---|---|
-| `maxViewPortX` | 1920 | Render buffer width in pixels |
-| `maxViewPortY` | 1080 | Render buffer height in pixels |
+| `grid.max_viewport_pixels_x` | 1920 | Render buffer width in pixels |
+| `grid.max_viewport_pixels_y` | 1080 | Render buffer height in pixels |
 
 The render buffer is independent of screen tile dimensions — a screen may be partially visible. In windowed mode, the buffer stretches to fill the window.
 
-Conversion: `pixels = tiles × tileWidthInPixels`
+Conversion: `pixels = tiles × grid.tile_width_in_pixels`
 
 ---
 
@@ -147,7 +147,7 @@ Each config domain uses a uniform table pattern. The TDD pages above define the 
 CREATE TABLE <domain>_config (
     key             TEXT PRIMARY KEY,
     default_value   TEXT NOT NULL,             -- factory default for reset
-    descriptionID   TEXT REFERENCES localization(id)
+    description_id  TEXT REFERENCES localization(id)
 );
 ```
 
@@ -166,9 +166,9 @@ value = config.default_value
 
 ```sql
 -- Global config (template — no "value" column)
-INSERT INTO inventory_config (key, default_value, descriptionID) VALUES
-    ('startingSlots', '8', 'inventory.startingSlots.desc'),
-    ('startingWeightPerSlot', '10', 'inventory.startingWeightPerSlot.desc');
+INSERT INTO config (key, default_value, description_id) VALUES
+    ('inventory.starting_slots', '8', 'inventory.starting_slots.desc'),
+    ('inventory.starting_weight_per_slot', '10', 'inventory.starting_weight_per_slot.desc');
 
 -- Override preset: Easy mode halves enemy HP
 INSERT INTO config_overrides (name, description, active) VALUES
@@ -176,7 +176,7 @@ INSERT INTO config_overrides (name, description, active) VALUES
 
 INSERT INTO config_override_values (override_id, domain_id, key, value) VALUES
     ((SELECT id FROM config_overrides WHERE name = 'easy'),
-     (SELECT id FROM config_domains WHERE key = 'difficulty'), 'enemyHpMultiplier', '0.6');
+     (SELECT id FROM config_domains WHERE key = 'difficulty'), 'difficulty.enemy_hp_multiplier', '0.6');
 
 -- Per-instance modifier: Tower #5 has a +2 range upgrade
 -- (uses instance_modifiers table from TDD_Entity-Instance-System)
@@ -254,9 +254,9 @@ Designers need to:
 
 **Debug console commands:**
 ```
-/config set difficulty.enemyHpMultiplier 0.6
-/config set tower.ballista.attackRange 10
-/config set transport.mine_cart.maxSpeed 2.0
+/config set difficulty.enemy_hp_multiplier 0.6
+/config set tower.ballista.attack_range 10
+/config set transport.mine_cart.max_speed 2.0
 ```
 
 **In-game UI:** Slider controls for common values (HP, damage, speed, range)
@@ -281,11 +281,11 @@ INSERT INTO config_overrides (name, description, active) VALUES
 
 INSERT INTO config_override_values (override_id, domain_id, key, value) VALUES
     ((SELECT id FROM config_overrides WHERE name = 'live_tuning'),
-     (SELECT id FROM config_domains WHERE key = 'difficulty'), 'enemyHpMultiplier', '0.6'),
+     (SELECT id FROM config_domains WHERE key = 'difficulty'), 'difficulty.enemy_hp_multiplier', '0.6'),
     ((SELECT id FROM config_overrides WHERE name = 'live_tuning'),
-     (SELECT id FROM config_domains WHERE key = 'tower'), 'ballista.attackRange', '10'),
+     (SELECT id FROM config_domains WHERE key = 'tower'), 'tower.ballista.attack_range', '10'),
     ((SELECT id FROM config_overrides WHERE name = 'live_tuning'),
-     (SELECT id FROM config_domains WHERE key = 'transport'), 'mine_cart.maxSpeed', '2.0');
+     (SELECT id FROM config_domains WHERE key = 'transport'), 'transport.mine_cart.max_speed', '2.0');
 ```
 
 ### Step 3: Commit to Config
@@ -294,9 +294,9 @@ INSERT INTO config_override_values (override_id, domain_id, key, value) VALUES
 
 ```sql
 -- Update permanent defaults (not overrides!)
-UPDATE difficulty_config SET default_value = '0.6' WHERE key = 'enemyHpMultiplier';
-UPDATE tower_config SET default_value = '10' WHERE key = 'ballista.attackRange';
-UPDATE transport_config SET default_value = '2.0' WHERE key = 'mine_cart.maxSpeed';
+UPDATE config SET default_value = '0.6' WHERE key = 'difficulty.enemy_hp_multiplier';
+UPDATE config SET default_value = '10' WHERE key = 'tower.ballista.attack_range';
+UPDATE config SET default_value = '2.0' WHERE key = 'transport.mine_cart.max_speed';
 
 -- Commit to git
 -- All players now get new defaults
@@ -387,9 +387,9 @@ The in-game config screen exposes:
 
 | System | Key Config Keys |
 |---|---|
-| **Inventory** | `startingSlots`, `baseWeightPerSlot`, `maxBagDepth` |
-| **Leveling** | `baseXP`, `xpMultiplierPerLevel`, `hardLevelCap` |
-| **Towers** | `baseDetectionRange`, `baseDamage`, `attackSpeed` |
-| **Economy** | `mineSpawnRate`, `resourceRegenRate`, `gachaPullCost` |
-| **Difficulty** | `difficultyMultiplier`, `lootQualityMultiplier`, `permadeath` |
-| **Coordinates** | `tileWidthInPixels`, `tileHeightInPixels` |
+| **Inventory** | `inventory.starting_slots`, `inventory.base_weight_per_slot`, `inventory.max_bag_depth` |
+| **Leveling** | `experience.base_xp`, `experience.xp_multiplier_per_level`, `experience.hard_level_cap` |
+| **Towers** | `tower.base_detection_range`, `tower.base_damage`, `tower.attack_speed` |
+| **Economy** | `economy.mine_spawn_rate`, `economy.resource_regen_rate`, `economy.gacha_pull_cost` |
+| **Difficulty** | `difficulty.multiplier`, `difficulty.loot_quality_multiplier`, `hardcore.permadeath` |
+| **Coordinates** | `grid.tile_width_in_pixels`, `grid.tile_height_in_pixels` |
