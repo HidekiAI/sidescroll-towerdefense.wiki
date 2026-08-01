@@ -76,3 +76,23 @@ All mine parameters are tunable via [GM Config](../TechnicalDesign/TDD_GM-Config
 - **Strategic takeaway** — the shared mine is a tempo asset. Early game, both players mine freely and deplete it fast. Mid-game, it becomes a trickle source with turn-taking. Late-game, unshared mines and teleporters matter more.
 - **Division of labor** — P1 might specialise in defending the shared corridor while P2 pushes the AI's flank. Or both hold their respective unshared mines and pool resources for a joint push.
 - **The AI's 3-mine advantage** means the players cannot win a pure economy war — they must be more efficient (better tech, better coordination, better defense-per-魔石) to overcome the raw income gap.
+
+---
+
+## Persistence Model (3 File Types)
+
+What is persisted, and where, follows a simple rule of thumb:
+
+> **If it's constant and almost static → it lives in SQLite.** If it's a world/map built *from* those constants that every player loads to start a game (and, in multiplayer, everyone sees the same world) → it's a **switchable world-map JSON**. If it's a record of a player's own progress → it's a **saved game**.
+
+| Type | Store | Read-only at runtime? | Content | Examples |
+|------|-------|-----------------------|---------|----------|
+| **1. Static config** | SQLite3 | ✅ | Near-constant definitions the game builds from: terrain types, entity defs, GM config | `sstd_config.sqlite3` |
+| **2. World / map** | JSON | ✅ (constant, but switchable) | Content-creator-built worlds generated from the static config; every player loads one to start a game, and **all players see the same world** (multiplayer-safe) | `World-tutorial.json`, `World-scenario.json`, `MyCustomWorld-4-players.json` (fan-built — the game is 2P, but a custom map can still define a shared world others load) |
+| **3. Saved game** | JSON | ❌ (app runtime save/load) | Per-player progression — every advancement step is recorded so the player can quit and reload to continue | a player's ongoing campaign |
+
+### Notes
+
+- **Type 1 is read-only while the game runs** — it is authoritative content, not session state. Rules: [TDD_GM-Config](TDD_GM-Config), [TDD_World-Editor § Save/Load System](TDD_World-Editor#save-load-system).
+- **Type 2 is what makes multiplayer "same world for everyone"** — a world file is a shared, constant snapshot (screen + tile + placement data). Because it is immutable during a match, no client can desync from another. Schema: [TDD_Saved-World](TDD_Saved-World), world structure: [TDD_Map-World](TDD_Map-World), [TDD_Map-Hierarchy](TDD_Map-Hierarchy).
+- **Type 3 is the only writable-at-runtime layer.** Its serialization follows the same schema-versioning rules as the other two: [TDD_Schema-Versioning](TDD_Schema-Versioning).
