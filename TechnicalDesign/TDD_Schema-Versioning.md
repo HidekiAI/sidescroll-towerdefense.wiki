@@ -282,6 +282,14 @@ The current population scripts (`populate_001`, prototype `populate_002`) are in
 
 ---
 
+## JSON Files (world/map, saved game)
+
+The non-SQLite persisted families (`screen_{id}.json`, `world.json`, `saved_game_{slot}.json`) carry their own top-level `version` field, checked the same way: MAJOR mismatch → hard error; MINOR/PATCH → warning ([TDD_Saved-World](TDD_Saved-World#schema-strictness-policy-throw-and-puke)).
+
+They are **plain JSON** with a strict parse policy — `deny_unknown_fields`, exact-case enum vocabularies, no default fallback ("throw and puke" on typo). Format decision and Rust/serde enforcement details: [TDD_Saved-World § File Format](TDD_Saved-World#file-format-plain-json-not-jsonc).
+
+---
+
 ## Future Considerations
 
 1. **Auto-migration**: Tool that generates ALTER TABLE statements from checksum diffs

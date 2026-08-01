@@ -934,19 +934,21 @@ message EntityLimits {
 | Tier | Storage | Content | Persistence |
 |------|---------|---------|-------------|
 | **Static map** | SQLite3 | Terrain, editor-placed entities (towers, teleporter pads, waypoints, gates, switches) | Committed to git, never changes at runtime |
-| **World state** | JSONC (auto-save) | Player-deployed entity instances (position, type, HP, owner, state), runtime modifiers, scenario completion flags | Written on scenario/screen transition, read on game load |
+| **World state** | JSON (auto-save) | Player-deployed entity instances (position, type, HP, owner, state), runtime modifiers, scenario completion flags | Written on scenario/screen transition, read on game load |
 | **Transient** | Memory | Current frame state (projectile positions, animation interpolation, active effects, pathfinding queues) | Lost on exit — rebuilt from auto-save |
 
 ```
 Game Session:
   Start → Load SQLite3 (static map)
-       → Load JSONC (world state: placed entities, progression)
-       → Play → scenario transition → Auto-save JSONC
-       → Play → quit → Auto-save JSONC
-       → Restart → Load JSONC → entities still there
+       → Load JSON (world state: placed entities, progression)
+       → Play → scenario transition → Auto-save JSON
+       → Play → quit → Auto-save JSON
+       → Restart → Load JSON → entities still there
 ```
 
 **Revised D15**: No *manual* saves (no save-scumming), but auto-save on every scenario/road/screen transition. Player-deployed entities persist. Only transient FX/pathfinding/projectile state is lost on crash.
+
+> **Format note:** the auto-save file is **plain JSON** (schema + strict parse rules in [TDD_Saved-World § File Format](TDD_Saved-World#file-format-plain-json-not-jsonc) and [§ Saved Game File](TDD_Saved-World#saved-game-file-saved_game_slotjson)). Earlier drafts referenced JSONC (comments); they were rejected to keep a single strict parser and fail loudly on typos.
 
 ### Example: Entity Lifecycle with Persistence
 
@@ -956,19 +958,19 @@ Game Session:
    → nextTurn = now + 60, needsRefresh = true, needsAttention = false
 
 2. Player advances to Stage 7 (scenario transition)
-   → Auto-save: all entity_instances serialized to JSONC
+   → Auto-save: all entity_instances serialized to JSON
    → Stage 5 entities frozen in save
 
 3. Player plays Stage 7, quits game
    → Auto-save: Stage 7 entities + Stage 5 previously saved
 
 4. Player restarts
-   → Load JSONC → Stage 5 entities restored at their exact positions, HP, state
+   → Load JSON → Stage 5 entities restored at their exact positions, HP, state
    → Tower at (105, 7) still there
    → Mine at (110, 8) still there (behavior-spawned but persisted on transition)
 
 5. Player returns to Stage 5
-   → Load scenario from JSONC → all entities resume with their nextTurn schedules
+   → Load scenario from JSON → all entities resume with their nextTurn schedules
    → Tower continues attack cycle from saved cooldown state
 ```
 
@@ -1243,7 +1245,7 @@ TypeScript wins on **ecosystem unity** — the editor, the AI agent, and the ent
 | D11 | Ownership via `owner_id` column, not `state_id` | `state_id` = functionality (active/disabled/destroyed). `owner_id` = allegiance (player.1/player.2/enemy/neutral). A captured tower is `state='active'` + `owner='enemy'` — it functions normally under new ownership. ExP, targeting, and commands all query `WHERE owner_id = me`. `captured_at`/`captured_from_id` provide audit trail. |
 | D12 | All TEXT columns replaced with INTEGER FK to enum tables | Eliminates typos, enables cross-table validation, supports i18n via `display_name_id`. See [TDD_Enum-Tables](TDD_Enum-Tables) for full schema. |
 | D13 | Schema versioning via `schema_version` + `schema_checksums` | Tracks DB version (SemVer), computes SHA256 of table structure (columns, constraints, indexes). Enables structural diffing between database files. See [TDD_Schema-Versioning](TDD_Schema-Versioning). |
-| D14 | Three storage tiers: SQLite3 static, JSONC auto-save, memory transient | **SQLite3** = constants, configs, templates, enums, terrain, editor-placed entities (read-only at runtime). **JSONC** = world state (player-deployed entities, modifiers, progression flags). **Memory** = projectiles, animation interpolation, active pathfinding queues (transient, rebuilt). |
+| D14 | Three storage tiers: SQLite3 static, JSON auto-save, memory transient | **SQLite3** = constants, configs, templates, enums, terrain, editor-placed entities (read-only at runtime). **JSON** = world state (player-deployed entities, modifiers, progression flags). **Memory** = projectiles, animation interpolation, active pathfinding queues (transient, rebuilt). |
 | D15 | Auto-save on scenario/road/screen transition; no manual saves | Player-deployed entities persist across restarts. Only transient FX/pathfinding/projectile state is lost on crash. No save-scumming (no manual save/load). |
 | D16 | needsRefresh visual dirty flag — processed only if on-screen | Off-screen entities set needsRefresh=true but no render pass occurs. Batched refresh on camera scroll-in. Decouples game logic from rendering. |
 | D17 | nextTurn scheduling — entities skip processing when not their turn | Each entity has a turn_delay. Off-screen: delay ×4. Multiple screens away: delay ×10. Only needsAttention can override. Prevents O(n) per-frame scan. |
@@ -1261,7 +1263,7 @@ TypeScript wins on **ecosystem unity** — the editor, the AI agent, and the ent
 
 | # | Question | Options |
 |---|----------|---------|
-| **Q19** | Should entity limit caps be configurable per scenario? | A: No — fixed constants for CPU guarantee / B: Yes — JSONC override per scenario |
+| **Q19** | Should entity limit caps be configurable per scenario? | A: No — fixed constants for CPU guarantee / B: Yes — JSON override per scenario |
 | **Q20** | Should needsAttention have priority tiers? (damage > aggro > environmental) | A: Flat queue (FIFO) / B: Priority queue (damage interrupts first) |
 | **Q21** | Auto-save frequency — transitions only, or timed intervals too? | A: Transitions only (scenario/road/screen) / B: Periodic + transitions |
 | **Q22** | Off-screen combat resolution — full simulation or simplified? | A: Full simulation (needsAttention handles it) / B: Simplified (batch resolve at screen transition) |
