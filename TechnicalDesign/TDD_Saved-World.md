@@ -13,6 +13,7 @@ The [World Editor](TDD_World-Editor) persists three kinds of JSON files:
 | `terrain_types.json` | Terrain Editor (Tab 1) | Terrain type definitions |
 | `entity_defs.json` | Entity Editor (Tab 2) | Entity definitions |
 | `screen_{id}.json` | **Map Editor (Tab 3) and Placement Editor (Tab 4)** | One screen: tiles + placed entities |
+| `world.json` | Screen registry (both editors) | Index of screens by grid position (see [World Registry](#world-registry-worldjson)) |
 
 Both Tab 3 and Tab 4 read/write the **same** screen file schema. There is no per-editor screen format — a file saved from either editor can be opened in the other. The two editors differ only in *which fields they fill in* and *how they nest tile metadata*, not in the file's top-level shape.
 
@@ -34,6 +35,38 @@ Both Tab 3 and Tab 4 read/write the **same** screen file schema. There is no per
 - Serializes tiles with metadata **flattened** onto each tile entry (`placement_editor.gd:190-202`).
 - Writes the `placed_entities` array (`placement_editor.gd:203-209`).
 - Validates through the bridge (`validate_screen`) before writing (`placement_editor.gd:233-238`).
+
+---
+
+## World Registry (`world.json`)
+
+Since the multi-screen feature, a small index file records which screen occupies each grid position. It is written by `ScreenStore` (`editor/scripts/screen_store.gd`) on every register/move/remove, and is the on-disk counterpart of the screen management UI (add / delete / move / clone + mini-map). It is **not** the runtime world storage — the runtime flattens into SQLite (see [Tile Data Structures](TDD_Tile-Data-Structures)).
+
+```json
+{
+  "version": "0.1.0",
+  "next_id": 4,
+  "screens": [
+    { "id": 1, "x": 0, "y": 0, "file": "screen_1.json" },
+    { "id": 2, "x": 1, "y": 1, "file": "screen_2.json" }
+  ]
+}
+```
+
+| Field | Type | Notes |
+|-------|------|-------|
+| `version` | string | Reserved for the [Schema Versioning](TDD_Schema-Versioning) rules |
+| `next_id` | int | Next `screen_id` to hand out (`ScreenStore.next_id`) |
+| `screens[].id` | int | Screen number; matches `screen_id` in the screen file |
+| `screens[].x` / `screens[].y` | int | Grid position in the 2D screen map |
+| `screens[].file` | string | File name of the `screen_{id}.json` in the same directory |
+
+Notes:
+
+- **Save-time placement:** if a screen is saved while it has no grid position (e.g. it was loaded from a file with a `screen_id` not in the registry), the editor assigns the next free position automatically.
+- **Unregistered screen = empty:** switching to a screen id with no registry entry shows an empty canvas; switching back restores the cached copy. An unplaced screen is represented in-editor by position `(-1, -1)` (a sentinel, never a real grid cell).
+- **Entity preservation:** the Map Editor normally writes `placed_entities: []`, but `_merge_placed_entities()` (map_editor.gd) re-attaches the entity array from the registry cache on save/clone, so entity work is not wiped when a Placement-Editor screen is re-saved from Tab 3.
+- `editor/*.json` is gitignored — `world.json` and screen files are generated artifacts, not committed.
 
 ---
 
@@ -150,7 +183,7 @@ Because both editors share one schema, you can point either at the same file —
 | Map Editor → save → Placement import | ✅ | ✅ nested `tile_data` **not** read by Tab 4 (`placement_editor.gd:278-286` reads only flattened keys) | ✅ (`placed_entities` imported) |
 | Placement → save → Map import | ✅ | ⚠️ flattened keys **not** read by Tab 3 (`map_editor.gd:400-403` reads only nested `tile_data`) | ❌ ignored; Map re-save writes `[]` |
 
-**⚠️ Data-loss gotcha:** the Map Editor neither imports nor serializes `placed_entities`. Editing a placement-saved screen in Tab 3 and pressing Save **replaces `placed_entities` with `[]`**. Do your entity work last, or keep the entity data in the Placement Editor.
+**⚠️ Data-loss gotcha:** the Map Editor neither imports nor serializes `placed_entities`. Editing a placement-saved screen in Tab 3 and pressing Save **replaces `placed_entities` with `[]`**. Since the multi-screen feature this is mitigated when the screen has a registry entry: `_merge_placed_entities()` re-attaches the cached entity array on save and clone (`map_editor.gd`). It still applies to a freshly imported screen with no registry cache — do your entity work last, or keep the entity data in the Placement Editor.
 
 **⚠️ Metadata drop:** tile metadata (`sub_tile_mask`, `elevation_tiles`, `z_depth`, flips) is dropped when a file crosses editors in either direction, because each editor's import only understands its own nesting. The terrain key itself always survives.
 
