@@ -247,7 +247,7 @@ Paint terrain tiles and TileSet patterns onto a grid. Uses a custom `TileGridDis
 
 Data stored as `screens/screen_{id}.json`.
 
-**UI behavior:** Two palettes on the left. The **Terrain Palette** lists terrain types (color-coded). The **TileSet Palette** lists `.tres` TileSet files loaded from `res://assets/tilesets/`. Paint/Erase toggle buttons. Left-click or drag to paint single tiles (terrain) or place TileSets as groups. Press **X** to toggle horizontal flip, **Y** to toggle vertical flip for TileSet placement (shown in Info label). Cursor highlights the hovered tile. Screen spinner navigates between screens (1-99). Cursor position tracked in Info label.
+**UI behavior:** Two palettes on the left. The **Terrain Palette** lists terrain types (color-coded). The **TileSet Palette** lists `.tres` TileSet files loaded from `res://assets/tilesets/`. Paint/Erase toggle buttons. Left-click or drag to paint single tiles (terrain) or place TileSets as groups. Press **X** to toggle horizontal flip, **Y** to toggle vertical flip for TileSet placement (shown in Info label). Cursor highlights the hovered tile. Screen spinner navigates between screens (1-99); switching to an unregistered id shows an empty canvas. Screens are managed (add/delete/move/clone) via the [Multi-Screen Management](#multi-screen-management--status-hud-tabs-3--4) UI. Cursor position tracked in Info label and the status HUD.
 
 **Grid rendering:** Custom `TileGridDisplay` Control draws each tile. Two rendering paths:
 - **Individual terrain tiles** — colored rectangle or loaded `Texture2D` from `assets/tiles/{key}_32x32.png` sized to `GridConfig.tile_width_in_pixels × tile_height_in_pixels`
@@ -276,6 +276,41 @@ Data stored as `screens/screen_{id}.json` with additional `tile_data` dictionary
 - 30° slope gradient enforced between adjacent elevation changes
 - Edge tiles validated for stitching compatibility
 - At least one contiguous walkable path connecting any two edges (C1 per TDD_Map-World)
+
+---
+
+### Multi-Screen Management & Status HUD (Tabs 3 + 4)
+
+Both the Map Editor and the Placement Editor operate on a **2D grid of screens**. A screen occupies a grid cell `(x, y)` and is referenced by its `screen_id`. The registry that maps `id → (x, y) → file` is persisted as `world.json` by the `ScreenStore` (see [TDD_Saved-World § World Registry](TDD_Saved-World#world-registry-worldjson)).
+
+**Screen management** (buttons on both editors, plus a mini-map dialog):
+
+| Action | Behavior |
+|--------|----------|
+| **Add** | Registers the current `screen_id` at the next free grid position; the current canvas becomes that screen |
+| **Delete** | Removes the current screen from the registry (the JSON file itself is left on disk) |
+| **Move** | Opens the mini-map dialog; clicking an **empty** cell relocates the current screen there |
+| **Clone** | Copies the current canvas to a new `screen_id` at the picked cell and writes its screen file |
+| **Mini-map** | `ScreenMinimap` Control (`editor/scripts/screen_minimap.gd` + `editor/scenes/screen_minimap_dialog.tscn`) draws occupied cells (with the current screen highlighted) and emits `position_picked` for empty cells |
+
+**Unregistered screen ids:** switching to a `screen_id` with no registry entry shows an **empty canvas** and is treated as *unplaced* — represented internally by position `(-1, -1)` as a sentinel. This sentinel avoids colliding with the legitimate screen at `(0, 0)`. When a screen is saved or imported while unplaced, the editor assigns the next free position automatically.
+
+**Status HUD** (bottom-right overlay, both editors) — refreshed on mouse motion / brush change:
+
+```
+Screen 1 @ (0, 0) [placed]
+Tile (5, 3)  World (305, 3)
+Brush: grass
+Under: grass  mask:15 elev:0
+```
+
+- **Screen** — `screen_id`, grid position, and `placed`/`unplaced` state
+- **Tile** — hovered local tile coords
+- **World** — global coords: `world_x = screen_pos.x × grid_w + local_x` (per [TDD_Map-World § World Coordinates](TDD_Map-World))
+- **Brush** — active terrain/entity key
+- **Under** — tile under cursor plus its metadata (`sub_tile_mask`, `elevation_tiles`)
+
+**Entity preservation:** the Map Editor serializes `placed_entities: []`, but `_merge_placed_entities()` re-attaches the entity array from the registry cache on save/clone, so placing entities in Tab 4, then re-saving the same screen in Tab 3, no longer wipes them (see [TDD_Saved-World](TDD_Saved-World#world-registry-worldjson)).
 
 ---
 
@@ -314,7 +349,7 @@ Place entity instances on the painted map (towers, traps, structures). Entities 
 - Bridges require `air` or `water` terrain; towers require `ground`
 - Height-aware: entities with `height_tiles > 1` occupy vertical space across multiple tile rows
 
-**UI behavior:** Entity palette on the left (color-coded by class: tower=yellow, structure=gray, trap=red). Click an entity in the palette to select it, then left-click on the grid to place. Right-click on a placed entity to remove it. Screen spinner navigates between screens.
+**UI behavior:** Entity palette on the left (color-coded by class: tower=yellow, structure=gray, trap=red). Click an entity in the palette to select it, then left-click on the grid to place. Right-click on a placed entity to remove it. Screen spinner navigates between screens; the same [Multi-Screen Management](#multi-screen-management--status-hud-tabs-3--4) UI (add/delete/move/clone + HUD) is available here.
 
 **Entity rendering:** Placed entities are drawn as colored rectangles with a white border and their key label. The entity's dimensions (`width_tiles`, `height_tiles`) are converted to pixel size (× `tile_width_in_pixels` / `tile_height_in_pixels` from `GridConfig`, defined in [TDD_Tiles § Grid Dimensions](TDD_Tiles#grid-dimensions)) for rendering.
 
@@ -400,11 +435,14 @@ Simulator controls:
 editor_data/
 ├── terrain_types.json        # Editor 1 output
 ├── entity_defs.json          # Editor 2 output
+├── world.json                # Screen registry — id ↔ grid position ↔ file (ScreenStore)
 └── screens/
     ├── screen_001.json       # Editor 3+4 output
     ├── screen_002.json
     └── ...
 ```
+
+`world.json` records `next_id` plus one entry per screen (`id`, `x`, `y`, `file`). It is written on every register/move/remove; its schema is documented in [TDD_Saved-World § World Registry](TDD_Saved-World#world-registry-worldjson).
 
 ### terrain_types.json
 
@@ -803,14 +841,19 @@ editor/
 │   ├── entity_editor.tscn     # Tab 2
 │   ├── map_editor.tscn        # Tab 3 (uses TileGridDisplay Control + TileSet palette)
 │   ├── placement_editor.tscn  # Tab 4
-│   └── simulator.tscn         # Tab 5 (uses Control + draw)
+│   ├── simulator.tscn         # Tab 5 (uses Control + draw)
+│   └── screen_minimap_dialog.tscn  # Screen grid picker (move/clone)
 ├── scripts/
 │   ├── main.gd                # Tab switching, save/load orchestration
 │   ├── terrain_editor.gd      # TerrainEditor UI logic
 │   ├── entity_editor.gd       # EntityEditor UI logic
 │   ├── map_editor.gd          # MapEditor — TileMap paint logic
 │   ├── placement_editor.gd    # PlacementEditor — entity snap + validation
-│   └── simulator.gd           # Simulator — render engine state each tick
+│   ├── simulator.gd           # Simulator — render engine state each tick
+│   ├── screen_store.gd        # ScreenStore — world.json registry + cache
+│   └── screen_minimap.gd      # ScreenMinimap — 2D screen-grid picker Control
+├── tests/
+│   └── test_screen_store.gd   # Regression runner (screen ops, apply/restore)
 └── rust/                      # Compiled GDExtension library
     └── editor_bridge.gdextension
 ```
@@ -916,6 +959,7 @@ var data = JSON.parse_string(result)
 | 3 | Editor 3: Map Editor | **Done** — `editor/scenes/map_editor.tscn` + `editor/scripts/map_editor.gd` + `editor/scripts/tile_grid_display.gd`; TileGrid draw, terrain palette + TileSet palette, spritesheet+flip rendering, screen nav, import/export, flip keybinds (X/Y) |
 | 4 | Editor 2: Entity Tile Editor | **Done** — `editor/scenes/entity_editor.tscn` + `editor/scripts/entity_editor.gd`; 12 entity classes, 6 elements, full stat editor, 7 defaults |
 | 5 | Editor 4: Entity Placement | **Done** — `editor/scenes/placement_editor.tscn` + `editor/scripts/placement_editor.gd` + `editor/scripts/placement_grid_display.gd`; entity palette, click-to-place/right-click-remove, terrain-aware validation, import map |
+| 5b | Multi-screen + HUD | **Done** — `ScreenStore` (`world.json` registry), `ScreenMinimap` dialog, add/delete/move/clone, status HUD, `editor/tests/test_screen_store.gd` (issue #1) |
 | 6 | sstd-core physics engine | **Planned (Phase 2)** — `physics.rs` |
 | 7 | Editor 5: Simulator | **Planned (Phase 2)** |
 
@@ -1430,6 +1474,7 @@ cargo build -p sstd-grpc    # generates sstd_editor.rs from proto
 - [TDD_Physics](TDD_Physics) — Kinematic engine spec (shared with simulator)
 - [TDD_Entity-Instance-System](TDD_Entity-Instance-System) — Entity defs, stats, modifiers
 - [TDD_Map-World](TDD_Map-World) — Screen structure, elevation, stitching
+- [TDD_Saved-World](TDD_Saved-World) — Screen JSON schema, `world.json` registry
 - [TDD_Enum-Tables](TDD_Enum-Tables) — Enum values for surface types, entity classes
 - [GDD_Combat-Mechanics](../GameDesign/GDD_Combat-Mechanics) — Damage formula, projectile types
 - [TDD_SpriteSet](TDD_SpriteSet) — Entity-as-SpriteSet visual definition, animation states, SpriteFrames wrapper
