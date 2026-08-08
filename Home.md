@@ -35,6 +35,7 @@
 | [Gemama Enchant](GDD_Gemama-Enchant) | Walk-By Enchantment aura mechanic, stacking damage buff, strategic positioning |
 | [Apprentice Repair](GDD_Apprentice-Repair) | Repair formula, config keys, constant formula vs optional TypeScript script (Phase 5+) |
 | [Appendix](GDD_Appendix) | Image asset index tables |
+| [Ideas & Todo](GDD_Ideas-and-Todo) | Working backlog: pending ideas, design decisions, open questions tracked outside issues |
 
 ### Technical Design
 
@@ -61,7 +62,9 @@
 | [Village Structure](TDD_Map-Village) | Isometric free-scroll village hub: 6 placeable structures, Edgeways → corridors, no tile grid, scene-load transition to side-scroll zones |
 | [Corridor & Screen Structure](TDD_Map-World) | Side-scroll corridor chains: screen templates, tile grid (60×33), slopes (30° standard), Edgeway stitching, junction/fork tiles, teleporter network, loading pipeline, spatial query RPCs for AI agents |
 | [Tile Grid & Terrain](TDD_Tiles) | Atomic tile unit: grid dimensions (60×33, 32×32 px), coordinate system, TerrainTile schema, tile classes, terrain/surface/hazard/zone types, elevation, edgeway tiles, stitching constraints, spatial queries |
+| [Tile Sub-Tile Resolution](TDD_Tile-Sub-Tile-Resolution) | Sub-tile footprints (full/half-width/half-height/quarter), collision mask map (4-bit per tile), surface resolution, sub-tile schema |
 | [Tile Data Structures](TDD_Tile-Data-Structures) | Why three representations (authoring/export/runtime) exist; data flow through the pipeline; sub-tile system rationale — with embedded class diagram |
+| [SpriteSet](TDD_SpriteSet) | Entity visual definition: wraps Godot SpriteFrames, anim frames, footprint (width/height_tiles), stats metadata, native-first rendered pipeline |
 | [SpriteSet Data Structures](TDD_SpriteSet-Data-Structures) | Why SpriteSet wraps SpriteFrames; no sub-tile stitching rationale; timeline optimization — with embedded class diagram |
 | [Map Hierarchy](TDD_Map-Hierarchy) | Why the world is partitioned into Village/Corridor/Screen/Tile; Edgeway as bridge; teleporter network — with embedded class diagram |
 | [Scenario Builder](TDD_Scenario-Builder) | Scenario/stage/wave definitions, completion requirements, stage progression, replay at higher difficulty tiers |
