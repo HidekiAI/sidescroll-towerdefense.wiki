@@ -34,7 +34,7 @@ class_name SpriteSet extends Resource
 
 # --- Stats (replaces entity_defs.json fields) ---
 @export var width_tiles: float = 1.0         # entity footprint width in tiles
-@export var height_tiles: float = 1.5        # entity footprint height in tiles
+@export var height_tiles: float = 1.5        # entity footprint height in tiles (drawn height; default 1.5 — see Scale & Height Reference in GDD_Gameplay.Bots-Drones)
 @export var max_hp: int = 500
 @export var speed_pps: int = 0
 @export var attack_range_tiles: int = 5

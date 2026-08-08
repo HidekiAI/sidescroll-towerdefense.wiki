@@ -355,8 +355,8 @@ if aabb_contains(target_aabb, x_t, y_t):
         destroy(projectile_visual)
 
 // Tile collision for bounce visuals
-tile_x = floor(x_t / tileWidthInPixels)
-tile_y = floor(y_t / tileHeightInPixels)
+tile_x = floor(x_t / grid.tile_width_in_pixels)
+tile_y = floor(y_t / grid.tile_height_in_pixels)
 
 if is_wall(tile_x, tile_y) and bounce_count > 0:
     handle_bounce()
@@ -547,8 +547,8 @@ This creates a tactical layer: **positioning and momentum matter**. A downhill c
 Entities cannot enter non-walkable tiles. After each position update:
 
 ```
-tile_x = floor(world_pixel_x / tileWidthInPixels)
-tile_y = floor(world_pixel_y / tileHeightInPixels)
+tile_x = floor(world_pixel_x / grid.tile_width_in_pixels)
+tile_y = floor(world_pixel_y / grid.tile_height_in_pixels)
 
 if not is_walkable(tile_x, tile_y):
     // Slide along the obstructed axis
@@ -561,10 +561,10 @@ if not is_walkable(tile_x, tile_y):
 All entities use a tile-aligned AABB for **movement blocking and vehicle ramming**, derived from their entity def `width_tiles` × `height_tiles`. The AABB is **purely cosmetic for combat** — hit/miss is determined by range + LoS at action trigger time, not by AABB overlap ([GDD_Combat-Mechanics](../GameDesign/GDD_Combat-Mechanics)). The AABB is always centered on the entity's pixel position:
 
 ```
-min_px = world_pixel_x - (width_tiles × tileWidthInPixels) / 2
-max_px = world_pixel_x + (width_tiles × tileWidthInPixels) / 2
-min_py = world_pixel_y - (height_tiles × tileWidthInPixels) / 2
-max_py = world_pixel_y + (height_tiles × tileWidthInPixels) / 2
+min_px = world_pixel_x - (width_tiles × grid.tile_width_in_pixels) / 2
+max_px = world_pixel_x + (width_tiles × grid.tile_width_in_pixels) / 2
+min_py = world_pixel_y - (height_tiles × grid.tile_width_in_pixels) / 2
+max_py = world_pixel_y + (height_tiles × grid.tile_width_in_pixels) / 2
 ```
 
 ---

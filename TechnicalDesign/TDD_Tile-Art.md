@@ -16,7 +16,7 @@ assets/
 
 Default tile size: **32×32 px** (changed from 64×64 — see below).
 
-- PNG resolution matches the config tile size (`tileWidthInPixels` × `tileHeightInPixels` from GM Config)
+- PNG resolution matches the config tile size (`grid.tile_width_in_pixels` × `grid.tile_height_in_pixels` from GM Config)
 - External images are **resampled with nearest-neighbor** on import to preserve pixel-art crispness
 - Entity sprites may span multiple tiles (e.g. a boss at 96×96 px)
 

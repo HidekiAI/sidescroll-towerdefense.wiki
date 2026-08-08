@@ -19,7 +19,7 @@ These four characters drive all resource refinement and structural development. 
 | [**リラ (リラ)**](GDD_Skill_Trees.Characters.Lila)      | Forest Architect          | 165cm              | Building blueprints, structural upgrades, camp expansions, and layout designs using woodcarving tools.                                                               |
 | [**ゲママ (ゲママ)**](GDD_Skill_Trees.Characters.Gemama)  | Metallurgist / Blacksmith | ~95cm (Dwarf)     | Raw gemstone refining, heavy metal forging, basic machinery framing, and armor plating.                                                                              |
 | [**バニラ (バニラ)**](GDD_Skill_Trees.Characters.Bunnira) | Clockwork Engineer        | ~125cm (Beastkin) | Clockwork automation, gear systems, heavy tactical weaponry (Catapults, Trebuchets, Tanks).                                                                          |
-| [**ニア (ニア)**](GDD_Skill_Trees.Characters.Nia)       | Human Alchemist           | ~140cm            | Chemical blending, explosive components (Gunpowder), and combat potions. _(Note: Actively serves as the sole source of healing since standard medics do not exist)._ |
+| [**ニア (ニア)**](GDD_Skill_Trees.Characters.Nia)       | Human Alchemist           | ~140cm            | Chemical blending, explosive components (Gunpowder), and combat potions. _(Note: Actively serves as the sole **organic** source of healing and potions for organic allies, since organic medics do not exist. Automated healing is handled by **[Healer-bots](GDD_Gameplay.Helper-Bots)** — an autonomous-constructs healer class, not living NPCs.)_ |
 
 ### Supporting Cast & Hub Personnel
 

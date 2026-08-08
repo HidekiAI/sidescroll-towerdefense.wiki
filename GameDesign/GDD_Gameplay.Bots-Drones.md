@@ -1,0 +1,125 @@
+# GDD: Bots & Drones
+
+> Canonical design document for **all autonomous constructs** in SSTD — every manufactured, non-organic helper in the game. This page is the umbrella; the helper NPC classes (repairers, healers, haulers) are specified in detail in [Helper Bots](GDD_Gameplay.Helper-Bots).
+
+## Definition
+
+- **Nothing organic in the field.** The only organic beings in SSTD are the village NPCs (support specialists, maids, the fairy) and the 魔王. **Every mobile entity, guard, and field unit is a bot or drone powered by 魔石.** There are no organic soldiers, guards, or adventurers deployed in battle.
+- **Bot** — any manufactured, autonomous, non-organic entity that operates on 魔石 and has an HP bar as *structural integrity* rather than life. Bots are built, not born; they serve as utility, logistics, and combat assets.
+- **Drone** — a bot with a **hovering/airborne** form factor (repairers, menders, scouts). **Ground bots** use wheels, legs, or tracks (haulers, watchers, shield-golems). Form factor is a locomotion/visual property, not a different ruleset — every bot shares the same fuel, HP, and repair rules.
+- Bots are not "alive." There is no bot permadeath and no bot-triggered Game Over. A destroyed bot can be replaced, repaired, or rebuilt.
+
+## Bot Taxonomy
+
+| Branch | Form Factor | Examples | Spec |
+|---|---|---|---|
+| **Hover drones** | Airborne, hovering | Repairer-drone, Healer-drone, Scout-watch | [Helper Bots](GDD_Gameplay.Helper-Bots) |
+| **Hauler bots** | Ground (wheels/tracks) | Hauler-bots, supply carts, mineral mules | [Helper Bots](GDD_Gameplay.Helper-Bots), [Transport & Logistics](GDD_Gameplay.Transport) |
+| **Mobile weapons** | Ground (tracks/wheels) | Catapult, Ballista, Trebuchet, Tank, Golem | [Combat & Defense Mechanics](GDD_Combat-Mechanics) |
+| **Mage-bots** | Ground (walker) or hover | Mobile debuff tower (Slow-bot, Poison-bot, Freeze-bot, Teleport-bot) | [Bots & Drones § Mage-bots](#mage-bots-mobile-debuff-towers) |
+| **Shield-bot / stone-golem** | Ground (walker) | Shield-bot (Gemama stone-golem) | [Helper Bots § Shield-Bot](GDD_Gameplay.Helper-Bots#shield-bot--stone-golem) |
+| **Stationary constructs** | Static | Tower casings, refinery machines, refuel stations, teleporter pads | [Towers](GDD_Gameplay.Towers), [Economy](GDD_Gameplay.Economy) |
+| **Golem frame** | Walker | Gear Golem (boss encounter) | [バニラ Skill Tree](GDD_Skill_Trees.Characters.Bunnira) |
+| **Companion bots** | Singular, unique | Fairy Recon Drone (フィーム), Luck-bots (エララ/セラフィナ) | [Helper Bots § Companion Bots](GDD_Gameplay.Helper-Bots#companion-bots-fairy--maids--exactly-one-kind-each) |
+
+> Every row above is a **bot** under the umbrella: manufactured, HP-based, 魔石-fueled, repairable. "Organic" applies only to 魔王, support specialists, beasts, 冒険者, and enemies.
+
+### Production Line Distinction
+
+Bots split into two production classes (see [Helper Bots § Companion vs Factory-Line](GDD_Gameplay.Helper-Bots#companion-bots-vs-factory-line-worker-bots)):
+
+- **Companion bots** — singular per maid (エララ's Luck-bot, セラフィナ's sentinel); handcrafted, personal, unique.
+- **Factory-line worker bots** — Specialist-owned batches (Warcraft-Peon style), themed per craft; population is a balance lever (see [Bot Budget & 魔石 Economy Balance](GDD_Gameplay.Helper-Bots#bot-budget--魔石-economy-balance)).
+
+## Mage-bots (Mobile Debuff Towers)
+
+A **mage-bot** is a mobile, tower-like debuff emplacement that **convoys with the mobile weapons** (catapults, ballistas, trebuchets) instead of firing projectiles itself. It is the "mobile tower" equivalent fought with casting rather than ordnance:
+
+- **Role**: applies **status/debuff casts** — **slow**, **poison**, **freeze**, and **teleport** — the same element categories a [tower](GDD_Gameplay.Towers#elemental-attack-types) applies, but mobile and proximity-based instead of a fixed emplacement.
+- **Convoy behavior**: stays within the mobile-weapon formation's radius (see [Guard Radius](GDD_Gameplay.Towers#ranges)); casts on targets the weapons decide to engage; never leads the push, never advances alone.
+- **Height**: same overall shape/size as standard bots (**1.5 tiles** / 48px drawn), so it reads as a field unit, not a structure. It is *tower-like in function*, not in silhouette.
+- **Fuel/HP**: standard bot rules (魔石 fuel, HP as integrity, repairable, hauler-recovery) — see [Unified Bot Rules](#unified-bot-rules-applies-to-all-bots).
+- **Build**: produced on the factory line, バニラ enabling the casting core, ニア supplying the reactive compounds (ice/poison) — see [Bot Manufacturing](#bot-manufacturing--deployment).
+
+### Mage-bot cast ↔ tower element mapping
+
+| Cast | Effect | Tower element equivalent |
+|---|---|---|
+| **Slow** | Movement debuff (duration-limited) | Ice / slow family |
+| **Poison** | DoT, stacking | Poison family (DOT) |
+| **Freeze** | Freeze/slow + attack-speed reduction | Ice family |
+| **Teleport** | Warps target away (displacement) | Random Teleport (see [element table](GDD_Gameplay.Towers#elemental-attack-types)) |
+
+> A mage-bot typically mounts **one element per cast**; stacking elements costs 魔石 modules (see [Element Affinity](GDD_Gameplay.Towers#elemental-attack-types)). A specialist ゲママ can forge a multi-element heavy mage-bot.
+
+## Scale & Height Reference
+
+Scale is defined in **drawn height (tiles/px)**; footprint (collision) is a separate property (see [Unified Bot Rules](#unified-bot-rules-applies-to-all-bots) and [Entity Bounding Box](../TechnicalDesign/TDD_Physics.md#entity-bounding-box)). Default entity sprite size is 1.5 tiles ([SpriteSet](../TechnicalDesign/TDD_SpriteSet.md#entity-sprite-metadata)). `1 tile = 32px` (`grid.tile_width_in_pixels` / `grid.tile_height_in_pixels`).
+
+| Entity | Drawn height | px @ 32px/tile | Notes |
+|---|---|---|---|
+| **Critter / familiar** (mini recon) | 0.5 tile | 16 | Hover micro-drone silhouette |
+| **Standard bot / drone / mage-bot** | **1.5 tiles** | 48 | Base unit silhouette (incl. companion bots) |
+| **Mobile weapon** (ballista, catapult) | 1.5–2 tiles | 48–64 | Wide art |
+| **Stone golem (Shield-bot)** | **2–2.5 tiles** | 64–80 | Taller than standard bots, bulky |
+| **Tower** | **2.5 tiles** | 80 | Tallest defensive silhouette |
+| **Trebuchet (siege)** | 2.5 tiles | 80 | Tall, wide art |
+
+> **Rationale**: standard bots (incl. mage-bots) stay at 1.5 tiles so they read as **units, not dots** — a 1-tile bot at 32px still reads, but the mass of small drones means we keep them in one silhouette band. The stone-golem shares tower-scale visual weight (mobile tower silhouette).
+
+![Entity Height Chart](assets/scale_height_chart.svg) — visual companion to the table above (drawn height benchmark; 1 tile = 32px in-game).
+
+## Unified Bot Rules (applies to all bots)
+
+All bot classes (drones, haulers, mobile weapons, golem frames) follow the **Autonomous Vehicles / Machinery** rules in [RPG Attribute Engine § Entity Type Leveling Rules](GDD_RPG-Attribute-Engine#entity-type-leveling-rules), plus this umbrella:
+
+1. **Fuel — 魔石**: bots burn 魔石 to operate. Zero fuel = hard-stop (inert, movable only via haul-back).
+2. **HP as integrity**: HP represents material damage. 0 HP = destroyed (replaceable via factory). Damage is repairable.
+3. **No leveling**: no ExP, no field level-up; stats are fixed at the factory. Upgrades happen at the workshop/factory before deployment.
+4. **No stamina**: bots operate indefinitely on fuel (no fatigue).
+5. **Auto-replenish**: bots refuel automatically when passing within refuel range of a refuel station or depot.
+6. **Bot-to-bot repair**: repairer-bots can repair any damaged/inert bot; healer-bots repair organic allies only.
+7. **Recovery**: an out-of-fuel bot can be towed/hauled by a hauler-bot back to a refuel station/depot.
+
+The concrete helper-class behaviors are specified in [Helper Bots](GDD_Gameplay.Helper-Bots); the fuel economy math lives in [Transport & Logistics](GDD_Gameplay.Transport) and the refuel station config in [TDD_Transport-Infrastructure](../TechnicalDesign/TDD_Transport-Infrastructure).
+
+## Bot Manufacturing & Deployment
+
+- Bots are designed and manufactured by **バニラ (Clockwork Engineer)** through her autonomous machinery line, with ゲママ forging structural components and リラ/ニア contributing enabling branches (transport, energy, chemical). See [バニラ Skill Tree](GDD_Skill_Trees.Characters.Bunnira) (Clockwork / Lightning / Autonomous Machinery).
+- **Bots are produced at the factory/workshop**, not at the Training Center. The Training Center produces **organic program apprentices** (human/beastkin staff) — a separate line. This distinction must not be blurred; see [Training Center (TDD)](../TechnicalDesign/TDD_Training-Center).
+- A produced bot becomes an **entity instance** in the world ([TDD_Entity-Instance-System](../TechnicalDesign/TDD_Entity-Instance-System)).
+
+> **Reconciliation with Training Center**: [TDD_Training-Center](../TechnicalDesign/TDD_Training-Center) describes *human/apprentice repairers* trained at the Training Center with `repairer_level`. Under this GDD, those are **organic repairers** (trained staff, e.g., ゲママ's weapon repair line), entirely distinct from **repairer-bots** (manufactured drones). Two parallel repair systems:
+> - **Bots** (this page + Helper Bots): any manufactured rig — drone/golem/hauler — HP-based, repairable by repairer-bots.
+> - **Organic repair line** (staff apprentices, ゲママ): the repair *craft* system housed in [TDD_Repair-System](../TechnicalDesign/TDD_Repair-System) / [TDD_Training-Center](../TechnicalDesign/TDD_Training-Center).
+
+## Strategic Impact
+
+- Bots add a logistics/automation layer to the economy loop — drones remove micro-management, but their fuel demand competes with the tower budget (see [Economy](GDD_Gameplay.Economy)).
+- Bot-heavy arms = smoother economy but more infrastructure for sappers to target (see [Hazards & Terrain](GDD_Gameplay.Hazards)).
+- Bot destruction returns a partial scrap refund (see [Economy § Dismantle](GDD_Gameplay.Economy#dismantle--scrap-refund)).
+- バニラ level gates bot production tier and refuel station capacity (see [Helper Bots § Engineer Scaling](GDD_Gameplay.Helper-Bots#refuel-station-capacity--engineer-scaling)).
+
+## Open Questions
+
+| # | Question | Default |
+|---|---|---|
+| D1 | Do destroyed bots drop/return 魔石 scrap? | Partial refund via dismantle |
+| D2 | Do enemy factions field their own bots under the same taxonomy? | Yes — shared genus, different owners |
+
+## See Also
+
+- [Helper Bots (GDD)](GDD_Gameplay.Helper-Bots) — concrete spec for repairer/healer/hauler helper NPCs (drones & ground)
+- [Transport & Logistics (GDD)](GDD_Gameplay.Transport) — fuel economy, refuel stations, stranded transports
+- [Refuel Infrastructure (TDD)](../TechnicalDesign/TDD_Transport-Infrastructure) — refueling config, hauler tiers
+- [RPG Attribute Engine](GDD_RPG-Attribute-Engine) — autonomous leveling rules
+- [Combat & Defense Mechanics](GDD_Combat-Mechanics) — autonomous weapons, projectile types, 魔石
+- [Towers & Defense](GDD_Gameplay.Towers) — disabled/repair/capture, shield mechanics
+- [バニラ Skill Tree](GDD_Skill_Trees.Characters.Bunnira) — 魔石 cores, golems, autonomous machinery
+- [Economy (GDD)](GDD_Gameplay.Economy) — depots, processing, dismantle/scrap
+- [Training Center (TDD)](../TechnicalDesign/TDD_Training-Center) — organic apprentice line (non-bot staff)
+- [Repair System (TDD)](../TechnicalDesign/TDD_Repair-System) — repair formula
+
+---
+
+*Umbrella page for manufactured helpers signed off by player: helper NPCs = bots/drones, fuel-based, HP-based.<br>Polish/typo pass desirable, but content intent is final.*

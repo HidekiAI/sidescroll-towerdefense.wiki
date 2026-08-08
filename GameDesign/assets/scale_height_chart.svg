@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="680" viewBox="0 0 1240 680" font-family="sans-serif">
+  <rect x="0" y="0" width="1240" height="680" fill="#ffffff"/>
+  <text x="30" y="40" font-size="26" font-weight="bold" fill="#1f2328">SSTD — Entity Height Chart</text>
+  <text x="30" y="66" font-size="13" fill="#57606a">Drawn silhouette height. 1 tile = 32 px in-game; chart renders 1 tile = 70 px. Collision footprint separate (1×1).</text>
+  <line x1="90" y1="390" x2="90" y2="600" stroke="#8b949e" stroke-width="2"/>
+  <line x1="90" y1="565" x2="1230" y2="565" stroke="#d0d7de" stroke-width="1" stroke-dasharray="6 4"/>
+  <line x1="90" y1="565" x2="102" y2="565" stroke="#8b949e" stroke-width="2"/>
+  <text x="84" y="569" font-size="11" text-anchor="end" fill="#57606a">0.5</text>
+  <line x1="90" y1="530" x2="1230" y2="530" stroke="#d0d7de" stroke-width="1" />
+  <line x1="90" y1="530" x2="102" y2="530" stroke="#8b949e" stroke-width="2"/>
+  <text x="84" y="534" font-size="11" text-anchor="end" fill="#57606a">1</text>
+  <line x1="90" y1="495" x2="1230" y2="495" stroke="#d0d7de" stroke-width="1" stroke-dasharray="6 4"/>
+  <line x1="90" y1="495" x2="102" y2="495" stroke="#8b949e" stroke-width="2"/>
+  <text x="84" y="499" font-size="11" text-anchor="end" fill="#57606a">1.5</text>
+  <line x1="90" y1="460" x2="1230" y2="460" stroke="#d0d7de" stroke-width="1" />
+  <line x1="90" y1="460" x2="102" y2="460" stroke="#8b949e" stroke-width="2"/>
+  <text x="84" y="464" font-size="11" text-anchor="end" fill="#57606a">2</text>
+  <line x1="90" y1="425" x2="1230" y2="425" stroke="#d0d7de" stroke-width="1" stroke-dasharray="6 4"/>
+  <line x1="90" y1="425" x2="102" y2="425" stroke="#8b949e" stroke-width="2"/>
+  <text x="84" y="429" font-size="11" text-anchor="end" fill="#57606a">2.5</text>
+  <line x1="90" y1="390" x2="1230" y2="390" stroke="#d0d7de" stroke-width="1" />
+  <line x1="90" y1="390" x2="102" y2="390" stroke="#8b949e" stroke-width="2"/>
+  <text x="84" y="394" font-size="11" text-anchor="end" fill="#57606a">3</text>
+  <text x="78" y="378" font-size="12" text-anchor="middle" fill="#57606a">tiles</text>
+  <line x1="20" y1="600" x2="1240" y2="600" stroke="#1f2328" stroke-width="3"/>
+  <text x="102" y="404" font-size="11" fill="#8b949e">1 tile = 70px (chart) = 32px (game)</text>
+  <g>
+    <rect x="161.66666666666669" y="565" width="120" height="35" rx="10" fill="#6e7781"/>
+    <text x="221.66666666666669" y="551" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Critter / familiar</text>
+    <text x="221.66666666666669" y="624" font-size="12" text-anchor="middle" fill="#57606a">0.5 tile · 16px</text>
+  </g>
+  <g>
+    <rect x="345" y="495" width="120" height="105" rx="10" fill="#58a6ff"/>
+    <text x="405" y="481" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Standard bot / drone / mage-bot</text>
+    <text x="405" y="624" font-size="12" text-anchor="middle" fill="#57606a">1.5 tiles · 48px</text>
+  </g>
+  <g>
+    <rect x="528.3333333333334" y="460" width="120" height="140" rx="10" fill="#d29922"/>
+    <text x="588.3333333333334" y="446" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Mobile weapon (ballista/catapult)</text>
+    <text x="588.3333333333334" y="624" font-size="12" text-anchor="middle" fill="#57606a">1.5–2 tiles · 48–64px</text>
+  </g>
+  <g>
+    <rect x="711.6666666666667" y="460" width="120" height="140" rx="10" fill="#8250df"/>
+    <text x="771.6666666666667" y="446" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Stone golem (Shield-bot)</text>
+    <text x="771.6666666666667" y="624" font-size="12" text-anchor="middle" fill="#57606a">2–2.5 tiles · 64–80px</text>
+  </g>
+  <g>
+    <rect x="895" y="425" width="120" height="175" rx="10" fill="#e5533b"/>
+    <text x="955" y="411" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Tower</text>
+    <text x="955" y="624" font-size="12" text-anchor="middle" fill="#57606a">2.5 tiles · 80px</text>
+  </g>
+  <g>
+    <rect x="1078.3333333333335" y="425" width="120" height="175" rx="10" fill="#cf222e"/>
+    <text x="1138.3333333333335" y="411" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2328">Trebuchet (siege)</text>
+    <text x="1138.3333333333335" y="624" font-size="12" text-anchor="middle" fill="#57606a">2.5 tiles · 80px</text>
+  </g>
+</svg>
+

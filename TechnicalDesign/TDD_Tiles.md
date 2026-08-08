@@ -37,14 +37,14 @@ Every screen has a uniform tile grid defined by [GM Config](TDD_GM-Config.md) co
 
 | Config Key | Default | Description |
 |---|---|---|
-| `maxTilesPerScreenX` | 60 | Width of every screen in tiles (1920 ÷ 32) |
-| `maxTilesPerScreenY` | 33 | Height of every screen in tiles (1056px, 24px for UI) |
-| `tileWidthInPixels` | 32 | Pixel width of one tile (power of 2) |
-| `tileHeightInPixels` | 32 | Pixel height of one tile (power of 2) |
+| `grid.max_tiles_per_screen_x` | 60 | Width of every screen in tiles (1920 ÷ 32) |
+| `grid.max_tiles_per_screen_y` | 33 | Height of every screen in tiles (1056px, 24px for UI) |
+| `grid.tile_width_in_pixels` | 32 | Pixel width of one tile (power of 2) |
+| `grid.tile_height_in_pixels` | 32 | Pixel height of one tile (power of 2) |
 | `maxViewPortPixelsX` | 1920 | Render buffer width in pixels |
 | `maxViewPortPixelsY` | 1080 | Render buffer height in pixels |
 
-**Render buffer** is independent of screen tile dimensions — a screen may be partially visible within the viewport. Conversion: `pixels = tiles × tileWidthInPixels`.
+**Render buffer** is independent of screen tile dimensions — a screen may be partially visible within the viewport. Conversion: `pixels = tiles × grid.tile_width_in_pixels`.
 
 > **Tile size change:** The grid was increased from 30×16 (64×64 px tiles) to **60×33 (32×32 px tiles)** to match 1920×1080 resolution with minimal UI border. See [TDD_Tile-Art](TDD_Tile-Art) for the pixel art pipeline migration.
 
@@ -70,7 +70,7 @@ Y     ┌───┬───┬───┬       ───┐
         30 tiles
 ```
 
-Range: `local_tile_x: 0..maxTilesPerScreenX-1`, `local_tile_y: 0..maxTilesPerScreenY-1`.
+Range: `local_tile_x: 0..grid.max_tiles_per_screen_x-1`, `local_tile_y: 0..grid.max_tiles_per_screen_y-1`.
 
 ### World Tile Coordinates
 
@@ -78,15 +78,15 @@ Grid-level positions. Explicitly suffixed with `_tile` to distinguish from pixel
 
 **Conversion Formula:**
 ```
-world_tile_x = screen_id × maxTilesPerScreenX + local_tile_x
-world_tile_y = screen_id_y × maxTilesPerScreenY + local_tile_y
+world_tile_x = screen_id × grid.max_tiles_per_screen_x + local_tile_x
+world_tile_y = screen_id_y × grid.max_tiles_per_screen_y + local_tile_y
 ```
 
 **Derived:**
 ```
-screen_id    = floor(world_tile_x / maxTilesPerScreenX)
-local_tile_x = world_tile_x % maxTilesPerScreenX
-local_tile_y = world_tile_y % maxTilesPerScreenY
+screen_id    = floor(world_tile_x / grid.max_tiles_per_screen_x)
+local_tile_x = world_tile_x % grid.max_tiles_per_screen_x
+local_tile_y = world_tile_y % grid.max_tiles_per_screen_y
 ```
 
 `screen_id` is 0-based within a corridor. `local_tile_x/y` are 0-indexed within the screen grid.
@@ -96,8 +96,8 @@ local_tile_y = world_tile_y % maxTilesPerScreenY
 Entity positions are stored in **continuous pixel units** for smooth movement, not snapped to the tile grid. Tile coordinates are derived from pixel coordinates via conversion. A ballista moving at 640 pps covers one tile (32 px) in 0.05s.
 
 ```
-world_pixel_x = world_tile_x × tileWidthInPixels + world_pixel_offset_x
-world_pixel_y = world_tile_y × tileHeightInPixels + world_pixel_offset_y
+world_pixel_x = world_tile_x × grid.tile_width_in_pixels + world_pixel_offset_x
+world_pixel_y = world_tile_y × grid.tile_height_in_pixels + world_pixel_offset_y
 ```
 
 Where `world_pixel_offset_x` and `world_pixel_offset_y` are the sub-tile offset within the tile (0..31 px).
@@ -106,12 +106,12 @@ Where `world_pixel_offset_x` and `world_pixel_offset_y` are the sub-tile offset 
 
 ```
 // Tile from pixel (floor — which tile is this pixel inside?)
-world_tile_x = floor(world_pixel_x / tileWidthInPixels)
-world_tile_y = floor(world_pixel_y / tileHeightInPixels)
+world_tile_x = floor(world_pixel_x / grid.tile_width_in_pixels)
+world_tile_y = floor(world_pixel_y / grid.tile_height_in_pixels)
 
 // Sub-tile offset
-world_pixel_offset_x = world_pixel_x % tileWidthInPixels
-world_pixel_offset_y = world_pixel_y % tileHeightInPixels
+world_pixel_offset_x = world_pixel_x % grid.tile_width_in_pixels
+world_pixel_offset_y = world_pixel_y % grid.tile_height_in_pixels
 ```
 
 Origin **(0, 0) is top-left** of the world grid, matching the screen-local coordinate convention. Y increases downward.
@@ -209,7 +209,7 @@ CREATE TABLE tiles (
 **Schema notes:**
 - **Immutable** — written at design time, never updated at runtime. No `INSERT`, `UPDATE`, or `DELETE` in game code.
 - **Pure geometry** — terrain tiles + edge profiles only. No runtime state.
-- **Dimensions implicit** — grid is always `maxTilesPerScreenX` × `maxTilesPerScreenY`.
+- **Dimensions implicit** — grid is always `grid.max_tiles_per_screen_x` × `grid.max_tiles_per_screen_y`.
 - **Enum values use TEXT keys** — file independence. Validation against lookup tables at editor time.
 - **`elevation_tiles` per tile** — hills, ramps, and multi-depth paths expressed as per-tile height offsets.
 - **`sub_tile_mask`** — 4-bit collision mask for 2×2 sub-tile grid (32×32 each within a 64×64 cell). See [TDD_Tile-Sub-Tile-Resolution](TDD_Tile-Sub-Tile-Resolution).

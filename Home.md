@@ -26,6 +26,8 @@
 | [Combat & Defense Mechanics](GDD_Combat-Mechanics) | Deterministic resolution, no RNG, damage formula, projectile types, buff/debuff stacking, edge cases + resource gathering, unit roles, enemy factions, Blueprint 2, open design questions |
 | [Game Loop](GDD_Game-Loop) | Core structural flow, hardcore permadeath rules |
 | [Gameplay Systems](GDD_Gameplay) | Towers, transport, tower reload, hazards, teleportation, multiplayer, economy — sub-page index |
+| [Bots & Drones](GDD_Gameplay.Bots-Drones) | Umbrella taxonomy for all manufactured constructs (drones, haulers, mobile weapons, companion bots) |
+| — [Helper Bots](GDD_Gameplay.Helper-Bots) | Repairers/healers/haulers as bots, luck-bots (エララ/セラフィナ), refuel cycle, bot budget economy |
 | [Progression & Gacha](GDD_Progression-Gacha) | Reward system, difficulty scaling, dynamic escalation |
 | [Story](GDD_Story) | Premise, narrative integration of mechanics |
 | [魔王 Progression](GDD_Maou-Progression) | Dimensional Item Box, 鑑定 Appraisal system |

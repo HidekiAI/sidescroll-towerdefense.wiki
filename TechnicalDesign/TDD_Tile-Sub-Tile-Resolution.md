@@ -1203,4 +1203,4 @@ For animation via the custom `TileSetGrouping` Resource (dynamic/programmatic ti
 - [TDD_SpriteSet.md](TDD_SpriteSet.md) — Entity SpriteSet system (shared `FrameGroup` structure, animation states)
 - [terrain_editor.gd](../../editor/scripts/terrain_editor.gd) — Editor terrain type management
 - [tile_grid_display.gd](../../editor/scripts/tile_grid_display.gd) — Tile grid rendering with texture cache
-- [TDD_GM-Config.md](TDD_GM-Config.md) — Grid dimension constants (`tileWidthInPixels`, `tileHeightInPixels`)
+- [TDD_GM-Config.md](TDD_GM-Config.md) — Grid dimension constants (`grid.tile_width_in_pixels`, `grid.tile_height_in_pixels`)

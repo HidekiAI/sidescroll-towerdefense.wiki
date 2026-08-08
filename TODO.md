@@ -1,11 +1,8 @@
 # TODO
 
-Open items tracked across the SSTD wiki. Each item has a status, priority, and link to its planning/design doc.
+Open items tracked as [GitHub Issues](https://github.com/HidekiAI/sidescroll-towerdefense/issues).
 
-## How to use
-
-- Pick an item, change status to `in_progress`, do the work, change to `done`
-- Items are grouped by area, not by urgency — prioritize as you see fit
+This file tracks completed work only — active items live in Issues.
 
 ---
 

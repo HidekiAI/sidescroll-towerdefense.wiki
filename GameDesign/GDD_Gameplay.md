@@ -17,3 +17,5 @@ This page indexes the gameplay systems that govern moment-to-moment and run-to-r
 | [Teleportation & Multi-Screen](GDD_Gameplay.Teleportation) | Teleporter pads, waypoints, cross-screen scenario travel |
 | [Multiplayer](GDD_Gameplay.Multiplayer) | Single vs 2-player, PvP/PvAI, mining-defense trade-off, 3-of-4 paths |
 | [Economy](GDD_Gameplay.Economy) | 魔石 storage depots, dismantle/scrap refund, save points |
+| [Bots & Drones](GDD_Gameplay.Bots-Drones) | Umbrella taxonomy for all manufactured constructs (drones, haulers, mobile weapons, companion bots) |
+| — [Helper Bots](GDD_Gameplay.Helper-Bots) | Repairer/healer/hauler bots, luck-bots, refuel cycle, bot budget vs 魔石 economy |
