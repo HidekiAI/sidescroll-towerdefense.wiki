@@ -69,10 +69,10 @@ Scale is defined in **drawn height (tiles/px)**; footprint (collision) is a sepa
 
 ### Height Chart (PNG — renders everywhere)
 
-![Entity Height Chart](assets/scale_height_chart.png)
+![Entity Height Chart](GameDesign/assets/scale_height_chart.png)
 
 <details>
-<summary>SVG source (editable `assets/scale_height_chart.svg`)</summary>
+<summary>SVG source (editable `GameDesign/assets/scale_height_chart.svg`)</summary>
 
 ```xml
 <svg xmlns="http://www.w3.org/2000/svg" width="1240" height="680" viewBox="0 0 1240 680" font-family="sans-serif">

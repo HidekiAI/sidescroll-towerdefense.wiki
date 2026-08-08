@@ -59,9 +59,9 @@ Technologist Specialists (**バニラ, リラ, ニア, ゲママ**) produce help
 
 The **Shield-bot** is ゲママ's high-tier defensive bot, built as a **stone-golem** (**2–2.5 tiles / 64–80px drawn** — see [Scale & Height Reference](GDD_Gameplay.Bots-Drones#scale--height-reference)). It is both a **bot** (HP + 魔石 fuel) and a **shield**:
 
-![Entity height chart (stone-golem at 2–2.5 tiles)](assets/scale_height_chart.png)
+![Entity height chart (stone-golem at 2–2.5 tiles)](GameDesign/assets/scale_height_chart.png)
 
-> PNG render. Editable source: [`assets/scale_height_chart.svg`](assets/scale_height_chart.svg) — collapsed block (see [Bots & Drones § Scale](GDD_Gameplay.Bots-Drones#height-chart-png--renders-everywhere)).
+> PNG render. Editable source: [`GameDesign/assets/scale_height_chart.svg`](GameDesign/assets/scale_height_chart.svg) — collapsed block (see [Bots & Drones § Scale](GDD_Gameplay.Bots-Drones#height-chart-png--renders-everywhere)).
 
 - **Damage absorption**: absorbs incoming damage up to its absorption reservoir **multiple times**; when absorption is exhausted (shield depleted / out of 魔石), it falls back to tanking with its **own HP** — its stone-golem frame can take hits directly.
 - **High-cost construct**: requires skill investments across **three NPCs** — ゲママ (shield tech / armor), plus the *golem tech* line shared between the **fairy (フィーム)** and the **alchemist (ニア)** — so its build is gated by **all three skill trees**. Consequently it is a **high-level bot**, not a mass-produced peon.
