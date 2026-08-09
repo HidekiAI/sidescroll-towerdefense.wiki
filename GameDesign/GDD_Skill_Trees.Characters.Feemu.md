@@ -8,6 +8,8 @@
 
 **Role:** Dual-axis tree chosen at root per map — Angel (protection) or Devil (offense). The other axis is permanently locked for that map. SP is shared across the chosen axis only.
 
+**Golem blessing:** フィーム does not craft golems — she is the **final touch**. Her blessing gives a *special* bot or drone personality and will, turning a mindless robot-machine into a life-like companion ([Fairy blessing](Terminology#fairy-blessing)). Only special/companion golems are blessed.
+
 ### Tree Overview
 
 ```

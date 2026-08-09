@@ -82,4 +82,4 @@ Nodes on one tree that require progress in another tree:
 | セラフィナ | ~100 SP | 2 branches, cheaper nodes |
 | 魔王 | ~200 SP | 4 tier-gated branches, expensive capstones |
 
-> **Golem craftsmanship canon:** golems are the umbrella for all 魔石-powered autonomous constructs (see [Terminology § Golem](Terminology)). Craftsmanship identity by specialist signature material — バニラ **mecha**, ニア **stone** (錬金術), リラ **tree**, ゲママ **魔銀** (mythril).
+> **Golem craftsmanship canon:** golems are the umbrella for all 魔石-powered autonomous constructs (see [Terminology § Golem](Terminology)). Craftsmanship identity by specialist signature material — バニラ **mecha**, ニア **stone** (錬金術), リラ **tree**, ゲママ **魔銀** (mythril). フィーム crafts nothing — her **fairy blessing** is the final touch that gives select golems personality and will.

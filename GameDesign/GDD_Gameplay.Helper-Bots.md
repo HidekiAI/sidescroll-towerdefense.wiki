@@ -42,6 +42,8 @@ Fairy and the maids each command exactly one companion bot. The fairy and maids 
 
 > All three companion bots (Recon Drone, two Luck-bots) are **companion-class bots**: singular, handcrafted, personal. The two Luck-bots buff thematically distinct axes — drop/gacha luck (エララ, economy) vs defense/offense luck (セラフィナ, combat). The fairy's Recon Drone is the stealth/recon companion instead of a luck-bot.
 
+> **Fairy blessing:** companion-class bots are golems **blessed by フィーム** — her final touch makes them personal and willful rather than mindless robot-machines. Mass-produced factory-line bots are never blessed; that is what separates a companion from a disposable tool.
+
 ### Factory-Line Worker Bots (Technologists — Multiple, skill-tree-driven)
 
 Technologist Specialists (**バニラ, リラ, ニア, ゲママ**) produce helper bots in batches and the **variety** of bot kinds they can field comes from their **skill trees** — more skill nodes = more bot kinds. All of them follow the same fuel/HP/repair rules; what differs is visual theme and unlocked variety:

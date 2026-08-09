@@ -84,6 +84,7 @@ All positional fields encode their coordinate system and unit directly in the fi
 | **刻印石 (kokuinshi)** | Rune-stones — engraved sigil media for enchantment/runecraft (damage, slow, silence zones, sigil networks). **NOT the same as 魔石**: runes inscribe effects; 魔石 powers constructs. | Rune-etched gem settings, battlefield sigils | [GDD § Enchanter / Runemaster idea](GameDesign/GDD_Ideas-and-Todo#suggestion-2-enchanter--runemaster) |
 | **錬金術 (renkinjutsu)** | "Alchemy" — ニア's discipline. Includes stone-golem animation: alchemical 魔石 reagents animate worked stone. ニア is the 錬金術師. | ニア's Stone Golem Frame | [Nia Skill Tree § Alchemical Golems](GameDesign/GDD_Skill_Trees.Characters.Nia) |
 | **魔銀 (magin)** | "Mythril" — magic silver; ゲママ's signature forge-metal golem material. | ゲママ's 魔銀 Golem | [Gemama Skill Tree § 魔銀 Golem](GameDesign/GDD_Skill_Trees.Characters.Gemama) |
+| **Fairy blessing** | フィーム's "final touch" on golem craftsmanship — a blessing that makes a *special* golem personal, willful, and life-like instead of a mindless robot-machine that only does what it is told. Only special/companion-class bots and drones are blessed. | Recon Drone, companion-class bots | [Helper Bots § Companion Bots](GameDesign/GDD_Gameplay.Helper-Bots#companion-bots-fairy--maids--exactly-one-kind-each) |
 
 ### Golem Craftsmanship Ownership
 
@@ -93,6 +94,8 @@ All positional fields encode their coordinate system and unit directly in the fi
 | **Stone** (alchemical / 錬金術) | ニア (Alchemist) | [Alchemical Golems](GameDesign/GDD_Skill_Trees.Characters.Nia#tree-overview) |
 | **Tree** (living wood) | リラ (Architect) | [Fortifications](GameDesign/GDD_Skill_Trees.Characters.Lila#tree-overview) |
 | **魔銀** (mythril) | ゲママ (Blacksmith) | [Armor](GameDesign/GDD_Skill_Trees.Characters.Gemama#tree-overview) |
+
+> フィーム crafts nothing — she is the **fairy blessing**: the final touch that gives special golems personality and will. Blessing is orthogonal to material; it applies to companion-class constructs regardless of who forged them.
 
 ## Services & RPCs
 
