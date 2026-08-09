@@ -71,7 +71,7 @@
 | [Schema Versioning](TDD_Schema-Versioning) | Schema version tracking (SemVer), SHA256 checksums of table structure, structural diffing between database files |
 | [Physics System](TDD_Physics) | Kinematic movement, projectile arcs (parabolic), terrain-affected physics, collision, gravity |
 | [World Editor](TDD_World-Editor) | Godot 4 + Rust GDExtension: terrain tile editor, entity def editor, map editor, entity placement, simulator |
-| [Saved World Format](TDD_Saved-World) | Screen JSON schema shared by Map & Placement editors: tiles, placed_entities, tile_data nesting, Rust validation contract, cross-editor compatibility |
+| [Saved World Format](TDD_Saved-World) | Self-contained World Archive `.zip` (manifest + screens + world-shared tile bank) + shared Screen JSON schema, world.json pointer, terrain/entity override semantics, Rust validation contract, cross-editor compatibility |
 | [Repair System](TDD_Repair-System) | Repair formula spec (linear/logarithmic), Rust API, edge cases, populate_002 template |
 | [gRPC Architecture](TDD_gRPC-Architecture) | Three-context gRPC (Editor/Simulator/Game), CCMV (Config-Control-Model-View) architecture |
 | [Service Contract & EditorState](TDD_Service-Contract-And-EditorState) | Transport-agnostic headless editor API (#40): EditorService + ConfigService contract, shared EditorState model, CCMV, rollout plan |

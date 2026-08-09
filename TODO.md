@@ -45,6 +45,7 @@ This file tracks completed work only — active items live in Issues.
 | # | Item | Status | Doc |
 |---|---|---|---|
 | TS25 | Service Contract & EditorState planning (#40): EditorService + ConfigService contract (from bridge API), shared `Arc<RwLock<EditorState>>` model, truth-ownership question, CCMV, 4-phase rollout, strawman proto envelope | `done` | TDD_Service-Contract-And-EditorState |
+| TS26 | World Archive (#43): saved world is a self-contained `.zip` (manifest.json + screens/{id}.json + tiles/*.png world-shared bank + optional entity_overrides); world.json becomes a pointer; embedded_tiles removed; terrain override semantics (canonical + stamp_* allowlist); WorldArchive codec, whole-world save/load in both editors; regression suite (round-trip, shared-tile-once, reopen-not-blank) green | `done` | TDD_Saved-World, `schemas/world.schema.json`, repo `docs/TDD_World-Archive.md` |
 
 ---
 
@@ -191,4 +192,4 @@ Findings from systematic cross-reference of all wiki docs against the actual cod
 
 ---
 
-*Last updated: 2026-08-08 (session: canon lock — village NPCs never walk the field; Gemama enchant-drone proxy; "Apprentice" → support-bot/drone rename across GDD+TDD prose & identifiers, #39)
+*Last updated: 2026-08-09 (session: World Archive self-contained `.zip` package #43 — world = map = collection of shareable screens, world-shared tile bank, world.json pointer; TDD_Saved-World rewritten)

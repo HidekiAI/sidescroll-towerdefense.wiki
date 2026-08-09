@@ -266,9 +266,9 @@ The hovered tile gets a yellow highlight for TileSet preview (shows `width_tiles
 
 **Placement logic:** When a TileSet is selected, `_paint_tile()` dispatches to `_place_tile_set()` which iterates the TileSet's `tiles` array, applies `_flip_h_active` / `_flip_v_active` as XOR with each entry's `flip_h` / `flip_v`, and resolves each to an absolute `(x, y, terrain_key, elevation_tiles, z_depth, sub_tile_mask, flip_h, flip_v)` in `_tile_data`.
 
-**Bridge validation:** On Save, serializes to `screen_{id}.json` format and passes to `SstdBridge.import_screen()` for validation.
+**Bridge validation:** On Save, serializes to the screen schema and passes to `SstdBridge.import_screen()` for validation.
 
-**Import/Export:** `FileDialog` for loading and saving `screen_{id}.json` files. Import replaces the entire current screen's tiles and tile_data.
+**Import/Export:** `FileDialog` for loading and saving — since [#43](https://github.com/HidekiAI/sidescroll-towerdefense/issues/43) the default is the self-contained **World Archive `.zip`** (whole map: all screens + world-shared tile bank), with `.json` still offered as single-screen legacy. See [World Archive](TDD_Saved-World#world-archive-zip). Import replaces the current screen's tiles and tile_data.
 
 Data stored as `screens/screen_{id}.json` with additional `tile_data` dictionary containing per-tile metadata (flip, elevation overrides, etc.).
 
@@ -514,7 +514,9 @@ editor_data/
 }
 ```
 
-### screen_{id}.json
+### screen_json (inside a World Archive `.zip`)
+
+Since [#43](https://github.com/HidekiAI/sidescroll-towerdefense/issues/43) each screen is written as `screens/{id}.json` inside the world `.zip`; the legacy standalone `screen_{id}.json` is still loadable. The screen schema itself (below) is unchanged and shared by both editors.
 
 `width_tiles` and `height_tiles` are sourced from `GridConfig.max_tiles_per_screen_x/y` (constants defined in [TDD_Tiles § Grid Dimensions](TDD_Tiles#grid-dimensions) via [TDD_GM-Config](TDD_GM-Config)) at screen creation time; `tile_width_px` and `tile_height_px` record the tile dimensions at the time of saving (see [Tile Dimension Versioning](#tile-dimension-versioning--porting)).
 
@@ -695,8 +697,9 @@ JSON files are **import/export only** — not used for live editing. The editor 
 |------|--------------|---------------|
 | `terrain_types.json` | Replaces terrain_types table | Dumps terrain_types table |
 | `entity_defs.json` | Replaces entity_defs table | Dumps entity_defs table |
-| `screen_{id}.json` | Replaces tiles + placed_entities for one screen | Dumps one screen's data |
-| `world.json` | Replaces screens table (screen list + dimensions) | Dumps screens table |
+| `screen_{id}.json` | Replaces tiles + placed_entities for one screen (legacy)` | Dumps one screen's data |
+| `{world}.zip` | Replaces the whole map (all screens + shared tile bank) | Dumps the whole world (World Archive, default) |
+| `world.json` | Points to the active world `.zip` | Records the active world `.zip` path |
 
 ### Directory Layout
 

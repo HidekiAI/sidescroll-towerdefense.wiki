@@ -1,21 +1,50 @@
-# TDD: Saved World (Screen JSON)
+# TDD: Saved World (World Archive + Screen JSON)
 
-> Canonical JSON format for what the SSTD editors persist to disk — the screen files shared between the Map Editor and the Placement Editor, plus the terrain/entity definition files they depend on.
+> Canonical on-disk format for what the SSTD editors persist — the self-contained **World Archive** `.zip` package (one per world), the per-screen JSON files embedded in it, plus the terrain/entity definition files they depend on. The screen schema is shared between the Map Editor and the Placement Editor.
 
 ---
 
 ## Overview
 
-The [World Editor](TDD_World-Editor) persists three kinds of JSON files:
+The [World Editor](TDD_World-Editor) persists the following files:
 
 | File | Writer | Contents |
 |------|--------|----------|
 | `terrain_types.json` | Terrain Editor (Tab 1) | Terrain type definitions |
 | `entity_defs.json` | Entity Editor (Tab 2) | Entity definitions |
-| `screen_{id}.json` | **Map Editor (Tab 3) and Placement Editor (Tab 4)** | One screen: tiles + placed entities |
-| `world.json` | Screen registry (both editors) | Index of screens by grid position (see [World Registry](#world-registry-worldjson)) |
+| `{world}.zip` | **Map Editor (Tab 3) and Placement Editor (Tab 4)** | Self-contained [World Archive](#world-archive-zip) of the whole map (all screens + shared tile bank) |
+| `screens/{id}.json` | inside the `.zip` | One screen: tiles + placed entities (same schema both editors) |
+| `world.json` | Screen registry (both editors) | **Pointer** to the active world `.zip` (see [World Registry](#world-registry-worldjson)) |
 
-Both Tab 3 and Tab 4 read/write the **same** screen file schema. There is no per-editor screen format — a file saved from either editor can be opened in the other. The two editors differ only in *which fields they fill in* and *how they nest tile metadata*, not in the file's top-level shape.
+> **Normative hierarchy** (see also [TDD_Map-Hierarchy](TDD_Map-Hierarchy)): *world (1 .zip) → map (1) → screens (N, shareable) → tiles (world-shared, referenced by key)*. A screen is a fixed-size (60×33 tiles) slice of the world storing a tile grid plus placed entities; tiles are **world-shared** — identical tile keys reused across screens are stored **once** in the world package. The editor loads the **whole world**, never a single screen in isolation.
+
+Both Tab 3 and Tab 4 read/write the **same** screen schema. There is no per-editor screen format — every screen serialized by either editor is interchangeable. The two editors differ only in *which fields they fill in* and *how they nest tile metadata*, not in the top-level shape.
+
+---
+
+## World Archive (`.zip`)
+
+A saved world is a **self-contained `.zip` package** (Godot `ZIPPacker`/`ZIPReader`, standard deflate — verified readable by system `unzip`). It embeds the map (all screens) and the full world-shared tile bank, so reopening is **never blank** even if the editor's `assets/tiles/` cache is deleted. (Root issue: [#43](https://github.com/HidekiAI/sidescroll-towerdefense/issues/43); full spec: repo doc `docs/TDD_World-Archive.md`.)
+
+```
+{name}.zip                (ScreenStore world package, version "0.3.0")
+├── manifest.json         {"version": "0.3.0", "screens": {"x,y": {x, y, id}}}
+├── screens/
+│   └── {id}.json         per-screen serialized dict (ScreenFile shape, see below)
+├── tiles/
+│   └── {tile_key}.png    raw RGBA8 PNG, one per distinct tile key used in the world
+└── entity_overrides/     (optional)
+    └── {entity_key}.json override of a DEFAULT entity key (velocity/animation/…)
+```
+
+**Design decisions:**
+
+1. **No invented formats/extensions** — files inside are plain `.json` + raw `.png`. Original filename convention: `{world-name}.zip`.
+2. **Embed all in-use tiles** — `tiles/` holds a PNG for *every* tile referenced by any screen, including plain defaults (grass/dirt/…) snapshotted into the world. This is what makes the package self-contained.
+3. **Terrain override semantics (no new gameplay types):** a world may override the *visuals* of a canonical terrain type (`air, grass, dirt, stone, wall, water, lava`), but gameplay identity always comes from the canonical type (hot-spring-looking lava **is** lava). `stamp_*` keys are the only non-canonical terrain keys allowed (user-authored decorative art). The loader **rejects** any other terrain key.
+4. **Entity override semantics:** `entity_overrides/{key}.json` may override a key that exists in the **default entity package** — never a net-new entity type.
+5. **`embedded_tiles` removed** — the legacy per-screen base64 PNG dict is gone; tile pixels live only in the world's `tiles/` bank and are restored into memory (`_tile_images`) on load.
+6. `tile` images normalize to RGBA8 on load (`WorldArchive.normalize_rgba8`).
 
 ---
 
@@ -72,7 +101,8 @@ The entire point of a schema is that a **typo, a renamed constant, or a mis-case
 | `terrain_types.json` | ❌ (keys ignored today) | ⚠️ `surface`/`hazard` are `String` + `from_str` (validated, not parse-time) | ❌ planned |
 | `entity_defs.json` | ❌ | ⚠️ `class`/`element` are `String` + `from_str` | ❌ planned |
 | `screen_{id}.json` | ⚠️ blocked until editor extension keys are modeled explicitly (see below) | `terrain` is content-defined (not an enum) | ❌ planned |
-| `world.json` | ❌ (GDScript `ScreenStore`, not serde) | ❌ | ❌ planned |
+| `world.json` | ❌ (GDScript `ScreenStore`, not serde) | ❌ | ❌ planned — now just a pointer to the active world `.zip` |
+| `{world}.zip` | ⚠️ GDScript `WorldArchive` validates terrain keys on load | `terrain` is content-defined; canonical + `stamp_*` allowlist | `schemas/world.schema.json` (manifest) + `schemas/screen.schema.json` |
 | `saved_game.json` | ❌ planned | ❌ planned | ❌ planned |
 
 > **Screen-file caveat:** `ScreenTileEntry` is `{x, y, terrain}` and **deliberately ignores** the editor's extra keys today (nested `tile_data`, flattened `sub_tile_mask`/`elevation_tiles`/`z_depth`). Enabling `deny_unknown_fields` on it would reject the editors' own output — the extension keys must first be modeled as explicit `Option` fields (a tracked follow-up) before strictness can be switched on.
@@ -83,24 +113,37 @@ The entire point of a schema is that a **typo, a renamed constant, or a mis-case
 
 ### Map Editor (Tab 3)
 
-- Save opens a `FileDialog` defaulting to `screen_%d.json` (`map_editor.gd:342`).
-- Serializes tiles with metadata **nested** under a `tile_data` object (`map_editor.gd:318-340`).
-- Always writes `"placed_entities": []` (`map_editor.gd:339`) — the Map Editor does not load or manage placed entities.
-- Validates through the bridge (`import_screen`) before writing (`map_editor.gd:352-357`).
+- Save opens a `FileDialog` offering `*.zip` (SSTD World Package, default) and `*.json` (single-screen legacy).
+- Collects the whole map (`_collect_world_manifest`) + world-shared tile bank (`_collect_world_tiles`) and writes a World Archive via `WorldArchive.save_world(path, manifest, screens, tiles[, entity_overrides])`.
+- Serializes tiles with metadata **nested** under a `tile_data` object.
+- Always writes `"placed_entities": []` — the Map Editor does not load or manage placed entities.
 - Tracks the last map path via `main.gd:_save_last_map_path()`.
 
 ### Placement Editor (Tab 4)
 
-- Save opens a `FileDialog` defaulting to `screen_%d.json` (`placement_editor.gd:223`).
-- Serializes tiles with metadata **flattened** onto each tile entry (`placement_editor.gd:190-202`).
-- Writes the `placed_entities` array (`placement_editor.gd:203-209`).
-- Validates through the bridge (`validate_screen`) before writing (`placement_editor.gd:233-238`).
+- Save opens the same dialog: world `.zip` (written through `WorldArchive`, with `_collect_entity_overrides()` plumbing) or legacy `.json`.
+- Serializes tiles with metadata **flattened** onto each tile entry.
+- Writes the `placed_entities` array.
+- Tracks the last map path via `main.gd:_save_last_map_path()`.
 
 ---
 
 ## World Registry (`world.json`)
 
-Since the multi-screen feature, a small index file records which screen occupies each grid position. It is written by `ScreenStore` (`editor/scripts/screen_store.gd`) on every register/move/remove, and is the on-disk counterpart of the screen management UI (add / delete / move / clone + mini-map). It is **not** the runtime world storage — the runtime flattens into SQLite (see [Tile Data Structures](TDD_Tile-Data-Structures)).
+Since the World Archive feature, `world.json` is a **pointer**, not a storage file. It records which active world `.zip` is loaded instead of being the screens table itself — the multi-screen world data lives inside the `.zip` ([World Archive](#world-archive-zip)).
+
+```json
+{ "version": "0.2.0", "world": "path/to/world.zip" }
+```
+
+| Field | Type | Notes |
+|-------|------|-------|
+| `version` | string | Reserved for the [Schema Versioning](TDD_Schema-Versioning) rules |
+| `world` | string | Absolute or relative path to the active World Archive `.zip` |
+
+Write path (`ScreenStore.save_world`): when `world_package_path` is set, `world.json` records `{"version", "world": <zip>}`; otherwise it falls back to the **legacy** screens-manifest form below (still loadable via `ScreenStore.load_world` → `_load_screens_manifest`).
+
+### Legacy form (pre-#43, read-only back-compat)
 
 ```json
 {
@@ -121,12 +164,13 @@ Since the multi-screen feature, a small index file records which screen occupies
 | `screens[].x` / `screens[].y` | int | Grid position in the 2D screen map |
 | `screens[].file` | string | File name of the `screen_{id}.json` in the same directory |
 
-Notes:
+Notes (both forms):
 
 - **Save-time placement:** if a screen is saved while it has no grid position (e.g. it was loaded from a file with a `screen_id` not in the registry), the editor assigns the next free position automatically.
 - **Unregistered screen = empty:** switching to a screen id with no registry entry shows an empty canvas; switching back restores the cached copy. An unplaced screen is represented in-editor by position `(-1, -1)` (a sentinel, never a real grid cell).
 - **Entity preservation:** the Map Editor normally writes `placed_entities: []`, but `_merge_placed_entities()` (map_editor.gd) re-attaches the entity array from the registry cache on save/clone, so entity work is not wiped when a Placement-Editor screen is re-saved from Tab 3.
-- `editor/*.json` is gitignored — `world.json` and screen files are generated artifacts, not committed.
+- `editor/*.json` is gitignored — `world.json` and standalone screen files are generated artifacts, not committed.
+- **World packages are not gitignored** — a saved `{world}.zip` is a portable artifact meant to be committed/shareable.
 
 ---
 
@@ -167,7 +211,7 @@ Contents — serialized entity instances (position, type, HP, owner, state), run
 
 ---
 
-## Screen File Schema (`screen_{id}.json`)
+## Screen File Schema (`screens/{id}.json`)
 
 Top-level keys, as emitted by both editors:
 
@@ -300,3 +344,4 @@ Because both editors share one schema, you can point either at the same file —
 - [TDD_Tile-Data-Structures](TDD_Tile-Data-Structures) — authoring/export/runtime three-layer model
 - [TDD_Schema-Versioning](TDD_Schema-Versioning) — SemVer version bumps and immutability rules
 - [Terminology — Screen instance / Placed entity](Terminology)
+- repo doc `docs/TDD_World-Archive.md` — full World Archive design (glossary, layout, validation rules, acceptance criteria)
