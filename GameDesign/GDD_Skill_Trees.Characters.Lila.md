@@ -6,7 +6,7 @@
 
 ## リラ — Elf Architect
 
-**Role:** Barriers, fortifications, and deployment logistics. Designs the physical defense network — tower placement, barrier fields, and the fortress core.
+**Role:** Barriers, fortifications, deployment logistics, and living-wood constructs. Designs the physical defense network — tower placement, barrier fields, the fortress core, and tree golems.
 
 ### Tree Overview
 
@@ -28,8 +28,9 @@ Root: Basic Surveying (Free)
 │  │  └─ B: Tower Frame [4+2/lv SP, 1 魔石/lv] ── Mastery Lv3
 │  │     ├─ C1: Bulkhead Reinforcement [5+2/lv SP, 2 魔石/lv]
 │  │     │  └─ D1: Grand Blueprint [10 SP, 6 魔石] ── Bulkhead Lv2 [Grand Architect]
-│  │     └─ C2: Quick Assembly [3+1/lv SP]
-│  │        └─ D2: Village Network [8 SP, 4 魔石] ── Quick Lv3 → Elara Workshop Organization Lv3
+│  │     ├─ C2: Quick Assembly [3+1/lv SP]
+│  │     │  └─ D2: Village Network [8 SP, 4 魔石] ── Quick Lv3 → Elara Workshop Organization Lv3
+│  │     └─ C3: Tree Golem [6+3/lv SP, 2 魔石/lv] ── Tower Frame Lv2
 │  │
 ├─ Branch 3: Deployment (Unit Placement & Routing)
 │  ├─ A: Strategic Positioning [3+1/lv SP]
@@ -56,6 +57,7 @@ Root: Basic Surveying (Free)
 | D1: Grand Blueprint | 1 | 10 | 6 | Towers can equip 2 augments simultaneously instead of 1. This doubles the per-tower value and is the single most powerful upgrade in リラ's tree. Only a Grand Architect (Lv40) can design dual-augment blueprints. | Bulkhead Reinforcement Lv2, [Grand Architect] |
 | C2: Quick Assembly | 3 | 3,+1/lv (5) - L1:3; L2:1; L3:1 | — | Structure deploy time shrinks by 15%/30%/50% per level. When the wave counter is ticking and you need a tower up NOW, this is the node that lets you build faster than the enemy advances. | Tower Frame Lv2 |
 | D2: Village Network | 1 | 8 | 4 | Towers share ammunition and resources — a fully stocked tower automatically supplies adjacent towers. Creates supply chains that keep your entire line firing without individual restocking. エララ's workshop organization makes the logistics viable. | Quick Assembly Lv3, → エララ Workshop Organization Lv3 |
+| C3: Tree Golem | 3 | 6,+3/lv (12) - L1:6; L2:3; L3:3 | 2/lv | Unlocks tree-golem construction — the Architect's signature line. Living-wood constructs grown from the village's great tree and animated by 魔石-infused sap; the upscaled guardian form of リラ's tree-stump drones. | Tower Frame Lv2 |
 | Strategic Positioning | 5 | 3,+1/lv (7) - L1:3; L2:1; L3:1; L4:1; L5:1 | — | Tower placement radius expands by 10% per level, unlocking more tactical positions. Some of the best spots — cliffs, narrows, chokepoint edges — are locked behind higher placement range. | Root |
 | Deployment Algorithm | 3 | 5,+2/lv (9) - L1:5; L2:2; L3:2 | — | Towers auto-deploy in an optimal rotation pattern, increasing overall efficiency by 15%/25%/40%. Less time spent manually positioning means more time managing the rest of your defense. | Strategic Positioning Lv3 |
 | Rally Point | 3 | 4,+2/lv (8) - L1:4; L2:2; L3:2 | — | Mobile units gain a +10%/20%/30% speed boost when near their designated rally tower. Keeps your roaming army from drifting out of position when the next wave hits. | Deployment Algorithm Lv2 |
@@ -86,7 +88,7 @@ Also required by:
 
 | Category | SP |
 |---|---|
-| Full tree maxed (all sub-branches) | ~165 |
+| Full tree maxed (all sub-branches) | ~177 |
 | Barriers (one path) maxed | ~40–60 |
 | Fortifications (one path) maxed | ~40–50 |
 | Deployment branch maxed | ~40 |

@@ -6,7 +6,7 @@
 
 ## ニア — Human Alchemist / Chemist
 
-**Role:** Compounds, toxins, healing, and explosives. Refines 魔石 into reactive compounds for poison smoke, chemical weapons, and healing tonics.
+**Role:** Compounds, toxins, healing, explosives, and stone constructs. Refines 魔石 into reactive compounds for poison smoke, chemical weapons, and healing tonics; animates stone golems.
 
 ### Tree Overview
 
@@ -34,6 +34,10 @@ Root: Basic Alchemy Extraction (Free)
 │  │  └─ B: Poison Smoke [4+2/lv SP, 2 魔石/lv] ── Toxin Lv3
 │  │     └─ C: Neurotoxin Concentrate [6+3/lv SP, 3 魔石/lv] ── Smoke Lv3
 │  │        └─ D: Chemical Cascade [10 SP, 8 魔石] ── Neuro Lv2 → Bunnira Lightning Lv3
+│
+├─ Branch 4: Alchemical (錬金術) Golems — Stone
+│  ├─ A: Stone Golem Frame [5+2/lv SP, 2 魔石/lv] ── Basic Toxin Refinement Lv3
+│  │  └─ B: Shield-bot [8 SP, 4 魔石] ── Stone Golem Lv2
 ```
 
 ### Cost Matrix
@@ -56,6 +60,8 @@ Root: Basic Alchemy Extraction (Free)
 | Poison Smoke | 5 | 4,+2/lv (12) - L1:4; L2:2; L3:2; L4:2; L5:2 | 2/lv | Tower augment: the tower emits a billowing poison cloud that continuously damages enemies inside. Cloud radius grows by 10% per level. The core defensive aura of ニア's kit — place it at the front line and watch HP bars drain. | Basic Toxin Refinement Lv3 |
 | Neurotoxin Concentrate | 3 | 6,+3/lv (12) - L1:6; L2:3; L3:3 | 3/lv | Poison also saps enemy movement speed by 10%/20%/30%. Turns your smoke zones into slow-fields — enemies struggle through taking double damage from extended exposure. | Poison Smoke Lv3 |
 | Chemical Cascade | 1 | 10 | 8 | Poison + Lightning combo reaction: enemies that are both poisoned and shocked explode on death, dealing area damage to nearby foes. Unlocks a devastating cross-element synergy that requires バニラ's Lightning branch to function. | Neurotoxin Concentrate Lv2, → バニラ Lightning Lv3 |
+| Stone Golem Frame | 3 | 5,+2/lv (9) - L1:5; L2:2; L3:2 | 2/lv | Unlocks stone-golem construction — the Alchemist's signature line. Alchemical 魔石 reagents animate worked stone, and ニア's toxin refinement hardens the body into a living-statue chassis. Base stats (HP, ATK, armor) scale per level of this node. | Basic Toxin Refinement Lv3 |
+| Shield-bot | 1 | 8 | 4 | High-tier defensive stone-golem with a damage-absorption reservoir before HP soak. The anchor of ニア's factory-line helper bots. See [Shield-Bot (Stone-Golem)](GDD_Gameplay.Helper-Bots#shield-bot--stone-golem). | Stone Golem Frame Lv2 |
 
 ### Cross-Entity Dependencies
 
@@ -73,14 +79,14 @@ Also required by:
 |---|---|
 | ゲママ — 魔石 Forging | → ニア Basic Toxin Refinement Lv3 |
 | ゲママ — Explosive Tip | → ニア Black Powder Base Lv3 |
-| バニラ — Golem Frame | → ニア Basic Toxin Refinement Lv3 |
+| バニラ — Mecha Golem Frame | → ニア Basic Toxin Refinement Lv3 |
 | フィーム — Annihilation Aura | → ニア Chemical Cascade |
 
 ### SP Budget
 
 | Category | SP |
 |---|---|
-| Full tree maxed | ~180 (all sub-branches) |
+| Full tree maxed | ~197 (all sub-branches) |
 | Potions branch maxed | ~40 |
 | Powders (one path) maxed | ~45–55 |
 | Toxins branch maxed | ~55 |

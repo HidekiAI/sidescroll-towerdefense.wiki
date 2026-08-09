@@ -22,10 +22,10 @@ GDD_Skill_Trees.General          ← General tree rules (gate types, SP, respec,
 
 | Page | Role | Branches | SP |
 |---|---|---|---|
-| [ニア](GDD_Skill_Trees.Characters.Nia) | Alchemist — compounds, toxins, healing | Potions, Powders, Toxins | ~180 (all) |
-| [バニラ](GDD_Skill_Trees.Characters.Bunnira) | Engineer — gears, electricity, golems | Clockwork, Lightning, Autonomous | ~175 (all) |
-| [ゲママ](GDD_Skill_Trees.Characters.Gemama) | Blacksmith — metallurgy, ballistics, armor | Fire Handling, Armor, Ballistics | ~165 (all) |
-| [リラ](GDD_Skill_Trees.Characters.Lila) | Architect — barriers, fortifications, deployment | Barriers, Fortifications, Deployment | ~165 (all) |
+| [ニア](GDD_Skill_Trees.Characters.Nia) | Alchemist — compounds, toxins, healing, stone golems | Potions, Powders, Toxins, Alchemical Golems | ~197 (all) |
+| [バニラ](GDD_Skill_Trees.Characters.Bunnira) | Engineer — gears, electricity, mecha-golems | Clockwork, Lightning, Autonomous | ~175 (all) |
+| [ゲママ](GDD_Skill_Trees.Characters.Gemama) | Blacksmith — metallurgy, ballistics, armor, 魔銀 golems | Fire Handling, Armor, Ballistics | ~181 (all) |
+| [リラ](GDD_Skill_Trees.Characters.Lila) | Architect — barriers, fortifications, deployment, tree golems | Barriers, Fortifications, Deployment | ~177 (all) |
 | [フィーム](GDD_Skill_Trees.Characters.Feemu) | Fairy — Angel (protect) / Devil (offense) | Angel Axis, Devil Axis | ~100/axe |
 | [エララ](GDD_Skill_Trees.Characters.Elara) | Head Maid — workshop ops, coordination | Logistics, Efficiency | ~100 (all) |
 | [セラフィナ](GDD_Skill_Trees.Characters.Serafina) | Battle Maid — CQC, alarms, traps | Perimeter, Tactical | ~100 (all) |
@@ -49,7 +49,7 @@ Nodes on one tree that require progress in another tree:
 | バニラ — Tension Calculus | → ゲママ Tool Durability Lv3 |
 | バニラ — Storm Generator | [Tier 4] |
 | バニラ — Tesla Field | → リラ Barrier Field Lv3 |
-| バニラ — Golem Frame | → ニア Basic Toxin Refinement Lv3 |
+| バニラ — Mecha Golem Frame | → ニア Basic Toxin Refinement Lv3 |
 | バニラ — Siege Automation | → リラ Barrier Lv3 |
 | バニラ — Armored Division | → ゲママ Armor Plating Lv3 |
 | ゲママ — 魔石 Forging | → ニア Basic Toxin Refinement Lv3 |
@@ -73,11 +73,13 @@ Nodes on one tree that require progress in another tree:
 
 | Character | All Nodes Maxed | Notes |
 |---|---|---|
-| ニア | ~180 SP | 3 branches, heavy 魔石 costs on Powders |
+| ニア | ~197 SP | 4 branches, heavy 魔石 costs on Powders |
 | バニラ | ~175 SP | 3 branches, expensive late nodes in Autonomous |
-| ゲママ | ~165 SP | 3 branches, Armor sub-branches add cost |
-| リラ | ~165 SP | 3 branches, Barrier sub-branches add cost |
+| ゲママ | ~181 SP | 3 branches, Armor sub-branches add cost, 魔銀 golem |
+| リラ | ~177 SP | 3 branches, Barrier sub-branches add cost, tree golem |
 | フィーム | ~100 SP | Single axis only (half tree), expensive capstones |
 | エララ | ~100 SP | 2 branches, cheaper nodes |
 | セラフィナ | ~100 SP | 2 branches, cheaper nodes |
 | 魔王 | ~200 SP | 4 tier-gated branches, expensive capstones |
+
+> **Golem craftsmanship canon:** golems are the umbrella for all 魔石-powered autonomous constructs (see [Terminology § Golem](Terminology)). Craftsmanship identity by specialist signature material — バニラ **mecha**, ニア **stone** (錬金術), リラ **tree**, ゲママ **魔銀** (mythril).

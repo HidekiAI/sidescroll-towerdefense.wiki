@@ -26,8 +26,9 @@ Root: Basic Forge Operation (Free)
 │  │     │  └─ D1: Masterwork Socket [8 SP, 4 魔石] ── C1 Lv2 [Grand Blacksmith]
 │  │     ├─ C2: Barding Forge [5+2/lv SP, 2 魔石/lv]
 │  │     │  └─ D2: Heavy Barding [8 SP, 4 魔石] ── C2 Lv2
-│  │     └─ C3: Reactive Plating [4+2/lv SP, 1 魔石/lv]
-│  │        └─ D3: Explosive Reactive Armor [8 SP, 4 魔石] ── C3 Lv2
+│  │     ├─ C3: Reactive Plating [4+2/lv SP, 1 魔石/lv]
+│  │     │  └─ D3: Explosive Reactive Armor [8 SP, 4 魔石] ── C3 Lv2
+│  │     └─ C4: 魔銀 Golem [8+4/lv SP, 5 魔石/lv] ── Armor Plating Lv3, 魔石 Forging
 │  │
 ├─ Branch 3: Ballistics (Ranged Weaponry)
 │  ├─ A: Ballista Frame [3+1/lv SP, 1 魔石/lv]
@@ -52,6 +53,7 @@ Root: Basic Forge Operation (Free)
 | D2: Heavy Barding | 1 | 8 | 4 | Barded units gain 1% HP regeneration per second. Sustained healing between waves keeps your army topped up without consuming potions — a massive resource saver over a long map. | Barding Forge Lv2 |
 | C3: Reactive Plating | 3 | 4,+2/lv (8) - L1:4; L2:2; L3:2 | 1/lv | Armor plates are rigged to explode when broken, dealing 50%/75%/100% of the unit's armor HP as area damage to nearby enemies. Turns your frontline into a minefield — they kill you, they pay. | Armor Plating Lv3 |
 | D3: Explosive Reactive Armor | 1 | 8 | 4 | Reactive armor explosions also stagger nearby enemies for 2 seconds. The stagger interrupts attack animations and buys your towers extra volleys against approaching melee units. | Reactive Plating Lv2 |
+| C4: 魔銀 Golem | 3 | 8,+4/lv (16) - L1:8; L2:4; L3:4 | 5/lv | Unlocks 魔銀 (mythril) golem construction — the Blacksmith's signature heavy guardian, forged from 魔銀 alloy worked with 魔石. Slow, high armor, command-grade durability; the golem body each unit of forged 魔石 can arm. | Armor Plating Lv3, 魔石 Forging |
 | Ballista Frame | 5 | 3,+1/lv (7) - L1:3; L2:1; L3:1; L4:1; L5:1 | 1/lv | Tower augment: constructs a ballista tower whose base ATK scales +15% per level. The ballista is a long-ranged, single-target killer — excellent for picking off elites before they reach your line. | Root |
 | Ranged Weapon Calibration | 3 | 5,+2/lv (9) - L1:5; L2:2; L3:2 | 2/lv | Ballista range grows by 10% per level and reload time shrinks by 10% per level. More range means safer positioning; faster reload means more bolts downrange before the wave closes. | Ballista Frame Lv3 |
 | Explosive Tip | 3 | 6,+3/lv (12) - L1:6; L2:3; L3:3 | 3/lv | Ballista bolts explode on impact, dealing splash damage with a radius that grows 15% per level. Turns your precision sniper tower into an area-clearing tool. ニア's black powder base is required to fill the explosive payload. | Ranged Weapon Calibration Lv2, → ニア Black Powder Base Lv3 |
@@ -80,7 +82,7 @@ Also required by:
 
 | Category | SP |
 |---|---|
-| Full tree maxed (all sub-branches) | ~165 |
+| Full tree maxed (all sub-branches) | ~181 |
 | Fire Handling branch maxed | ~40 |
 | Armor (one path) maxed | ~45–55 |
 | Ballistics branch maxed | ~50 |

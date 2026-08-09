@@ -48,7 +48,7 @@ The industrial elements are present but **subordinate to the natural frame**:
 - **Teleporter arrays** are circular stone platforms with crystalline receivers at cardinal points. Copper coils are visible but set into carved stone channels. The energy arc between pads is translucent blue-white (魔石 glow).
 - **Magnetic rails** float above rooted guideways — the track structure is grown wood, the magnetic coils are visible copper windings set into the wood. No concrete pylons.
 - **Trains** have brass boilers and steel wheels but wooden passenger cars and leaf-spring suspension. Steam vents are filtered through mossy condensers.
-- **Golems** have a stone/wood chassis with clockwork joints exposed as brass fittings. Their eyes glow with the same 魔石 blue as the teleporters — visual consistency.
+- **Golems** — the umbrella for all autonomous constructs — are differentiated by the crafting specialist's signature material: brass/steel clockwork mecha (バニラ), alchemical stone (ニア), living wood (リラ), forged 魔銀 (ゲママ). Their joints and 魔石 cores glow with the same 魔石 blue as the teleporters — visual consistency.
 - **Catapults and trebuchets** are timber-framed with iron fittings, looking like oversized medieval siege engines upgraded with steam winches and 魔石 counterweights.
 
 ---

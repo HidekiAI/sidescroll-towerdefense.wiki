@@ -27,12 +27,12 @@ Root: Basic Clockwork Assembly (Free)
 │  │     └─ C2: Arc Splitter [5+2/lv SP, 2 魔石/lv]
 │  │        └─ D2: Tesla Field [8 SP, 5 魔石] ── C2 Lv2 → Lila Barrier Field Lv3
 │  │
-├─ Branch 3: Autonomous Machinery (Catapults, Tanks, Golems)
+├─ Branch 3: Autonomous Machinery (Catapults, Tanks, Mecha-Golems)
 │  ├─ A: Chassis Fabrication [3+1/lv SP, 2 魔石/lv]
 │  │  └─ B: 魔石 Core Calibration [5+2/lv SP, 3 魔石/lv] ── Chassis Lv3
-│  │     ├─ C1: Golem Frame [8+4/lv SP, 5 魔石/lv] → Nia Toxin Refinement Lv3
-│  │     │  ├─ D1: Heavy Golem [6 SP, 4 魔石] ── C1 Lv2
-│  │     │  └─ D2: Fast Golem [6 SP, 4 魔石] ── C1 Lv2
+│  │     ├─ C1: Mecha Golem Frame [8+4/lv SP, 5 魔石/lv] → Nia Toxin Refinement Lv3
+│  │     │  ├─ D1: Heavy Mecha Golem [6 SP, 4 魔石] ── C1 Lv2
+│  │     │  └─ D2: Fast Mecha Golem [6 SP, 4 魔石] ── C1 Lv2
 │  │     ├─ C2: Siege Automation [10 SP, 6 魔石] ── B Lv3 → Lila Barrier Lv3
 │  │     └─ C3: Tank Treads [6+3/lv SP, 4 魔石/lv]
 │  │        └─ D3: Armored Division [10 SP, 6 魔石] ── C3 Lv2 → Gemama Armor Plating Lv3
@@ -54,9 +54,9 @@ Root: Basic Clockwork Assembly (Free)
 | D2: Tesla Field | 1 | 8 | 5 | Tower emits a continuous area lightning field that deals 5% of its ATK per second to all nearby enemies. Transforms your tower from a shooter into a death-zone generator. リラ's barrier studies are required to contain the field safely. | Arc Splitter Lv2, → リラ Barrier Field Lv3 |
 | Chassis Fabrication | 5 | 3,+1/lv (7) - L1:3; L2:1; L3:1; L4:1; L5:1 | 2/lv | Increases machinery HP by 10% per level and 魔石 core capacity by 10% per level. Every autonomous unit needs a sturdy frame — this is the foundation for all your construct lines. | Root |
 | 魔石 Core Calibration | 5 | 5,+2/lv (13) - L1:5; L2:2; L3:2; L4:2; L5:2 | 3/lv | Autonomous units gain +15% self-direction range per level — they patrol farther from their rally point, make smarter target decisions, and waste less time wandering. Keeps your army fighting efficiently without constant micro. | Chassis Fabrication Lv3 |
-| C1: Golem Frame | 3 | 8,+4/lv (16) - L1:8; L2:4; L3:4 | 5/lv | Unlocks golem construction. Base stats (HP, ATK, armor) scale per level of this node. The golem chassis itself is a blank slate — where you take it depends on Heavy or Fast variant. ニア's toxin refinement is required to etch the 魔石 core conduits. | 魔石 Core Calibration Lv3, → ニア Basic Toxin Refinement Lv3 |
-| D1: Heavy Golem | 1 | 6 | 4 | Golem variant: 2× HP, 0.7× speed, taunt aura. The immovable wall. Enemies are forced to attack the Heavy Golem while your towers fire freely. Pick this when your formation lacks a dedicated tank. | Golem Frame Lv2 |
-| D2: Fast Golem | 1 | 6 | 4 | Golem variant: 0.6× HP, 1.5× speed, flanking AI. The Fast Golem bypasses frontline enemies to hit back-line casters and siege units. Its AI prioritizes ranged threats — perfect for disrupting enemy formations. | Golem Frame Lv2 |
+| C1: Mecha Golem Frame | 3 | 8,+4/lv (16) - L1:8; L2:4; L3:4 | 5/lv | Unlocks mecha-golem construction — the Engineer's signature brass/steel clockwork line. Base stats (HP, ATK, armor) scale per level of this node. The mecha chassis itself is a blank slate — where you take it depends on Heavy or Fast variant. ニア's toxin refinement is required to etch the 魔石 core conduits. | 魔石 Core Calibration Lv3, → ニア Basic Toxin Refinement Lv3 |
+| D1: Heavy Mecha Golem | 1 | 6 | 4 | Mecha-golem variant: 2× HP, 0.7× speed, taunt aura. The immovable wall. Enemies are forced to attack the Heavy Mecha Golem while your towers fire freely. Pick this when your formation lacks a dedicated tank. | Mecha Golem Frame Lv2 |
+| D2: Fast Mecha Golem | 1 | 6 | 4 | Mecha-golem variant: 0.6× HP, 1.5× speed, flanking AI. The Fast Mecha Golem bypasses frontline enemies to hit back-line casters and siege units. Its AI prioritizes ranged threats — perfect for disrupting enemy formations. | Mecha Golem Frame Lv2 |
 | C2: Siege Automation | 1 | 10 | 6 | Unmanned towers operate at 100% efficiency without a guard assigned. This frees セラフィナ and other staff for other duties — one of the biggest force-multipliers in the tech tree. Requires リラ's barrier interlock protocols for safety. | 魔石 Core Calibration Lv3, → リラ Barrier Lv3 |
 | C3: Tank Treads | 3 | 6,+3/lv (12) - L1:6; L2:3; L3:3 | 4/lv | Unlocks Tank: an armored mobile artillery unit. HP scales +20%/lv, armor +10%/lv. Tanks are slower than golems but hit harder and survive longer — siege weapons that roll with the front line. | 魔石 Core Calibration Lv3 |
 | D3: Armored Division | 1 | 10 | 6 | Deploy 2 tanks per build slot instead of 1. Doubles your armored battalion without taking extra deployment slots. ゲママ's armor plating is required to standardize the heavy-grade steel across the fleet. | Tank Treads Lv2, → ゲママ Armor Plating Lv3 |
@@ -72,7 +72,7 @@ Tension Calculus calculates the extreme stress limits of a trebuchet's throwing 
 | Tension Calculus | → ゲママ Tool Durability Lv3 |
 | Storm Generator | [Tier 4] |
 | Tesla Field | → リラ Barrier Field Lv3 |
-| Golem Frame | → ニア Basic Toxin Refinement Lv3 |
+| Mecha Golem Frame | → ニア Basic Toxin Refinement Lv3 |
 | Siege Automation | → リラ Barrier Lv3 |
 | Armored Division | → ゲママ Armor Plating Lv3 |
 

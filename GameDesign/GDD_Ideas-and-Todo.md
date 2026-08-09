@@ -71,7 +71,7 @@
 |---|---|---|
 | 1 | Scouting / Recon / Intel | セラフィナ's Alarm System (reactive, not proactive) |
 | 2 | Rune Magic / Sigil Crafting | ゲママ's Diamond Socketing (physical gems only) |
-| 3 | Beast Taming / Organic Summoning | バニラ's Golem Frame (mechanical only) |
+| 3 | Beast Taming / Organic Summoning | バニラ's Mecha Golem Frame (mechanical only) |
 | 4 | Enchanting / Magic Item Crafting | ゲママ's Masterwork Socket (physical gems only) |
 | 5 | Currency / Economy Specialist | エララ (resource efficiency, not gold/economy) |
 | 6 | Time Manipulation | エララ's Cooldown Reduction (mild, 10-20%) |

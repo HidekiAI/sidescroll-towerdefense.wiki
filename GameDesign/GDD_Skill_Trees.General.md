@@ -36,7 +36,7 @@ Each character's tree page has a **Cost Matrix** table. Here is what every colum
 - 魔石 is a **universal power source** harvested from fallen 魔物 (monster girls). Each defeated 魔物 drops a 魔石 with species-variant properties (strength, color, size).
 - It is also **mineable** from 魔石 deposits found on certain maps — you don't need to defeat enemies to get it.
 - 魔石 is consumed by skill nodes that list it in the cost column ( per level). It is also used to power autonomous machinery (golems, tanks, unmanned towers) and staff tower augments.
-- All staff roles compete for the **same shared 魔石 pool**. If ニア spends 魔石 on Powder Amplification, that 魔石 is unavailable for バニラ's Golem Frame.
+- All staff roles compete for the **same shared 魔石 pool**. If ニア spends 魔石 on Powder Amplification, that 魔石 is unavailable for バニラ's Mecha Golem Frame.
 - 魔石 dropped by fallen 魔物 can be fed into another autonomous unit, transferring roughly 50% of the predecessor's stats and ExP as "memory".
 
 #### Prerequisite Notation

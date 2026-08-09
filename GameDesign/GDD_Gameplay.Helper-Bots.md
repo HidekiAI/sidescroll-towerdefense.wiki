@@ -48,28 +48,28 @@ Technologist Specialists (**バニラ, リラ, ニア, ゲママ**) produce help
 
 | Specialist | Bot Theme | Skill-Tree-Driven Variety |
 |---|---|---|
-| **リラ (Forest Architect, Elf)** | Botanical — tree-stump body, root-like legs | Walking tree-stump drones with root legs. [Lila Skill Tree](GDD_Skill_Trees.Characters.Lila) |
-| **バニラ (Clockwork Engineer)** | Brass/gear — hovering drone | [Gear drones; Golem Frame → Heavy/Fast Golem; Tank; Catapult](GDD_Skill_Trees.Characters.Bunnira) — each from the Autonomous Machinery / Clockwork branches |
-| **ニア (Alchemist)** | Glass/vial — chemical *(draft)* | Fume-vial spore drones *(design direction, not final)* |
-| **ゲママ (Blacksmith)** | Forge — anvil-bodied *(draft)* | Forge/bot variety + **Shield-bot** — see [Shield-Bot (Stone-Golem)](#shield-bot-stone-golem), gated across multiple NPC skill lines |
+| **リラ (Forest Architect, Elf)** | Botanical — tree-stump body, root-like legs | Walking tree-stump drones with root legs; [Tree Golem](GDD_Skill_Trees.Characters.Lila) |
+| **バニラ (Clockwork Engineer)** | Brass/gear — hovering drone | [Gear drones; Mecha Golem Frame → Heavy/Fast Mecha Golem; Tank; Catapult](GDD_Skill_Trees.Characters.Bunnira) — each from the Autonomous Machinery / Clockwork branches |
+| **ニア (Alchemist / 錬金術師)** | Stone — alchemical (錬金術) stone-golem | [Stone Golem Frame → Shield-bot](GDD_Skill_Trees.Characters.Nia) — from the Alchemical Golems branch |
+| **ゲママ (Blacksmith)** | Forge — 魔銀 forged golem | [魔銀 (mythril) Golem](GDD_Skill_Trees.Characters.Gemama) — high-armor heavy guardian |
 
-> Confirmed so far: リラ's tree-stump/root-legs, バニラ's hover/golem line; ニア's and ゲママ's are **design directions**. The Shield-bot is the anchor of ゲママ's line — see next section.
+> Confirmed: all four golem lines are decided — mecha (バニラ), stone (ニア), tree (リラ), 魔銀 (ゲママ). The Shield-bot is the anchor of ニア's line — see next section.
 
 ## Shield-Bot (Stone-Golem)
 
-The **Shield-bot** is ゲママ's high-tier defensive bot, built as a **stone-golem** (**2–2.5 tiles / 64–80px drawn** — see [Scale & Height Reference](GDD_Gameplay.Bots-Drones#scale--height-reference)). It is both a **bot** (HP + 魔石 fuel) and a **shield**:
+The **Shield-bot** is ニア's high-tier defensive bot, built as an **alchemical (錬金術) stone-golem** (**2–2.5 tiles / 64–80px drawn** — see [Scale & Height Reference](GDD_Gameplay.Bots-Drones#scale--height-reference)). It is both a **bot** (HP + 魔石 fuel) and a **shield**:
 
 ![Entity height chart (stone-golem at 2–2.5 tiles)](GameDesign/assets/scale_height_chart.png)
 
 > PNG render. Editable source: [`GameDesign/assets/scale_height_chart.svg`](GameDesign/assets/scale_height_chart.svg) — collapsed block (see [Bots & Drones § Scale](GDD_Gameplay.Bots-Drones#height-chart-png--renders-everywhere)).
 
 - **Damage absorption**: absorbs incoming damage up to its absorption reservoir **multiple times**; when absorption is exhausted (shield depleted / out of 魔石), it falls back to tanking with its **own HP** — its stone-golem frame can take hits directly.
-- **High-cost construct**: requires skill investments across **three NPCs** — ゲママ (shield tech / armor), plus the *golem tech* line shared between the **fairy (フィーム)** and the **alchemist (ニア)** — so its build is gated by **all three skill trees**. Consequently it is a **high-level bot**, not a mass-produced peon.
+- **High-cost construct**: requires skill investments across **three specialists** — ニア (stone-golem frame), plus ゲママ's armor line and the **Engineer's** magic-stone sockets — so its build is gated by multiple skill trees. Consequently it is a **high-level bot**, not a mass-produced peon.
 - **Gacha rarity**: if Shield-bots appear in **[gacha](GDD_Progression-Gacha)**, they start at **Rare (R)** — with an **SR (Super Rare)** variant at 3-stone, attack-capable tier (below).
 
 ### Stone-Notching & Magic-Stone Sockets (Engineer's Hidden Addition)
 
-A separate unlock from ゲママ's base line — the **Engineer's** skill tree can add **magic-stone sockets** to the stone-golem (fire stone, water stone, etc.) so the Shield-bot can **attack**, not merely block:
+A separate unlock from ニア's base line — the **Engineer's** skill tree can add **magic-stone sockets** to the stone-golem (fire stone, water stone, etc.) so the Shield-bot can **attack**, not merely block:
 
 - **Up to 3 magic-stone notches** mounted on the golem.
 - These elemental sockets come from バニラ's skill tree and are **somewhat hidden** — only discovered via a **special quest**.

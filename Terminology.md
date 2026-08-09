@@ -75,6 +75,25 @@ All positional fields encode their coordinate system and unit directly in the fi
 | **Placed entity** | An entity authored in the editor and stored in `placed_entities` on a screen instance (static). Contrast with runtime-spawned entities. | [TDD_Map-World § Instance vs Template](TechnicalDesign/TDD_Map-World#instance-vs-template) |
 | **Scene** | NOT a gameplay term. Refers exclusively to the graphics/engine layer (scene graph, render pipeline, scene-load boundary between isometric village and side-scroll corridors). | [TDD_Scenario-Builder § What "Scene" Is Not](TechnicalDesign/TDD_Scenario-Builder#what-scene-is-not) |
 
+## Constructs, Material & Rune
+
+| Term | Definition | Example | Section |
+|------|------------|---------|---------|
+| **Golem** | The umbrella term for **all** 魔石-powered autonomous constructs — bots, drones, and mobile machines (catapults, ballistas, trebuchets, tanks, carts, trains). A 魔石 core *is* the animating principle: machines move because they are animated as golems. Craftsmanship identity comes from the crafting specialist's signature material. | Catapult, Shield-bot, Heavy Mecha Golem | [Bots & Drones](GameDesign/GDD_Gameplay.Bots-Drones) |
+| **魔石 (maseki)** | The universal power source and animating fuel for all autonomous constructs, staff tower augments, and golem bodies. **Distinct from 刻印石** — 魔石 is the fuel; runes are not fuel. | "魔石 core capacity", "5 魔石/lv" | [Combat Mechanics § Resource Gathering](GameDesign/GDD_Combat-Mechanics#resource-gathering) |
+| **刻印石 (kokuinshi)** | Rune-stones — engraved sigil media for enchantment/runecraft (damage, slow, silence zones, sigil networks). **NOT the same as 魔石**: runes inscribe effects; 魔石 powers constructs. | Rune-etched gem settings, battlefield sigils | [GDD § Enchanter / Runemaster idea](GameDesign/GDD_Ideas-and-Todo#suggestion-2-enchanter--runemaster) |
+| **錬金術 (renkinjutsu)** | "Alchemy" — ニア's discipline. Includes stone-golem animation: alchemical 魔石 reagents animate worked stone. ニア is the 錬金術師. | ニア's Stone Golem Frame | [Nia Skill Tree § Alchemical Golems](GameDesign/GDD_Skill_Trees.Characters.Nia) |
+| **魔銀 (magin)** | "Mythril" — magic silver; ゲママ's signature forge-metal golem material. | ゲママ's 魔銀 Golem | [Gemama Skill Tree § 魔銀 Golem](GameDesign/GDD_Skill_Trees.Characters.Gemama) |
+
+### Golem Craftsmanship Ownership
+
+| Golem material | Crafting specialist | Tree branch |
+|---|---|---|
+| **Mecha** (brass/steel clockwork) | バニラ (Engineer) | [Autonomous Machinery](GameDesign/GDD_Skill_Trees.Characters.Bunnira#tree-overview) |
+| **Stone** (alchemical / 錬金術) | ニア (Alchemist) | [Alchemical Golems](GameDesign/GDD_Skill_Trees.Characters.Nia#tree-overview) |
+| **Tree** (living wood) | リラ (Architect) | [Fortifications](GameDesign/GDD_Skill_Trees.Characters.Lila#tree-overview) |
+| **魔銀** (mythril) | ゲママ (Blacksmith) | [Armor](GameDesign/GDD_Skill_Trees.Characters.Gemama#tree-overview) |
+
 ## Services & RPCs
 
 | Term | Definition | Section |

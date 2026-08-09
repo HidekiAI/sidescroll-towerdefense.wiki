@@ -6,6 +6,7 @@
 
 - **Nothing organic in the field.** The only organic beings in SSTD are the village NPCs (support specialists, maids, the fairy), the 魔王, and the [冒険者 exception](GDD_Gameplay.Towers#guild-hall--冒険者-gacha-heroes). **Every mobile entity, guard, and field unit is a bot or drone powered by 魔石.** There are no organic soldiers, guards, or generic adventurers deployed in battle — the 冒険者 (hired Gacha Heroes) are the sole exception, and they fight surrounded by their own bot retinue.
 - **Bot** — any manufactured, autonomous, non-organic entity that operates on 魔石 and has an HP bar as *structural integrity* rather than life. Bots are built, not born; they serve as utility, logistics, and combat assets.
+- **Golem — the umbrella term.** Every bot, drone, and mobile machine (catapult, ballista, trebuchet, tank, cart, train) is a golem: a 魔石-powered autonomous construct. A 魔石 core *is* the animating principle — the reason a catapult rolls or a tank treads is that it is animated as a golem. Craftsmanship identity comes from the specialist's signature material: バニラ **mecha**, ニア **stone** (錬金術), リラ **tree**, ゲママ **魔銀** (mythril).
 - **Drone** — a bot with a **hovering/airborne** form factor (repairers, menders, scouts). **Ground bots** use wheels, legs, or tracks (haulers, watchers, shield-golems). Form factor is a locomotion/visual property, not a different ruleset — every bot shares the same fuel, HP, and repair rules.
 - Bots are not "alive." There is no bot permadeath and no bot-triggered Game Over. A destroyed bot can be replaced, repaired, or rebuilt.
 
@@ -17,7 +18,7 @@
 | **Hauler bots** | Ground (wheels/tracks) | Hauler-bots, supply carts, mineral mules | [Helper Bots](GDD_Gameplay.Helper-Bots), [Transport & Logistics](GDD_Gameplay.Transport) |
 | **Mobile weapons** | Ground (tracks/wheels) | Catapult, Ballista, Trebuchet, Tank, Golem | [Combat & Defense Mechanics](GDD_Combat-Mechanics) |
 | **Mage-bots** | Ground (walker) or hover | Mobile debuff tower (Slow-bot, Poison-bot, Freeze-bot, Teleport-bot) | [Bots & Drones § Mage-bots](#mage-bots-mobile-debuff-towers) |
-| **Shield-bot / stone-golem** | Ground (walker) | Shield-bot (Gemama stone-golem) | [Helper Bots § Shield-Bot](GDD_Gameplay.Helper-Bots#shield-bot--stone-golem) |
+| **Shield-bot / stone-golem** | Ground (walker) | Shield-bot (Nia stone-golem) | [Helper Bots § Shield-Bot](GDD_Gameplay.Helper-Bots#shield-bot--stone-golem) |
 | **Stationary constructs** | Static | Tower casings, refinery machines, refuel stations, teleporter pads | [Towers](GDD_Gameplay.Towers), [Economy](GDD_Gameplay.Economy) |
 | **Golem frame** | Walker | Gear Golem (boss encounter) | [バニラ Skill Tree](GDD_Skill_Trees.Characters.Bunnira) |
 | **Companion bots** | Singular, unique | Fairy Recon Drone (フィーム), Luck-bots (エララ/セラフィナ) | [Helper Bots § Companion Bots](GDD_Gameplay.Helper-Bots#companion-bots-fairy--maids--exactly-one-kind-each) |
