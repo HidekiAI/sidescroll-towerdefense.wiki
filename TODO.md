@@ -40,6 +40,12 @@ This file tracks completed work only — active items live in Issues.
 |---|---|---|---|
 | TS24 | Canon lock (#39): village NPCs never walk the field (no organic in corridor); 冒険者 = sole organic field exception with bot retinue; Gemama enchant-drone proxy (she stays in forge); "Apprentice" rephrased → support bots/drones across GDD+TDD prose & identifiers (`repairBotCount`, `repair_bot_count`); renamed Apprentice Repair -> Repair-Bots | `done` | GDD_Gemama-Enchant, GDD_Repair-Bots, GDD_Gameplay.Bots-Drones, GDD_Gameplay.Towers, TDD_Training-Center, TDD_Repair-System, Home |
 
+## This Session (2026-08-09)
+
+| # | Item | Status | Doc |
+|---|---|---|---|
+| TS25 | Service Contract & EditorState planning (#40): EditorService + ConfigService contract (from bridge API), shared `Arc<RwLock<EditorState>>` model, truth-ownership question, CCMV, 4-phase rollout, strawman proto envelope | `done` | TDD_Service-Contract-And-EditorState |
+
 ---
 
 ## Design Decisions (Pending)
