@@ -252,17 +252,17 @@ Mobile units operate in one of two movement modes:
 
 ## Unit Training & Recruitment
 
-### Training Center (University Model)
+### Training Center (Support-Bot Programming Line)
 
-All disposable non-combat and support units — repairers, thieves, scouts, guards, mercenaries — are trained at a single **Training Center** building in the village.
+All disposable non-combat and support units — repair-bots, thief-bots, scout-bots, guard/mercenary-bots — are **programmed/trained** at a single **Training Center** building in the village. These are **bots**, not organic staff: `魔石`-powered, HP-based, no life (see [Bots & Drones](GDD_Gameplay.Bots-Drones)).
 
 - **One building, multiple disciplines.** The Training Center functions like a university with parallel faculties. Training archers does not block training thieves — all disciplines run simultaneously.
-- **Apprentice system.** Unit level and skills are derived from the corresponding support character's level and skill tree:
-  - Repairer level = f(ゲママ level, リラ level) — better repair speed, cheaper costs
-  - Thief level = f(セラフィナ level, エララ level) — better trap detection range, faster decommission
-  - Guard/Mercenary level = f(魔王 level, フィーム level) — better combat stats, better escort AI
-- **Disposable.** These units gain no ExP, have no persistence, and do not revive. If they die, train more. No named heroes, no attachments.
-- **Cost.** Training consumes 魔石 + time (parallel, not queued). Higher-level support characters unlock higher-tier apprentices at the Training Center.
+- **Support-bot system.** Bot role level and skills are derived from the corresponding support character's level and skill tree:
+  - Weapon Repair Bot = f(ゲママ level, リラ level) — better repair speed, cheaper costs
+  - Thief Bot (decommission) = f(セラフィナ level, エララ level) — better trap detection range, faster decommission
+  - Guard/Mercenary Bot = f(魔王 level, フィーム level) — better combat stats, better escort AI
+- **Disposable.** These bots gain no ExP, have no persistence, and do not revive. If they are destroyed, manufacture/program more. No named heroes, no attachments.
+- **Cost.** Programming consumes 魔石 + time (parallel, not queued). Higher-level support characters unlock higher-tier support bots at the Training Center.
 
 ### Guild Hall & 冒険者 (Gacha Heroes)
 
@@ -270,13 +270,13 @@ For players who want **persistent, named units** that gain ExP, revive on death,
 
 - Players post a **quest request** at the Guild Hall to hire 冒険者 (adventurers).
 - 冒険者 are obtained via the [gacha system](GDD_Progression-Gacha) — rarities R, SR, SSR, UR.
-- Unlike Training Center units, 冒険者:
+- 冒険者 are the **exception** to the "nothing organic in the field" rule ([Bots & Drones § Definition](GDD_Gameplay.Bots-Drones#definition)): these are the few hint-menturable heroes that *can* die in the field. Unlike the Training Center bots, 冒険者:
   - **Gain ExP** and level up
-  - **Revive on death** (with a cooldown or revival fee)
+  - **Revive on death** (with a cooldown or revival fee) — and only in rare cases actually lose life
   - Have **unique skills** determined by their rarity and type
   - Are **persistent** across scenarios (unless permanently killed by hardcore rules)
-- 冒険者 are assigned to **guard or escort** duty — protecting repairers, scouting with thieves, or leading mercenary squads.
-- **Integration:** a UR 冒険者 thief paired with a Training Center thief = detection radius bonus. An SSR 冒険者 guard escorting a repairer = repairer takes reduced damage if attacked.
+- **They fight through an entourage of bots.** A 冒険者 on the field is almost always surrounded by their own handcrafted bot retinue (guards, shields, drones). The bot entourage takes the sacrificial hits; only in rare, high-leverage moments does the organic hero itself risk life. When a hero's HP would be spent, the bot retinue absorbs it first.
+- **Integration:** a UR 冒険者 thief paired with a Training Center thief-bot = detection radius bonus. An SSR 冒険者 guard escorting a repairer-bot = the repairer takes reduced damage if attacked.
 
 ## Summary: Tower vs Trap vs Mobile
 

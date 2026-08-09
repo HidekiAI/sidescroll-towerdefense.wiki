@@ -34,6 +34,12 @@ This file tracks completed work only — active items live in Issues.
 | TS22 | Documented mouse_filter=IGNORE fix in entity/scene editors | `done` | editor/scenes/*.tscn |
 | TS23 | Home page restructuring: added Gemama Enchant, Apprentice Repair, Repair System, gRPC Architecture, Tile Art Pipeline | `done` | Home |
 
+## This Session (2026-08-08)
+
+| # | Item | Status | Doc |
+|---|---|---|---|
+| TS24 | Canon lock (#39): village NPCs never walk the field (no organic in corridor); 冒険者 = sole organic field exception with bot retinue; Gemama enchant-drone proxy (she stays in forge); "Apprentice" rephrased → support bots/drones across GDD+TDD prose & identifiers (`repairBotCount`, `repair_bot_count`); renamed Apprentice Repair -> Repair-Bots | `done` | GDD_Gemama-Enchant, GDD_Repair-Bots, GDD_Gameplay.Bots-Drones, GDD_Gameplay.Towers, TDD_Training-Center, TDD_Repair-System, Home |
+
 ---
 
 ## Design Decisions (Pending)
@@ -154,7 +160,7 @@ Findings from systematic cross-reference of all wiki docs against the actual cod
 | A15 | Entity processing (turn_delay, tick scheduling, FSM, PerceptionHandle) not implemented; `EntityTickState` defined but unused | `pending` | **STALE CODE** | TDD_Entity-Instance-System |
 | A16 | Schema SHA256 checksums not implemented; `check_schema_version` does string comparison only | `pending` | **STALE CODE** | [TDD_Schema-Versioning](TechnicalDesign/TDD_Schema-Versioning) |
 | A17 | Agent-Action architecture (8 services) not implemented | `pending` | **STALE CODE** | [TDD_Agent-Action-Architecture](TechnicalDesign/TDD_Agent-Action-Architecture) |
-| A18 | GDD mechanical systems not implemented: gacha, training center, transport tiers, mining models, apprentice system, permadeath save system, village hub view, all hero skill trees, Maou ascension | `pending` | **STALE CODE** | GDD section (all files) |
+| A18 | GDD mechanical systems not implemented: gacha, training center, transport tiers, mining models, support-bot system, permadeath save system, village hub view, all hero skill trees, Maou ascension | `pending` | **STALE CODE** | GDD section (all files) |
 | A19 | Biome type enum values: code has Grassland/Cave/Dungeon/Volcano/Frozen/Factory; GDD describes Village/Forest/Mine/Peak/Enemy-territory palettes | `pending` | **Both stale** (designed independently) | GDD_Art-Direction, `terrain.rs` |
 | A20 | Surface type: code has Normal/Ice/Mud with speed_modifier; Transport TDD describes 5 road tiers (Dirt/Gravel/Stone/Concrete/Asphalt) with speed+fuel bonuses | `pending` | **STALE CODE** (code has minimal surface implementation) | TDD_Transport-Infrastructure, `terrain.rs` |
 | A21 | Simulator tab: confirmed placeholder stub (4-line `simulator.gd`) | `done` | **MATCH** | TDD_World-Editor |
@@ -179,4 +185,4 @@ Findings from systematic cross-reference of all wiki docs against the actual cod
 
 ---
 
-*Last updated: 2026-07-23 (session: GDD Gemama/Apprentice repair, TDD Repair System, gRPC architecture, CCMV, Tile Art pipeline, config population versioning, tile size update 64→32, mouse_filter fix)
+*Last updated: 2026-08-08 (session: canon lock — village NPCs never walk the field; Gemama enchant-drone proxy; "Apprentice" → support-bot/drone rename across GDD+TDD prose & identifiers, #39)

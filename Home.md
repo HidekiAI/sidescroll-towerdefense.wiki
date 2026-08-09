@@ -32,8 +32,8 @@
 | [Story](GDD_Story) | Premise, narrative integration of mechanics |
 | [魔王 Progression](GDD_Maou-Progression) | Dimensional Item Box, 鑑定 Appraisal system |
 | [Art Direction](GDD_Art-Direction) | Steampunk-nature blend, Timberborn reference, リラ's dark elf aesthetic, biome palette |
-| [Gemama Enchant](GDD_Gemama-Enchant) | Walk-By Enchantment aura mechanic, stacking damage buff, strategic positioning |
-| [Apprentice Repair](GDD_Apprentice-Repair) | Repair formula, config keys, constant formula vs optional TypeScript script (Phase 5+) |
+| [Gemama Enchant](GDD_Gemama-Enchant) | Enchant-drone proxy aura mechanic, stacking damage buff, strategic positioning |
+| [Support-Bot Repair](GDD_Repair-Bots) | Repair formula, config keys, constant formula vs optional TypeScript script (Phase 5+) |
 | [Appendix](GDD_Appendix) | Image asset index tables |
 | [Ideas & Todo](GDD_Ideas-and-Todo) | Working backlog: pending ideas, design decisions, open questions tracked outside issues |
 
@@ -56,7 +56,7 @@
 | [Trap System](TDD_Trap-System) | 5 trap types with capacities, poison multiplier (2^N), thief detection algorithm, enemy trap rules, refuel/replenish costs |
 | [AI Director](TDD_AI-Director) | Budget-based wave composition, convoy role allocation, speed formula, counter-pick logic, dynamic escalation, roster gating |
 | [Agent-Action Architecture](TDD_Agent-Action-Architecture) | 8 gRPC service-aligned action system: EntityService, BehaviorService, PerceptionService, MetaService, ConfigService, CameraService, EditorService, AdminService; transport-agnostic; MCP-like scoped skills; editor chat workflows; Q8–Q15 |
-| [Training Center](TDD_Training-Center) | Apprentice level formulas, parallel training, guild hall 冒険者 integration, revive mechanics per rarity |
+| [Training Center](TDD_Training-Center) | Support-bot level formulas, parallel training, guild hall 冒険者 integration, revive mechanics per rarity |
 | [Multiplayer Modes & Agent Architecture](TDD_Multiplayer-Modes) | Agent-Action gRPC architecture, protobuf service definition, transport layer (TCP/Unix socket/loopback/pipe), HumanAgent client, AIAgent, ML training sandbox, self-play, curriculum learning; PvP/PvE/co-op map configurations |
 | [Enum & Lookup Tables](TDD_Enum-Tables) | All enum/lookup tables: ownership_types, entity_state_types, config_domains, modifier_categories, modifier_operations, modifier_sources, entity_classes, entity_types, prereq_types, link_types, value_types |
 | [Village Structure](TDD_Map-Village) | Isometric free-scroll village hub: 6 placeable structures, Edgeways → corridors, no tile grid, scene-load transition to side-scroll zones |

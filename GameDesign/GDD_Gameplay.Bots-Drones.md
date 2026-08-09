@@ -4,7 +4,7 @@
 
 ## Definition
 
-- **Nothing organic in the field.** The only organic beings in SSTD are the village NPCs (support specialists, maids, the fairy) and the 魔王. **Every mobile entity, guard, and field unit is a bot or drone powered by 魔石.** There are no organic soldiers, guards, or adventurers deployed in battle.
+- **Nothing organic in the field.** The only organic beings in SSTD are the village NPCs (support specialists, maids, the fairy), the 魔王, and the [冒険者 exception](GDD_Gameplay.Towers#guild-hall--冒険者-gacha-heroes). **Every mobile entity, guard, and field unit is a bot or drone powered by 魔石.** There are no organic soldiers, guards, or generic adventurers deployed in battle — the 冒険者 (hired Gacha Heroes) are the sole exception, and they fight surrounded by their own bot retinue.
 - **Bot** — any manufactured, autonomous, non-organic entity that operates on 魔石 and has an HP bar as *structural integrity* rather than life. Bots are built, not born; they serve as utility, logistics, and combat assets.
 - **Drone** — a bot with a **hovering/airborne** form factor (repairers, menders, scouts). **Ground bots** use wheels, legs, or tracks (haulers, watchers, shield-golems). Form factor is a locomotion/visual property, not a different ruleset — every bot shares the same fuel, HP, and repair rules.
 - Bots are not "alive." There is no bot permadeath and no bot-triggered Game Over. A destroyed bot can be replaced, repaired, or rebuilt.
@@ -127,12 +127,12 @@ The concrete helper-class behaviors are specified in [Helper Bots](GDD_Gameplay.
 ## Bot Manufacturing & Deployment
 
 - Bots are designed and manufactured by **バニラ (Clockwork Engineer)** through her autonomous machinery line, with ゲママ forging structural components and リラ/ニア contributing enabling branches (transport, energy, chemical). See [バニラ Skill Tree](GDD_Skill_Trees.Characters.Bunnira) (Clockwork / Lightning / Autonomous Machinery).
-- **Bots are produced at the factory/workshop**, not at the Training Center. The Training Center produces **organic program apprentices** (human/beastkin staff) — a separate line. This distinction must not be blurred; see [Training Center (TDD)](../TechnicalDesign/TDD_Training-Center).
+- **Bots are manufactured at the factory/workshop** and **programmed/trained at the Training Center** for role specialization. The Training Center's [support-bot formulas](../TechnicalDesign/TDD_Training-Center) derive a bot's role level from the support characters that sponsor it — it is a **programming/training line for bots**, not a human-staff academy. See [Training Center (TDD)](../TechnicalDesign/TDD_Training-Center).
 - A produced bot becomes an **entity instance** in the world ([TDD_Entity-Instance-System](../TechnicalDesign/TDD_Entity-Instance-System)).
 
-> **Reconciliation with Training Center**: [TDD_Training-Center](../TechnicalDesign/TDD_Training-Center) describes *human/apprentice repairers* trained at the Training Center with `repairer_level`. Under this GDD, those are **organic repairers** (trained staff, e.g., ゲママ's weapon repair line), entirely distinct from **repairer-bots** (manufactured drones). Two parallel repair systems:
+> **Reconciliation with Training Center**: [TDD_Training-Center](../TechnicalDesign/TDD_Training-Center) describes support-bot roles (weapon repair, thief, scout, guard/mercenary) with `repairBotCount`. Under this GDD, **the repair craft and the production line are one and the same** — every "staff", repairer, or helper on and around the field is a bot. There is **no organic apprentice line** anywhere in SSTD:
 > - **Bots** (this page + Helper Bots): any manufactured rig — drone/golem/hauler — HP-based, repairable by repairer-bots.
-> - **Organic repair line** (staff apprentices, ゲママ): the repair *craft* system housed in [TDD_Repair-System](../TechnicalDesign/TDD_Repair-System) / [TDD_Training-Center](../TechnicalDesign/TDD_Training-Center).
+> - **Repair craft** (Weapon Repair Bots, ゲママ-programmed): the repair *craft* system housed in [Support-Bot Repair System](GDD_Repair-Bots) / [TDD_Repair-System](../TechnicalDesign/TDD_Repair-System).
 
 ## Strategic Impact
 
@@ -158,7 +158,7 @@ The concrete helper-class behaviors are specified in [Helper Bots](GDD_Gameplay.
 - [Towers & Defense](GDD_Gameplay.Towers) — disabled/repair/capture, shield mechanics
 - [バニラ Skill Tree](GDD_Skill_Trees.Characters.Bunnira) — 魔石 cores, golems, autonomous machinery
 - [Economy (GDD)](GDD_Gameplay.Economy) — depots, processing, dismantle/scrap
-- [Training Center (TDD)](../TechnicalDesign/TDD_Training-Center) — organic apprentice line (non-bot staff)
+- [Training Center (TDD)](../TechnicalDesign/TDD_Training-Center) — support-bot programming/training line (levels = f(support characters))
 - [Repair System (TDD)](../TechnicalDesign/TDD_Repair-System) — repair formula
 
 ---

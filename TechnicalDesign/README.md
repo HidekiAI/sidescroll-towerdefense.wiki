@@ -24,7 +24,7 @@ This directory contains the Technical Design Documents (TDDs) for SSTD.
 | 11 | [`TDD_Trap-System`](TDD_Trap-System) | Trap types, poison, thief detection |
 | 12 | [`TDD_AI-Director`](TDD_AI-Director) | Wave composition, beast config |
 | 13 | [`TDD_Multiplayer-Modes`](TDD_Multiplayer-Modes) | Agent architecture, hardcore, ascension |
-| 14 | [`TDD_Training-Center`](TDD_Training-Center) | Apprentice leveling, guild hall |
+| 14 | [`TDD_Training-Center`](TDD_Training-Center) | Support-bot leveling, guild hall |
 | 15 | [`TDD_Waypoint-System`](TDD_Waypoint-System) | Tile constraints, guard radius |
 
 ## Design Principles

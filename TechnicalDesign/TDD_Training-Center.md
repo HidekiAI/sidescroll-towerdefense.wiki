@@ -4,7 +4,7 @@
 
 One building, multiple parallel disciplines. Training in one discipline does not block another.
 
-### Apprentice Level Formulas
+### Support-Bot Level Formulas
 
 ```sql
 repairer_level = f(Gemama.level, Lila.level)
@@ -37,21 +37,22 @@ training_time = base_time + (level × level_time_multiplier)
 -- No queue: each discipline runs independently
 ```
 
-### Apprentice Level Cap
+### Support-Bot Level Cap
 
 ```sql
-apprentice_max_level = floor(support_character_level / 2)
--- A Lv40 Gemama can train up to Lv20 repairers
+support_bot_max_level = floor(support_character_level / 2)
+-- A Lv40 Gemama can program up to Lv20 Weapon Repair Bots
 ```
 
 ### Unit Properties
 
 ```sql
-ALL training center units:
+ALL training center support bots:
   - Gain zero ExP (no persistence)
-  - Do not revive on death
-  - "If they die, train more" — disposable
-  - Higher support character levels unlock higher-tier apprentices automatically
+  - Do not revive on destruction
+  - "If they die, program more" — disposable bots
+  - Higher support character levels unlock higher-tier support bots automatically
+  - Manufactured (factory/workshop) + role-programmed here; see [Bots & Drones](GameDesign/GDD_Gameplay.Bots-Drones#bot-manufacturing--deployment)
 ```
 
 ## Guild Hall (冒険者 / Gacha)
@@ -100,7 +101,7 @@ revive_fee = base_fee × (1 + level × 0.1)
 | training_levelCostMult | int | 5 | Extra 魔石 per level of trainee |
 | training_baseTime | int | 30 | Base training time in seconds |
 | training_levelTimeMult | int | 10 | Extra seconds per level of trainee |
-| training_levelDivisor | int | 2 | Apprentice level = floor(support.level / divisor) |
+| training_levelDivisor | int | 2 | Support-bot level = floor(support.level / divisor) |
 | training_guildReviveBaseFee | int | 100 | Base 魔石 fee for 冒険者 revive |
 | training_guildReviveCooldownR | int | 5 | Scenarios to wait before revive (R) |
 | training_guildReviveCooldownSR | int | 3 | Scenarios to wait before revive (SR) |
