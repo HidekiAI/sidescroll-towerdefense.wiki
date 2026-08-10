@@ -143,6 +143,8 @@ Since the World Archive feature, `world.json` is a **pointer**, not a storage fi
 
 Write path (`ScreenStore.save_world`): when `world_package_path` is set, `world.json` records `{"version", "world": <zip>}`; otherwise it falls back to the **legacy** screens-manifest form below (still loadable via `ScreenStore.load_world` → `_load_screens_manifest`).
 
+**Pointer follow on import/boot**: editors import through `WorldArchive.resolve_world_pointer(path)` (`world_archive.gd`), which resolves a `world.json` *pointer* file to its referenced `.zip` (relative references resolve against the pointer's directory) before loading the whole world. The editor startup path `main.gd:_auto_load_last_map` therefore loads the last-saved world even when `world.json` is the recorded path — it no longer misunderstands the pointer as a screen file (regression fixed in #43).
+
 ### Legacy form (pre-#43, read-only back-compat)
 
 ```json
