@@ -26,6 +26,7 @@ This directory contains the Technical Design Documents (TDDs) for SSTD.
 | 13 | [`TDD_Multiplayer-Modes`](TDD_Multiplayer-Modes) | Agent architecture, hardcore, ascension |
 | 14 | [`TDD_Training-Center`](TDD_Training-Center) | Support-bot leveling, guild hall |
 | 15 | [`TDD_Waypoint-System`](TDD_Waypoint-System) | Tile constraints, guard radius |
+| 16 | [`TDD_Tile-Deduplication`](TDD_Tile-Deduplication) | Duplicate-tile detection, grayscale scan, A3 + deep prune tiers |
 
 ## Design Principles
 
