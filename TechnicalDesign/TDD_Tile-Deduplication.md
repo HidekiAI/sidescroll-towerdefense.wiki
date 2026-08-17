@@ -67,7 +67,17 @@ check never runs. A probe over 3025 tiles produced 3025 unique fingerprints.
 Worst case `O(N * (512 hash lookups + A3_K exact diffs))` — a bounded constant
 per tile, so A3 cannot reintroduce the dense-region explosion.
 
-## 4. Deep tier: "Prune (deep)" — exhaustive Approach B
+## 4. Cost warning dialog
+
+Because the fast scan is serial and measured at ~197 ms/tile (a 3000-tile
+catalog ~= 10 min), pressing "Prune Duplicates" with more than
+`PRUNE_WARN_THRESHOLD = 500` tiles first opens a `ConfirmationDialog` that
+states the estimated wall time and that the UI pauses with a busy cursor
+while scanning; the scan runs only on confirm. Below the threshold it runs
+immediately. This mirrors the deep tier's budget gate and keeps the scan
+explicitly opt-in for large catalogs.
+
+## 5. Deep tier: "Prune (deep)" — exhaustive Approach B
 
 A separate button runs `_build_deep_prune_plan()`: a formally complete
 pairwise scan with no bucket to escape.
@@ -90,7 +100,7 @@ scan requires an extra confirm dialog before running; below the threshold it
 runs immediately. The scan yields to the engine every
 `DEEP_YIELD_EVERY = 500` comparisons so the busy cursor stays responsive.
 
-## 5. Destructive merge
+## 6. Destructive merge
 
 `_execute_prune(dup_keys, merge_map)`:
 
@@ -103,7 +113,7 @@ runs immediately. The scan yields to the engine every
 - Journal line: `[editor/prune] merged N duplicates onto lowest-id tiles
   (first <k> -> <rep>), removed M disk PNGs, bank=B`. No binary/hash output.
 
-## 6. Optimization history (measured)
+## 7. Optimization history (measured)
 
 - v1: exact-hash bucketing missed all boundary-straddlers (the reported bug).
 - v2: per-tile image/signature caching + numeric counters; synthetic suite
@@ -114,13 +124,27 @@ runs immediately. The scan yields to the engine every
   ~403k surviving the 4-bit grayscale gate, ~403k exact comparisons. This
   confirmed the bottleneck is the dense near-black candidate region and the
   cost of full RGBA flip comparisons over it — not image extraction.
+- v4: the projection window is now found with a binary search over the
+  projection-sorted array (`_projection_lower_bound`) instead of a backward
+  tile walk; sparse regions jump to the window start in O(log N). On dense
+  data the window still covers most tiles, so the wall-time win there is
+  small — the exact-comparison loop is the dominant cost either way.
+- Parallelism attempt (measured 2026-08-16): GDScript `Thread` workers over
+  `OS.get_processor_count()` (32 cores) gave 0.72x on the real
+  `PackedByteArray`-diff loop with shared arrays, and only 1.77x with private
+  per-thread copies — versus 5.9x for a pure-integer loop. GDScript serializes
+  packed-array element access across threads, so the threaded path was
+  reverted. The honest 32-core path is the existing godot-rust
+  `sstd-editor-bridge` extension (native `std::thread`/rayon), tracked as a
+  future optimization; the cost warning dialog (below) is the current
+  mitigation.
 - The 10-second target is still not met on the ~3k-tile real catalog, so the
-  fast tier remains non-destructive without confirmation and the deep tier is
-  budget-gated and opt-in. A follow-up gate (conservative per-region color or
-  block-mean bound that can only reject when the exact tolerance is provably
-  impossible) is the known remaining optimization.
+  fast tier stays non-destructive without confirmation, shows a **cost warning
+  dialog** (estimated wall time = `tiles * 197 ms`, the measured serial rate,
+  so ~3000 tiles ~= 10 min; scan only runs on confirm), and the deep tier is
+  budget-gated and opt-in.
 
-## 7. Verification
+## 8. Verification
 
 - `_test_prune_duplicates` — two identical + one distinct tile; duplicate
   dropped, lowest-id rep and distinct tile survive, grid reference rewritten.
@@ -133,13 +157,16 @@ runs immediately. The scan yields to the engine every
 - `_test_deep_prune` — exhaustive pass finds the exact duplicate, merges onto
   lowest-id rep, stays read-only until executed, then drops the dup and
   rewrites the grid reference.
+- `_test_parallel_exact_scan` — 48 identical tiles -> 1128 gate-surviving
+  pairs all merge onto the lowest id (guards the serial exact-scan path used
+  after the threaded variant was reverted).
 - `_test_prune_chain`, `_test_diff_capped` — chain re-verify and early-exit
   diff guards.
 - Headless suite: `=== done, failures=0`; cargo workspace: 87 tests pass.
 - Manual (destructive, user-confirmed): previously-missed ids are removed from
   `assets/tiles/` after `_execute_prune`.
 
-## 8. Anti-goals
+## 9. Anti-goals
 
 - Do NOT merge merely-sub-threshold-but-distinct art; the exact
   `<= STAMP_TOLERANCE` gate stays the definition of "duplicate".
