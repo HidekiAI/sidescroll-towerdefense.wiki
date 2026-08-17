@@ -47,6 +47,13 @@ This file tracks completed work only — active items live in Issues.
 | TS25 | Service Contract & EditorState planning (#40): EditorService + ConfigService contract (from bridge API), shared `Arc<RwLock<EditorState>>` model, truth-ownership question, CCMV, 4-phase rollout, strawman proto envelope | `done` | TDD_Service-Contract-And-EditorState |
 | TS26 | World Archive (#43): saved world is a self-contained `.zip` (manifest.json + screens/{id}.json + tiles/*.png world-shared bank + optional entity_overrides); world.json becomes a pointer; embedded_tiles removed; terrain override semantics (canonical + stamp_* allowlist); WorldArchive codec, whole-world save/load in both editors; regression suite (round-trip, shared-tile-once, reopen-not-blank) green | `done` | TDD_Saved-World, `schemas/world.schema.json`, repo `docs/TDD_World-Archive.md` |
 
+## This Session (2026-08-17)
+
+| # | Item | Status | Doc |
+|---|---|---|---|
+| TS27 | Simulator-tab-is-pure-gRPC design decision (from #51 bridge boundary): sim state/stepping stays Rust-only behind Simulator gRPC (50052), shared by editor tab + batch/AI/CI; Godot tab is a thin client via a hop (tonic client in sstd-editor-bridge, or JSON/unix-socket face on sstd-headless) since Godot HTTPClient cannot do gRPC/HTTP2; placeholder TDD page authored | `done` | TDD_Simulator-Service-Contract, Home |
+| TS28 | Prune optimization #51 batch: native A3 + finalize in bridge, int-truncation fix, real-catalog full plan 6792 ms; follow-ups filed as #52/#53; checkpoint + wiki TDD v6 | `done` | TDD_Tile-Deduplication, docs/SESSION-CHECKPOINT.md |
+
 ---
 
 ## Design Decisions (Pending)
