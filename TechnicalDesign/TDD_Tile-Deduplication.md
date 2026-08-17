@@ -187,6 +187,22 @@ runs immediately. The scan yields to the engine every
     the parity regression `flip_of_variants_truncates_best_diff_like_gdscript`
     (capped path must REJECT an uncapped diff in (tol, tol+1), exactly as
     GDScript does) plus `flip_of_variants_still_matches_below_tolerance`.
+- v8 (2026-08-17, issue #53): native scan front-end.
+  - `SstdBridge.scan_signatures` + `scan_projections`: 32-byte grayscale sig and
+    luminance projection computed natively over the flat RGBA buffer
+    (f64 arithmetic — GDScript floats are 64-bit doubles; an f32 port swung
+    boundary sums over integer thresholds and over-counted luminance).
+  - `_grayscale_projection_candidates` consumes them with the GDScript fallback
+    intact; canonical bytes materialized once into `_prune_bytes`, reused by
+    A3 verify + finalize via native `flip_of_bytes`
+    (`_canonical_coarse_bytes` bytes-based path).
+  - `_exact_matches_bridge_stream`: survivor `pair_stream` flows straight into
+    `scan_exact_matches` (no pair Array round trip).
+  - Real-catalog full `_build_prune_plan`: **6507 -> 4551 ms** (~30%), `dup_keys=982`
+    identical, match streams identical; scan phase 3912 -> 2490 ms.
+  - Parity pin: `_test_scan_inputs_native_parity` (0 mismatches, gold all-black /
+    all-white), bridge golden sigs/projection tests. Suites: GDScript failures=0,
+    workspace cargo 105/105.
 
 ## 8. Verification
 
