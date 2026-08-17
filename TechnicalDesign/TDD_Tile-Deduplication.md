@@ -175,6 +175,18 @@ runs immediately. The scan yields to the engine every
     dup_keys=982 — the fast tier now meets the 10s target.
   - **Release build is mandatory**: the debug .so was 3-10x slower across the
     board (scan 8.6 s -> 4.2 s, A3 neighbour hashes 4.3 s -> 0.38 s).
+- v7 (2026-08-17, issue #52): native `flip_of_variants` aligned with the
+  GDScript int-truncation semantics (`best_diff: i32` + `d as i32`).
+  - **Discovery**: the [tol, tol+1) acceptance window is **unreachable** for
+    `_flip_of_variants`: it scores candidates via `_diff_capped`, which
+    early-exits to `limit + 1.0` the moment any running mean exceeds tol, so
+    the returned diff is always `<= tol` or exactly `tol + 1.0`. Int and f64
+    accumulation are therefore observationally identical; re-running the real
+    catalog gave the same `dup_keys=982` and identical match streams. The i32
+    port is kept as defense-in-depth (mirrors GDScript verbatim) and pinned by
+    the parity regression `flip_of_variants_truncates_best_diff_like_gdscript`
+    (capped path must REJECT an uncapped diff in (tol, tol+1), exactly as
+    GDScript does) plus `flip_of_variants_still_matches_below_tolerance`.
 
 ## 8. Verification
 
