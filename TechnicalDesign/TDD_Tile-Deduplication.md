@@ -138,10 +138,19 @@ runs immediately. The scan yields to the engine every
   `sstd-editor-bridge` extension (native `std::thread`/rayon), tracked as a
   future optimization; the cost warning dialog (below) is the current
   mitigation.
-- The 10-second target is still not met on the ~3k-tile real catalog, so the
-  fast tier stays non-destructive without confirmation, shows a **cost warning
-  dialog** (estimated wall time = `tiles * 197 ms`, the measured serial rate,
-  so ~3000 tiles ~= 10 min; scan only runs on confirm), and the deep tier is
+- v5: the exact-comparison hot loop now runs natively in the godot-rust bridge
+  (`SstdBridge.scan_exact_matches`, `std::thread::scope` workers, no new
+  crate dep). GDScript marshals flat `variants_flat`/`bytes_flat`/`pair_stream`
+  buffers in `_exact_matches_bridge` and the bridge returns a flat match
+  stream; the `_diff_capped`/`_flip_of_variants` logic is ported byte-for-byte.
+  Measured ~131x on a 19900-pair dense set (89.3 s serial -> 683 ms on 32
+  cores), match stream identical to the serial loop. `_exact_matches_parallel`
+  uses the bridge when available and falls back to serial otherwise.
+- The 10-second target is still not met on the ~3k-tile real catalog — the
+  projection/signature-gate phase is still GDScript — so the fast tier stays
+  non-destructive without confirmation, shows a **cost warning dialog**
+  (estimated wall time = `tiles * 197 ms`, the measured serial rate, so ~3000
+  tiles ~= 10 min; scan only runs on confirm), and the deep tier is
   budget-gated and opt-in.
 
 ## 8. Verification
@@ -159,10 +168,18 @@ runs immediately. The scan yields to the engine every
   rewrites the grid reference.
 - `_test_parallel_exact_scan` — 48 identical tiles -> 1128 gate-surviving
   pairs all merge onto the lowest id (guards the serial exact-scan path used
-  after the threaded variant was reverted).
+  when the bridge is absent).
+- `_test_bridge_exact_scan` — instantiates the real `SstdBridge` when the
+  extension loads, runs the same 48-tile synthetic input through both the
+  serial `_exact_matches_slice` and the bridge `_exact_matches_bridge`, and
+  asserts identical match streams (skips, not fails, if the extension is
+  missing).
+- cargo workspace unit tests: 5 new tests in `sstd-editor-bridge` cover the
+  `diff_capped` port, flip-variant parity, and a parallel scan finding a
+  flipped pair.
 - `_test_prune_chain`, `_test_diff_capped` — chain re-verify and early-exit
   diff guards.
-- Headless suite: `=== done, failures=0`; cargo workspace: 87 tests pass.
+- Headless suite: `=== done, failures=0`; cargo workspace: 92 tests pass.
 - Manual (destructive, user-confirmed): previously-missed ids are removed from
   `assets/tiles/` after `_execute_prune`.
 
