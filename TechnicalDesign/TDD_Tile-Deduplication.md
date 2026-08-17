@@ -1,9 +1,11 @@
 # TDD: Tile Duplication Detection & Pruning
 
-> **Status**: Implemented and tested (2026-08-16). Two-tier prune pipeline:
-> a fast grayscale projection pass hardened by an A3 neighbour scan, plus a
-> separate exhaustive "Prune (deep)" pass. Synthetic suite green; real-catalog
-> behaviour is documented below.
+> **Status**: Implemented and tested (2026-08-16, updated 2026-08-17). Two-tier
+> prune pipeline: a fast grayscale projection pass hardened by an A3 neighbour
+> scan, plus a separate exhaustive "Prune (deep)" pass. Synthetic suite green;
+> real-catalog behaviour is documented below. As of v6 the fast tier meets the
+> 10s target on the ~3k real catalog: full `_build_prune_plan` = 6792 ms with
+> A3 and finalize running natively in the godot-rust bridge.
 > **Related**: `editor/scripts/map_editor.gd`
 > (`_build_prune_plan`, `_a3_discover`, `_build_deep_prune_plan`,
 > `_execute_prune`, `_rewrite_references`, `_drop_tiles`),
@@ -69,13 +71,15 @@ per tile, so A3 cannot reintroduce the dense-region explosion.
 
 ## 4. Cost warning dialog
 
-Because the fast scan is serial and measured at ~197 ms/tile (a 3000-tile
+Because the fast scan was originally serial at ~197 ms/tile (a 3000-tile
 catalog ~= 10 min), pressing "Prune Duplicates" with more than
 `PRUNE_WARN_THRESHOLD = 500` tiles first opens a `ConfirmationDialog` that
 states the estimated wall time and that the UI pauses with a busy cursor
 while scanning; the scan runs only on confirm. Below the threshold it runs
 immediately. This mirrors the deep tier's budget gate and keeps the scan
-explicitly opt-in for large catalogs.
+explicitly opt-in for large catalogs. As of v6 the bridge path completes a
+~3k-tile plan in ~6.8 s, so the dialog is a serial worst-case guard rather
+than the common path, but it stays in place as a hard opt-in gate.
 
 ## 5. Deep tier: "Prune (deep)" — exhaustive Approach B
 
@@ -146,12 +150,31 @@ runs immediately. The scan yields to the engine every
   Measured ~131x on a 19900-pair dense set (89.3 s serial -> 683 ms on 32
   cores), match stream identical to the serial loop. `_exact_matches_parallel`
   uses the bridge when available and falls back to serial otherwise.
-- The 10-second target is still not met on the ~3k-tile real catalog — the
-  projection/signature-gate phase is still GDScript — so the fast tier stays
-  non-destructive without confirmation, shows a **cost warning dialog**
-  (estimated wall time = `tiles * 197 ms`, the measured serial rate, so ~3000
-  tiles ~= 10 min; scan only runs on confirm), and the deep tier is
-  budget-gated and opt-in.
+- The 10-second target was reached in v6 (below) with the A3 and finalize
+  phases moved into the bridge; the cost warning dialog stays as a serial-only
+  worst-case guard (estimate = `tiles * 197 ms`), but the bridge path makes
+  confirmation a formality on typical catalogs.
+- v6 (2026-08-17): A3 discovery and prune finalize moved natively into the
+  bridge.
+  - `SstdBridge.a3_neighbor_hashes` (FNV-1a `fp_hash` over the 8-bit canonical
+    coarse vector, `COARSE_BYTES = 8*8*4` = 256; a zero/all-ff canon yields
+    exactly `COARSE_BYTES+1` = 257 distinct neighbour hashes) replaced the
+    GDScript A3 loop: 12 s -> 1.6 s on the real catalog.
+  - `SstdBridge.flip_of_bytes` plus a per-index `_cell_bytes` cache replaced
+    the finalize loop: 5.9 s -> 445 ms.
+  - **Critical porting detail**: GDScript `_flip_of_bytes` accumulates
+    `best_diff` in an **int** (init `0x7fffffff`), so a float diff is truncated
+    and a variant with `diff in [tol, tol+1)` (e.g. 4.17 with tol 4.0) still
+    matches. The native port must replicate exactly with `best_diff: i32` +
+    `d as i32` + final `best_diff as f64 <= tol`. The initial f64 port was
+    stricter and dropped matches (dup_keys 982 -> 490); after the fix,
+    pair-for-pair parity on the real catalog (native 982 = GDScript 982,
+    0 mismatches).
+  - Final real-catalog numbers (release .so): projection scan 3912 ms, A3
+    1672 ms (0 matches), finalize 445 ms, full `_build_prune_plan` 6792 ms with
+    dup_keys=982 — the fast tier now meets the 10s target.
+  - **Release build is mandatory**: the debug .so was 3-10x slower across the
+    board (scan 8.6 s -> 4.2 s, A3 neighbour hashes 4.3 s -> 0.38 s).
 
 ## 8. Verification
 
@@ -174,12 +197,15 @@ runs immediately. The scan yields to the engine every
   serial `_exact_matches_slice` and the bridge `_exact_matches_bridge`, and
   asserts identical match streams (skips, not fails, if the extension is
   missing).
-- cargo workspace unit tests: 5 new tests in `sstd-editor-bridge` cover the
-  `diff_capped` port, flip-variant parity, and a parallel scan finding a
-  flipped pair.
+- cargo workspace unit tests: 14 tests in `sstd-editor-bridge` cover the
+  `diff_capped` port, flip-variant parity, a parallel scan finding a flipped
+  pair, `a3_neighbor_hashes` distinctness/clamping (257 distinct = COARSE_BYTES+1),
+  `flip_of_bytes` variant identification, and the GDScript int-truncation
+  regression (`flip_of_bytes_truncates_best_diff_like_gdscript`).
 - `_test_prune_chain`, `_test_diff_capped` — chain re-verify and early-exit
   diff guards.
-- Headless suite: `=== done, failures=0`; cargo workspace: 92 tests pass.
+- Headless suite: `=== done, failures=0`; cargo workspace: 101 tests pass
+  (87 core + 14 bridge).
 - Manual (destructive, user-confirmed): previously-missed ids are removed from
   `assets/tiles/` after `_execute_prune`.
 
