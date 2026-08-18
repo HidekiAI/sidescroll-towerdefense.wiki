@@ -39,6 +39,29 @@ Bridges external editors (custom tile editors, Aseprite→SSTD pipelines, CI scr
 - List/export current editor state
 - Follows the same bridge API shape as `SstdBridge`
 
+### EditorRemote — future consideration (NOT implemented)
+
+*Deferred possibility, captured only in case future paths cross (#40/#56 E2E). Not
+a current-implementation commitment; no `sstd-grpc` server ships today.*
+
+If remote E2E of the Godot **GUI editor** features (map / tile / terrain / editor)
+were ever wanted, the viable shape is an **EditorService gRPC server embedded in
+the editor process** (via the godot-rust `SstdBridge` hosting `tonic` on the
+editor port), exposing *editor/data operations* — the same ops the GUI calls —
+**not** UI-widget automation:
+
+- GUI = thin renderer over the same operations the service exposes; tests drive
+  the service and see identical behavior.
+- Thread contract (the hard part): tonic workers run off the Godot main thread;
+  RPC handlers must enqueue a **deferred calls onto the Godot main thread**,
+  apply against the live state (same `screen_store`/`_tile_images`/catalog), then
+  reply through a channel. 1 op/frame natural serialization; Result/union replies.
+- Rationale for refusing the alternatives: OS GUI automation (brittle, needs X),
+  and browser/WASM drives a divergent bridge-less build (native `.so` can't load
+  in WASM — see #56).
+- The simulator stays a **separate headless process** (port 50052), not embedded.
+- Tracked as deferred feature issue #58; unblocks #56's EditorService coverage.
+
 ---
 
 ## 2. Simulator gRPC (port *TBD*, e.g. 50052)
