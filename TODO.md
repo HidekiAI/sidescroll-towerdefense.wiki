@@ -65,6 +65,10 @@ This file tracks completed work only — active items live in Issues.
 | TS33 | E2E harness issue #56 created (Playwright, browserless-by-construction, blocked on #40) | `tracked` | issue #56 |
 | TS34 | CLI data-dir override feature request #57 created (deferred) | `tracked` | issue #57 |
 | TS35 | EditorRemote future consideration (embedded EditorService gRPC in editor process for GUI-feature E2E) documented + deferred issue #58 | `tracked` (wiki committed cdc2396) | TDD_gRPC-Architecture, issue #58 |
+| TS36 | #54 M1 user:// relocation shipped: config DB `user://data/config`, tiles `user://data/tiles`, world pointer `user://data/world.json`; `_test_user_data_relocation` + `_wipe_tile_artifact`; persistence matrix | `done` (committed ae28994, comment on #54; M2 deferred) | TDD_World-Editor, issue #54 |
+| TS37 | #59 native bulk canonical-coarse: `scan_canonical_coarse` + canonical_coarse_impl; a3_discover 1671→873 ms, dup_keys consistent; cargo 107 pass; GDScript parity 0 mismatches | `done` (committed b8c357e) | TDD_Tile-Deduplication (next entry), issue #59 |
+| TS38 | #60 dirty-save prompt: `_confirm_save_dirty` Save/Discard/Cancel modal; quit + import + new/open gated; map paint / placement entity ops mark dirty, `_save_world` clears | `done` (committed aa3bc6f) | TDD_World-Editor, issue #60 |
+| TS39 | #61 bug filed: prune crash on second run in a session — `Invalid access of index '2017'` in `_finalize_prune_plan` (index space mismatch vs shrunken catalog). No fix attempted yet | `tracked` | issue #61 |
 
 ---
 
