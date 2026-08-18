@@ -1143,6 +1143,26 @@ Upgrade the Phase 1 physics engine (in `sstd-core`) to run full autonomous behav
 
 ---
 
+## Editor Persistence Paths & Config Keys
+
+All runtime writes live under a single per-user base so `res://` stays read-only
+in a packaged build (issue #54). Base dir default: `user://data`
+(`main.gd USER_DATA_DIR`, globalized onto `XDG_DATA_HOME`). A command-line-only
+override is planned, not done (issue #57).
+
+| Path | Value | Derivation | SQLite-configurable? |
+|------|-------|-----------|----------------------|
+| ConfigStore DB | `user://data/config/sstd_config.sqlite3` | `USER_DATA_DIR` + `config/` | No (it is the DB file) |
+| Boot world pointer | `user://data/world.json` | `defaults.world_json_path` (const default; override wins) | Yes — `defaults.world_json_path` |
+| Save-dialog file name | `world.zip` | `defaults.world_file_name` (const default; override wins) | Yes — `defaults.world_file_name` |
+| Save/load dialog start dir | (empty) | `defaults.file_dialog_dir` | Yes — `defaults.file_dialog_dir` |
+| Tile / stamp cache | `user://data/tiles` | `USER_DATA_DIR` + `tiles` (`map_editor._tiles_write_dir`) | No (no config key) |
+
+The editor-behavior overrides are the `defaults.*` keys (issue #55), seeded into
+the ConfigStore at boot and persisted; user overrides win over the const
+defaults. Reads prefer the per-user dirs, then the read-only `res://` built-ins.
+The data base dir override is tracked in issue #57.
+
 ## gRPC Integration
 
 The editor optionally exposes a gRPC API for **external clients** (AI agents, CI/headless tests, multiplayer coordinator). The Godot UI never uses gRPC internally — all local editor tabs and the Simulator call sstd-core directly via the `SstdBridge`. The gRPC server wraps the same sstd-core API for remote access.

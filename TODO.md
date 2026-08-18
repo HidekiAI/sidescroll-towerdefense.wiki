@@ -54,6 +54,18 @@ This file tracks completed work only — active items live in Issues.
 | TS27 | Simulator-tab-is-pure-gRPC design decision (from #51 bridge boundary): sim state/stepping stays Rust-only behind Simulator gRPC (50052), shared by editor tab + batch/AI/CI; Godot tab is a thin client via a hop (tonic client in sstd-editor-bridge, or JSON/unix-socket face on sstd-headless) since Godot HTTPClient cannot do gRPC/HTTP2; placeholder TDD page authored | `done` | TDD_Simulator-Service-Contract, Home |
 | TS28 | Prune optimization #51 batch: native A3 + finalize in bridge, int-truncation fix, real-catalog full plan 6792 ms; follow-ups filed as #52/#53; checkpoint + wiki TDD v6 | `done` | TDD_Tile-Deduplication, docs/SESSION-CHECKPOINT.md |
 
+## This Session (2026-08-18)
+
+| # | Item | Status | Doc |
+|---|---|---|---|
+| TS29 | #55 config-backed defaults shipped: main.gd seeds `defaults.*` keys via bridge, map/placement dialog defaults read config; fake_bridge + `_test_config_defaults_seed` | `done` (committed 9f33983, open for review) | TDD_World-Editor, issue #55 |
+| TS30 | #52 native `flip_of_variants` int-truncation parity (i32 best_diff, `d as i32`) — [tol,tol+1) window unreachable, defense-in-depth port; bridge 16/16, cargo 103/103 | `done` (committed 28c3384 + wiki TDD v7) | TDD_Tile-Deduplication v7, issue #52 |
+| TS31 | #53 v8 native scan front-end: `scan_signatures`/`scan_projections` (f64), `_prune_bytes`, `_exact_matches_bridge_stream`, a3/finalize reuse; real catalog full plan 6507→4551 ms, dup_keys=982; cargo 105/105 | `done` (committed + wiki TDD v8 c312f7c) | TDD_Tile-Deduplication v8, issue #53 |
+| TS32 | #54 M1 user:// relocation implemented + suite green (config DB `user://data/config`, tiles `user://data/tiles`, world pointer `user://data/world.json`); persistence matrix documented; M2 packaging/CI deferred | `in-flight` (pending commit) | TDD_World-Editor, issue #54 |
+| TS33 | E2E harness issue #56 created (Playwright, browserless-by-construction, blocked on #40) | `tracked` | issue #56 |
+| TS34 | CLI data-dir override feature request #57 created (deferred) | `tracked` | issue #57 |
+| TS35 | EditorRemote future consideration (embedded EditorService gRPC in editor process for GUI-feature E2E) documented + deferred issue #58 | `tracked` (wiki committed cdc2396) | TDD_gRPC-Architecture, issue #58 |
+
 ---
 
 ## Design Decisions (Pending)
