@@ -58,18 +58,18 @@ This file tracks completed work only — active items live in Issues.
 
 | # | Item | Status | Doc |
 |---|---|---|---|
-| TS29 | #55 config-backed defaults shipped: main.gd seeds `defaults.*` keys via bridge, map/placement dialog defaults read config; fake_bridge + `_test_config_defaults_seed` | `done` (committed 9f33983, open for review) | TDD_World-Editor, issue #55 |
-| TS30 | #52 native `flip_of_variants` int-truncation parity (i32 best_diff, `d as i32`) — [tol,tol+1) window unreachable, defense-in-depth port; bridge 16/16, cargo 103/103 | `done` (committed 28c3384 + wiki TDD v7) | TDD_Tile-Deduplication v7, issue #52 |
-| TS31 | #53 v8 native scan front-end: `scan_signatures`/`scan_projections` (f64), `_prune_bytes`, `_exact_matches_bridge_stream`, a3/finalize reuse; real catalog full plan 6507→4551 ms, dup_keys=982; cargo 105/105 | `done` (committed + wiki TDD v8 c312f7c) | TDD_Tile-Deduplication v8, issue #53 |
+| TS29 | #55 config-backed defaults shipped: main.gd seeds `defaults.*` keys via bridge, map/placement dialog defaults read config; fake_bridge + `_test_config_defaults_seed` | `done` (commit ref on issue #55) | TDD_World-Editor, issue #55 |
+| TS30 | #52 native `flip_of_variants` int-truncation parity (i32 best_diff, `d as i32`) — [tol,tol+1) window unreachable, defense-in-depth port; bridge 16/16, cargo 103/103 | `done` (commit ref on issue #52) | TDD_Tile-Deduplication v7, issue #52 |
+| TS31 | #53 v8 native scan front-end: `scan_signatures`/`scan_projections` (f64), `_prune_bytes`, `_exact_matches_bridge_stream`, a3/finalize reuse; real catalog full plan 6507→4551 ms, dup_keys=982; cargo 105/105 | `done` (commit ref on issue #53) | TDD_Tile-Deduplication v8, issue #53 |
 | TS32 | #54 M1 user:// relocation implemented + suite green (config DB `user://data/config`, tiles `user://data/tiles`, world pointer `user://data/world.json`); persistence matrix documented; M2 packaging/CI deferred | `in-flight` (pending commit) | TDD_World-Editor, issue #54 |
 | TS33 | E2E harness issue #56 created (Playwright, browserless-by-construction, blocked on #40) | `tracked` | issue #56 |
 | TS34 | CLI data-dir override feature request #57 created (deferred) | `tracked` | issue #57 |
-| TS35 | EditorRemote future consideration (embedded EditorService gRPC in editor process for GUI-feature E2E) documented + deferred issue #58 | `tracked` (wiki committed cdc2396) | TDD_gRPC-Architecture, issue #58 |
-| TS36 | #54 M1 user:// relocation shipped: config DB `user://data/config`, tiles `user://data/tiles`, world pointer `user://data/world.json`; `_test_user_data_relocation` + `_wipe_tile_artifact`; persistence matrix | `done` (committed ae28994, comment on #54; M2 deferred) | TDD_World-Editor, issue #54 |
-| TS37 | #59 native bulk canonical-coarse: `scan_canonical_coarse` + canonical_coarse_impl; a3_discover 1671→873 ms, dup_keys consistent; cargo 107 pass; GDScript parity 0 mismatches | `done` (committed b8c357e) | TDD_Tile-Deduplication (next entry), issue #59 |
-| TS38 | #60 dirty-save prompt: `_confirm_save_dirty` Save/Discard/Cancel modal; quit + import + new/open gated; map paint / placement entity ops mark dirty, `_save_world` clears | `done` (committed aa3bc6f) | TDD_World-Editor, issue #60 |
+| TS35 | EditorRemote future consideration (embedded EditorService gRPC in editor process for GUI-feature E2E) documented + deferred issue #58 | `tracked` (wiki commit ref on issue #58) | TDD_gRPC-Architecture, issue #58 |
+| TS36 | #54 M1 user:// relocation shipped: config DB `user://data/config`, tiles `user://data/tiles`, world pointer `user://data/world.json`; `_test_user_data_relocation` + `_wipe_tile_artifact`; persistence matrix | `done` (commit ref on issue #54; M2 deferred) | TDD_World-Editor, issue #54 |
+| TS37 | #59 native bulk canonical-coarse: `scan_canonical_coarse` + canonical_coarse_impl; a3_discover 1671→873 ms, dup_keys consistent; cargo 107 pass; GDScript parity 0 mismatches | `done` (commit ref on issue #59) | TDD_Tile-Deduplication (next entry), issue #59 |
+| TS38 | #60 dirty-save prompt: `_confirm_save_dirty` Save/Discard/Cancel modal; quit + import + new/open gated; map paint / placement entity ops mark dirty, `_save_world` clears | `done` (commit ref on issue #60) | TDD_World-Editor, issue #60 |
 | TS39 | #61 bug filed: prune crash on second run in a session — `Invalid access of index '2017'` in `_finalize_prune_plan` (index space mismatch vs shrunken catalog). No fix attempted yet | `tracked` | issue #61 |
-| TS40 | #60 quit-bug fixed (3a76edc): `_notification` cannot `await` (engine discards the coroutine — Discard never quit); switched to callback-driven prompt + closes open FileDialogs first (exclusive-child error); #62 dialog filter now preselects current world format (`.zip` package vs legacy `.json` screen) | `done` (3a76edc) | issues #60, #62 |
+| TS40 | #60 quit-bug fixed (commit ref on issue #60): `_notification` cannot `await` (engine discards the coroutine — Discard never quit); switched to callback-driven prompt + closes open FileDialogs first (exclusive-child error); #62 dialog filter now preselects current world format (`.zip` package vs legacy `.json` screen) | `done` (commit refs on issues #60, #62) | issues #60, #62 |
 
 ---
 
