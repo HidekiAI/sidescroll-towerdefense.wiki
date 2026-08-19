@@ -69,6 +69,7 @@ This file tracks completed work only — active items live in Issues.
 | TS37 | #59 native bulk canonical-coarse: `scan_canonical_coarse` + canonical_coarse_impl; a3_discover 1671→873 ms, dup_keys consistent; cargo 107 pass; GDScript parity 0 mismatches | `done` (committed b8c357e) | TDD_Tile-Deduplication (next entry), issue #59 |
 | TS38 | #60 dirty-save prompt: `_confirm_save_dirty` Save/Discard/Cancel modal; quit + import + new/open gated; map paint / placement entity ops mark dirty, `_save_world` clears | `done` (committed aa3bc6f) | TDD_World-Editor, issue #60 |
 | TS39 | #61 bug filed: prune crash on second run in a session — `Invalid access of index '2017'` in `_finalize_prune_plan` (index space mismatch vs shrunken catalog). No fix attempted yet | `tracked` | issue #61 |
+| TS40 | #60 quit-bug fixed (3a76edc): `_notification` cannot `await` (engine discards the coroutine — Discard never quit); switched to callback-driven prompt + closes open FileDialogs first (exclusive-child error); #62 dialog filter now preselects current world format (`.zip` package vs legacy `.json` screen) | `done` (3a76edc) | issues #60, #62 |
 
 ---
 
