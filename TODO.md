@@ -76,6 +76,7 @@ This file tracks completed work only — active items live in Issues.
 | # | Item | Status | Doc |
 |---|---|---|---|
 | TS41 | #63 Collision Map button: bulk re-detect + per-tile quadrant paint (direct) + smart brush paint (auto-detect under brush) for sub_tile_mask | `tracked` | TDD_Collision-Map-Tooling, issue #63 |
+| TS42 | #64 gRPC screenshot + tab-switch: headless all-tab capture + tonic channel bridge + EditorService proto (SwitchTab, CaptureScreenshot) | `tracked` | TDD_GRPC-Editor-Control, issue #64 |
 
 ---
 

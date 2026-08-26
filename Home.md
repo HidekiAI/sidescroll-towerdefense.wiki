@@ -74,6 +74,7 @@
 | [Saved World Format](TDD_Saved-World) | Self-contained World Archive `.zip` (manifest + screens + world-shared tile bank) + shared Screen JSON schema, world.json pointer, terrain/entity override semantics, Rust validation contract, cross-editor compatibility |
 | [Repair System](TDD_Repair-System) | Repair formula spec (linear/logarithmic), Rust API, edge cases, populate_002 template |
 | [gRPC Architecture](TDD_gRPC-Architecture) | Three-context gRPC (Editor/Simulator/Game), CCMV (Config-Control-Model-View) architecture |
+| [gRPC Editor Control](TDD_GRPC-Editor-Control) | Screenshot + tab-switch RPCs: headless all-tab capture, tonic channel bridge, EditorService proto |
 | [Service Contract & EditorState](TDD_Service-Contract-And-EditorState) | Transport-agnostic headless editor API (#40): EditorService + ConfigService contract, shared EditorState model, CCMV, rollout plan |
 | [Simulator Service Contract](TDD_Simulator-Service-Contract) | PLACEHOLDER: Simulator tab = pure gRPC client (50052); sim state/stepping Rust-only in sstd-headless, shared with batch/AI; Godot transport-face caveat; TBD sections |
 | [Tile Art Pipeline](TDD_Tile-Art) | PNG storage, PixelCanvas, 3×3 tiled preview, hybrid external tool workflow, 32×32 migration |

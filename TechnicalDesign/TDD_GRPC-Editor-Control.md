@@ -1,0 +1,437 @@
+# TDD: gRPC Editor Control — Screenshot + Tab-Switch
+
+> Tracker: [#64 — feat(editor): gRPC screenshot + tab-switch](https://github.com/HidekiAI/sidescroll-towerdefense/issues/64)
+> Status: **in progress**
+> Relates to: [#58 — EditorRemote](https://github.com/HidekiAI/sidescroll-towerdefense/issues/58) (deferred), [#40 — Service Contract](https://github.com/HidekiAI/sidescroll-towerdefense/issues/40), [TDD_gRPC-Architecture](TDD_gRPC-Architecture), [TDD_Service-Contract-And-EditorState](TDD_Service-Contract-And-EditorState)
+
+## Overview
+
+Enable external test runners (gRPC clients, CI scripts, LLM agents) to:
+1. **Switch editor tabs** remotely via gRPC
+2. **Capture viewport screenshots** as raw PNG bytes via gRPC
+3. **Combine both** to auto-screenshot every editor tab in a single test run
+
+This is the first concrete implementation of the EditorRemote concept described in
+[TDD_gRPC-Architecture](TDD_gRPC-Architecture) section "EditorRemote" and issue #58.
+
+---
+
+## Phase 1: Headless All-Tab Capture (no gRPC)
+
+Immediate value: a headless Godot script that captures screenshots of all 5 editor
+tabs without any gRPC infrastructure.
+
+### Script: `editor/capture_all_tabs.gd`
+
+```gdscript
+extends Node
+
+func _ready() -> void:
+    var main_tscn: PackedScene = load("res://scenes/main.tscn")
+    var main: Node = main_tscn.instantiate()
+    add_child(main)
+    var tabs: TabContainer = main.get_node("TabContainer")
+    var out_dir: String = "res://captures"
+    DirAccess.make_dir_recursive_absolute(out_dir)
+
+    for i: int in range(tabs.get_child_count()):
+        tabs.current_tab = i
+        await get_tree().process_frame
+        await get_tree().process_frame
+        var img: Image = get_viewport().get_texture().get_image()
+        var tab_name: String = tabs.get_child(i).name
+        var path: String = out_dir + "/" + tab_name.to_lower() + ".png"
+        img.save_png(path)
+        print("Saved " + path)
+
+    get_tree().quit()
+```
+
+### Usage
+
+```bash
+godot4 --headless --path editor --script res://capture_all_tabs.gd
+```
+
+Output: `captures/{terrain_editor,entity_editor,map_editor,placement_editor,simulator}.png`
+
+### Limitations
+
+- No gRPC — runs as a one-shot headless script
+- No interactive control — captures all tabs in fixed order
+- No world/screen loading — captures the default boot state
+- Useful for CI snapshot tests, not for interactive remote control
+
+---
+
+## Phase 2: gRPC EditorService RPCs
+
+### Architecture
+
+```
+┌─────────────────────────────────────────────────────────┐
+│  External Client (Python/curl/agent)                    │
+│    HTTP/2 gRPC (localhost:50051)                        │
+└──────────────────────┬──────────────────────────────────┘
+                       │
+┌──────────────────────▼──────────────────────────────────┐
+│  tonic Server (tokio bg thread)                         │
+│    EditorService: SwitchTab / CaptureScreenshot         │
+│    Holds: mpsc::Sender<EditorCommand>                   │
+└──────────────────────┬──────────────────────────────────┘
+                       │ mpsc channel
+┌──────────────────────▼──────────────────────────────────┐
+│  SstdBridge (GDExtension, Godot main thread)            │
+│    _process() drains mpsc, executes commands            │
+│    Sends results back via oneshot channels              │
+│    Holds: Gd<TabContainer> (set during init)            │
+└──────────────────────┬──────────────────────────────────┘
+                       │
+┌──────────────────────▼──────────────────────────────────┐
+│  Godot Viewport / TabContainer                          │
+│    tabs.current_tab = N                                 │
+│    get_viewport().get_texture().get_image()             │
+└─────────────────────────────────────────────────────────┘
+```
+
+### Why gRPC over HTTP/2?
+
+Godot's `HTTPClient` is HTTP/1.1 and cannot speak gRPC (HTTP/2). The gRPC server
+must live in Rust (tonic on tokio), communicating with Godot's main thread via
+channels. This is the same pattern described in
+[TDD_gRPC-Architecture](TDD_gRPC-Architecture) section "EditorRemote".
+
+### Channel Bridge Pattern
+
+```
+tonic (bg thread) ──[mpsc]──> SstdBridge._process() ──[oneshot]──> tonic response
+```
+
+1. External client sends gRPC request
+2. tonic handler pushes `EditorCommand` into mpsc channel
+3. tonic handler awaits oneshot receiver
+4. Godot `_process()` drains mpsc, executes command on main thread
+5. Result sent back via oneshot
+6. tonic handler returns gRPC response
+
+This ensures all Godot API calls (tab switching, viewport capture) happen on the
+main thread — Godot is not thread-safe.
+
+---
+
+## Proto Contract
+
+File: `crates/sstd-grpc/proto/editor.proto`
+
+```protobuf
+syntax = "proto3";
+package sstd.editor;
+
+message SwitchTabRequest {
+  string tab_name = 1;  // "tile", "entity", "map", "placement", "simulator"
+}
+
+message SwitchTabResponse {
+  bool ok = 1;
+  int32 tab_index = 2;  // resolved tab index (0-4)
+  string error = 3;     // error message if ok=false
+}
+
+message CaptureScreenshotRequest {}
+
+message CaptureScreenshotResponse {
+  bytes png_data = 1;   // raw PNG-encoded viewport screenshot
+  int32 width = 2;      // viewport width in pixels
+  int32 height = 3;     // viewport height in pixels
+}
+
+service EditorService {
+  rpc SwitchTab(SwitchTabRequest) returns (SwitchTabResponse);
+  rpc CaptureScreenshot(CaptureScreenshotRequest) returns (CaptureScreenshotResponse);
+}
+```
+
+### Tab Name Mapping
+
+| Name | Index | Scene Child | Script |
+|------|-------|-------------|--------|
+| `tile` | 0 | `TerrainEditor` | `terrain_editor.gd` |
+| `entity` | 1 | `EntityEditor` | `entity_editor.gd` |
+| `map` | 2 | `MapEditor` | `map_editor.gd` |
+| `placement` | 3 | `PlacementEditor` | `placement_editor.gd` |
+| `simulator` | 4 | `Simulator` | `simulator.gd` |
+
+Constants already defined in `main.gd` lines 30-35:
+```gdscript
+const TAB_NAMES: Array[String] = ["tile", "entity", "map", "placement", "simulator"]
+const TAB_LABELS: Array[String] = ["Tile Types", "Entity Types", "Map Editor", "Placement Editor", "Simulator"]
+```
+
+---
+
+## New Rust Crate: `sstd-grpc`
+
+### Dependencies
+
+```toml
+[package]
+name = "sstd-grpc"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+tonic = "0.12"
+prost = "0.13"
+tokio = { version = "1", features = ["rt-multi-thread", "sync"] }
+tokio-stream = "0.1"
+
+[build-dependencies]
+tonic-build = "0.12"
+```
+
+### Command Enum
+
+```rust
+pub enum EditorCommand {
+    SwitchTab {
+        tab_name: String,
+        reply: tokio::sync::oneshot::Sender<Result<SwitchTabResult, String>>,
+    },
+    CaptureScreenshot {
+        reply: tokio::sync::oneshot::Sender<Result<ScreenshotResult, String>>,
+    },
+}
+
+pub struct SwitchTabResult {
+    pub ok: bool,
+    pub tab_index: i32,
+    pub error: String,
+}
+
+pub struct ScreenshotResult {
+    pub png_data: Vec<u8>,
+    pub width: i32,
+    pub height: i32,
+}
+```
+
+### Server
+
+```rust
+pub struct EditorServer {
+    cmd_tx: tokio::sync::mpsc::Sender<EditorCommand>,
+}
+
+impl EditorServer {
+    pub fn new(cmd_tx: tokio::sync::mpsc::Sender<EditorCommand>) -> Self { ... }
+    pub async fn serve(self, addr: SocketAddr) -> Result<(), tonic::transport::Error> { ... }
+}
+```
+
+---
+
+## Extended `SstdBridge` Methods
+
+File: `crates/sstd-editor-bridge/src/lib.rs`
+
+### New `#[func]` Methods
+
+| Method | Signature | Purpose |
+|--------|-----------|---------|
+| `set_tab_container` | `(tab_container: Gd<Node>) -> GString` | Stores TabContainer reference for tab switching |
+| `switch_tab` | `(tab_name: GString) -> GString` | Looks up index in TAB_NAMES, sets `tabs.current_tab`, returns `{ok, tab_index}` |
+| `capture_screenshot` | `() -> PackedByteArray` | Gets viewport texture, encodes PNG, returns raw bytes |
+| `start_grpc_server` | `(port: i32) -> GString` | Spawns tonic server on tokio bg thread, stores mpsc sender |
+| `poll_grpc_commands` | `() -> GString` | Drains mpsc channel, executes commands, sends results back via oneshot |
+
+### Field Additions to `SstdBridge`
+
+```rust
+#[godot_data(class_name = SstdBridge, base = Node)]
+pub struct SstdBridge {
+    base: Base<Node>,
+    // existing fields...
+    config_store: Option<Arc<RwLock<ConfigStore>>>,
+
+    // new fields for gRPC
+    tab_container: Option<Gd<TabContainer>>,
+    grpc_cmd_rx: Option<mpsc::Receiver<EditorCommand>>,
+    grpc_cmd_tx: Option<mpsc::Sender<EditorCommand>>,
+}
+```
+
+### `switch_tab` Implementation
+
+```rust
+#[func]
+fn switch_tab(&self, tab_name: GString) -> GString {
+    let name = tab_name.to_string();
+    let tab_names = ["tile", "entity", "map", "placement", "simulator"];
+
+    match tab_names.iter().position(|&n| n == name.as_str()) {
+        Some(idx) => {
+            // TabContainer access happens on Godot main thread (safe)
+            if let Some(ref tabs) = self.tab_container {
+                tabs.bind_mut().set("current_tab", idx.to_variant());
+            }
+            serde_json::json!({"ok": true, "tab_index": idx as i32}).to_string()
+        }
+        None => serde_json::json!({
+            "ok": false,
+            "error": format!("Unknown tab: '{}'. Valid: {:?}", name, tab_names)
+        }).to_string(),
+    }
+}
+```
+
+### `capture_screenshot` Implementation
+
+```rust
+#[func]
+fn capture_screenshot(&self) -> PackedByteArray {
+    // Access viewport from main thread (safe)
+    let viewport = self.base().get_viewport().expect("No viewport");
+    let texture = viewport.get_texture();
+    let img = texture.get_image();
+    let png_bytes = img.save_png_to_buffer();
+    PackedByteArray::from(png_bytes.to_vec())
+}
+```
+
+### `poll_grpc_commands` Implementation
+
+```rust
+#[func]
+fn poll_grpc_commands(&self) {
+    // Drain all pending commands from the mpsc channel
+    // Execute each on the Godot main thread
+    // Send results back via oneshot channels
+}
+```
+
+Called from `main.gd` in `_process(delta)`:
+```gdscript
+func _process(delta: float) -> void:
+    if _bridge and _bridge.has_method("poll_grpc_commands"):
+        _bridge.poll_grpc_commands()
+```
+
+---
+
+## `main.gd` Changes
+
+### In `_ready()` after `_load_bridge()`:
+
+```gdscript
+# Store TabContainer reference in bridge for gRPC tab switching
+_bridge.set_tab_container(tabs)
+
+# Start gRPC server on background thread
+var grpc_result: String = _bridge.start_grpc_server(50051)
+var grpc_data: Dictionary = JSON.parse_string(grpc_result)
+if grpc_data.get("ok", false):
+    print("Editor gRPC server started on port 50051")
+else:
+    push_warning("Editor gRPC server failed: " + grpc_data.get("error", "unknown"))
+```
+
+### New `_process()` method:
+
+```gdscript
+func _process(_delta: float) -> void:
+    if _bridge and _bridge.has_method("poll_grpc_commands"):
+        _bridge.poll_grpc_commands()
+```
+
+---
+
+## Thread Safety Model
+
+| Thread | Holds | Access |
+|--------|-------|--------|
+| Godot main thread | Scene tree, viewport, TabContainer | All Godot API calls |
+| tokio runtime thread | tonic server, mpsc sender | gRPC request handling |
+| Channel boundary | `mpsc::Sender` (tokio), `mpsc::Receiver` (Godot) | Command passing |
+
+**Invariant**: All Godot API calls (`tabs.current_tab`, `get_viewport()`, etc.)
+execute on the Godot main thread inside `poll_grpc_commands()`. The tonic server
+never touches Godot objects directly.
+
+---
+
+## Implementation Steps
+
+| Step | What | Est. |
+|------|------|------|
+| 1 | Create `editor/capture_all_tabs.gd` | 15 min |
+| 2 | Test headless capture: `godot4 --headless --path editor --script res://capture_all_tabs.gd` | 5 min |
+| 3 | Create `crates/sstd-grpc/` crate (Cargo.toml, proto, build.rs, lib.rs) | 30 min |
+| 4 | Add `sstd-grpc` to workspace `Cargo.toml` | 2 min |
+| 5 | Add `sstd-grpc` + `tokio` deps to `sstd-editor-bridge/Cargo.toml` | 2 min |
+| 6 | Extend `SstdBridge` with `set_tab_container`, `switch_tab`, `capture_screenshot` | 30 min |
+| 7 | Extend `SstdBridge` with `start_grpc_server`, `poll_grpc_commands` | 45 min |
+| 8 | Wire up `main.gd` (`set_tab_container`, `start_grpc_server`, `poll_grpc_commands`) | 15 min |
+| 9 | Build and test: `cargo build -p sstd-editor-bridge` | 10 min |
+| 10 | Headless Godot smoke test: `godot4 --headless --path editor --quit-after 120` | 5 min |
+| 11 | Manual gRPC test with `grpcurl` or Python client | 15 min |
+| 12 | Commit and push | 5 min |
+
+**Total estimate**: ~2.5 hours
+
+---
+
+## Testing Strategy
+
+### Phase 1 Test
+
+```bash
+# Headless capture of all tabs
+godot4 --headless --path editor --script res://capture_all_tabs.gd
+# Verify: captures/ directory contains 5 PNG files
+ls captures/
+```
+
+### Phase 2 Test
+
+```bash
+# 1. Start editor with gRPC server
+godot4 --path editor &
+sleep 3  # wait for _ready()
+
+# 2. Test tab switching via gRPC
+grpcurl -plaintext -d '{"tab_name":"simulator"}' localhost:50051 sstd.editor.EditorService/SwitchTab
+
+# 3. Test screenshot capture via gRPC
+grpcurl -plaintext -out /tmp/screenshot.bin localhost:50051 sstd.editor.EditorService/CaptureScreenshot
+
+# 4. Verify screenshot is valid PNG
+file /tmp/screenshot.bin  # should say "PNG image data"
+```
+
+### CI Integration
+
+```bash
+# Full test: screenshot every tab
+for tab in tile entity map placement simulator; do
+    grpcurl -plaintext -d "{\"tab_name\":\"$tab\"}" localhost:50051 sstd.editor.EditorService/SwitchTab
+    grpcurl -plaintext -out "captures/${tab}.bin" localhost:50051 sstd.editor.EditorService/CaptureScreenshot
+done
+```
+
+---
+
+## Future Extensions
+
+- **`ListTabs` RPC**: returns available tab names and current active tab
+- **`SetWorld` RPC**: load a world .zip before taking screenshots (for state-specific captures)
+- **`CaptureRegion` RPC**: capture a sub-region of the viewport (for tile-level screenshots)
+- **WebSocket transport**: for browser-based editors or streaming screenshot feeds
+- **Batch `CaptureAllTabs` RPC**: single call returns all 5 screenshots (avoids round-trip overhead)
+
+---
+
+## Open Questions
+
+1. **Viewport size**: Should the gRPC server force a specific viewport size before capture, or capture whatever the current window size is? For CI, fixed size is more reproducible.
+2. **Frame timing**: How many frames to wait after tab switch before capture? Current script uses 2 frames. Should this be configurable via the gRPC request?
+3. **Screenshot format**: PNG is default. Should JPEG be an option for smaller payloads?
