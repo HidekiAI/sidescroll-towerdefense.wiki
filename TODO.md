@@ -71,6 +71,12 @@ This file tracks completed work only — active items live in Issues.
 | TS39 | #61 bug filed: prune crash on second run in a session — `Invalid access of index '2017'` in `_finalize_prune_plan` (index space mismatch vs shrunken catalog). No fix attempted yet | `tracked` | issue #61 |
 | TS40 | #60 quit-bug fixed (commit ref on issue #60): `_notification` cannot `await` (engine discards the coroutine — Discard never quit); switched to callback-driven prompt + closes open FileDialogs first (exclusive-child error); #62 dialog filter now preselects current world format (`.zip` package vs legacy `.json` screen) | `done` (commit refs on issues #60, #62) | issues #60, #62 |
 
+## This Session (2026-08-26)
+
+| # | Item | Status | Doc |
+|---|---|---|---|
+| TS41 | #63 Collision Map button: bulk re-detect + per-tile quadrant paint (direct) + smart brush paint (auto-detect under brush) for sub_tile_mask | `tracked` | TDD_Collision-Map-Tooling, issue #63 |
+
 ---
 
 ## Design Decisions (Pending)

@@ -577,8 +577,9 @@ The key principle: **luminance analysis is a bootstrapping tool, not a runtime s
 - Sub-tile-aware AABB collision for entities
 
 ### Phase 3 — Tooling & Optimization (Polish)
-- Bulk mask auto-detection for existing tile assets
-- Editor visualization improvements
+- **Collision Map button** in Map Editor TopBar (see [TDD_Collision-Map-Tooling](TDD_Collision-Map-Tooling))
+  - Bulk re-detect: update all tile masks from artwork luminance
+  - Per-tile refinement: quadrant paint mode for individual cells
 - Auto-symmetry detection for flip hints
 - Migration script: legacy → auto-detected sub-tile masks
 
