@@ -1,7 +1,7 @@
 # TDD: gRPC Editor Control — Screenshot + Tab-Switch
 
 > Tracker: [#64 — feat(editor): gRPC screenshot + tab-switch](https://github.com/HidekiAI/sidescroll-towerdefense/issues/64)
-> Status: **in progress**
+> Status: **Phase 1 + Phase 2 implemented** (see "Phase 2 — shipped implementation" below)
 > Relates to: [#58 — EditorRemote](https://github.com/HidekiAI/sidescroll-towerdefense/issues/58) (deferred), [#40 — Service Contract](https://github.com/HidekiAI/sidescroll-towerdefense/issues/40), [TDD_gRPC-Architecture](TDD_gRPC-Architecture), [TDD_Service-Contract-And-EditorState](TDD_Service-Contract-And-EditorState)
 
 ## Overview
@@ -13,6 +13,121 @@ Enable external test runners (gRPC clients, CI scripts, LLM agents) to:
 
 This is the first concrete implementation of the EditorRemote concept described in
 [TDD_gRPC-Architecture](TDD_gRPC-Architecture) section "EditorRemote" and issue #58.
+
+## Phase 2 — SHIPPED implementation (2026-08-27)
+
+> This section documents the implementation as actually shipped, superseding the
+> provisional snippets further down. The plan sections that differ (godot-rust 0.5
+> API details such as `Base::to_gd()`, `bind_mut()`, `serve(self, addr)`, a
+> `PackedByteArray`-returning `capture_screenshot`, `Arc<RwLock<ConfigStore>>`) are
+> retained as historical plan but were NOT how it shipped.
+
+### Crate: `crates/sstd-grpc`
+
+- `Cargo.toml`: deps `tonic 0.12`, `prost 0.13`, `tokio 1` (`rt-multi-thread`,
+  `sync`, `macros`). Build-deps `tonic-build 0.12`, `prost-build 0.13`,
+  `protobuf-src 2.1.1`.
+- **Vendored protoc**: this host has no system `protoc`, so `build.rs` builds
+  protoc from vendored source via `protobuf-src::protoc()` and sets the `PROTOC`
+  env var for `tonic-build`/`prost-build`. `prost-build` has no `vendored` cargo
+  feature in 0.13 — the `protobuf-src` approach is the correct one.
+- `build.rs`: `tonic_build::configure().build_server(true).build_client(true)`
+  (client is built so integration tests can drive the server over the wire).
+- `src/lib.rs`:
+  - `pub mod editor { tonic::include_proto!("sstd.editor") }`
+  - `pub enum EditorCommand { SwitchTab { tab_name: String, reply: oneshot::Sender<Result<SwitchTabResult, String>> }, CaptureScreenshot { reply: oneshot::Sender<Result<ScreenshotResult, String>> } }`
+  - `SwitchTabResult { ok, tab_index, error }`, `ScreenshotResult { png_data, width, height }` (NO `error` field — errors are the `Err(String)` of the `Result`).
+  - `pub const TAB_NAMES: [&str; 5]` and `pub fn resolve_tab_index(&str) -> Option<i32>` (mirrors `main.gd.TAB_NAMES`; order = tab index).
+  - `EditorServer` (implements the generated `EditorService` trait): each handler
+    pushes the command to the mpsc and `await`s the oneshot reply, mapping channel
+    close to `Status::unavailable` and `Err(String)` to `Status::internal`.
+  - `pub fn spawn_server(addr: SocketAddr) -> Result<mpsc::Receiver<EditorCommand>, Box<dyn Error+Send+Sync>>`:
+    builds a fresh multi-thread tokio runtime on a dedicated
+    `std::thread` named `sstd-grpc-server`, binds tonic there, and returns the
+    command receiver for the Godot main thread to drain.
+  - Tests: 4 unit (`resolve_tab_index`, response conversion x2, channel round
+    trip) + 2 full-wire e2e in `tests/grpc_e2e.rs` (spawn server, simulate the
+    main-thread drain, drive with a real tonic client over the socket, with a
+    connect-retry loop to tolerate the async bind). `tonic::transport::Channel`
+    client against a reserved free port.
+
+### Bridge: `crates/sstd-editor-bridge/src/lib.rs`
+
+New fields on `SstdBridge`:
+```rust
+#[derive(GodotClass)]
+#[class(init, base=Node)]
+struct SstdBridge {
+    base: Base<Node>,
+    config_store: Option<ConfigStore>,
+    grpc_tx: Option<mpsc::Sender<EditorCommand>>,   // set by start_grpc_server (server owns a clone)
+    grpc_rx: Option<mpsc::Receiver<EditorCommand>>, // drained by poll_grpc_commands
+    tab_container: Option<Gd<TabContainer>>,        // set by set_tab_container
+}
+```
+Note: no `Arc<RwLock<ConfigStore>>` — the existing `Option<ConfigStore>` is kept
+as-is. New deps added: `sstd-grpc` (path), `tokio 1` (`sync`), `base64 0.22`.
+
+Five `#[func]` methods (signatures as actually shipped):
+| Method | Resignature (shipped) | Notes |
+|--------|-----------|-------|
+| `set_tab_container` | `(&mut self, tab_container: Gd<TabContainer>)` | Stores node; logs `tab_container registered` |
+| `switch_tab` | `(&mut self, tab_name: GString) -> GString` | delegates to `switch_tab_impl` |
+| `capture_screenshot` | `(&mut self) -> GString` (JSON+base64) | delegates to `capture_screenshot_impl` |
+| `start_grpc_server` | `(&mut self, port: i32) -> GString` | calls `spawn_server`, stores receiver |
+| `poll_grpc_commands` | `(&mut self) -> i32` | drains channel, returns count handled |
+
+**godot-rust 0.5 gotchas recorded (do not re-spike):**
+- `Base<Node>` does NOT implement `Deref` and has no public `to_gd()`/`get_viewport()`
+  method. Reaching Godot base-class API from a class method is done through a held
+  `Gd` handle (here `tab_container`). So `capture_screenshot_impl` walks from
+  `self.tab_container` -> `get_viewport()` -> `get_texture()`.
+- `Viewport::get_texture()` returns `Gd<ViewportTexture>`; to reach
+  `Texture2D::get_image()` you must `t.upcast::<Texture2D>()` first.
+- `Image::save_png_to_buffer()` returns `PackedByteArray` (NOT `Option`); check
+  `.is_empty()` for failure.
+- `#[func]` methods that mutate state take `&mut self` (allowed by godot-rust).
+- `poll_grpc_commands` must take each `EditorCommand` OUT of the receiver before
+  calling `&mut self` impls (`try_recv` returns an owned value; the borrow of
+  `self.grpc_rx` must end first), otherwise the borrow checker rejects a second
+  mutable borrow of `*self`.
+
+`capture_screenshot_impl` returns `Result<ScreenshotResult, String>` and fails
+with an explicit error when headless/Dummy (viewport texture null) or when the
+tab_container was never registered.
+
+### `main.gd` wiring (shipped)
+
+```gdscript
+const GRPC_ENABLED := true
+const GRPC_PORT := 50051
+
+# called at end of _ready()
+func _start_grpc_server_if_enabled() -> void:
+    if not GRPC_ENABLED: return
+    if not _bridge or not _bridge.has_method("set_tab_container"): return
+    _bridge.set_tab_container(tabs)
+    if _bridge.has_method("start_grpc_server"):
+        var res: Variant = _bridge.start_grpc_server(GRPC_PORT)
+        print("[grpc] start_grpc_server(", GRPC_PORT, ") -> ", res)
+
+func _process(_delta: float) -> void:
+    if _bridge and _bridge.has_method("poll_grpc_commands"):
+        var handled: int = _bridge.poll_grpc_commands()
+        if handled > 0:
+            print("[grpc] handled ", handled, " command(s) this frame")
+```
+
+### Verification performed (2026-08-27)
+
+- `cargo test --workspace`: 128 pass (102 core + 20 bridge + 4 sstd-grpc unit +
+  2 sstd-grpc e2e).
+- Headless smoke: `godot4 --headless --path editor --quit-after 120` -> bridge
+  logs `[sstd-bridge] grpc: tab_container registered` and
+  `start_grpc_server(50051) -> {"ok": true, "port": 50051}`, exit 0.
+- Tab switching works in any display mode; `CaptureScreenshot` still needs a real
+  display (headless/Dummy returns an explicit `{"ok":false,...}`).
+
 
 ---
 
