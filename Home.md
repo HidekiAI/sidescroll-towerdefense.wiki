@@ -78,4 +78,5 @@
 | [Service Contract & EditorState](TDD_Service-Contract-And-EditorState) | Transport-agnostic headless editor API (#40): EditorService + ConfigService contract, shared EditorState model, CCMV, rollout plan |
 | [Simulator Service Contract](TDD_Simulator-Service-Contract) | PLACEHOLDER: Simulator tab = pure gRPC client (50052); sim state/stepping Rust-only in sstd-headless, shared with batch/AI; Godot transport-face caveat; TBD sections |
 | [Tile Art Pipeline](TDD_Tile-Art) | PNG storage, PixelCanvas, 3×3 tiled preview, hybrid external tool workflow, 32×32 migration |
+| [Terrain Paint Palette](TDD_Terrain-Paint-Palette) | Terrain type picker for collision paint: palette UI, paint both collision + type in one pass |
 | [Remaining Items Planning](Planning_Remaining-Items) | Decisions pending: trap formula string, teleporter sync encoding, Python tooling scripts |
