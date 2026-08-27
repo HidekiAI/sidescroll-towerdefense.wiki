@@ -78,6 +78,7 @@ This file tracks completed work only — active items live in Issues.
 | TS41 | #63 Collision Map button: bulk re-detect + per-tile quadrant paint (direct) + smart brush paint (auto-detect under brush) for sub_tile_mask | `tracked` | TDD_Collision-Map-Tooling, issue #63 |
 | TS42 | #64 gRPC screenshot + tab-switch: headless all-tab capture + tonic channel bridge + EditorService proto (SwitchTab, CaptureScreenshot) | `tracked` | TDD_GRPC-Editor-Control, issue #64 |
 | TS43 | #66 terrain paint palette: pick terrain type when painting collision; palette UI, paint both collision + type in one pass; default=grass; auto-paint remains solid/air only | `done` (commit ref on issue #66) | TDD_Terrain-Paint-Palette, issue #66 |
+| TS44 | #64 gRPC screenshot + tab-switch Phase 1: `capture_all_tabs.gd` headless all-tab capture (SceneTree entrypoint; pixel capture needs a real display — `--headless` Dummy renderer returns null viewport texture; Xvfb not viable on broken NVIDIA/libdrm host) | `done` (commit ref on issue #64) | TDD_GRPC-Editor-Control, issue #64 |
 
 ---
 

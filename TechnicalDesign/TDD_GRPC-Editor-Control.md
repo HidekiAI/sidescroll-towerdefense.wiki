@@ -24,36 +24,51 @@ tabs without any gRPC infrastructure.
 ### Script: `editor/capture_all_tabs.gd`
 
 ```gdscript
-extends Node
+extends SceneTree
 
-func _ready() -> void:
+const OUT_DIR := "res://captures"
+const FRAMES_PER_TAB := 2
+
+func _initialize() -> void:
+    _run.call_deferred()
+
+func _run() -> void:
     var main_tscn: PackedScene = load("res://scenes/main.tscn")
     var main: Node = main_tscn.instantiate()
-    add_child(main)
+    root.add_child(main)
     var tabs: TabContainer = main.get_node("TabContainer")
-    var out_dir: String = "res://captures"
-    DirAccess.make_dir_recursive_absolute(out_dir)
+    var tab_names: Array[String] = main.TAB_NAMES
 
-    for i: int in range(tabs.get_child_count()):
+    DirAccess.make_dir_recursive_absolute(OUT_DIR)
+    var saved: int = 0
+    for i in tabs.get_child_count():
         tabs.current_tab = i
-        await get_tree().process_frame
-        await get_tree().process_frame
-        var img: Image = get_viewport().get_texture().get_image()
-        var tab_name: String = tabs.get_child(i).name
-        var path: String = out_dir + "/" + tab_name.to_lower() + ".png"
+        for _f in FRAMES_PER_TAB:
+            await self.process_frame
+        var img: Image = root.get_texture().get_image()
+        var tab_name: String = tab_names[i] if i < tab_names.size() else tabs.get_child(i).name
+        var path: String = "%s/%s.png" % [OUT_DIR, String(tab_name).to_lower()]
         img.save_png(path)
-        print("Saved " + path)
+        print("[capture] saved %s (tab %d)" % [path, i])
+        saved += 1
 
-    get_tree().quit()
+    print("[capture] done, %d tabs captured to %s" % [saved, OUT_DIR])
+    quit()
 ```
 
 ### Usage
 
 ```bash
-godot4 --headless --path editor --script res://capture_all_tabs.gd
+godot4 --path editor --script res://capture_all_tabs.gd
 ```
 
-Output: `captures/{terrain_editor,entity_editor,map_editor,placement_editor,simulator}.png`
+**Important:** pixel capture requires a real display server. `--headless` uses the
+Dummy rendering server whose viewport texture is null (`get_viewport().get_texture()`
+returns null, `save_png` fails). Run against a live X display (`DISPLAY=:0`) or a
+headless GL-capable server. Xvfb is NOT viable on hosts whose Xvfb build crashes on
+the NVIDIA libdrm/EGL init path (`munmap_chunk(): invalid pointer` in `drmFreeDevice`).
+
+Output: `captures/{tile,entity,map,placement,simulator}.png`
 
 ### Limitations
 
