@@ -1,7 +1,7 @@
 # TDD: gRPC Editor Control — Screenshot + Tab-Switch
 
 > Tracker: [#64 — feat(editor): gRPC screenshot + tab-switch](https://github.com/HidekiAI/sidescroll-towerdefense/issues/64)
-> Status: **Phase 1 + Phase 2 implemented** (see "Phase 2 — shipped implementation" below)
+> Status: **implemented and verified end-to-end** (see "Verification performed" below)
 > Relates to: [#58 — EditorRemote](https://github.com/HidekiAI/sidescroll-towerdefense/issues/58) (deferred), [#40 — Service Contract](https://github.com/HidekiAI/sidescroll-towerdefense/issues/40), [TDD_gRPC-Architecture](TDD_gRPC-Architecture), [TDD_Service-Contract-And-EditorState](TDD_Service-Contract-And-EditorState)
 
 ## Overview
@@ -125,8 +125,19 @@ func _process(_delta: float) -> void:
 - Headless smoke: `godot4 --headless --path editor --quit-after 120` -> bridge
   logs `[sstd-bridge] grpc: tab_container registered` and
   `start_grpc_server(50051) -> {"ok": true, "port": 50051}`, exit 0.
-- Tab switching works in any display mode; `CaptureScreenshot` still needs a real
-  display (headless/Dummy returns an explicit `{"ok":false,...}`).
+- **Live end-to-end (display active, #64 closed):** editor launched on
+  `DISPLAY=:0`; server confirmed listening on `127.0.0.1:50051`. Drove all 5 tabs
+  over the wire via `cargo run -p sstd-grpc --example grpc_smoke [port] [tab]`
+  (tonic client). Every `SwitchTab` returned `ok=true` (indices 0-4) and every
+  `CaptureScreenshot` a valid non-empty PNG at 1152x648 (tile 46KB, entity 51KB,
+  map 575KB, placement 762KB, simulator 11KB); the tabs visibly switched in the
+  live editor (`tab_changed` fired per switch).
+- Display prerequisite: live capture needs a real display. From a locked/sleeping
+  X session Godot reports `X11 Display is not available`; Xvfb crashes on this
+  host (NVIDIA libdrm/EGL path); headless/Dummy renders a null viewport texture.
+  Wake the desktop before running the live smoke test.
+- Tab switching works in any display mode; `CaptureScreenshot` needs a real
+  display.
 
 
 ---
