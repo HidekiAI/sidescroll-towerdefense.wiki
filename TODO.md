@@ -80,6 +80,15 @@ This file tracks completed work only — active items live in Issues.
 | TS43 | #66 terrain paint palette: pick terrain type when painting collision; palette UI, paint both collision + type in one pass; default=grass; auto-paint remains solid/air only | `done` (commit ref on issue #66) | TDD_Terrain-Paint-Palette, issue #66 |
 | TS44 | #64 gRPC screenshot + tab-switch Phase 1: `capture_all_tabs.gd` headless all-tab capture (SceneTree entrypoint; pixel capture needs a real display — `--headless` Dummy renderer returns null viewport texture; Xvfb not viable on broken NVIDIA/libdrm host) | `done` (commit ref on issue #64) | TDD_GRPC-Editor-Control, issue #64 |
 
+## This Session (2026-09-05) — Bug-Squash
+
+| # | Item | Status | Doc |
+|---|---|---|---|
+| TS45 | #45 dialog lifecycle: `queue_free()` wired on ALL exit paths (confirmed/canceled/close_requested/file_selected) for 17 code-created dialogs across map_editor.gd, placement_editor.gd, terrain_editor.gd, entity_editor.gd (ConfirmationDialog x5, AcceptDialog x3, FileDialog x9); regression test `_test_dialog_lifecycle` added | `done` (closed, commit ref on issue #45) | TDD_World-Editor, issue #45 |
+| TS46 | #33 HUD anchor restore: main.tscn MapEditor + PlacementEditor HUD Labels restored `anchors_preset=3` + anchors 1.0 + offsets (-430,-120,-12,-12) + mouse_filter=2 (were stripped to bare top_level in 904467f; standalone scenes kept them) | `done` (closed, commit ref on issue #33) | TDD_World-Editor, issue #33 |
+| TS47 | #46 stamp-brush dedupe: verified already shipped in 33338ba (dedupe by key via `_find_tile_set` + `_test_stamp_brush_dedupe`); issue was open despite code-complete — closed with commit ref | `done` (closed, commit ref on issue #46) | TDD_Tile-Art, issue #46 |
+| TS48 | #66 terrain paint palette: verified already shipped + committed 98d8d8c; issue was open despite code-complete — closed with commit ref | `done` (closed, commit ref on issue #66) | TDD_Terrain-Paint-Palette, issue #66 |
+
 ---
 
 ## Design Decisions (Pending)
@@ -225,4 +234,4 @@ Findings from systematic cross-reference of all wiki docs against the actual cod
 
 ---
 
-*Last updated: 2026-08-09 (session: World Archive self-contained `.zip` package #43 — world = map = collection of shareable screens, world-shared tile bank, world.json pointer; TDD_Saved-World rewritten)
+*Last updated: 2026-09-05 (session: bug-squash — #45 dialog lifecycle queue_free x17 sites + regression test, #33 main.tscn HUD anchors restored, #46/#66 verified-code-complete closed; all 4 issues closed same pass as commits)
