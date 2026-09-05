@@ -88,6 +88,7 @@ This file tracks completed work only — active items live in Issues.
 | TS46 | #33 HUD anchor restore: main.tscn MapEditor + PlacementEditor HUD Labels restored `anchors_preset=3` + anchors 1.0 + offsets (-430,-120,-12,-12) + mouse_filter=2 (were stripped to bare top_level in 904467f; standalone scenes kept them) | `done` (closed, commit ref on issue #33) | TDD_World-Editor, issue #33 |
 | TS47 | #46 stamp-brush dedupe: verified already shipped in 33338ba (dedupe by key via `_find_tile_set` + `_test_stamp_brush_dedupe`); issue was open despite code-complete — closed with commit ref | `done` (closed, commit ref on issue #46) | TDD_Tile-Art, issue #46 |
 | TS48 | #66 terrain paint palette: verified already shipped + committed 98d8d8c; issue was open despite code-complete — closed with commit ref | `done` (closed, commit ref on issue #66) | TDD_Terrain-Paint-Palette, issue #66 |
+| TS49 | #43 World Archive: verified already shipped + committed d03023e/f3e93b8 (self-contained .zip, boot follows world.json pointer); issue was open despite code-complete — closed with commit ref | `done` (closed, commit ref on issue #43) | TDD_Saved-World, issue #43 |
 
 ---
 
@@ -234,4 +235,4 @@ Findings from systematic cross-reference of all wiki docs against the actual cod
 
 ---
 
-*Last updated: 2026-09-05 (session: bug-squash — #45 dialog lifecycle queue_free x17 sites + regression test, #33 main.tscn HUD anchors restored, #46/#66 verified-code-complete closed; all 4 issues closed same pass as commits)
+*Last updated: 2026-09-05 (session: bug-squash — #45 dialog lifecycle queue_free x17 sites + regression test, #33 main.tscn HUD anchors restored, #46/#66/#43 verified-code-complete closed; 5 issues closed same pass as commits)
