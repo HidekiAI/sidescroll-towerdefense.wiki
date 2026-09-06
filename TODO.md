@@ -222,8 +222,8 @@ Findings from systematic cross-reference of all wiki docs against the actual cod
 | A16 | Schema SHA256 checksums not implemented; `check_schema_version` does string comparison only | `pending` | **STALE CODE** | [TDD_Schema-Versioning](TDD_Schema-Versioning) |
 | A17 | Agent-Action architecture (8 services) not implemented | `pending` | **STALE CODE** | [TDD_Agent-Action-Architecture](TDD_Agent-Action-Architecture) |
 | A18 | GDD mechanical systems not implemented: gacha, training center, transport tiers, mining models, support-bot system, permadeath save system, village hub view, all hero skill trees, Maou ascension | `pending` | **STALE CODE** | GDD section (all files) |
-| A19 | Biome type enum values: code has Grassland/Cave/Dungeon/Volcano/Frozen/Factory; GDD describes Village/Forest/Mine/Peak/Enemy-territory palettes | `pending` | **Both stale** (designed independently) | GDD_Art-Direction, `terrain.rs` |
-| A20 | Surface type: code has Normal/Ice/Mud with speed_modifier; Transport TDD describes 5 road tiers (Dirt/Gravel/Stone/Concrete/Asphalt) with speed+fuel bonuses | `pending` | **STALE CODE** (code has minimal surface implementation) | TDD_Transport-Infrastructure, `terrain.rs` |
+| A19 | Biome type enum values: code has Grassland/Cave/Dungeon/Volcano/Crystal/Factory; GDD describes Village/Forest/Mine/Peak/Enemy-territory palettes | `done` (issue #24) | Reconciliation: gameplay `BiomeType` == TDD_Enum-Tables `biome_types` (already matches code); GDD palette is a separate visual taxonomy with explicit palette->biome mapping. GDD_Art-Direction, TDD_Enum-Tables, `terrain.rs` |
+| A20 | Surface type: code has Normal/Ice/Mud with speed_modifier; Transport TDD describes 5 road tiers (Dirt/Gravel/Stone/Concrete/Asphalt) with speed+fuel bonuses | `done` (issue #25) | Reconciliation: road tiers are transport-infrastructure bonuses, NOT `SurfaceType` variants; `SurfaceType` stays terrain-movement (conveyor variants pending conveyor system). TDD_Transport-Infrastructure, TDD_Enum-Tables, `terrain.rs` |
 | A21 | Simulator tab: confirmed placeholder stub (4-line `simulator.gd`) | `done` | **MATCH** | TDD_World-Editor |
 | A22 | Grid dimensions, entity limits, schema version, entity class hierarchy: all match between wiki and code | `done` | **MATCH** | TDD_GM-Config, TDD_Entity-Instance-System |
 | A23 | Screen/Entity/Terrain/TileSets file formats: wiki schemas match code structs and JSON data files | `done` | **MATCH** | TDD_Saved-World, `storage.rs`, schema .json files |
@@ -246,4 +246,4 @@ Findings from systematic cross-reference of all wiki docs against the actual cod
 
 ---
 
-*Last updated: 2026-09-06 (session: #8 222 wiki cross-reference rewrites to flat-slug form + audit; #7 rarity FK integrity — config-store population 005 seeds gacha_rarities + guild_revive_cooldowns, Training Center de-loose-keyed, gacha_rarities entered into enum inventory)
+*Last updated: 2026-09-06 (session: #8 222 wiki cross-reference rewrites to flat-slug form + audit; #7 rarity FK integrity — config-store population 005 seeds gacha_rarities + guild_revive_cooldowns, Training Center de-loose-keyed; A19/A20 stale-code reconciliations closed via #24/#25 doc separation + mapping)

@@ -55,13 +55,22 @@ The industrial elements are present but **subordinate to the natural frame**:
 
 ## Biome Palette
 
-| Biome | Dominant Colors | Architecture Feel |
-|---|---|---|
-| Village hub | Warm wood, moss green, brass, soft blue glow | Cozy, lived-in, organic-mechanical hybrid |
-| Forest path | Deep green, brown, amber 魔石, grey stone | Root tunnels, vine-canopied walkways |
-| Mine / cavern | Dark stone, crystalline blue/purple, dim brass | Rough-hewn, glowing crystal veins, industrial lamps |
-| High peak | Pale stone, silver, thin air, white-blue glow | Exposed, wind-swept, minimal foliage, more brass |
-| Enemy territory | Desaturated, rusted, dark iron, red/orange glow | Corrupted industry — machinery without nature |
+> This palette is a **visual/art taxonomy** (story-world identity per map zone).
+> It is distinct from the **gameplay** [`biome_types`](TDD_Enum-Tables#biome-types)
+> enum (`BiomeType` in `crates/sstd-core/src/terrain.rs`, used for terrain rules).
+> One art palette may cover several gameplay biomes and vice versa — mapping below.
+> Reconciliation: issue #24.
+
+| Art palette | Dominant Colors | Architecture Feel | Gameplay biome(s) (`BiomeType`) |
+|---|---|---|---|
+| Village hub | Warm wood, moss green, brass, soft blue glow | Cozy, lived-in, organic-mechanical hybrid | `Grassland` |
+| Forest path | Deep green, brown, amber 魔石, grey stone | Root tunnels, vine-canopied walkways | `Grassland`, `Cave` |
+| Mine / cavern | Dark stone, crystalline blue/purple, dim brass | Rough-hewn, glowing crystal veins, industrial lamps | `Cave`, `Crystal` |
+| High peak | Pale stone, silver, thin air, white-blue glow | Exposed, wind-swept, minimal foliage, more brass | `Crystal`, `Volcano` |
+| Enemy territory | Desaturated, rusted, dark iron, red/orange glow | Corrupted industry — machinery without nature | `Factory` |
+
+> `Dungeon` and `Volcano` are gameplay biomes with no dedicated art palette yet —
+> they draw from Mine/cavern and High peak art respectively until art is authored.
 
 ---
 

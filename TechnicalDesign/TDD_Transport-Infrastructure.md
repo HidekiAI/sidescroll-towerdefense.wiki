@@ -36,6 +36,13 @@
 
 ### Road Tiers (affects haulers, carts, road harvesters)
 
+> These are transport-infrastructure quality tiers granting **hauler speed/fuel
+> bonuses** — intentionally NOT terrain-surface modifiers. Tile movement modifiers
+> live in `surface_types` / code `SurfaceType` (see
+> [TDD_Enum-Tables](TDD_Enum-Tables#surface-types)); road tiers will be implemented
+> as a transport-system enum (forward design), never as `SurfaceType` variants.
+> Reconciliation: issue #25.
+
 | Tier | Surface | Speed Bonus | Fuel Efficiency Bonus | Materials |
 |---|---|---|---|---|
 | 1 | Dirt path | +0% | +0% | None (baseline) |

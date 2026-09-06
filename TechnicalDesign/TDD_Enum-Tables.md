@@ -448,6 +448,15 @@ INSERT INTO surface_types (key, description, speed_modifier) VALUES
 ('conveyor_right', 'Forced movement right', 1.5);
 ```
 
+> **Terrain surfaces vs transport road tiers are separate concerns** (issue #25):
+> `surface_types` / code `SurfaceType` (`crates/sstd-core/src/terrain.rs`, currently
+> `normal`/`ice`/`mud`) modify entity **movement** on a tile. The `conveyor_left` /
+> `conveyor_right` rows are conveyor-system surfaces and will be added to `SurfaceType`
+> when the conveyor system is implemented. The transport **road tiers** (Dirt -> Asphalt,
+> hauler speed/fuel bonuses) belong to the transport system documented in
+> [TDD_Transport-Infrastructure](TDD_Transport-Infrastructure#road-tiers-affects-haulers-carts-road-harvesters),
+> NOT to `SurfaceType`.
+
 ---
 
 ## Hazard Types
@@ -514,3 +523,9 @@ INSERT INTO biome_types (key, description) VALUES
 ('volcano',   'Lava-filled chambers — hazard-heavy'),
 ('crystal',   'Reflective caverns — line-of-sight twists'),
 ('factory',   'Industrial interior — conveyor belts, machinery');
+```
+
+> Canonical gameplay biome enum (matches `BiomeType` in `crates/sstd-core/src/terrain.rs`).
+> The GDD art palette ([GDD_Art-Direction](GDD_Art-Direction#biome-palette)) is a separate
+> **visual** taxonomy with an explicit palette->biome mapping — do not rename gameplay
+> biomes to art-palette names. Reconciliation: issue #24.
