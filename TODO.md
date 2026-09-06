@@ -89,6 +89,7 @@ redirects to Home. Verified empirically on the live wiki before rewriting.
 | # | Item | Status | Doc |
 |---|---|---|---|
 | TS50 | #8 wiki link rot: rewrote 222 broken cross-references across 35 wiki pages — stripped `TechnicalDesign/`/`GameDesign/`/`../`/`./` prefixes and `.md` extensions from all page links (flat slug is the only working form on GitHub wiki); converted nested image/puml refs to absolute `raw.githubusercontent.com/wiki/...` URLs; fixed cross-repo links (`../../editor/*.gd` -> `https://github.com/.../blob/trunk/...`), the `../docs/TDD_Tile-Art-Pipeline.md` cross-repo link (`-> TDD_Tile-Art-Pipeline`), and the dead `Tower Defense Side-Scroller - Design Doc` page (`-> GDD_Executive-Summary`); applied the same fix to main-repo wiki links (`docs/PLAN-2026-08-27-grpc-editor-control.md`, `editor/README.md`, `editor/tests/README.md`); post-fix audit confirms zero remaining broken forms and every flat link target resolves to an existing page | `done` (commit ref on issue #8) | issue #8 |
+| TS51 | #7 element rarity FK integrity: seeded `gacha_rarities` (R/SR/SSR/UR) + `guild_revive_cooldowns` (rarity_id FK, R=5/SR=3/SSR=1/UR=0) as config-store population `005` in `crates/sstd-core/src/config.rs` with `GachaRarity`/`GuildReviveCooldown` accessors + FK-integrity/idempotency tests (cargo 110 core pass); Training Center rarity refs migrated from 4 loose config keys to `rarity_id` FK lookup; `gacha_rarities` added to TDD_Enum-Tables inventory + cross-reference matrix; canonical definition confirmed single-source at TDD_GM-Config | `done` (commit ref on issue #7) | issue #7 |
 
 ## This Session (2026-09-05) — Bug-Squash
 
@@ -245,4 +246,4 @@ Findings from systematic cross-reference of all wiki docs against the actual cod
 
 ---
 
-*Last updated: 2026-09-06 (session: wiki link-rot fix — #8 222 cross-reference rewrites across 35 pages to flat-slug form, verified + audited; main-repo wiki links fixed too)
+*Last updated: 2026-09-06 (session: #8 222 wiki cross-reference rewrites to flat-slug form + audit; #7 rarity FK integrity — config-store population 005 seeds gacha_rarities + guild_revive_cooldowns, Training Center de-loose-keyed, gacha_rarities entered into enum inventory)

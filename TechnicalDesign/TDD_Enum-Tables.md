@@ -346,6 +346,20 @@ ALTER TABLE attribute_defs ADD COLUMN value_type_id INTEGER NOT NULL REFERENCES 
 
 ---
 
+## Gacha Rarities
+
+**Replaces:** inline rarity strings in gacha / Guild Hall (冒険者) systems: R, SR, SSR, UR.
+
+Canonical schema + seed: [`gacha_rarities`](TDD_GM-Config#gacha-rarity-enum) in
+TDD_GM-Config (single source). Seeded in the config store by population `005`.
+
+```sql
+-- Consumers reference it via FK:
+-- guild_revive_cooldowns.rarity_id  INTEGER REFERENCES gacha_rarities(id)
+```
+
+---
+
 ## Cross-Reference Matrix
 
 | Enum Table | Used By (Column) | TDD |
@@ -361,6 +375,7 @@ ALTER TABLE attribute_defs ADD COLUMN value_type_id INTEGER NOT NULL REFERENCES 
 | `prereq_types` | `skill_node_prerequisites.prereq_type_id` | Skill Dependency |
 | `link_types` | `teleporter_links.link_type_id` | Teleporter Network |
 | `value_types` | `attribute_defs.value_type_id` | Entity Instance |
+| `gacha_rarities` | `guild_revive_cooldowns.rarity_id` | GM Config (canonical), Training Center |
 
 ---
 

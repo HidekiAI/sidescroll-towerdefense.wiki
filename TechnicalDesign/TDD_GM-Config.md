@@ -82,6 +82,10 @@ CREATE TABLE gacha_rarities (
 
 All tables reference this via `rarity_id INTEGER REFERENCES gacha_rarities(id)`.
 
+**Consumers:** [`guild_revive_cooldowns.rarity_id`](TDD_Training-Center#revive-mechanics)
+(Guild Hall / Training Center per-rarity revive cooldowns). Seeded in the config
+store by population `005` (R/SR/SSR/UR), see `crates/sstd-core/src/config.rs`.
+
 ---
 
 ## Per-System Config Index

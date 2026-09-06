@@ -83,13 +83,28 @@ repairer_damage_reduction = boukensha_guard.level × 0.05  (-5% damage taken per
 
 ### Revive Mechanics
 
+Per-rarity cooldowns live in the `guild_revive_cooldowns` lookup table, referenced by
+`rarity_id` FK into [`gacha_rarities`](TDD_GM-Config#gacha-rarity-enum) — no loose
+config keys / inline enum strings (see [TDD_Enum-Tables](TDD_Enum-Tables) D6/D7).
+
 ```sql
-revive_cooldown = max(1, base_cooldown - rarity_bonus)  -- in scenarios
-  -- R: 5 scenarios, SR: 3, SSR: 1, UR: 0 (revives immediately)
+-- Extended as needed; seeded per status:
+--   R -> 5, SR -> 3, SSR -> 1, UR -> 0 (revives immediately)
+CREATE TABLE guild_revive_cooldowns (
+    rarity_id          INTEGER PRIMARY KEY REFERENCES gacha_rarities(id),
+    cooldown_scenarios INTEGER NOT NULL
+);
+
+-- Resolve in scenarios:
+revive_cooldown = max(1,
+    SELECT cooldown_scenarios
+      FROM guild_revive_cooldowns
+     WHERE rarity_id = (SELECT id FROM gacha_rarities WHERE key = :rarity_key)
+)  -- in scenarios
 
 -- Alternative: revive fee
 revive_fee = base_fee × (1 + level × 0.1)
-  -- base_fee: configurable (guildHall.reviveBaseFee, default 100 魔石)
+  -- base_fee: configurable (training_guildReviveBaseFee, default 100 魔石)
 ```
 
 <a id="gm-config"></a>
@@ -103,9 +118,6 @@ revive_fee = base_fee × (1 + level × 0.1)
 | training_levelTimeMult | int | 10 | Extra seconds per level of trainee |
 | training_levelDivisor | int | 2 | Support-bot level = floor(support.level / divisor) |
 | training_guildReviveBaseFee | int | 100 | Base 魔石 fee for 冒険者 revive |
-| training_guildReviveCooldownR | int | 5 | Scenarios to wait before revive (R) |
-| training_guildReviveCooldownSR | int | 3 | Scenarios to wait before revive (SR) |
-| training_guildReviveCooldownSSR | int | 1 | Scenarios to wait before revive (SSR) |
-| training_guildReviveCooldownUR | int | 0 | Scenarios to wait before revive (UR) |
+| training_guildReviveCooldowns | lookup | [guild_revive_cooldowns](TDD_GM-Config#gacha-rarity-enum) | Per-rarity scenario cooldowns: `rarity_id` FK -> `gacha_rarities(id)` (R=5, SR=3, SSR=1, UR=0) |
 | training_detectionRadiusBonusPerLevel | float | 0.10 | Detection radius bonus per 冒険者 level |
 | training_damageReductionPerEscortLevel | float | 0.05 | Damage reduction per 冒険者 escort level |
