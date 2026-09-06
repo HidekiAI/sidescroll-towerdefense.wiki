@@ -38,7 +38,7 @@ base_damage = attacker.attack_power
   = final_damage
 ```
 
-- **Element multiplier** — defined in [TDD_Combat-Elements](TDD_Combat-Elements.md). Each (attacker element, target element) pair has a fixed multiplier. No randomness.
+- **Element multiplier** — defined in [TDD_Combat-Elements](TDD_Combat-Elements). Each (attacker element, target element) pair has a fixed multiplier. No randomness.
 - **Damage reduction** — percentage-based (e.g., 0.5 = 50% absorbed). Sources: armor buffs, defensive stances, zone effects.
 - **Flat armor** — subtracted after percentage reduction. Sources: equipment, entity def base stats.
 - **Reflect** — if target has reflect (e.g., 0.25 = 25%), `attacker takes final_damage × reflect` in addition to the target taking `final_damage × (1 - reflect)`.
@@ -77,7 +77,7 @@ All types resolve **deterministically** — travel time is predictable, splash r
 
 ### Modifier Stacking Order
 
-When multiple modifiers affect the same stat, they resolve in this order (as defined in [TDD_Entity-Instance-System](../TechnicalDesign/TDD_Entity-Instance-System.md)):
+When multiple modifiers affect the same stat, they resolve in this order (as defined in [TDD_Entity-Instance-System](TDD_Entity-Instance-System)):
 
 ```
 1. Multiply (all sources multiplied together)
@@ -212,7 +212,7 @@ SCREEN 1: THE HUB GATEWAY     SCREEN 2: THE RIDGE ASCENT     SCREEN 3: THE HIGH 
 
 ```
 
-> **Note:** Blueprint 2 is an illustrative concept layout. The final tile grid is defined in [TDD_Tiles](../TechnicalDesign/TDD_Tiles.md) with pixel coordinates and screen templates.
+> **Note:** Blueprint 2 is an illustrative concept layout. The final tile grid is defined in [TDD_Tiles](TDD_Tiles) with pixel coordinates and screen templates.
 
 ---
 
@@ -284,9 +284,9 @@ This means a single tower can carry multiple augments from different staff if th
 
 ## Related Pages
 
-- [Combat Elements](TDD_Combat-Elements.md) — element effectiveness table, combos
-- [Entity Instance System](../TechnicalDesign/TDD_Entity-Instance-System.md) — modifier resolution, stat formulas
-- [Tower Stats](../TechnicalDesign/TDD_Tower-Stats.md) — per-tower stat table, upgrade axes
-- [Trap System](../TechnicalDesign/TDD_Trap-System.md) — trap damage, detection
-- [AI Director](../TechnicalDesign/TDD_AI-Director.md) — enemy wave composition, counter-pick
-- [Terminology](../Terminology.md) — canonical term definitions
+- [Combat Elements](TDD_Combat-Elements) — element effectiveness table, combos
+- [Entity Instance System](TDD_Entity-Instance-System) — modifier resolution, stat formulas
+- [Tower Stats](TDD_Tower-Stats) — per-tower stat table, upgrade axes
+- [Trap System](TDD_Trap-System) — trap damage, detection
+- [AI Director](TDD_AI-Director) — enemy wave composition, counter-pick
+- [Terminology](Terminology) — canonical term definitions

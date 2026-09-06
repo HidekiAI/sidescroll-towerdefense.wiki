@@ -2,7 +2,7 @@
 
 ## Wiki Index
 
-- **[TODO](TODO.md)** — Open items, design decisions, and task tracker
+- **[TODO](TODO)** — Open items, design decisions, and task tracker
 - **[Terminology](Terminology)** — Canonical glossary spanning both GDD and TDD docs: coordinate/spatial terms, tile class, entity hierarchy, scenario/stage/wave, field naming rules, deprecated terms
 
 ### Game Design

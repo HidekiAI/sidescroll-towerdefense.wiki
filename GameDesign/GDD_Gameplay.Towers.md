@@ -4,7 +4,7 @@ Towers are **strictly defensive** — they never move, never advance, never go o
 
 > **Scale (drawn height)**: towers are drawn at **2.5 tiles (80px @ 32px/tile)** but still occupy a **1×1 tile footprint** — drawn height is separate from collision footprint. The stone-golem Shield-bot shares this height as a "mobile tower" silhouette. See the full [Scale & Height Reference](GDD_Gameplay.Bots-Drones#scale--height-reference). Visual benchmark:
 >
-> ![Entity height chart (towers at 2.5 tiles)](GameDesign/assets/scale_height_chart.png)
+> ![Entity height chart (towers at 2.5 tiles)](https://raw.githubusercontent.com/wiki/HidekiAI/sidescroll-towerdefense/GameDesign/assets/scale_height_chart.png)
 
 Offensive firepower comes from **mobile weapons**: ballistas, catapults, trebuchets, beast-hauled armored tanks. These are autonomous or semi-autonomous units that operate within a tether radius of the tower(s) they are assigned to guard. They can push forward, but never leave the defensive umbrella.
 

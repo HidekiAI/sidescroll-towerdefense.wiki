@@ -2,7 +2,7 @@
 
 > The game world consists of side-scrolling corridors connected to an isometric village hub. This document defines the corridor-to-tile hierarchy for side-scroll zones — screen templates, tile grid, slopes, Edgeways, stitching — and the gRPC queries that allow agents to interrogate them.
 >
-> See [TDD_Map-Village.md](TDD_Map-Village.md) for the isometric village definition.
+> See [TDD_Map-Village.md](TDD_Map-Village) for the isometric village definition.
 >
 > **Data structure diagram:** [Map Hierarchy (TDD_Map-Hierarchy)](TDD_Map-Hierarchy) — Why the world is partitioned into Village/Corridor/Screen/Tile, Edgeway as bridge, teleporter network, class diagram.
 
@@ -170,7 +170,7 @@ No pixel or meter conversion exists at this layer. Renderer translates tiles to 
 
 ## GM Config Constants
 
-These global values define the screen grid dimensions — shared by all templates, set via [GM Config](TDD_GM-Config.md):
+These global values define the screen grid dimensions — shared by all templates, set via [GM Config](TDD_GM-Config):
 
 | Config Key | Default | Description |
 |---|---|---|
@@ -791,8 +791,8 @@ Teleporter links are stored in the map SQLite3 as a top-level table alongside co
 |---------|-----------|-------|
 | **World-level links** (cross-corridor) | Map SQLite3 `teleporter_links` table | Map owns all inter-corridor connections |
 | **Per-corridor pads** (local waypoints) | SQLite3 corridor data | Individual corridor teleporter entity placements |
-| **Cost formulas, range, load, aperture** | [TDD_Teleporter-Network.md](TDD_Teleporter-Network.md) | Gameplay mechanics of teleportation |
-| **Tower stats for teleporter entities** | [TDD_Tower-Stats.md](TDD_Tower-Stats.md) | Entity-level teleporter attributes |
+| **Cost formulas, range, load, aperture** | [TDD_Teleporter-Network.md](TDD_Teleporter-Network) | Gameplay mechanics of teleportation |
+| **Tower stats for teleporter entities** | [TDD_Tower-Stats.md](TDD_Tower-Stats) | Entity-level teleporter attributes |
 | **AI agent queries** | `PerceptionService.GetWorldTeleporters` | gRPC for AI agent route planning |
 
 ### Spatial Query RPCs (Extension)
@@ -1080,8 +1080,8 @@ EntityInstance { world_tile_x: 105, world_tile_y: 7 }
 
 ## Related Pages
 
-- [TDD_Tiles.md](TDD_Tiles.md) — Tile grid, terrain types, surface/hazard/zone system, coordinate conventions, tile-level RPCs
-- [TDD_Map-Village.md](TDD_Map-Village.md) — Isometric village definition, structures, village Edgeways
-- [TDD_Agent-Action-Architecture.md](TDD_Agent-Action-Architecture.md) — Agent-action model, transport layer, all gRPC services
-- [TDD_GM-Config.md](TDD_GM-Config.md) — Config parameter registry
+- [TDD_Tiles.md](TDD_Tiles) — Tile grid, terrain types, surface/hazard/zone system, coordinate conventions, tile-level RPCs
+- [TDD_Map-Village.md](TDD_Map-Village) — Isometric village definition, structures, village Edgeways
+- [TDD_Agent-Action-Architecture.md](TDD_Agent-Action-Architecture) — Agent-action model, transport layer, all gRPC services
+- [TDD_GM-Config.md](TDD_GM-Config) — Config parameter registry
 - [TDD_Enum-Tables](TDD_Enum-Tables) — Enum lookup tables for terrain types, biomes, etc.

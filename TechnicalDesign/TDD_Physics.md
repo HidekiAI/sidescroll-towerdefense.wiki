@@ -10,7 +10,7 @@
 - **Kinematic only** — no rigid body simulation, no constraint solver, no joint chains. Entities move by explicit velocity assignment per tick.
 - **Pixel-based** — all positions in `world_pixel_x/y`, all velocity in `speed_pps` (pixels per second).
 - **Tile-aware** — surface types, tile-affecting entities (conveyor, tarpit, ice_patch), and zones modify movement parameters per-tick by sampling the entity's current tile.
-- **Time-scaled** — `time_scale` multiplier (default 1.0) scales all physics uniformly. See [Time Scale & Tick Conversion](TDD_Tiles.md#time-scale--tick-conversion).
+- **Time-scaled** — `time_scale` multiplier (default 1.0) scales all physics uniformly. See [Time Scale & Tick Conversion](TDD_Tiles#time-scale--tick-conversion).
 
 ### Why Not a Physics Engine?
 
@@ -339,7 +339,7 @@ world_pixel_y(t) = start_y + vy × t + 0.5 × g × t²
 
 ### Impact Detection
 
-Combat hit resolution is **predetermined at action trigger moment** ([GDD_Combat-Mechanics](../GameDesign/GDD_Combat-Mechanics)): if the target is in range and cooldown is ready, the action hits 100% of the time. The projectile animation that follows is **cosmetic** — the damage is already counted. The trajectory simulation below determines *when* the visual impact plays and *where* splash/bounce effects are centered, but not *whether* the primary target is hit.
+Combat hit resolution is **predetermined at action trigger moment** ([GDD_Combat-Mechanics](GDD_Combat-Mechanics)): if the target is in range and cooldown is ready, the action hits 100% of the time. The projectile animation that follows is **cosmetic** — the damage is already counted. The trajectory simulation below determines *when* the visual impact plays and *where* splash/bounce effects are centered, but not *whether* the primary target is hit.
 
 ```
 // Each tick, advance projectile position for visual feedback
@@ -373,7 +373,7 @@ if y_t > floor_pixel_y:
         destroy(projectile_visual)
 ```
 
-Splash damage AoE position is computed from the projectile's impact point for visual consistency, but the actual damage application is resolved at the action trigger moment. See [GDD_Combat-Mechanics § Action Resolution](../GameDesign/GDD_Combat-Mechanics#action-resolution) for the deterministic hit flow.
+Splash damage AoE position is computed from the projectile's impact point for visual consistency, but the actual damage application is resolved at the action trigger moment. See [GDD_Combat-Mechanics § Action Resolution](GDD_Combat-Mechanics#action-resolution) for the deterministic hit flow.
 
 ### Projectile Bounce & Ricochet
 
@@ -437,7 +437,7 @@ If a projectile has `bounce_count > 1` and the environment is tight, it can chai
 
 ## Collision & Overlap
 
-**Important:** Combat hit resolution is **not** determined by physics collision. All entity-vs-entity combat actions are resolved at trigger time — 100% hit if in range and cooldown ready ([GDD_Combat-Mechanics](../GameDesign/GDD_Combat-Mechanics)). The collision system below handles:
+**Important:** Combat hit resolution is **not** determined by physics collision. All entity-vs-entity combat actions are resolved at trigger time — 100% hit if in range and cooldown ready ([GDD_Combat-Mechanics](GDD_Combat-Mechanics)). The collision system below handles:
 - **Movement blocking** — entities cannot walk through each other or walls
 - **Vehicle ramming** — momentum-based collision damage between vehicles
 - **Projectile visuals** — collision detection for projectile animations is cosmetic; the hit outcome is already predetermined
@@ -558,7 +558,7 @@ if not is_walkable(tile_x, tile_y):
 
 ### Entity Bounding Box
 
-All entities use a tile-aligned AABB for **movement blocking and vehicle ramming**, derived from their entity def `width_tiles` × `height_tiles`. The AABB is **purely cosmetic for combat** — hit/miss is determined by range + LoS at action trigger time, not by AABB overlap ([GDD_Combat-Mechanics](../GameDesign/GDD_Combat-Mechanics)). The AABB is always centered on the entity's pixel position:
+All entities use a tile-aligned AABB for **movement blocking and vehicle ramming**, derived from their entity def `width_tiles` × `height_tiles`. The AABB is **purely cosmetic for combat** — hit/miss is determined by range + LoS at action trigger time, not by AABB overlap ([GDD_Combat-Mechanics](GDD_Combat-Mechanics)). The AABB is always centered on the entity's pixel position:
 
 ```
 min_px = world_pixel_x - (width_tiles × grid.tile_width_in_pixels) / 2
@@ -598,4 +598,4 @@ Movement speed modifiers for surface types and tile-affecting entities are defin
 - [TDD_GM-Config](TDD_GM-Config) — master parameter registry
 - [TDD_Enum-Tables](TDD_Enum-Tables#surface-types) — surface types DDL
 - [Discussion_Entity-Instance-Overrides](Discussion_Entity-Instance-Overrides) — friction modifier, acceleration design
-- [GDD_Combat-Mechanics](../GameDesign/GDD_Combat-Mechanics) — projectile types, splash damage
+- [GDD_Combat-Mechanics](GDD_Combat-Mechanics) — projectile types, splash damage

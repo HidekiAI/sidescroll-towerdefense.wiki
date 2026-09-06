@@ -57,7 +57,7 @@ A saved world is a **self-contained `.zip` package** (Godot `ZIPPacker`/`ZIPRead
 1. **Single strict parser.** Files are parsed by `serde_json` (Rust) and `JSON.parse_string` (Godot). Both are strict, comment-free. JSONC would need `json5` or a comment-stripping pre-pass — a second parser to maintain that silently accepts sloppy authoring.
 2. **Comments invite drift.** A comment describing a field is a second source of truth that can disagree with the data. The schema (below) is the single source of truth.
 3. **Authoring ergonomics come from JSON Schema, not comments.** Emit `.schema.json` from the Rust structs (`schemars`) and attach it in the author's editor — you get live validation, autocomplete, and inline typo flags without weakening the format.
-4. The config family that *would* have justified comments (tunable constants) already lives in `sstd_config.sqlite3` (see [Persistence Model](../GameDesign/GDD_Gameplay.Multiplayer#persistence-model-3-file-types)), not JSON.
+4. The config family that *would* have justified comments (tunable constants) already lives in `sstd_config.sqlite3` (see [Persistence Model](GDD_Gameplay.Multiplayer#persistence-model-3-file-types)), not JSON.
 
 ---
 
@@ -178,7 +178,7 @@ Notes (both forms):
 
 ## Saved Game File (`saved_game_{slot}.json`)
 
-The third persisted family (see [GDD Persistence Model](../GameDesign/GDD_Gameplay.Multiplayer#persistence-model-3-file-types)): **per-player progression**, and the only JSON family writable at runtime. Auto-saved on scenario/screen/road transition — there are no manual saves ([TDD_Entity-Instance-System § Persistence](TDD_Entity-Instance-System#persistence-revised-auto-save-on-transitions)).
+The third persisted family (see [GDD Persistence Model](GDD_Gameplay.Multiplayer#persistence-model-3-file-types)): **per-player progression**, and the only JSON family writable at runtime. Auto-saved on scenario/screen/road transition — there are no manual saves ([TDD_Entity-Instance-System § Persistence](TDD_Entity-Instance-System#persistence-revised-auto-save-on-transitions)).
 
 Contents — serialized entity instances (position, type, HP, owner, state), runtime modifiers, scenario completion flags:
 

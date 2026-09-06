@@ -11,4 +11,4 @@
 - **Game Over Criteria:** If any of the four core support units are killed during an assault or layout construction, the playthrough ends instantly.
 - **Save System Constraints:** Mid-game saving inside active paths or during waves is strictly prohibited. If the player fails or a specialist dies, the game reverts back to the absolute beginning of the last successfully cleared overworld scenario checkpoint.
 
-> **Where a save lives:** progress persistence is one of the three persisted file types (the writable **saved game**, vs read-only static config and shared world maps) — see [Persistence Model (3 File Types)](GDD_Gameplay.Multiplayer#persistence-model-3-file-types) and [TDD_Saved-World](../TechnicalDesign/TDD_Saved-World).
+> **Where a save lives:** progress persistence is one of the three persisted file types (the writable **saved game**, vs read-only static config and shared world maps) — see [Persistence Model (3 File Types)](GDD_Gameplay.Multiplayer#persistence-model-3-file-types) and [TDD_Saved-World](TDD_Saved-World).

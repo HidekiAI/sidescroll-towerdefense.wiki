@@ -52,7 +52,7 @@ ALL training center support bots:
   - Do not revive on destruction
   - "If they die, program more" — disposable bots
   - Higher support character levels unlock higher-tier support bots automatically
-  - Manufactured (factory/workshop) + role-programmed here; see [Bots & Drones](GameDesign/GDD_Gameplay.Bots-Drones#bot-manufacturing--deployment)
+  - Manufactured (factory/workshop) + role-programmed here; see [Bots & Drones](GDD_Gameplay.Bots-Drones#bot-manufacturing--deployment)
 ```
 
 ## Guild Hall (冒険者 / Gacha)

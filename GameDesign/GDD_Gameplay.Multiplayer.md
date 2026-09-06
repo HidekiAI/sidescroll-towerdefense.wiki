@@ -10,7 +10,7 @@
 
 #### Map Layout
 
-- The village has **4 cardinal corridors** (see [Corridor & Screen Structure](../TechnicalDesign/TDD_Map-World)).
+- The village has **4 cardinal corridors** (see [Corridor & Screen Structure](TDD_Map-World)).
 - **3 of the 4 corridors** lead to 魔石 mines — one per player plus a contested central mine.
 - Each player starts on their own corridor with access to one guaranteed mine.
 - The third (central) mine is accessible by both players — contestable, often the first flashpoint.
@@ -67,7 +67,7 @@ Mines do **not** permanently deplete. When a mine's 魔石 reserves are exhauste
 3. This prevents economic deadlock: a mined-out mine is never truly dead, just resting. Players must rotate between mines or fight for new ones.
 4. Strategic implication: holding 3 mines (like the AI) means one is always recovering while the other two produce — continuous income. Holding only 1 mine means painful downtime during recovery.
 
-All mine parameters are tunable via [GM Config](../TechnicalDesign/TDD_GM-Config#mines--resources).
+All mine parameters are tunable via [GM Config](TDD_GM-Config#mines--resources).
 
 #### Co-op Dynamics
 

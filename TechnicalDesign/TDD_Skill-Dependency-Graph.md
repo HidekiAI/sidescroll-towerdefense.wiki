@@ -270,14 +270,14 @@ INSERT INTO skill_nodes (entity_id, category_id, node_key, display_name_id, desc
 **Full seed data sources** (per-character GDD files):
 | Character | File | Node Count |
 |---|---|---|
-| バニラ | [GDD_Skill_Trees.Characters.Bunnira](../GameDesign/GDD_Skill_Trees.Characters.Bunnira) | 19 |
-| エララ | [GDD_Skill_Trees.Characters.Elara](../GameDesign/GDD_Skill_Trees.Characters.Elara) | 13 |
-| フィーム | [GDD_Skill_Trees.Characters.Feemu](../GameDesign/GDD_Skill_Trees.Characters.Feemu) | 19 |
-| ゲママ | [GDD_Skill_Trees.Characters.Gemama](../GameDesign/GDD_Skill_Trees.Characters.Gemama) | 16 |
-| リラ | [GDD_Skill_Trees.Characters.Lila](../GameDesign/GDD_Skill_Trees.Characters.Lila) | 16 |
-| 魔王 | [GDD_Skill_Trees.Characters.Maou](../GameDesign/GDD_Skill_Trees.Characters.Maou) | ~25 |
-| ニア | [GDD_Skill_Trees.Characters.Nia](../GameDesign/GDD_Skill_Trees.Characters.Nia) | 17 |
-| セラフィナ | [GDD_Skill_Trees.Characters.Serafina](../GameDesign/GDD_Skill_Trees.Characters.Serafina) | 13 |
+| バニラ | [GDD_Skill_Trees.Characters.Bunnira](GDD_Skill_Trees.Characters.Bunnira) | 19 |
+| エララ | [GDD_Skill_Trees.Characters.Elara](GDD_Skill_Trees.Characters.Elara) | 13 |
+| フィーム | [GDD_Skill_Trees.Characters.Feemu](GDD_Skill_Trees.Characters.Feemu) | 19 |
+| ゲママ | [GDD_Skill_Trees.Characters.Gemama](GDD_Skill_Trees.Characters.Gemama) | 16 |
+| リラ | [GDD_Skill_Trees.Characters.Lila](GDD_Skill_Trees.Characters.Lila) | 16 |
+| 魔王 | [GDD_Skill_Trees.Characters.Maou](GDD_Skill_Trees.Characters.Maou) | ~25 |
+| ニア | [GDD_Skill_Trees.Characters.Nia](GDD_Skill_Trees.Characters.Nia) | 17 |
+| セラフィナ | [GDD_Skill_Trees.Characters.Serafina](GDD_Skill_Trees.Characters.Serafina) | 13 |
 
 These files contain the complete cost matrices (Max Lv, SP formula, 魔石 cost, Effect, Prerequisites) for every node. The data should be migrated into the  and  tables at implementation time.
 
@@ -319,7 +319,7 @@ The following is the complete dependency web across all entities (rows = source 
 | セラフィナ | Alarm Coordination | エララ | Facility Logistics | 1 |
 | セラフィナ | Guard Maneuvers | フィーム | Protection Pulse | 1 |
 
-This map is also documented in [GDD_Skill_Trees.Characters](../GameDesign/GDD_Skill_Trees.Characters).
+This map is also documented in [GDD_Skill_Trees.Characters](GDD_Skill_Trees.Characters).
 
 ### Prerequisites
 
@@ -553,7 +553,7 @@ See the [GM Config](TDD_GM-Config) page for the general config storage approach.
 
 ## Designer Workflow
 
-For a step-by-step guide on adding new skill nodes, branches, and dependencies, see [TDD_Skill-Designer-Guide.md](./TDD_Skill-Designer-Guide.md). That document provides:
+For a step-by-step guide on adding new skill nodes, branches, and dependencies, see [TDD_Skill-Designer-Guide.md](TDD_Skill-Designer-Guide). That document provides:
 
 - Complete SQL examples with natural key references
 - Prerequisite type reference table  

@@ -278,7 +278,7 @@ The AI Director (enemy wave composer) has tunable parameters that the AI Agent c
 
 ## Topic: Agent-Action Architecture
 
-> **Status:** Superseded by [TDD_Agent-Action-Architecture.md](TDD_Agent-Action-Architecture.md)
+> **Status:** Superseded by [TDD_Agent-Action-Architecture.md](TDD_Agent-Action-Architecture)
 > **Date:** 2026-07-18
 
 The Agent-Action Architecture has moved to a standalone TDD organized by **gRPC service boundary**:
@@ -293,7 +293,7 @@ The Agent-Action Architecture has moved to a standalone TDD organized by **gRPC 
 | **CameraService** | SwitchCamera, GetCameraView | Agent | 10/s | N/A |
 | **AdminService** | ForceWave, OverrideEntity | GM | 100/s | No |
 
-See [TDD_Agent-Action-Architecture.md](TDD_Agent-Action-Architecture.md) for full proto definitions, lifecycle descriptions, performance analysis, and open questions Q8–Q12.
+See [TDD_Agent-Action-Architecture.md](TDD_Agent-Action-Architecture) for full proto definitions, lifecycle descriptions, performance analysis, and open questions Q8–Q12.
 
 ### Open Questions
 

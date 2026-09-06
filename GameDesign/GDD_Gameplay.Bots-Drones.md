@@ -56,7 +56,7 @@ A **mage-bot** is a mobile, tower-like debuff emplacement that **convoys with th
 
 ## Scale & Height Reference
 
-Scale is defined in **drawn height (tiles/px)**; footprint (collision) is a separate property (see [Unified Bot Rules](#unified-bot-rules-applies-to-all-bots) and [Entity Bounding Box](../TechnicalDesign/TDD_Physics.md#entity-bounding-box)). Default entity sprite size is 1.5 tiles ([SpriteSet](../TechnicalDesign/TDD_SpriteSet.md#entity-sprite-metadata)). `1 tile = 32px` (`grid.tile_width_in_pixels` / `grid.tile_height_in_pixels`).
+Scale is defined in **drawn height (tiles/px)**; footprint (collision) is a separate property (see [Unified Bot Rules](#unified-bot-rules-applies-to-all-bots) and [Entity Bounding Box](TDD_Physics#entity-bounding-box)). Default entity sprite size is 1.5 tiles ([SpriteSet](TDD_SpriteSet#entity-sprite-metadata)). `1 tile = 32px` (`grid.tile_width_in_pixels` / `grid.tile_height_in_pixels`).
 
 | Entity | Drawn height | px @ 32px/tile | Notes |
 |---|---|---|---|
@@ -71,7 +71,7 @@ Scale is defined in **drawn height (tiles/px)**; footprint (collision) is a sepa
 
 ### Height Chart (PNG — renders everywhere)
 
-![Entity Height Chart](GameDesign/assets/scale_height_chart.png)
+![Entity Height Chart](https://raw.githubusercontent.com/wiki/HidekiAI/sidescroll-towerdefense/GameDesign/assets/scale_height_chart.png)
 
 <details>
 <summary>SVG source (editable `GameDesign/assets/scale_height_chart.svg`)</summary>
@@ -124,17 +124,17 @@ All bot classes (drones, haulers, mobile weapons, golem frames) follow the **Aut
 6. **Bot-to-bot repair**: repairer-bots can repair any damaged/inert bot; healer-bots repair organic allies only.
 7. **Recovery**: an out-of-fuel bot can be towed/hauled by a hauler-bot back to a refuel station/depot.
 
-The concrete helper-class behaviors are specified in [Helper Bots](GDD_Gameplay.Helper-Bots); the fuel economy math lives in [Transport & Logistics](GDD_Gameplay.Transport) and the refuel station config in [TDD_Transport-Infrastructure](../TechnicalDesign/TDD_Transport-Infrastructure).
+The concrete helper-class behaviors are specified in [Helper Bots](GDD_Gameplay.Helper-Bots); the fuel economy math lives in [Transport & Logistics](GDD_Gameplay.Transport) and the refuel station config in [TDD_Transport-Infrastructure](TDD_Transport-Infrastructure).
 
 ## Bot Manufacturing & Deployment
 
 - Bots are designed and manufactured by **バニラ (Clockwork Engineer)** through her autonomous machinery line, with ゲママ forging structural components and リラ/ニア contributing enabling branches (transport, energy, chemical). See [バニラ Skill Tree](GDD_Skill_Trees.Characters.Bunnira) (Clockwork / Lightning / Autonomous Machinery).
-- **Bots are manufactured at the factory/workshop** and **programmed/trained at the Training Center** for role specialization. The Training Center's [support-bot formulas](../TechnicalDesign/TDD_Training-Center) derive a bot's role level from the support characters that sponsor it — it is a **programming/training line for bots**, not a human-staff academy. See [Training Center (TDD)](../TechnicalDesign/TDD_Training-Center).
-- A produced bot becomes an **entity instance** in the world ([TDD_Entity-Instance-System](../TechnicalDesign/TDD_Entity-Instance-System)).
+- **Bots are manufactured at the factory/workshop** and **programmed/trained at the Training Center** for role specialization. The Training Center's [support-bot formulas](TDD_Training-Center) derive a bot's role level from the support characters that sponsor it — it is a **programming/training line for bots**, not a human-staff academy. See [Training Center (TDD)](TDD_Training-Center).
+- A produced bot becomes an **entity instance** in the world ([TDD_Entity-Instance-System](TDD_Entity-Instance-System)).
 
-> **Reconciliation with Training Center**: [TDD_Training-Center](../TechnicalDesign/TDD_Training-Center) describes support-bot roles (weapon repair, thief, scout, guard/mercenary) with `repairBotCount`. Under this GDD, **the repair craft and the production line are one and the same** — every "staff", repairer, or helper on and around the field is a bot. There is **no organic apprentice line** anywhere in SSTD:
+> **Reconciliation with Training Center**: [TDD_Training-Center](TDD_Training-Center) describes support-bot roles (weapon repair, thief, scout, guard/mercenary) with `repairBotCount`. Under this GDD, **the repair craft and the production line are one and the same** — every "staff", repairer, or helper on and around the field is a bot. There is **no organic apprentice line** anywhere in SSTD:
 > - **Bots** (this page + Helper Bots): any manufactured rig — drone/golem/hauler — HP-based, repairable by repairer-bots.
-> - **Repair craft** (Weapon Repair Bots, ゲママ-programmed): the repair *craft* system housed in [Support-Bot Repair System](GDD_Repair-Bots) / [TDD_Repair-System](../TechnicalDesign/TDD_Repair-System).
+> - **Repair craft** (Weapon Repair Bots, ゲママ-programmed): the repair *craft* system housed in [Support-Bot Repair System](GDD_Repair-Bots) / [TDD_Repair-System](TDD_Repair-System).
 
 ## Strategic Impact
 
@@ -154,14 +154,14 @@ The concrete helper-class behaviors are specified in [Helper Bots](GDD_Gameplay.
 
 - [Helper Bots (GDD)](GDD_Gameplay.Helper-Bots) — concrete spec for repairer/healer/hauler helper NPCs (drones & ground)
 - [Transport & Logistics (GDD)](GDD_Gameplay.Transport) — fuel economy, refuel stations, stranded transports
-- [Refuel Infrastructure (TDD)](../TechnicalDesign/TDD_Transport-Infrastructure) — refueling config, hauler tiers
+- [Refuel Infrastructure (TDD)](TDD_Transport-Infrastructure) — refueling config, hauler tiers
 - [RPG Attribute Engine](GDD_RPG-Attribute-Engine) — autonomous leveling rules
 - [Combat & Defense Mechanics](GDD_Combat-Mechanics) — autonomous weapons, projectile types, 魔石
 - [Towers & Defense](GDD_Gameplay.Towers) — disabled/repair/capture, shield mechanics
 - [バニラ Skill Tree](GDD_Skill_Trees.Characters.Bunnira) — 魔石 cores, golems, autonomous machinery
 - [Economy (GDD)](GDD_Gameplay.Economy) — depots, processing, dismantle/scrap
-- [Training Center (TDD)](../TechnicalDesign/TDD_Training-Center) — support-bot programming/training line (levels = f(support characters))
-- [Repair System (TDD)](../TechnicalDesign/TDD_Repair-System) — repair formula
+- [Training Center (TDD)](TDD_Training-Center) — support-bot programming/training line (levels = f(support characters))
+- [Repair System (TDD)](TDD_Repair-System) — repair formula
 
 ---
 

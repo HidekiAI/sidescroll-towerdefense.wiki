@@ -27,9 +27,9 @@ The hierarchy exists because **no single representation works at all scales**:
 
 ## The Diagram
 
-![Map vs Screen Hierarchy](TechnicalDesign/images/map_vs_screen_hierarchy.png)
+![Map vs Screen Hierarchy](https://raw.githubusercontent.com/wiki/HidekiAI/sidescroll-towerdefense/TechnicalDesign/images/map_vs_screen_hierarchy.png)
 
-> **Source:** [`TechnicalDesign/images/map_vs_screen_hierarchy.puml`](TechnicalDesign/images/map_vs_screen_hierarchy.puml)
+> **Source:** [`TechnicalDesign/images/map_vs_screen_hierarchy.puml`](https://raw.githubusercontent.com/wiki/HidekiAI/sidescroll-towerdefense/TechnicalDesign/images/map_vs_screen_hierarchy.puml)
 
 ### What Each Package Represents
 

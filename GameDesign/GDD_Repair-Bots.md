@@ -61,4 +61,4 @@ The keys (`cost_m`, `cost_c`, `rate`) stay the same — only the Rust evaluation
 
 ### Implementation
 
-See [TDD_Repair-System](TechnicalDesign/TDD_Repair-System) for the Rust API, edge case handling, and `populate_002` population script template.
+See [TDD_Repair-System](TDD_Repair-System) for the Rust API, edge case handling, and `populate_002` population script template.

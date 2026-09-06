@@ -103,5 +103,5 @@ Village structure positions and Edgeway configurations are editor-time static da
 
 ## Related Pages
 
-- [TDD_Map-World.md](TDD_Map-World.md) — Corridor, screen, and tile definitions for side-scroll zones
-- [GDD_World-Layout.md](../GameDesign/GDD_World-Layout.md) — Game design view of the world layout
+- [TDD_Map-World.md](TDD_Map-World) — Corridor, screen, and tile definitions for side-scroll zones
+- [GDD_World-Layout.md](GDD_World-Layout) — Game design view of the world layout

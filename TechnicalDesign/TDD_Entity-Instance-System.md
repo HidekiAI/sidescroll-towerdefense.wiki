@@ -60,7 +60,7 @@ R --> RV
 
 </details>
 
-![Architecture Overview](images/tdd-entity-instance/arch-overview.png)
+![Architecture Overview](https://raw.githubusercontent.com/wiki/HidekiAI/sidescroll-towerdefense/images/tdd-entity-instance/arch-overview.png)
 
 ### Data Flow
 
@@ -681,7 +681,7 @@ stop
 
 </details>
 
-![Instance Creation Flow](images/tdd-entity-instance/instance-creation.png)
+![Instance Creation Flow](https://raw.githubusercontent.com/wiki/HidekiAI/sidescroll-towerdefense/images/tdd-entity-instance/instance-creation.png)
 
 ---
 
@@ -1277,6 +1277,6 @@ TypeScript wins on **ecosystem unity** — the editor, the AI agent, and the ent
 - [TDD_GM-Config](TDD_GM-Config) — Override system, resolution order, schema pattern
 - [TDD_Tower-Stats](TDD_Tower-Stats) — Tower-specific base stats, upgrade axes, per-tower modifiers
 - [TDD_Combat-Elements](TDD_Combat-Elements) — Element types, combos, debuff mechanics
-- [GDD_RPG-Attribute-Engine](../GameDesign/GDD_RPG-Attribute-Engine) — Core attributes, ExP, leveling rules
-- [GDD_Gameplay.Towers](../GameDesign/GDD_Gameplay.Towers) — Tower roles, repair, capture
-- [GDD_Combat-Mechanics](../GameDesign/GDD_Combat-Mechanics) — Combat resolution, defense structures, units, resource gathering, enemy factions
+- [GDD_RPG-Attribute-Engine](GDD_RPG-Attribute-Engine) — Core attributes, ExP, leveling rules
+- [GDD_Gameplay.Towers](GDD_Gameplay.Towers) — Tower roles, repair, capture
+- [GDD_Combat-Mechanics](GDD_Combat-Mechanics) — Combat resolution, defense structures, units, resource gathering, enemy factions

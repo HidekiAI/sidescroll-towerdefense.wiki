@@ -83,7 +83,7 @@ Tied to a tower's guard radius. Two behavior subtypes:
 - **Aggressive**: vehicle pushes to the maximum edge of the guard radius, engaging enemies as far out as possible. Leaves the tower exposed if the vehicle is destroyed at range.
 - **Defensive**: vehicle pulls back close to the tower, only attacking enemies that threaten the tower or itself. Safer but covers less ground.
 
-The tower's guard radius defines a **patrol loop** between two endpoints at opposite ends of the diameter. The vehicle continuously cycles this loop while in guard mode. Loop diameter expands as guard radius stat is upgraded. (See [Technical Design](../TechnicalDesign/TDD_Waypoint-System) for the invisible-waypoint implementation.)
+The tower's guard radius defines a **patrol loop** between two endpoints at opposite ends of the diameter. The vehicle continuously cycles this loop while in guard mode. Loop diameter expands as guard radius stat is upgraded. (See [Technical Design](TDD_Waypoint-System) for the invisible-waypoint implementation.)
 
 #### 2. Waypoint-Bound (Patrol / Convoy Mode)
 

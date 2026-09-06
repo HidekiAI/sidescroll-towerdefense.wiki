@@ -146,7 +146,7 @@ Define entity types (towers, traps, projectiles) with their attributes, dimensio
 
 **Entity dimension** (`width_tiles`, `height_tiles`) is purely **aesthetic/visual** — it controls sprite scale and the AABB used for movement blocking and vehicle ramming. It has **zero effect on combat hit resolution**.
 
-Combat in SSTD is fully deterministic ([GDD_Combat-Mechanics](../GameDesign/GDD_Combat-Mechanics)): if the target is in range, line of sight is clear, and cooldown is ready, the action hits 100% of the time. The hit is resolved at the moment the action is triggered — damage is calculated and applied immediately, regardless of projectile travel time. Projectile animations (arrow arc, cannonball parabola) are **cosmetic** — they play for visual feedback, but the hit outcome is already determined.
+Combat in SSTD is fully deterministic ([GDD_Combat-Mechanics](GDD_Combat-Mechanics)): if the target is in range, line of sight is clear, and cooldown is ready, the action hits 100% of the time. The hit is resolved at the moment the action is triggered — damage is calculated and applied immediately, regardless of projectile travel time. Projectile animations (arrow arc, cannonball parabola) are **cosmetic** — they play for visual feedback, but the hit outcome is already determined.
 
 Pixel dimensions are derived from `GridConfig.tile_width_in_pixels` and `tile_height_in_pixels` (from [TDD_GM-Config](TDD_GM-Config) / [TDD_Tiles](TDD_Tiles#grid-dimensions)):
 
@@ -186,7 +186,7 @@ entity_height_tiles: 1.5
 | tarpit | 200 | 0 | trap | Slow zone — low HP, no attack |
 | mine | 50 | 200 | trap | One-shot AoE — very low HP, burst damage |
 
-The HP/damage values above are **placeholders** — no confirmed balance baseline (TTK reference) exists yet. These numbers assume a ~5-second kill time for a baseline tower vs a baseline enemy at equal tier, but no formal TTK model has been validated. See [GDD_Combat-Mechanics](../GameDesign/GDD_Combat-Mechanics) for the damage formula and [TDD_GM-Config](TDD_GM-Config) for tunable parameters.
+The HP/damage values above are **placeholders** — no confirmed balance baseline (TTK reference) exists yet. These numbers assume a ~5-second kill time for a baseline tower vs a baseline enemy at equal tier, but no formal TTK model has been validated. See [GDD_Combat-Mechanics](GDD_Combat-Mechanics) for the damage formula and [TDD_GM-Config](TDD_GM-Config) for tunable parameters.
 
 **12 entity classes:** tower, trap, structure, vehicle, beast, projectile, hero, adventurer, soldier, enemy, convoy, wave.
 
@@ -398,7 +398,7 @@ The Simulator runs the physics engine **in-process** via the bridge — same `Ss
 **What sstd-core's physics engine runs:**
 - All projectile trajectory animation (linear, parabolic, bounce) — cosmetic only; hit is predetermined at action trigger
 - Terrain-affected movement (surface modifiers, conveyor, slopes)
-- AABB collision for movement blocking and vehicle ramming (not for projectile hit — combat is predeterministic per [GDD_Combat-Mechanics](../GameDesign/GDD_Combat-Mechanics))
+- AABB collision for movement blocking and vehicle ramming (not for projectile hit — combat is predeterministic per [GDD_Combat-Mechanics](GDD_Combat-Mechanics))
 - Cooldown ticks, action triggers, damage application
 - Momentum-based vehicle ramming
 - Ice sliding and friction decay
@@ -1499,5 +1499,5 @@ cargo build -p sstd-grpc    # generates sstd_editor.rs from proto
 - [TDD_Map-World](TDD_Map-World) — Screen structure, elevation, stitching
 - [TDD_Saved-World](TDD_Saved-World) — Screen JSON schema, `world.json` registry
 - [TDD_Enum-Tables](TDD_Enum-Tables) — Enum values for surface types, entity classes
-- [GDD_Combat-Mechanics](../GameDesign/GDD_Combat-Mechanics) — Damage formula, projectile types
+- [GDD_Combat-Mechanics](GDD_Combat-Mechanics) — Damage formula, projectile types
 - [TDD_SpriteSet](TDD_SpriteSet) — Entity-as-SpriteSet visual definition, animation states, SpriteFrames wrapper

@@ -3,7 +3,7 @@
 > **Status**: Design spec only — not implemented. No code or schema changes yet.
 > **Related**: `crates/sstd-core/src/entity.rs`, `editor/scripts/entity_editor.gd`, `editor/schemas/entity_defs.schema.json`
 > **Root design source**: user concept — "a ballista that is really a giant-spider, that launches web that will freeze enemy or clogs enemy tower."
-> **Main design doc**: [Tower Defense Side-Scroller - Design Doc](Tower%20Defense%20Side-Scroller%20-%20Design%20Doc.md)
+> **Main design doc**: [Tower Defense Side-Scroller - Design Doc](GDD_Executive-Summary)
 
 ## 1. Concept
 

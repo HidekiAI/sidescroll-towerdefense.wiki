@@ -294,9 +294,9 @@ This is deferred — most entities should use the single-texture-per-frame appro
 
 ## 9. Related Pages
 
-- [TDD_Tile-Sub-Tile-Resolution.md](TDD_Tile-Sub-Tile-Resolution.md) — Shared frame concept, terrain ambient animation
+- [TDD_Tile-Sub-Tile-Resolution.md](TDD_Tile-Sub-Tile-Resolution) — Shared frame concept, terrain ambient animation
 - [Sprite Data Structures (TDD_SpriteSet-Data-Structures)](TDD_SpriteSet-Data-Structures) — Why SpriteSet wraps SpriteFrames, no sub-tile stitching rationale, timeline optimization, class diagram
-- [TDD_World-Editor.md](TDD_World-Editor.md) — Editor 4 (Entity Placement) uses SpriteSet palette
-- [TDD_Entity-Instance-System.md](TDD_Entity-Instance-System.md) — Entity instance schema, modifiers, resolution
-- [TDD_Tower-Stats.md](TDD_Tower-Stats.md) — Stat default values
-- [TDD_Tiles.md](TDD_Tiles.md) — Tile-affecting entities, `flip_y` for ceiling mount
+- [TDD_World-Editor.md](TDD_World-Editor) — Editor 4 (Entity Placement) uses SpriteSet palette
+- [TDD_Entity-Instance-System.md](TDD_Entity-Instance-System) — Entity instance schema, modifiers, resolution
+- [TDD_Tower-Stats.md](TDD_Tower-Stats) — Stat default values
+- [TDD_Tiles.md](TDD_Tiles) — Tile-affecting entities, `flip_y` for ceiling mount

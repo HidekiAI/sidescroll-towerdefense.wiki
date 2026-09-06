@@ -80,6 +80,16 @@ This file tracks completed work only — active items live in Issues.
 | TS43 | #66 terrain paint palette: pick terrain type when painting collision; palette UI, paint both collision + type in one pass; default=grass; auto-paint remains solid/air only | `done` (commit ref on issue #66) | TDD_Terrain-Paint-Palette, issue #66 |
 | TS44 | #64 gRPC screenshot + tab-switch Phase 1: `capture_all_tabs.gd` headless all-tab capture (SceneTree entrypoint; pixel capture needs a real display — `--headless` Dummy renderer returns null viewport texture; Xvfb not viable on broken NVIDIA/libdrm host) | `done` (commit ref on issue #64) | TDD_GRPC-Editor-Control, issue #64 |
 
+## This Session (2026-09-06) — Wiki Link-Rot Fix
+
+Root cause: GitHub wiki **flattens** subdirectory pages — `TechnicalDesign/Foo.md` renders at
+`/wiki/Foo`; the subdirectory URL 404s and any `.md`-suffixed or directory-prefixed link
+redirects to Home. Verified empirically on the live wiki before rewriting.
+
+| # | Item | Status | Doc |
+|---|---|---|---|
+| TS50 | #8 wiki link rot: rewrote 222 broken cross-references across 35 wiki pages — stripped `TechnicalDesign/`/`GameDesign/`/`../`/`./` prefixes and `.md` extensions from all page links (flat slug is the only working form on GitHub wiki); converted nested image/puml refs to absolute `raw.githubusercontent.com/wiki/...` URLs; fixed cross-repo links (`../../editor/*.gd` -> `https://github.com/.../blob/trunk/...`), the `../docs/TDD_Tile-Art-Pipeline.md` cross-repo link (`-> TDD_Tile-Art-Pipeline`), and the dead `Tower Defense Side-Scroller - Design Doc` page (`-> GDD_Executive-Summary`); applied the same fix to main-repo wiki links (`docs/PLAN-2026-08-27-grpc-editor-control.md`, `editor/README.md`, `editor/tests/README.md`); post-fix audit confirms zero remaining broken forms and every flat link target resolves to an existing page | `done` (commit ref on issue #8) | issue #8 |
+
 ## This Session (2026-09-05) — Bug-Squash
 
 | # | Item | Status | Doc |
@@ -96,26 +106,26 @@ This file tracks completed work only — active items live in Issues.
 
 | # | Item | Status | Doc | Notes |
 |---|---|---|---|---|
-| D1 | `trap_detectionLevelFormula` — keep as formula string or validate at load? | `pending` | [Planning](TechnicalDesign/Planning_Remaining-Items#1-trap_detectionlevelformula) | Options A/D |
-| D2 | `tp_apertureSyncCount` — split into two keys? | `pending` | [Planning](TechnicalDesign/Planning_Remaining-Items#2-tp_aperturesynccount) | Option B recommended |
-| D3 | TDD_Skill Python → shell scripts? | `done` | [Planning](TechnicalDesign/Planning_Remaining-Items#3-tdd_skill-python-references) | Option C chosen, scripts in ~/tmp/sstd-tools/validators/ |
-| D4 | Entity Instance Override System — modifier immutability vs scenario overrides | `open` | [Discussion](TechnicalDesign/Discussion_Entity-Instance-Overrides.md) | 3 options: A (allow overrides), B (immutable modifiers), C (hybrid presets) |
-| D5 | Schema versioning + checksums | `done` | [TDD_Schema-Versioning](TechnicalDesign/TDD_Schema-Versioning) | SemVer + SHA256 of table structure |
-| D6 | All TEXT columns → INTEGER FK to enum tables | `done` | [TDD_Enum-Tables](TechnicalDesign/TDD_Enum-Tables) | 11 new enum tables, eliminates typos |
-| D7 | Ownership types: player.1/player.2/enemy/neutral | `done` | [TDD_Enum-Tables](TechnicalDesign/TDD_Enum-Tables#ownership-types) | FK to ownership_types table |
-| D8 | Scenario stage numbering — explicit (designer sets) not auto-count | `done` | [TDD_Scenario-Builder](TechnicalDesign/TDD_Scenario-Builder) | S5: manual |
-| D9 | Scenario rewards — base + scaling formula, not fixed table only | `done` | [TDD_Scenario-Builder](TechnicalDesign/TDD_Scenario-Builder#rewards) | S6: base_exp × stage/wave multipliers |
-| D10 | Wave definition inheritance — cascade down to lower stage if not overridden | `done` | [TDD_Scenario-Builder](TechnicalDesign/TDD_Scenario-Builder#open-questions) | S7: cascade |
+| D1 | `trap_detectionLevelFormula` — keep as formula string or validate at load? | `pending` | [Planning](Planning_Remaining-Items#1-trap_detectionlevelformula) | Options A/D |
+| D2 | `tp_apertureSyncCount` — split into two keys? | `pending` | [Planning](Planning_Remaining-Items#2-tp_aperturesynccount) | Option B recommended |
+| D3 | TDD_Skill Python → shell scripts? | `done` | [Planning](Planning_Remaining-Items#3-tdd_skill-python-references) | Option C chosen, scripts in ~/tmp/sstd-tools/validators/ |
+| D4 | Entity Instance Override System — modifier immutability vs scenario overrides | `open` | [Discussion](Discussion_Entity-Instance-Overrides) | 3 options: A (allow overrides), B (immutable modifiers), C (hybrid presets) |
+| D5 | Schema versioning + checksums | `done` | [TDD_Schema-Versioning](TDD_Schema-Versioning) | SemVer + SHA256 of table structure |
+| D6 | All TEXT columns → INTEGER FK to enum tables | `done` | [TDD_Enum-Tables](TDD_Enum-Tables) | 11 new enum tables, eliminates typos |
+| D7 | Ownership types: player.1/player.2/enemy/neutral | `done` | [TDD_Enum-Tables](TDD_Enum-Tables#ownership-types) | FK to ownership_types table |
+| D8 | Scenario stage numbering — explicit (designer sets) not auto-count | `done` | [TDD_Scenario-Builder](TDD_Scenario-Builder) | S5: manual |
+| D9 | Scenario rewards — base + scaling formula, not fixed table only | `done` | [TDD_Scenario-Builder](TDD_Scenario-Builder#rewards) | S6: base_exp × stage/wave multipliers |
+| D10 | Wave definition inheritance — cascade down to lower stage if not overridden | `done` | [TDD_Scenario-Builder](TDD_Scenario-Builder#open-questions) | S7: cascade |
 | D11 | Scene is not a gameplay term — use "screen transition" instead | `done` | [Terminology](Terminology#what-scene-is-not) | Eliminated from gameplay context |
-| D14 | Three storage tiers: SQLite3 static, JSONC auto-save, memory transient | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System#design-decisions) | Revised — entities persist |
-| D15 | Auto-save on transitions, no manual saves | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System#design-decisions) | Revised — no save-scumming, but world persists |
-| D16 | needsRefresh visual dirty flag — on-screen only | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System#runtime-update-model) | Decouples logic from rendering |
-| D17 | nextTurn scheduling — entities skip when not their turn | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System#runtime-update-model) | Off-screen delay ×4, far ×10 |
-| D18 | needsAttention event-driven wakeup — resets nextTurn to NOW | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System#runtime-update-model) | Events: damage, aggro, env, switch, gRPC |
-| D19 | Entity caps: 500 world, 100 scenario, 30 screen, 50 player | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System#runtime-update-model) | Hard caps for CPU budget |
-| D20 | 30 entities/frame max, off-screen capped at 10 | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System#runtime-update-model) | Remaining deferred to next frame |
-| D21 | Entity FSMs use direct PerceptionHandle, not gRPC | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System#entity-perception-dual-interface) | One engine impl, two callers — zero-cost for entities |
-| D22 | Entity behaviors are TypeScript scripts (QuickJS), Rust calls per nextTurn | `done` | [Entity-Instance](TechnicalDesign/TDD_Entity-Instance-System#typescript-entity-scripts) | Scripts <1ms with profiler. Shared per entity_type. Deterministic, no I/O. |
+| D14 | Three storage tiers: SQLite3 static, JSONC auto-save, memory transient | `done` | [Entity-Instance](TDD_Entity-Instance-System#design-decisions) | Revised — entities persist |
+| D15 | Auto-save on transitions, no manual saves | `done` | [Entity-Instance](TDD_Entity-Instance-System#design-decisions) | Revised — no save-scumming, but world persists |
+| D16 | needsRefresh visual dirty flag — on-screen only | `done` | [Entity-Instance](TDD_Entity-Instance-System#runtime-update-model) | Decouples logic from rendering |
+| D17 | nextTurn scheduling — entities skip when not their turn | `done` | [Entity-Instance](TDD_Entity-Instance-System#runtime-update-model) | Off-screen delay ×4, far ×10 |
+| D18 | needsAttention event-driven wakeup — resets nextTurn to NOW | `done` | [Entity-Instance](TDD_Entity-Instance-System#runtime-update-model) | Events: damage, aggro, env, switch, gRPC |
+| D19 | Entity caps: 500 world, 100 scenario, 30 screen, 50 player | `done` | [Entity-Instance](TDD_Entity-Instance-System#runtime-update-model) | Hard caps for CPU budget |
+| D20 | 30 entities/frame max, off-screen capped at 10 | `done` | [Entity-Instance](TDD_Entity-Instance-System#runtime-update-model) | Remaining deferred to next frame |
+| D21 | Entity FSMs use direct PerceptionHandle, not gRPC | `done` | [Entity-Instance](TDD_Entity-Instance-System#entity-perception-dual-interface) | One engine impl, two callers — zero-cost for entities |
+| D22 | Entity behaviors are TypeScript scripts (QuickJS), Rust calls per nextTurn | `done` | [Entity-Instance](TDD_Entity-Instance-System#typescript-entity-scripts) | Scripts <1ms with profiler. Shared per entity_type. Deterministic, no I/O. |
 
 ---
 
@@ -172,7 +182,7 @@ Design discussions must cascade top-down through the spatial hierarchy. Do not g
 | 5 | **Scenario / Stage / Scene** | Tie maps to combat zone — settle terminology (`scenario` vs `stage` vs `scene`), wave definitions, completion requirements, stage progression, corridor-to-encounter binding | `done` |
 | 6 | **Cross-doc audit & glossary** | Field naming audit (tile_x→world_x, range→radius_tiles, etc.), terminology glossary, GDD audit pass, corridor rewrite, reward tables, ExP reconciliation | `done` |
 
-Existing hierarchy reference: [TDD_Map-World → Corridor & Screen](TechnicalDesign/TDD_Map-World#hierarchy), [TDD_Map-Village](TechnicalDesign/TDD_Map-Village) — isometric village hub
+Existing hierarchy reference: [TDD_Map-World → Corridor & Screen](TDD_Map-World#hierarchy), [TDD_Map-Village](TDD_Map-Village) — isometric village hub
 
 ---
 
@@ -193,23 +203,23 @@ Findings from systematic cross-reference of all wiki docs against the actual cod
 
 | # | Finding | Status | Direction | Doc |
 |---|---|---|---|---|
-| A1 | Config key naming: cheatsheet/preset keys use bare `camelCase` (e.g. `baseDamage`, `mineSpawnRate`) instead of `domain.snake_case` (e.g. `tower.base_damage`, `economy.mine_spawn_rate`) per code convention. Grid keys already match. | `done` | **FIX WIKI** | [TDD_GM-Config](TechnicalDesign/TDD_GM-Config) |
-| A2 | Element enum: wiki describes 14 elements (6 implemented, 8 planned + 2 combo-only extras); code has 6 (Physical, Fire, Ice, Lightning, Holy, Dark). No naming mismatch — wiki correctly marks implemented vs planned. Header "12-element" claim is stale (should be 16 design elements). | `done` | **FIX WIKI** header | [TDD_Combat-Elements](TechnicalDesign/TDD_Combat-Elements) |
+| A1 | Config key naming: cheatsheet/preset keys use bare `camelCase` (e.g. `baseDamage`, `mineSpawnRate`) instead of `domain.snake_case` (e.g. `tower.base_damage`, `economy.mine_spawn_rate`) per code convention. Grid keys already match. | `done` | **FIX WIKI** | [TDD_GM-Config](TDD_GM-Config) |
+| A2 | Element enum: wiki describes 14 elements (6 implemented, 8 planned + 2 combo-only extras); code has 6 (Physical, Fire, Ice, Lightning, Holy, Dark). No naming mismatch — wiki correctly marks implemented vs planned. Header "12-element" claim is stale (should be 16 design elements). | `done` | **FIX WIKI** header | [TDD_Combat-Elements](TDD_Combat-Elements) |
 | A3 | `descriptionID` field naming: wiki uses camelCase, code uses snake_case `description_id` | `done` | **STALE WIKI** | TDD_GM-Config, `config.rs` |
-| A4 | All SQL entity/attribute/modifier/instance tables (`entity_defs`, `attribute_defs`, `modifier_defs`, `entity_instances`, `instance_modifiers`, `instance_status`, `entity_def_modifier_slots`, `entity_def_attributes`) not created in code | `pending` | **STALE CODE** | [TDD_Entity-Instance-System](TechnicalDesign/TDD_Entity-Instance-System) |
-| A5 | Config override tables (`config_overrides`, `config_override_values`) and gacha rarity tables not created; only 12 config keys seeded vs ~50+ in TDD | `pending` | **STALE CODE** | [TDD_GM-Config](TechnicalDesign/TDD_GM-Config) |
-| A6 | Localization tables (`localization`, `languages`) not created | `pending` | **STALE CODE** | [TDD_Localization-System](TechnicalDesign/TDD_Localization-System) |
-| A7 | Skill system tables (`entities`, `skill_categories`, `skill_nodes`, `skill_node_prerequisites`, `support_ranks`, etc.) not created. SQL prototype exists in `assets/samples/test_character/` but unwired | `pending` | **STALE CODE** | [TDD_Skill-Dependency-Graph](TechnicalDesign/TDD_Skill-Dependency-Graph) |
+| A4 | All SQL entity/attribute/modifier/instance tables (`entity_defs`, `attribute_defs`, `modifier_defs`, `entity_instances`, `instance_modifiers`, `instance_status`, `entity_def_modifier_slots`, `entity_def_attributes`) not created in code | `pending` | **STALE CODE** | [TDD_Entity-Instance-System](TDD_Entity-Instance-System) |
+| A5 | Config override tables (`config_overrides`, `config_override_values`) and gacha rarity tables not created; only 12 config keys seeded vs ~50+ in TDD | `pending` | **STALE CODE** | [TDD_GM-Config](TDD_GM-Config) |
+| A6 | Localization tables (`localization`, `languages`) not created | `pending` | **STALE CODE** | [TDD_Localization-System](TDD_Localization-System) |
+| A7 | Skill system tables (`entities`, `skill_categories`, `skill_nodes`, `skill_node_prerequisites`, `support_ranks`, etc.) not created. SQL prototype exists in `assets/samples/test_character/` but unwired | `pending` | **STALE CODE** | [TDD_Skill-Dependency-Graph](TDD_Skill-Dependency-Graph) |
 | A8 | Waypoint, teleporter, transport infrastructure tables not created | `pending` | **STALE CODE** | TDD_Waypoint-System, TDD_Teleporter-Network, TDD_Transport-Infrastructure |
-| A9 | ExP/leveling system not implemented | `pending` | **STALE CODE** | [TDD_ExP-System](TechnicalDesign/TDD_ExP-System) |
-| A10 | AI Director (wave composition, budget allocation, counter-pick) not implemented | `pending` | **STALE CODE** | [TDD_AI-Director](TechnicalDesign/TDD_AI-Director) |
-| A11 | Tower upgrade system (11 upgradable stats) not implemented; only raw stat fields in `EntityDefEditor` | `pending` | **STALE CODE** | [TDD_Tower-Stats](TechnicalDesign/TDD_Tower-Stats) |
+| A9 | ExP/leveling system not implemented | `pending` | **STALE CODE** | [TDD_ExP-System](TDD_ExP-System) |
+| A10 | AI Director (wave composition, budget allocation, counter-pick) not implemented | `pending` | **STALE CODE** | [TDD_AI-Director](TDD_AI-Director) |
+| A11 | Tower upgrade system (11 upgradable stats) not implemented; only raw stat fields in `EntityDefEditor` | `pending` | **STALE CODE** | [TDD_Tower-Stats](TDD_Tower-Stats) |
 | A12 | gRPC services (all 8) not implemented; no protobuf definitions in code | `pending` | **STALE CODE** | TDD_gRPC-Architecture, TDD_Agent-Action-Architecture |
-| A13 | Multi-element combo system not implemented | `pending` | **STALE CODE** | [TDD_Combat-Elements](TechnicalDesign/TDD_Combat-Elements) |
-| A14 | Trap system (5 types with formulas) not implemented | `pending` | **STALE CODE** | [TDD_Trap-System](TechnicalDesign/TDD_Trap-System) |
+| A13 | Multi-element combo system not implemented | `pending` | **STALE CODE** | [TDD_Combat-Elements](TDD_Combat-Elements) |
+| A14 | Trap system (5 types with formulas) not implemented | `pending` | **STALE CODE** | [TDD_Trap-System](TDD_Trap-System) |
 | A15 | Entity processing (turn_delay, tick scheduling, FSM, PerceptionHandle) not implemented; `EntityTickState` defined but unused | `pending` | **STALE CODE** | TDD_Entity-Instance-System |
-| A16 | Schema SHA256 checksums not implemented; `check_schema_version` does string comparison only | `pending` | **STALE CODE** | [TDD_Schema-Versioning](TechnicalDesign/TDD_Schema-Versioning) |
-| A17 | Agent-Action architecture (8 services) not implemented | `pending` | **STALE CODE** | [TDD_Agent-Action-Architecture](TechnicalDesign/TDD_Agent-Action-Architecture) |
+| A16 | Schema SHA256 checksums not implemented; `check_schema_version` does string comparison only | `pending` | **STALE CODE** | [TDD_Schema-Versioning](TDD_Schema-Versioning) |
+| A17 | Agent-Action architecture (8 services) not implemented | `pending` | **STALE CODE** | [TDD_Agent-Action-Architecture](TDD_Agent-Action-Architecture) |
 | A18 | GDD mechanical systems not implemented: gacha, training center, transport tiers, mining models, support-bot system, permadeath save system, village hub view, all hero skill trees, Maou ascension | `pending` | **STALE CODE** | GDD section (all files) |
 | A19 | Biome type enum values: code has Grassland/Cave/Dungeon/Volcano/Frozen/Factory; GDD describes Village/Forest/Mine/Peak/Enemy-territory palettes | `pending` | **Both stale** (designed independently) | GDD_Art-Direction, `terrain.rs` |
 | A20 | Surface type: code has Normal/Ice/Mud with speed_modifier; Transport TDD describes 5 road tiers (Dirt/Gravel/Stone/Concrete/Asphalt) with speed+fuel bonuses | `pending` | **STALE CODE** (code has minimal surface implementation) | TDD_Transport-Infrastructure, `terrain.rs` |
@@ -226,13 +236,13 @@ Findings from systematic cross-reference of all wiki docs against the actual cod
 
 | # | Topic | Status | Doc |
 |---|-------|--------|-----|
-| DD1 | Entity Instance Override System — modifier immutability vs scenario overrides | `open` | [Discussion](TechnicalDesign/Discussion_Entity-Instance-Overrides.md) |
-| DD2 | SQLite3 integrity & AI Agent gRPC API | `open` | [Discussion](TechnicalDesign/Discussion_Entity-Instance-Overrides.md#topic-sqlite3-integrity--ai-agent-integration) |
-| DD3 | Agent-Action Architecture — 8 gRPC services, perception, LoS, camera views, scoped skills | `open` | [TDD](TechnicalDesign/TDD_Agent-Action-Architecture.md) |
-| DD4 | Map-World — Teleporter network, screen stitching, data lifecycle (revised) | `open` | [TDD](TechnicalDesign/TDD_Map-World.md) |
-| DD5 | Entity Runtime Update Model — needsRefresh, nextTurn, needsAttention, limits | `open` | [TDD](TechnicalDesign/TDD_Entity-Instance-System) |
-| DD6 | Scenario/Stage/Wave hierarchy, reward tables, stage progression | `done` | [TDD_Scenario-Builder](TechnicalDesign/TDD_Scenario-Builder) |
+| DD1 | Entity Instance Override System — modifier immutability vs scenario overrides | `open` | [Discussion](Discussion_Entity-Instance-Overrides) |
+| DD2 | SQLite3 integrity & AI Agent gRPC API | `open` | [Discussion](Discussion_Entity-Instance-Overrides#topic-sqlite3-integrity--ai-agent-integration) |
+| DD3 | Agent-Action Architecture — 8 gRPC services, perception, LoS, camera views, scoped skills | `open` | [TDD](TDD_Agent-Action-Architecture) |
+| DD4 | Map-World — Teleporter network, screen stitching, data lifecycle (revised) | `open` | [TDD](TDD_Map-World) |
+| DD5 | Entity Runtime Update Model — needsRefresh, nextTurn, needsAttention, limits | `open` | [TDD](TDD_Entity-Instance-System) |
+| DD6 | Scenario/Stage/Wave hierarchy, reward tables, stage progression | `done` | [TDD_Scenario-Builder](TDD_Scenario-Builder) |
 
 ---
 
-*Last updated: 2026-09-05 (session: bug-squash — #45 dialog lifecycle queue_free x17 sites + regression test, #33 main.tscn HUD anchors restored, #46/#66/#43 verified-code-complete closed; 5 issues closed same pass as commits)
+*Last updated: 2026-09-06 (session: wiki link-rot fix — #8 222 cross-reference rewrites across 35 pages to flat-slug form, verified + audited; main-repo wiki links fixed too)

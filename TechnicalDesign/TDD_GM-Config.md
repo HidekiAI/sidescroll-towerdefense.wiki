@@ -91,26 +91,26 @@ Each subsystem TDD below has a **GM Config** section with its full parameter tab
 | System | Config TDD Section | Design Doc |
 |---|---|---|
 | **Entity Instance System** | [`TDD_Entity-Instance-System`](TDD_Entity-Instance-System) | — |
-| Inventory (Dimensional Item Box) | _(TDD_Maou-Progression not yet created)_ | [GDD_Maou-Progression](../GameDesign/GDD_Maou-Progression) |
-| Experience & Leveling | [`TDD_ExP-System#gm-config`](TDD_ExP-System#gm-config) | [GDD_RPG-Attribute-Engine](../GameDesign/GDD_RPG-Attribute-Engine) |
-| Skill Points & Respec | [`TDD_Skill-Dependency-Graph#gm-config`](TDD_Skill-Dependency-Graph#gm-config) | [GDD_Skill_Trees.General](../GameDesign/GDD_Skill_Trees.General) |
-| Support Staff Ranks | [`TDD_Skill-Dependency-Graph#support-ranks-config`](TDD_Skill-Dependency-Graph#support-ranks-config) | [GDD_Skill_Trees.Characters](../GameDesign/GDD_Skill_Trees.Characters) |
+| Inventory (Dimensional Item Box) | _(TDD_Maou-Progression not yet created)_ | [GDD_Maou-Progression](GDD_Maou-Progression) |
+| Experience & Leveling | [`TDD_ExP-System#gm-config`](TDD_ExP-System#gm-config) | [GDD_RPG-Attribute-Engine](GDD_RPG-Attribute-Engine) |
+| Skill Points & Respec | [`TDD_Skill-Dependency-Graph#gm-config`](TDD_Skill-Dependency-Graph#gm-config) | [GDD_Skill_Trees.General](GDD_Skill_Trees.General) |
+| Support Staff Ranks | [`TDD_Skill-Dependency-Graph#support-ranks-config`](TDD_Skill-Dependency-Graph#support-ranks-config) | [GDD_Skill_Trees.Characters](GDD_Skill_Trees.Characters) |
 | Waypoints | [`TDD_Waypoint-System#gm-config`](TDD_Waypoint-System#gm-config) | — |
-| Towers (base stats) | [`TDD_Tower-Stats#gm-config`](TDD_Tower-Stats#gm-config) | [GDD_Gameplay.Towers](../GameDesign/GDD_Gameplay.Towers) |
-| Towers (per-instance modifiers) | [`TDD_Tower-Stats#per-tower-modifiers`](TDD_Tower-Stats#per-tower-modifiers) | [GDD_Combat-Mechanics](../GameDesign/GDD_Combat-Mechanics) |
-| Mines & Resources | [`TDD_Transport-Infrastructure#mines-config`](TDD_Transport-Infrastructure#mines-config) | [GDD_Gameplay.Economy](../GameDesign/GDD_Gameplay.Economy) |
-| Beasts & 魔石 | [`TDD_AI-Director#beast-config`](TDD_AI-Director#beast-config) | [GDD_Gameplay.Enemies](../GameDesign/GDD_Gameplay.Enemies) |
-| Difficulty & Loot | [`TDD_Tower-Stats#difficulty-config`](TDD_Tower-Stats#difficulty-config) | [GDD_Progression-Gacha](../GameDesign/GDD_Progression-Gacha) |
-| Hardcore Rules | [`TDD_Multiplayer-Modes#hardcore-config`](TDD_Multiplayer-Modes#hardcore-config) | [GDD_Game-Loop](../GameDesign/GDD_Game-Loop) |
-| Gacha | [`TDD_Training-Center#gm-config`](TDD_Training-Center#gm-config) | [GDD_Progression-Gacha](../GameDesign/GDD_Progression-Gacha) |
-| Class Ascension (魔王 Lineage) | [`TDD_Multiplayer-Modes#ascension-config`](TDD_Multiplayer-Modes#ascension-config) | [GDD_Skill_Trees.Characters.Maou](../GameDesign/GDD_Skill_Trees.Characters.Maou) |
-| Teleporter Network | [`TDD_Teleporter-Network#gm-config`](TDD_Teleporter-Network#gm-config) | [GDD_Gameplay.Teleportation](../GameDesign/GDD_Gameplay.Teleportation) |
-| Transport Infrastructure | [`TDD_Transport-Infrastructure#gm-config`](TDD_Transport-Infrastructure#gm-config) | [GDD_Gameplay.Transport](../GameDesign/GDD_Gameplay.Transport) |
+| Towers (base stats) | [`TDD_Tower-Stats#gm-config`](TDD_Tower-Stats#gm-config) | [GDD_Gameplay.Towers](GDD_Gameplay.Towers) |
+| Towers (per-instance modifiers) | [`TDD_Tower-Stats#per-tower-modifiers`](TDD_Tower-Stats#per-tower-modifiers) | [GDD_Combat-Mechanics](GDD_Combat-Mechanics) |
+| Mines & Resources | [`TDD_Transport-Infrastructure#mines-config`](TDD_Transport-Infrastructure#mines-config) | [GDD_Gameplay.Economy](GDD_Gameplay.Economy) |
+| Beasts & 魔石 | [`TDD_AI-Director#beast-config`](TDD_AI-Director#beast-config) | [GDD_Gameplay.Enemies](GDD_Gameplay.Enemies) |
+| Difficulty & Loot | [`TDD_Tower-Stats#difficulty-config`](TDD_Tower-Stats#difficulty-config) | [GDD_Progression-Gacha](GDD_Progression-Gacha) |
+| Hardcore Rules | [`TDD_Multiplayer-Modes#hardcore-config`](TDD_Multiplayer-Modes#hardcore-config) | [GDD_Game-Loop](GDD_Game-Loop) |
+| Gacha | [`TDD_Training-Center#gm-config`](TDD_Training-Center#gm-config) | [GDD_Progression-Gacha](GDD_Progression-Gacha) |
+| Class Ascension (魔王 Lineage) | [`TDD_Multiplayer-Modes#ascension-config`](TDD_Multiplayer-Modes#ascension-config) | [GDD_Skill_Trees.Characters.Maou](GDD_Skill_Trees.Characters.Maou) |
+| Teleporter Network | [`TDD_Teleporter-Network#gm-config`](TDD_Teleporter-Network#gm-config) | [GDD_Gameplay.Teleportation](GDD_Gameplay.Teleportation) |
+| Transport Infrastructure | [`TDD_Transport-Infrastructure#gm-config`](TDD_Transport-Infrastructure#gm-config) | [GDD_Gameplay.Transport](GDD_Gameplay.Transport) |
 | Combat Elements & Combos | [`TDD_Combat-Elements#gm-config`](TDD_Combat-Elements#gm-config) | [GDD_Combat-Elements](#) _(planned)_ |
-| Trap System | [`TDD_Trap-System#gm-config`](TDD_Trap-System#gm-config) | [GDD_Combat-Mechanics](../GameDesign/GDD_Combat-Mechanics) |
-| AI Director | [`TDD_AI-Director#gm-config`](TDD_AI-Director#gm-config) | [GDD_Gameplay.Enemies](../GameDesign/GDD_Gameplay.Enemies) |
+| Trap System | [`TDD_Trap-System#gm-config`](TDD_Trap-System#gm-config) | [GDD_Combat-Mechanics](GDD_Combat-Mechanics) |
+| AI Director | [`TDD_AI-Director#gm-config`](TDD_AI-Director#gm-config) | [GDD_Gameplay.Enemies](GDD_Gameplay.Enemies) |
 | Training Center & Guild Hall | [`TDD_Training-Center#gm-config`](TDD_Training-Center#gm-config) | — |
-| Multiplayer Modes | [`TDD_Multiplayer-Modes#gm-config`](TDD_Multiplayer-Modes#gm-config) | [GDD_Gameplay.Multiplayer](../GameDesign/GDD_Gameplay.Multiplayer) |
+| Multiplayer Modes | [`TDD_Multiplayer-Modes#gm-config`](TDD_Multiplayer-Modes#gm-config) | [GDD_Gameplay.Multiplayer](GDD_Gameplay.Multiplayer) |
 | Localization | [`TDD_Localization-System#gm-config`](TDD_Localization-System#gm-config) | — |
 
 ---

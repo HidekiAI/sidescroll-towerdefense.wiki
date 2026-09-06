@@ -1,6 +1,6 @@
 ## gRPC Transport Layer
 
-> **Note:** The action model (what actions exist, their protos, auth, rate limits, LoS) is defined in [TDD_Agent-Action-Architecture.md](TDD_Agent-Action-Architecture.md). This section covers **transport** — how agents connect and stream messages.
+> **Note:** The action model (what actions exist, their protos, auth, rate limits, LoS) is defined in [TDD_Agent-Action-Architecture.md](TDD_Agent-Action-Architecture). This section covers **transport** — how agents connect and stream messages.
 
 Every participant — human player, AI co-op partner, AI opponent, ML training agent — communicates with the game engine via **gRPC**. Actions and observations are serialized Protocol Buffer messages over a bidirectional streaming RPC. The game engine is the gRPC server; agents are gRPC clients.
 

@@ -85,7 +85,7 @@ DM --> BEH : per-frame eval
 
 </details>
 
-![Architecture Overview](images/tdd-agent-action/arch-overview.png)
+![Architecture Overview](https://raw.githubusercontent.com/wiki/HidekiAI/sidescroll-towerdefense/TechnicalDesign/images/tdd-agent-action/arch-overview.png)
 
 ---
 
@@ -992,7 +992,7 @@ This means the engine has two modes:
 
 ## Spatial Hierarchy: Overworld → Scenario → Screen → Tile
 
-> **Moved to [TDD_Map-World.md](TDD_Map-World.md).** This section was extracted into its own document because the spatial hierarchy (overworld map, roads, scenarios, screens, tiles, world coordinates, screen stitching, data lifecycle, spatial query RPCs) can get deep enough to warrant a dedicated page.
+> **Moved to [TDD_Map-World.md](TDD_Map-World).** This section was extracted into its own document because the spatial hierarchy (overworld map, roads, scenarios, screens, tiles, world coordinates, screen stitching, data lifecycle, spatial query RPCs) can get deep enough to warrant a dedicated page.
 
 Key points relevant to the action model:
 
@@ -1002,7 +1002,7 @@ Key points relevant to the action model:
 - **Spatial Query RPCs** (`GetScreenInfo`, `FindContiguousRun`, `CheckClearance`, etc.) live on PerceptionService/MetaService — see TDD_Map-World.md for full proto definitions.
 - **Entity def dimensions** (`GetEntityDefDimensions`) let agents know how big towers/traps/bridges are for placement planning.
 
-See [TDD_Map-World.md](TDD_Map-World.md) for hierarchy diagram, all protobuf definitions, stitching rules, data lifecycle, spatial queries, and open questions Q13–Q15.
+See [TDD_Map-World.md](TDD_Map-World) for hierarchy diagram, all protobuf definitions, stitching rules, data lifecycle, spatial queries, and open questions Q13–Q15.
 
 ---
 

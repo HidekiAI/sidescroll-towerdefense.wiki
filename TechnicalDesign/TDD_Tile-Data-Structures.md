@@ -39,9 +39,9 @@ Without explicit separation, the Rust engine would carry Godot editor baggage, a
 
 ## The Diagram
 
-![Tile Data Structures](TechnicalDesign/images/tile_data_structures.png)
+![Tile Data Structures](https://raw.githubusercontent.com/wiki/HidekiAI/sidescroll-towerdefense/TechnicalDesign/images/tile_data_structures.png)
 
-> **Source:** [`TechnicalDesign/images/tile_data_structures.puml`](TechnicalDesign/images/tile_data_structures.puml)
+> **Source:** [`TechnicalDesign/images/tile_data_structures.puml`](https://raw.githubusercontent.com/wiki/HidekiAI/sidescroll-towerdefense/TechnicalDesign/images/tile_data_structures.puml)
 
 ### What Each Package Represents
 

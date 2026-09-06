@@ -13,7 +13,7 @@
 
 | Bot | Form Factor | Role |
 |---|---|---|
-| **Repairer-bot** | Hovering drone | Restores HP and refuels 魔石 on damaged/disabled machines (towers, vehicles, other bots). See [TDD_Repair-System](../TechnicalDesign/TDD_Repair-System) for the repair formula. |
+| **Repairer-bot** | Hovering drone | Restores HP and refuels 魔石 on damaged/disabled machines (towers, vehicles, other bots). See [TDD_Repair-System](TDD_Repair-System) for the repair formula. |
 | **Mender-bot** | Hovering drone | Restores HP on organic NPCs/魔王 when they enter the field (the former "healer" role). Bots cannot mend themselves. |
 | **Hauler-bot** | Ground unit (cart/track) | Ferries 魔石 between mines, depots, refuel stations, and towers. Replenishes refuel stations. |
 | **Shield-bot** | Ground walker (stone-golem) | High-tier defensive bot — damage absorption then HP soak. See [Shield-Bot (Stone-Golem)](#shield-bot-stone-golem). |
@@ -61,9 +61,9 @@ Technologist Specialists (**バニラ, リラ, ニア, ゲママ**) produce help
 
 The **Shield-bot** is ニア's high-tier defensive bot, built as an **alchemical (錬金術) stone-golem** (**2–2.5 tiles / 64–80px drawn** — see [Scale & Height Reference](GDD_Gameplay.Bots-Drones#scale--height-reference)). It is both a **bot** (HP + 魔石 fuel) and a **shield**:
 
-![Entity height chart (stone-golem at 2–2.5 tiles)](GameDesign/assets/scale_height_chart.png)
+![Entity height chart (stone-golem at 2–2.5 tiles)](https://raw.githubusercontent.com/wiki/HidekiAI/sidescroll-towerdefense/GameDesign/assets/scale_height_chart.png)
 
-> PNG render. Editable source: [`GameDesign/assets/scale_height_chart.svg`](GameDesign/assets/scale_height_chart.svg) — collapsed block (see [Bots & Drones § Scale](GDD_Gameplay.Bots-Drones#height-chart-png--renders-everywhere)).
+> PNG render. Editable source: [`GameDesign/assets/scale_height_chart.svg`](https://raw.githubusercontent.com/wiki/HidekiAI/sidescroll-towerdefense/GameDesign/assets/scale_height_chart.svg) — collapsed block (see [Bots & Drones § Scale](GDD_Gameplay.Bots-Drones#height-chart-png--renders-everywhere)).
 
 - **Damage absorption**: absorbs incoming damage up to its absorption reservoir **multiple times**; when absorption is exhausted (shield depleted / out of 魔石), it falls back to tanking with its **own HP** — its stone-golem frame can take hits directly.
 - **High-cost construct**: requires skill investments across **three specialists** — ニア (stone-golem frame), plus ゲママ's armor line and the **Engineer's** magic-stone sockets — so its build is gated by multiple skill trees. Consequently it is a **high-level bot**, not a mass-produced peon.
@@ -100,7 +100,7 @@ net_魔石_income = mining_魔石_production − transport_fuel − tower_fuel �
 
 - **Per-bot ROI**: a factory bot must pay back its own fuel cost (hauling more than it burns, repairing value ≥ refuel cost). A bot that barely moves but still burns 魔石 is a **net drain**.
 - **Scale limit**: bot population is implicitly capped by sustainable mining output — over-budgeting bots starves towers/transport of 魔石; under-budgeting stalls replenishment of refuel stations and repairs.
-- **"Peon ratio"**: the designer's default tuning target is that bot operating cost is a *meaningful but minority* share of mining production (e.g., ~10-25% at defaults), leaving the rest for towers/upgrades — subject to GM-config tuning, not a fixed GDD number. **Default values live in [TDD_Transport-Infrastructure](../TechnicalDesign/TDD_Transport-Infrastructure) / [GM Config](../TechnicalDesign/TDD_GM-Config).**
+- **"Peon ratio"**: the designer's default tuning target is that bot operating cost is a *meaningful but minority* share of mining production (e.g., ~10-25% at defaults), leaving the rest for towers/upgrades — subject to GM-config tuning, not a fixed GDD number. **Default values live in [TDD_Transport-Infrastructure](TDD_Transport-Infrastructure) / [GM Config](TDD_GM-Config).**
 - **Balance consequence**: growing bots requires growing mining (or transport efficiency), otherwise the whole loop starves — a first-order strategy tension that sits beside the [Gameplay Tension](GDD_Gameplay.Transport#gameplay-tension) feedback loop.
 
 ## Fuel & Refuel Cycle
@@ -110,7 +110,7 @@ Every bot runs on **魔石** and consumes it as it operates (movement, repair, h
 ### Auto-Replenish on Passing a Refuel Station / Depot
 
 - Bots **auto-replenish every time they pass by a refuel station or depot** — no manual action, no dock/undock dance.
-- Any bot crossing within refuel range of a station or depot refills its fuel gauge up to the station's current capacity (config `refuel_rate` / `refuel_range` in [TDD_Transport-Infrastructure § Refueling Stations](../TechnicalDesign/TDD_Transport-Infrastructure#refueling-stations)).
+- Any bot crossing within refuel range of a station or depot refills its fuel gauge up to the station's current capacity (config `refuel_rate` / `refuel_range` in [TDD_Transport-Infrastructure § Refueling Stations](TDD_Transport-Infrastructure#refueling-stations)).
 - A bot that reaches the station **while the station buffer is empty** cannot refuel there — it must route to another station/depot or be rescued.
 
 ### Hauler-Bots Replenish the Refuel Stations
@@ -122,13 +122,13 @@ Every bot runs on **魔石** and consumes it as it operates (movement, repair, h
 ### Out-of-Fuel Recovery
 
 - A bot whose fuel hits 0 **stops in place** (malfunctions) — it is HP-intact but immobile and cannot operate.
-- **Hauler-bots can haul out-of-fuel bots** (and other disabled machines) back to a refuel station/depot. This is the bot-equivalent of the stranded-transport rescue in [TDD_Transport-Infrastructure § Stranded Transport](../TechnicalDesign/TDD_Transport-Infrastructure#stranded-transport).
+- **Hauler-bots can haul out-of-fuel bots** (and other disabled machines) back to a refuel station/depot. This is the bot-equivalent of the stranded-transport rescue in [TDD_Transport-Infrastructure § Stranded Transport](TDD_Transport-Infrastructure#stranded-transport).
 - Hauling costs 魔石 and blocks the hauler's cargo bay while towing.
 
 ### Refuel Station Capacity & Engineer Scaling
 
 - **Each refuel station has a capacity** (max 魔石 buffer).
-- **Capacity is upgradable and scales with the Engineer's level.** As バニラ (Engineer) advances her level, the player can upgrade stations to larger buffers. This is a **design intent** — the GDD-level rule is: station capacity tier = f(バニラ level). The exact per-level table belongs to [バニラ's skill tree](GDD_Skill_Trees.Characters.Bunnira) / the refueling-station config in [TDD_Transport-Infrastructure](../TechnicalDesign/TDD_Transport-Infrastructure#refueling-stations) (currently a static `refuel_station_capacity`, default 500 — to become level-scaled).
+- **Capacity is upgradable and scales with the Engineer's level.** As バニラ (Engineer) advances her level, the player can upgrade stations to larger buffers. This is a **design intent** — the GDD-level rule is: station capacity tier = f(バニラ level). The exact per-level table belongs to [バニラ's skill tree](GDD_Skill_Trees.Characters.Bunnira) / the refueling-station config in [TDD_Transport-Infrastructure](TDD_Transport-Infrastructure#refueling-stations) (currently a static `refuel_station_capacity`, default 500 — to become level-scaled).
 
 ## Bot-to-Bot Support
 
@@ -180,9 +180,9 @@ Bots follow the **Autonomous Vehicles / Machinery** rules in [RPG Attribute Engi
 
 - [Bots & Drones (GDD)](GDD_Gameplay.Bots-Drones) — umbrella taxonomy for all autonomous constructs
 - [Transport & Logistics](GDD_Gameplay.Transport) — fuel economy, refueling stations, stranded transports, mining extraction
-- [TDD_Transport-Infrastructure](../TechnicalDesign/TDD_Transport-Infrastructure) — refueling station config, hauler tiers, rescue
+- [TDD_Transport-Infrastructure](TDD_Transport-Infrastructure) — refueling station config, hauler tiers, rescue
 - [Economy](GDD_Gameplay.Economy) — depots, dismantle/scrap, processing buffer, mining models
 - [RPG Attribute Engine](GDD_RPG-Attribute-Engine) — autonomous vehicle leveling rules
-- [Repair System](../TechnicalDesign/TDD_Repair-System) — repair formula and Rust API
+- [Repair System](TDD_Repair-System) — repair formula and Rust API
 - [Character Roster](GDD_Character-Roster) — バニラ (Engineer) as bot manufacturer, ニア healing note
 - [バニラ (Engineer) Skill Tree](GDD_Skill_Trees.Characters.Bunnira) — autonomous machinery branch

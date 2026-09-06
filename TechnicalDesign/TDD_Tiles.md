@@ -4,7 +4,7 @@
 >
 > **Tiles are immutable.** The `.screen.sqlite3` files are read-only terrain geometry. All runtime-mutable behavior is delegated to entities in the entity spatial index — bridge, destructible wall, spikes, and similar tile-affecting entities live among the regular entity layer. See [Tile-Affecting Entities](#tile-affecting-entities).
 >
-> See [TDD_Map-World.md](TDD_Map-World.md) for corridor and screen composition.
+> See [TDD_Map-World.md](TDD_Map-World) for corridor and screen composition.
 >
 > **Data structure diagrams:** [Tile Data Structures (TDD_Tile-Data-Structures)](TDD_Tile-Data-Structures) — why three representations exist, data flow, sub-tile system rationale, class diagram across all layers.
 
@@ -33,7 +33,7 @@ World
 
 ## Grid Dimensions
 
-Every screen has a uniform tile grid defined by [GM Config](TDD_GM-Config.md) constants:
+Every screen has a uniform tile grid defined by [GM Config](TDD_GM-Config) constants:
 
 | Config Key | Default | Description |
 |---|---|---|
@@ -411,11 +411,11 @@ These gRPC queries (via [Coordinate Service](TDD_Map-World#coordinate-service) /
 
 ## Related Pages
 
-- [Corridor & Screen Structure](TDD_Map-World.md) — where tiles live in the spatial hierarchy
+- [Corridor & Screen Structure](TDD_Map-World) — where tiles live in the spatial hierarchy
 - [Enum & Lookup Tables](TDD_Enum-Tables) — terrain_types, surface_types, hazard_types, zone_types DDL
-- [GM Config](TDD_GM-Config.md) — tile grid dimension constants
-- [Entity Instance System](TDD_Entity-Instance-System.md) — entity position in tile coordinates, spatial index
-- [Agent-Action Architecture](TDD_Agent-Action-Architecture.md) — tile-level gRPC queries (PerceptionService)
-- [Trap System](TDD_Trap-System.md) — trap detection radii in tile units
-- [Waypoint System](TDD_Waypoint-System.md) — tile constraint (no two waypoints per tile)
-- [Terminology](../Terminology.md) — canonical tile term definitions
+- [GM Config](TDD_GM-Config) — tile grid dimension constants
+- [Entity Instance System](TDD_Entity-Instance-System) — entity position in tile coordinates, spatial index
+- [Agent-Action Architecture](TDD_Agent-Action-Architecture) — tile-level gRPC queries (PerceptionService)
+- [Trap System](TDD_Trap-System) — trap detection radii in tile units
+- [Waypoint System](TDD_Waypoint-System) — tile constraint (no two waypoints per tile)
+- [Terminology](Terminology) — canonical tile term definitions

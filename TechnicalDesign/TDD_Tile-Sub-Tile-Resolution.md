@@ -1167,7 +1167,7 @@ impl AnimatedTile {
 
 #### 8.12.4 Custom TileSetGrouping Path (Fallback)
 
-For animation via the custom `TileSetGrouping` Resource (dynamic/programmatic tiles), a `frames` array can be added with the same `FrameGroup` structure used by SpriteSet (see [TDD_SpriteSet.md §2.1](TDD_SpriteSet.md#21-animation-state)). This path is secondary and exists only for content that cannot be authored in Godot's native TileSet editor.
+For animation via the custom `TileSetGrouping` Resource (dynamic/programmatic tiles), a `frames` array can be added with the same `FrameGroup` structure used by SpriteSet (see [TDD_SpriteSet.md §2.1](TDD_SpriteSet#21-animation-state)). This path is secondary and exists only for content that cannot be authored in Godot's native TileSet editor.
 
 **Rule of thumb:** If you can author it in the Godot TileSet editor, do it there. The custom `frames[]` path is for programmatic content only.
 
@@ -1194,14 +1194,14 @@ For animation via the custom `TileSetGrouping` Resource (dynamic/programmatic ti
 
 ## 10. Related Pages
 
-- [TDD_Tiles.md](TDD_Tiles.md) — Base tile grid, terrain types, surface/hazard/zone system
-- [TDD_Map-World.md](TDD_Map-World.md) — Screen composition, stitching rules, slope validation
-- [TDD_Physics.md](TDD_Physics.md) — Per-tick movement, slope decomposition, entity AABB collision
-- [TDD_Entity-Instance-System.md](TDD_Entity-Instance-System.md) — Entity instance schema, `flip_y` for ceiling-mount
-- [TDD_Enum-Tables.md](TDD_Enum-Tables.md) — Enum lookup tables for terrain types, surfaces, hazards
-- [TDD_World-Editor.md](TDD_World-Editor.md) — Editor pipeline, terrain editor, map editor integration
-- [TDD_Tile-Art-Pipeline.md](../docs/TDD_Tile-Art-Pipeline.md) — Existing tile art generation workflow
-- [TDD_SpriteSet.md](TDD_SpriteSet.md) — Entity SpriteSet system (shared `FrameGroup` structure, animation states)
-- [terrain_editor.gd](../../editor/scripts/terrain_editor.gd) — Editor terrain type management
-- [tile_grid_display.gd](../../editor/scripts/tile_grid_display.gd) — Tile grid rendering with texture cache
-- [TDD_GM-Config.md](TDD_GM-Config.md) — Grid dimension constants (`grid.tile_width_in_pixels`, `grid.tile_height_in_pixels`)
+- [TDD_Tiles.md](TDD_Tiles) — Base tile grid, terrain types, surface/hazard/zone system
+- [TDD_Map-World.md](TDD_Map-World) — Screen composition, stitching rules, slope validation
+- [TDD_Physics.md](TDD_Physics) — Per-tick movement, slope decomposition, entity AABB collision
+- [TDD_Entity-Instance-System.md](TDD_Entity-Instance-System) — Entity instance schema, `flip_y` for ceiling-mount
+- [TDD_Enum-Tables.md](TDD_Enum-Tables) — Enum lookup tables for terrain types, surfaces, hazards
+- [TDD_World-Editor.md](TDD_World-Editor) — Editor pipeline, terrain editor, map editor integration
+- [TDD_Tile-Art-Pipeline.md](TDD_Tile-Art-Pipeline) — Existing tile art generation workflow
+- [TDD_SpriteSet.md](TDD_SpriteSet) — Entity SpriteSet system (shared `FrameGroup` structure, animation states)
+- [terrain_editor.gd](https://github.com/HidekiAI/sidescroll-towerdefense/blob/trunk/editor/scripts/terrain_editor.gd) — Editor terrain type management
+- [tile_grid_display.gd](https://github.com/HidekiAI/sidescroll-towerdefense/blob/trunk/editor/scripts/tile_grid_display.gd) — Tile grid rendering with texture cache
+- [TDD_GM-Config.md](TDD_GM-Config) — Grid dimension constants (`grid.tile_width_in_pixels`, `grid.tile_height_in_pixels`)
