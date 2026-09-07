@@ -35,6 +35,7 @@
 | [Gemama Enchant](GDD_Gemama-Enchant) | Enchant-drone proxy aura mechanic, stacking damage buff, strategic positioning |
 | [Support-Bot Repair](GDD_Repair-Bots) | Repair formula, config keys, constant formula vs optional TypeScript script (Phase 5+) |
 | [Appendix](GDD_Appendix) | Image asset index tables |
+| [AI Content Workflows](GDD_AI-Content-Workflows) | Text instructs LLM agents to generate tilesets then maps via OpenRouter: designer workflows, editorial guardrails, approval gate, provenance |
 | [Ideas & Todo](GDD_Ideas-and-Todo) | Working backlog: pending ideas, design decisions, open questions tracked outside issues |
 
 ### Technical Design
@@ -68,6 +69,7 @@
 | [SpriteSet Data Structures](TDD_SpriteSet-Data-Structures) | Why SpriteSet wraps SpriteFrames; no sub-tile stitching rationale; timeline optimization — with embedded class diagram |
 | [Map Hierarchy](TDD_Map-Hierarchy) | Why the world is partitioned into Village/Corridor/Screen/Tile; Edgeway as bridge; teleporter network — with embedded class diagram |
 | [Parallax Background](TDD_Parallax-Background) | Depth-layered two-axis backdrop scroll (no scanline): layer model L0/L1/L2 with per-axis factors, Parallax2D compositing, corridor-biome backdrop stack schema, holes as alpha cutouts, validation checklist |
+| [OpenRouter Gateway](TDD_OpenRouter-Gateway) | gRPC AuthoringService (#9) for agent-driven content generation: OpenRouter Image API client, token-thrift Rust validation, openrouter.* config domain (pop 006), approval gate, generation_log |
 | [Scenario Builder](TDD_Scenario-Builder) | Scenario/stage/wave definitions, completion requirements, stage progression, replay at higher difficulty tiers |
 | [Schema Versioning](TDD_Schema-Versioning) | Schema version tracking (SemVer), SHA256 checksums of table structure, structural diffing between database files |
 | [Physics System](TDD_Physics) | Kinematic movement, projectile arcs (parabolic), terrain-affected physics, collision, gravity |
