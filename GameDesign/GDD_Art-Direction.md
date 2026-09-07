@@ -74,6 +74,36 @@ The industrial elements are present but **subordinate to the natural frame**:
 
 ---
 
+## Parallax Background
+
+Gameplay intent for the depth-layered backdrop system (technical spec:
+[TDD_Parallax-Background](TDD_Parallax-Background)). Depth-layered, both axes,
+**no scanline technique** — holes in the backdrop are alpha cutouts, not
+scanline-fake sprites.
+
+- **Motion language:** the world is alive but calm behind the action. Backdrop
+  layers move slower than the gameplay tile layer (parallax factors < 1), and the
+  deepest layers move the slowest — a gentle 2.5D depth cue.
+- **Readability rule:** enemies and towers live in the tile layer (factor 1, sharp
+  focus and full contrast). Backdrops sit behind it in muted value/contrast so
+  silhouettes never compete with combat reads.
+- **Depth per palette:** each palette below is a stack of up to 3 layers —
+  far (sky/silhouette, factor ~0.1), mid (structures/terrain, ~0.35), near
+  (details/foliage, ~0.7).
+
+| Palette | Far (L0) | Mid (L1) | Near (L2) |
+|---|---|---|---|
+| Village hub | Warm dusk sky, brass silhouettes | Hub rooftops, moss-green gullies | Market stalls, lampposts, watch-post framing |
+| Forest path | Amber sky, distant canopy | Root tunnels, vine-canopied walkways | Foreground shrubs, hanging vines (see-through leaves) |
+| Mine / cavern | Faint crystal-blue glow haze | Dark stone stalactites, crystal veins | Industrial lamps, scaffolding near camera |
+| High peak | Pale sky, thin clouds | Bare rock ridges, distant peaks | Wind-blown snow wisps, near crags |
+| Enemy territory | Rusted haze, red glow bleed | Dark iron silhouettes, broken machinery | Foreground conduits, cable frames |
+
+Vertical parallax (camera bob / sloped seams) uses the same factors scaled per axis —
+both axes move, horizontal dominates.
+
+---
+
 ## Core Principle
 
 > **Every mechanical element must have a visible natural counterpart, and every natural structure must show some sign of intelligent modification.**

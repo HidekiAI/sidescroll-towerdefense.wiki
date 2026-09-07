@@ -67,6 +67,7 @@
 | [SpriteSet](TDD_SpriteSet) | Entity visual definition: wraps Godot SpriteFrames, anim frames, footprint (width/height_tiles), stats metadata, native-first rendered pipeline |
 | [SpriteSet Data Structures](TDD_SpriteSet-Data-Structures) | Why SpriteSet wraps SpriteFrames; no sub-tile stitching rationale; timeline optimization — with embedded class diagram |
 | [Map Hierarchy](TDD_Map-Hierarchy) | Why the world is partitioned into Village/Corridor/Screen/Tile; Edgeway as bridge; teleporter network — with embedded class diagram |
+| [Parallax Background](TDD_Parallax-Background) | Depth-layered two-axis backdrop scroll (no scanline): layer model L0/L1/L2 with per-axis factors, Parallax2D compositing, corridor-biome backdrop stack schema, holes as alpha cutouts, validation checklist |
 | [Scenario Builder](TDD_Scenario-Builder) | Scenario/stage/wave definitions, completion requirements, stage progression, replay at higher difficulty tiers |
 | [Schema Versioning](TDD_Schema-Versioning) | Schema version tracking (SemVer), SHA256 checksums of table structure, structural diffing between database files |
 | [Physics System](TDD_Physics) | Kinematic movement, projectile arcs (parabolic), terrain-affected physics, collision, gravity |
