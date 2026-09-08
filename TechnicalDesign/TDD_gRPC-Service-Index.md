@@ -114,6 +114,15 @@ Each proto is code-generated into `sstd-grpc` (one `include_proto!` per package)
 each service ships its own mpsc `*Command` bridge + round-trip unit test + e2e
 test, mirroring `EditorCommand`/`spawn_server`.
 
+**Single source of truth (enforced, #72):** `build.rs` compiles every `*.proto`
+in `proto/` via a glob — adding a file here auto-builds it (no Cargo.toml/protoc
+wiring, `cargo:rerun-if-changed` covers edits). Every new proto/package MUST ship
+the four pieces in ONE commit: the `.proto` file, its `include_proto!` line in
+`crates/sstd-grpc/src/lib.rs`, a row in `crates/sstd-grpc/proto/README.md` (living
+registry), and this page's purpose text. Consumers depend on `sstd-grpc`; wire
+structs are never hand-rolled or re-generated elsewhere (the JSON GDExtension
+`#[func]` bridge is a separate non-protobuf contract, not a second schema).
+
 ## 5. Gap Analysis — How Many More Do We Need?
 
 Full designed surface = ~111 additional RPCs. Building all of it unilaterally
