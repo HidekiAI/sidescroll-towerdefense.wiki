@@ -3,6 +3,37 @@
 > Single authoritative inventory of every gRPC service and protobuf in SSTD —
 > implemented **and** designed. Any new proto/gRPC work MUST update this page
 > (maintainability rule, AGENTS.md). Tracks issue [#70](https://github.com/HidekiAI/sidescroll-towerdefense/issues/70).
+>
+> **LIVING DOCUMENT** — this index and `crates/sstd-grpc/proto/README.md` are the
+> living wire-level registry (one row per proto: purpose + status). Any proto or
+> gRPC change ships the IDL update + this index's purpose text + the proto README
+> row in the SAME commit. The proto IDL is the authoritative schema; this page is
+> the map/`what it does`; the semantic TDDs are the why. (User directive 2026-09-07.)
+
+---
+
+## 1a. Documentation Architecture — protobuf vs gRPC vs contract
+
+Do NOT equate protobuf == gRPC. Three layers, and gRPC is **not** the deepest:
+
+```
+L1 Service Contract            (semantics: actions, auth, LoS, rate limits, CCMV,
+                                engine dispatch) — transport-agnostic
+                               TDD_Agent-Action / TDD_Service-Contract-And-EditorState
+        |  (any transport)
+L2 gRPC surface                (wire RPCs: service + rpc blocks) — what THIS page counts
+L3 Protobuf messages           (schema primitives: message blocks) — reusable outside gRPC
+```
+
+- **L3 protobuf = serialization/schema.** `message` blocks are the wire unit; they can
+  be reused without RPC (action-log entries, config snapshots, state transfer).
+- **L2 gRPC = the RPC surface.** `service` + `rpc` blocks. Not every message set is a
+  gRPC service, and not every SSTD transport is protobuf.
+- **L1 contract = the deepest layer.** Same contract already ships over a
+  NON-protobuf transport today: the GDExtension `#[func]` bridge + `EditorCommand`
+  mpsc (JSON strings) cross the same actions/validation without `.proto`.
+- **Consequence for this index:** count gRPC services/RPCs (L2) and *mark* shared/
+  reusable messages (L3); never assume protobuf==gRPC.
 
 ---
 
@@ -43,22 +74,22 @@ service with a Godot touchpoint follows the same pattern.
 Service order follows the agent-action numbering; RPC counts are unique names
 across the defining TDD(s).
 
-| # | Service | RPCs (u: unique) | Defining TDD(s) | Status | Notes |
-|---|---------|------------------|-----------------|--------|-------|
-| - | **EditorService** | 2u | [TDD_GRPC-Editor-Control](TDD_GRPC-Editor-Control) | **IMPLEMENTED** | SwitchTab, CaptureScreenshot |
-| 1 | **EditorService** (full) | +15u | [TDD_Agent-Action](TDD_Agent-Action-Architecture) | design | SetTerrain, SetElevation, PaintRegion, Undo/Redo/GetUndoHistory, New/Load/SaveScenario, TestPlay trio, EditableBounds, GridSnapConfig |
-| 1b | EditorService + ConfigService (service-contract) | +13u | [TDD_Service-Contract-And-EditorState](TDD_Service-Contract-And-EditorState) | design | ImportTerrainTypes/ImportEntityDefs/ImportScreen, ValidateScreen, CheckDimension, Set/GetConfigValue, GetGridConfig, InitConfigDb, TileSetCategory quartet. Import*3 + ValidateScreen already exist as **GDExtension `#[func]`s** (`sstd-editor-bridge`), not gRPC |
-| 2 | **EntityService** | 6u | TDD_Agent-Action | design | PlaceTower, SpawnUnit, UpgradeEntity, RepairEntity, SellEntity, DismantleEntity |
-| 3 | **BehaviorService** | 8u | TDD_Agent-Action | design | SetTargetPriority/Filter, SetWaypoint/PatrolRoute, ClearWaypoints, SetStance/Strategy, GetBehaviorConfig |
-| 4 | **PerceptionService** | 9u | TDD_Agent-Action | design | InspectEntity, ListVisibleEntities, GetEntitiesInRange, GetVisibleAllies/Enemies, GetNearestVisibleEnemy, GetTerrainInfo, GetTileOccupancy, GetAvailableActions |
-| 5 | **MetaService** | 5u | TDD_Agent-Action | design | GetGameState, GetWaveStats/History, GetLeaderboard, GetContextualTools (scoped skills) |
-| 6 | **ConfigService** | 6u | TDD_Agent-Action | design | GetConfig, Get/SetConfigParam, ExportOverrides, Get/SetAIDirectorParam |
-| 7 | **CameraService** | 6u | TDD_Agent-Action | design | GetCameraView, SwitchCamera, ListAvailableCameras + editor ext SetCameraMode, ScrollTo, GetVisibleBounds |
-| 8 | **AdminService** | 7u | TDD_Agent-Action | design | ForceWave, Pause/ResumeGame, OverrideEntity, SetPlayerResource, InjectWaveUnit, GetEngineState |
-| 9 | **AuthoringService** | 7u | [TDD_OpenRouter-Gateway](TDD_OpenRouter-Gateway) (#69) | design | GenerateTile, RegisterTileArtifact, ValidateIndividualTile, GenerateScreenLayout, ValidateScreenLayout, AssembleWorld, GetGenerationBudget |
-| - | **CoordinateService / spatial** | ~26u | [TDD_Map-World](TDD_Map-World) | design | GetScreenInfo, GetScreenPalette/Range/Bounds, FindContiguousRun, CheckClearance, ValidateStitch, WorldToScreen/ScreenToWorld, WorldRectToScreens, GetAdjacentScreens, GetEntityDefDimensions, GetTileAtWorldPos, GetTilesInWorldRect, GetEntitiesByType/AtPosition/WithBehavior, FindMatchingScreen, CreateEntity/MoveEntity/DestroyEntity (overlap EntityService), FindNearestEntity, FindTeleporterRoute, GetWorldTeleporters, GetCorridorInfo |
-| - | **SimService** | ~4u | [TDD_Simulator-Service-Contract](TDD_Simulator-Service-Contract) | design (proto TBD) | Step, InjectEntity, QueryWorld, QueryCombatLog; placeholder page |
-| - | **GameAgent** | 1u (streaming) | [TDD_Multiplayer-Modes](TDD_Multiplayer-Modes) | design | `rpc Play(stream Action) returns (stream Observation)` — single bidirectional stream, transport-agnostic over logical services |
+| # | Service | RPCs (u: unique) | Defining TDD(s) | Status | Purpose (what it does) | Notes |
+|---|---------|------------------|-----------------|--------|------------------------|-------|
+| - | **EditorService** | 2u | [TDD_GRPC-Editor-Control](TDD_GRPC-Editor-Control) | **IMPLEMENTED** | Headless editor control for CI/agent pipelines: switch tool tabs, capture tab screenshots | SwitchTab, CaptureScreenshot |
+| 1 | **EditorService** (full) | +15u | [TDD_Agent-Action](TDD_Agent-Action-Architecture) | design | Terrain/region editing, undo-redo, scenario lifecycle, test-play | SetTerrain, SetElevation, PaintRegion, Undo/Redo/GetUndoHistory, New/Load/SaveScenario, TestPlay trio, EditableBounds, GridSnapConfig |
+| 1b | EditorService + ConfigService (service-contract) | +13u | [TDD_Service-Contract-And-EditorState](TDD_Service-Contract-And-EditorState) | design | Import/validate art & config assets; runtime config value + tile-set category management | ImportTerrainTypes/ImportEntityDefs/ImportScreen, ValidateScreen, CheckDimension, Set/GetConfigValue, GetGridConfig, InitConfigDb, TileSetCategory quartet. Import*3 + ValidateScreen already exist as **GDExtension `#[func]`s** (`sstd-editor-bridge`), not gRPC |
+| 2 | **EntityService** | 6u | TDD_Agent-Action | design | Create/modify gameplay entities (towers, units) with budget, occupancy and cooldown validation | PlaceTower, SpawnUnit, UpgradeEntity, RepairEntity, SellEntity, DismantleEntity |
+| 3 | **BehaviorService** | 8u | TDD_Agent-Action | design | Set persistent per-entity rules: targeting priority/filter, waypoints/patrol, stance/strategy | SetTargetPriority/Filter, SetWaypoint/PatrolRoute, ClearWaypoints, SetStance/Strategy, GetBehaviorConfig |
+| 4 | **PerceptionService** | 9u | TDD_Agent-Action | design | Line-of-sight-filtered reads of the battlefield: inspect/list entities, terrain/tile info, available actions | InspectEntity, ListVisibleEntities, GetEntitiesInRange, GetVisibleAllies/Enemies, GetNearestVisibleEnemy, GetTerrainInfo, GetTileOccupancy, GetAvailableActions |
+| 5 | **MetaService** | 5u | TDD_Agent-Action | design | Global non-spatial state + scoped-skill discovery (wave stats/history, leaderboard, contextual tools) | GetGameState, GetWaveStats/History, GetLeaderboard, GetContextualTools (scoped skills) |
+| 6 | **ConfigService** | 6u | TDD_Agent-Action | design | Read/tune runtime params (config, AI director, difficulty) and export overrides | GetConfig, Get/SetConfigParam, ExportOverrides, Get/SetAIDirectorParam |
+| 7 | **CameraService** | 6u | TDD_Agent-Action | design | Switch/query camera views; editor free-scroll with bounds and grid snap | GetCameraView, SwitchCamera, ListAvailableCameras + editor ext SetCameraMode, ScrollTo, GetVisibleBounds |
+| 8 | **AdminService** | 7u | TDD_Agent-Action | design | GM/cheat surface: force waves, pause/resume, override entities, inject units, engine state | ForceWave, Pause/ResumeGame, OverrideEntity, SetPlayerResource, InjectWaveUnit, GetEngineState |
+| 9 | **AuthoringService** | 7u | [TDD_OpenRouter-Gateway](TDD_OpenRouter-Gateway) (#69) | design | Agent-driven content generation via OpenRouter: tileset + map authoring with validation, budget and approval gate | GenerateTile, RegisterTileArtifact, ValidateIndividualTile, GenerateScreenLayout, ValidateScreenLayout, AssembleWorld, GetGenerationBudget |
+| - | **CoordinateService / spatial** | ~26u | [TDD_Map-World](TDD_Map-World) | design | World<->screen<->tile coordinate conversion and grid queries (contiguous runs, clearance, stitching, adjacency, corridors) | GetScreenInfo, GetScreenPalette/Range/Bounds, FindContiguousRun, CheckClearance, ValidateStitch, WorldToScreen/ScreenToWorld, WorldRectToScreens, GetAdjacentScreens, GetEntityDefDimensions, GetTileAtWorldPos, GetTilesInWorldRect, GetEntitiesByType/AtPosition/WithBehavior, FindMatchingScreen, CreateEntity/MoveEntity/DestroyEntity (overlap EntityService), FindNearestEntity, FindTeleporterRoute, GetWorldTeleporters, GetCorridorInfo |
+| - | **SimService** | ~4u | [TDD_Simulator-Service-Contract](TDD_Simulator-Service-Contract) | design (proto TBD) | Headless deterministic simulation steering for batch eval / ML training: step, inject entities, query world and combat log | Step, InjectEntity, QueryWorld, QueryCombatLog; placeholder page |
+| - | **GameAgent** | 1u (streaming) | [TDD_Multiplayer-Modes](TDD_Multiplayer-Modes) | design | Bidirectional streaming transport for remote game agents (Play <-> Observation) | `rpc Play(stream Action) returns (stream Observation)` — single bidirectional stream, transport-agnostic over logical services |
 
 **Totals:** 12 services, ~111 designed-unbuilt RPCs + 2 implemented = ~113 unique.
 Two overlap caveats: Chat spatial `CreateEntity/MoveEntity/DestroyEntity/GetEntitiesInRange` are already budgeted in Agent-Action (counted once in the total); the Service-Contract card is a **transport re-exposure** of logic that already exists as GDExtension funcs.
