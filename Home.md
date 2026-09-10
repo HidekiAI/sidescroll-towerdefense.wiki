@@ -63,6 +63,7 @@
 | [Village Structure](TDD_Map-Village) | Isometric free-scroll village hub: 6 placeable structures, Edgeways → corridors, no tile grid, scene-load transition to side-scroll zones |
 | [Corridor & Screen Structure](TDD_Map-World) | Side-scroll corridor chains: screen templates, tile grid (60×33), slopes (30° standard), Edgeway stitching, junction/fork tiles, teleporter network, loading pipeline, spatial query RPCs for AI agents |
 | [Tile Grid & Terrain](TDD_Tiles) | Atomic tile unit: grid dimensions (60×33, 32×32 px), coordinate system, TerrainTile schema, tile classes, terrain/surface/hazard/zone types, elevation, edgeway tiles, stitching constraints, spatial queries |
+| [Terrain Type Hierarchy](TDD_Terrain-Type-Hierarchy) | air/ground inheritance model for terrain types (#65, design): parent_type field, parent-chain merge, root protection, cyclic/invalid-parent validation, inheritance-aware editor UI |
 | [Tile Sub-Tile Resolution](TDD_Tile-Sub-Tile-Resolution) | Sub-tile footprints (full/half-width/half-height/quarter), collision mask map (4-bit per tile), surface resolution, sub-tile schema |
 | [Tile Data Structures](TDD_Tile-Data-Structures) | Why three representations (authoring/export/runtime) exist; data flow through the pipeline; sub-tile system rationale — with embedded class diagram |
 | [SpriteSet](TDD_SpriteSet) | Entity visual definition: wraps Godot SpriteFrames, anim frames, footprint (width/height_tiles), stats metadata, native-first rendered pipeline |
@@ -76,6 +77,7 @@
 | [Physics System](TDD_Physics) | Kinematic movement, projectile arcs (parabolic), terrain-affected physics, collision, gravity |
 | [World Editor](TDD_World-Editor) | Godot 4 + Rust GDExtension: terrain tile editor, entity def editor, map editor, entity placement, simulator |
 | [Saved World Format](TDD_Saved-World) | Self-contained World Archive `.zip` (manifest + screens + world-shared tile bank) + shared Screen JSON schema, world.json pointer, terrain/entity override semantics, Rust validation contract, cross-editor compatibility |
+| [Def Overrides](TDD_Def-Overrides) | Entity/terrain definitions in the world archive as prototype-based partial patches (#67): merge semantics, Rust override types, composition order with the terrain hierarchy |
 | [Repair System](TDD_Repair-System) | Repair formula spec (linear/logarithmic), Rust API, edge cases, populate_002 template |
 | [gRPC Architecture](TDD_gRPC-Architecture) | Three-context gRPC (Editor/Simulator/Game), CCMV (Config-Control-Model-View) architecture |
 | [gRPC Editor Control](TDD_GRPC-Editor-Control) | Screenshot + tab-switch RPCs: headless all-tab capture, tonic channel bridge, EditorService proto |

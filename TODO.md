@@ -96,6 +96,13 @@ redirects to Home. Verified empirically on the live wiki before rewriting.
 | TS55 | Living protobuf/gRPC registry: `crates/sstd-grpc/proto/README.md` added next to the IDL (one row per proto: package, service, RPCs, status, **what it does**) + proto authoring conventions (additive-only, reserved, codegen, CCMV); index gains the 3-layer model (Service Contract > gRPC surface > Protobuf messages, gRPC != protobuf, GDExtension `#[func]`/mpsc is a non-protobuf transport of the same contract) + per-service **purpose** column; lifecycle rule: any proto/gRPC change ships IDL + proto README row + index purpose in SAME commit | `done` (issue #71) | TDD_gRPC-Service-Index, proto/README.md, issue #71 |
 | TS56 | Enforcement of the single source of truth: `build.rs` now compiles every `*.proto` in `proto/` via a glob (read_dir, sorted, empty => hard error; `cargo:rerun-if-changed` per file + dir) instead of the one hardcoded file; one-lib rule recorded — consumers MUST depend on `sstd-grpc`, never hand-roll wire structs or re-generate `.rs` elsewhere (the JSON `#[func]` bridge is a separate non-protobuf contract); every new proto ships `.proto` + `include_proto!` + README row + index purpose in ONE commit. Verified: `cargo check` + `cargo test -p sstd-grpc` (6 tests) green | `done` (issue #72) | sstd-grpc/build.rs, proto/README.md, TDD_gRPC-Service-Index, issue #72 |
 
+## This Session (2026-09-07) — Def Overrides + Terrain Hierarchy
+
+| # | Item | Status | Doc |
+|---|---|---|---|
+| TS57 | #67 def overrides wiki page authored + committed (code shipped `9d78881`, cargo 110 pass): `TDD_Def-Overrides` — prototype-based partial patches in the world archive, merge semantics, composition order | `done` (closed, commit ref on issue #67) | TDD_Def-Overrides, issue #67 |
+| TS58 | #65 terrain type hierarchy DESIGN ONLY (no code — issue stays OPEN): `TDD_Terrain-Type-Hierarchy` — air/ground roots, `parent_type` field, parent-chain merge, root protection, cyclic/invalid-parent validation, inheritance-aware editor UI, schema self-FK | `designed` (issue #65 open) | TDD_Terrain-Type-Hierarchy, issue #65 |
+
 ## This Session (2026-09-05) — Bug-Squash
 
 | # | Item | Status | Doc |
@@ -251,4 +258,4 @@ Findings from systematic cross-reference of all wiki docs against the actual cod
 
 ---
 
-*Last updated: 2026-09-07 (session: #69 OpenRouter gateway TDD_OpenRouter-Gateway + GDD_AI-Content-Workflows authored; #70 gRPC/protobuf inventory TDD_gRPC-Service-Index — 2/113 RPCs implemented; #71 living registry — proto/README.md + index purpose column + 3-layer model; #72 single source of truth — build.rs glob + one-lib rule; same session closed #8/#7/#24/#25 and authored the #68 parallax design)
+*Last updated: 2026-09-10 (session: #67 def-overrides wiki page committed + #65 terrain type hierarchy designed — both authored docs-first; see TS57/TS58; #70 gRPC/protobuf inventory + #71 living registry + #72 single source of truth shipped same week, 2/113 RPCs implemented)
