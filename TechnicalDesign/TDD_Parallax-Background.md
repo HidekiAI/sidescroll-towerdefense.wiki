@@ -152,6 +152,21 @@ is the visual taxonomy (issue #24) — the stack binds them per corridor.
 | D4 | Horizon vs parity | `factor_x >= factor_y` per layer | side-scroll is horizontally dominant, but vertical parallax is required |
 | D5 | Hole mechanism | transparent (alpha) layer cutouts | the only mechanism that supports arbitrary hole shapes; scanline fakes prohibited |
 | D6 | Layer count | 3 default / 7 max | depth cues at 3 layers read well; 7 keeps VRAM + culling trivial |
+| D7 | **Background is 2D, not 3D** | `Camera2D` + `Parallax2D` layers; no 3D scene/world | see Why 2D, not 3D below |
+
+### Why 2D, not 3D (decided 2026-09-10)
+
+Considered and rejected: a 3D background (perspective depth planes behind the 2D
+game) to get "free" parallax. The art direction here is **depth-layered, not
+perspective** — layers do not converge to a vanishing point, so 3D buys nothing
+the 2D factor model already gives. 3D would add a second pipeline: a `Camera3D`
+with its own world/viewport, depth meshes or billboards, lighting, 3D asset
+modeling, plus a fork between the 2D editor + test suite and the 3D scene. The
+existing suite is entirely 2D (`godot --headless` editor tests). The native 2D
+feature (`Parallax2D` per-layer `scroll_scale`, both axes) is the platform
+mechanism; the 3D route is infrastructure added to avoid typing two numbers.
+Revisit only if a true perspective backdrop (vanishing-point starfield) is ever
+wanted — retire this note then.
 
 ---
 
