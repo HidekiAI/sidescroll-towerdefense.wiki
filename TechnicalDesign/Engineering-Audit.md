@@ -13,12 +13,33 @@
 
 | # | Tag | Cut | Replacement | Path | Status |
 |---|-----|-----|-------------|------|--------|
-| 1 | delete | Unwired LuckBot/Revive/LuckGear engine — ~1,345 lines, unit-tested but **zero runtime callers** (bridge imports only config/storage/terrain; nothing in GDScript touches them; only `gen-icons` uses "gear" for placeholder art). Config types `GachaRarity`/`GuildReviveCooldown`/`LuckConfig` seeds (pop 005) STAY — live data | Restub from git when the sim engine lands (`gacha`/`revive` in-game systems) | `crates/sstd-core/src/{luckbot,resurrection,items}.rs` | proposed |
-| 2 | yagni | `schemars` + `#[derive(JsonSchema)]` + `schemars(with=...)` serde bridges (e.g. `opt_entity_class_serde` `with="Option<String>"`) — only consumer is dev example `emit_schema.rs` (22 lines, referenced solely by its own doc comment; no CI/build/editor use) | Drop the dep + all `JsonSchema` derives + the with-shims; keep plain serde | `crates/sstd-core/Cargo.toml`, `examples/emit_schema.rs`, derives/from-bridges across `entity.rs`, `terrain.rs`, `storage.rs`, `luckbot.rs`, `resurrection.rs`, `items.rs` | proposed |
-| 3 | delete | `grpc_smoke.rs` dev example — same two RPCs (`switch_tab`, `capture_screenshot`) over `tonic::Channel` as `tests/grpc_e2e.rs` | Drop the example; the e2e test is the smoke test | `crates/sstd-grpc/examples/grpc_smoke.rs` | proposed |
-| 4 | shrink | `gen-icons` 605-line hand-drawn pixel-brush placeholder art (`px()`, line/gear loops) for one-shot asset stubs | Flat-fill `RgbaImage` primitives, or commit the PNGs and delete the tool | `tools/gen-icons/src/main.rs` | proposed |
+| 1 | delete | Unwired LuckBot/Revive/LuckGear engine — ~1,345 lines, unit-tested but **zero runtime callers** (bridge imports only config/storage/terrain; nothing in GDScript touches them; only `gen-icons` used "gear" for placeholder art — tool pruned as F4). Config types `GachaRarity`/`GuildReviveCooldown`/`LuckConfig` seeds (pop 005) STAY — live data | Restub from git when the sim engine lands (`gacha`/`revive` in-game systems) | `crates/sstd-core/src/{luckbot,resurrection,items}.rs` | **rejected 2026-09-10 — TDD-documented** (`TDD_LuckBot`, `TDD_Luck-Gear`, `TDD_Death-Revive-System`; pruning gate: documented on TDD = keep) |
+| 2 | yagni | `schemars` + `#[derive(JsonSchema)]` + `schemars(with=...)` serde bridges (e.g. `opt_entity_class_serde` `with="Option<String>"`) — only consumer is dev example `emit_schema.rs` (22 lines, referenced solely by its own doc comment; no CI/build/editor use) | Drop the dep + all `JsonSchema` derives + the with-shims; keep plain serde | `crates/sstd-core/Cargo.toml`, `examples/emit_schema.rs`, derives/from-bridges across `entity.rs`, `terrain.rs`, `storage.rs`, `luckbot.rs`, `resurrection.rs`, `items.rs` | **rejected 2026-09-10 — TDD-documented** (`TDD_Saved-World:59,88,92` mandates `schemars` -> committed `*.schema.json`; pruning gate: documented on TDD = keep) |
+| 3 | delete | `grpc_smoke.rs` dev example — same two RPCs (`switch_tab`, `capture_screenshot`) over `tonic::Channel` as `tests/grpc_e2e.rs` | Drop the example; the e2e test is the smoke test | `crates/sstd-grpc/examples/grpc_smoke.rs` | **pruned 2026-09-10** (recovery: `git checkout <pre-prune> -- crates/sstd-grpc/examples/grpc_smoke.rs`; see Pruned section) |
+| 4 | shrink | `gen-icons` 605-line hand-drawn pixel-brush placeholder art (`px()`, line/gear loops) for one-shot asset stubs | Flat-fill `RgbaImage` primitives, or commit the PNGs and delete the tool | `tools/gen-icons/src/main.rs` | **pruned 2026-09-10** (recovery: `git checkout <pre-prune> -- tools/gen-icons/`; see Pruned section) |
 
-Net possible: **-~1,800 lines, -1 dep (`schemars`)** (plus `sync` feature of `tokio` in bridge if the engine goes, `Examples` not counted).
+Applied: **-656 lines, 0 deps** (grpc_smoke 51 + gen-icons 605; `image` still needed by `import-tiles`). Unapplied (TDD-gated keeps): LuckBot/Revive/items engine ~1,345 lines + schemars impl — kept, so the theoretical max stays -~1,800 lines, -1 dep.
+
+## Pruned (2026-09-10)
+
+Applied under the pruning gate (user directive 2026-09-10): a cut ships only when
+1) it is NOT documented on a TDD/GDD page (undocumented code = created without
+design-first, so it has no right to persist) and 2) the git recovery path is
+recorded here. Everything else stays.
+
+| Cut | Removed | Recovery (main repo) |
+|-----|---------|----------------------|
+| `grpc_smoke.rs` dev example (F3) | `crates/sstd-grpc/examples/grpc_smoke.rs`, 51 lines | `git checkout <pre-prune-commit> -- crates/sstd-grpc/examples/grpc_smoke.rs` |
+| `gen-icons` tool (F4) | `tools/gen-icons/` (src/main.rs 605 lines + Cargo.toml) | `git checkout <pre-prune-commit> -- tools/gen-icons/` |
+
+Pre-prune commit (files still present): `96b2f45`. Verified: `cargo check -p sstd-grpc` green after removal; no CI/doc/script references remained.
+
+## Pruning gate (policy, 2026-09-10)
+
+Irreversible-ish deletions (whole modules/tools) pass only when BOTH hold:
+1. Recovery path recorded on this page (which commit, which paths).
+2. The logic is NOT on any TDD/GDD page. If it is designed, it stays — undo
+   the design first, then the code.
 
 Accepted / rejected decisions are recorded inline here as they are made (`cargo-cut`, `rejected`).
 
