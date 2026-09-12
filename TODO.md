@@ -102,6 +102,7 @@ redirects to Home. Verified empirically on the live wiki before rewriting.
 |---|---|---|---|
 | TS57 | #67 def overrides wiki page authored + committed (code shipped `9d78881`, cargo 110 pass): `TDD_Def-Overrides` — prototype-based partial patches in the world archive, merge semantics, composition order | `done` (closed, commit ref on issue #67) | TDD_Def-Overrides, issue #67 |
 | TS58 | #65 terrain type hierarchy DESIGN ONLY (no code — issue stays OPEN): `TDD_Terrain-Type-Hierarchy` — air/ground roots, `parent_type` field, parent-chain merge, root protection, cyclic/invalid-parent validation, inheritance-aware editor UI, schema self-FK | `designed` (issue #65 open) | TDD_Terrain-Type-Hierarchy, issue #65 |
+| TS59 | Over-engineering audit persisted as a ledger: `Engineering-Audit` page (ranked findings: unwired LuckBot/Revive/items engine ~1,345 lines, schemars yagni, grpc_smoke dup, gen-icons shrink; net -~1,800 lines -1 dep possible) + 4 delta-check greps; AGENTS.md audit rule; nothing deleted (proposed only) | `done` (issue #73; cuts pending approval) | Engineering-Audit, issue #73 |
 
 ## This Session (2026-09-05) — Bug-Squash
 
@@ -258,4 +259,4 @@ Findings from systematic cross-reference of all wiki docs against the actual cod
 
 ---
 
-*Last updated: 2026-09-10 (session: #67 def-overrides wiki page committed + #65 terrain type hierarchy designed — both authored docs-first; see TS57/TS58; #70 gRPC/protobuf inventory + #71 living registry + #72 single source of truth shipped same week, 2/113 RPCs implemented)
+*Last updated: 2026-09-10 (session: #67 def-overrides wiki page committed + #65 terrain type hierarchy designed + TS59 over-engineering audit ledger `Engineering-Audit` + AGENTS delta-check rule; #70 gRPC/protobuf inventory + #71 living registry + #72 single source of truth shipped same week, 2/113 RPCs implemented)

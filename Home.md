@@ -78,6 +78,7 @@
 | [World Editor](TDD_World-Editor) | Godot 4 + Rust GDExtension: terrain tile editor, entity def editor, map editor, entity placement, simulator |
 | [Saved World Format](TDD_Saved-World) | Self-contained World Archive `.zip` (manifest + screens + world-shared tile bank) + shared Screen JSON schema, world.json pointer, terrain/entity override semantics, Rust validation contract, cross-editor compatibility |
 | [Def Overrides](TDD_Def-Overrides) | Entity/terrain definitions in the world archive as prototype-based partial patches (#67): merge semantics, Rust override types, composition order with the terrain hierarchy |
+| [Engineering Audit](Engineering-Audit) | Over-engineering audit ledger (#73): ranked findings (biggest cut first), delta-check greps so future sessions never re-audit the tree |
 | [Repair System](TDD_Repair-System) | Repair formula spec (linear/logarithmic), Rust API, edge cases, populate_002 template |
 | [gRPC Architecture](TDD_gRPC-Architecture) | Three-context gRPC (Editor/Simulator/Game), CCMV (Config-Control-Model-View) architecture |
 | [gRPC Editor Control](TDD_GRPC-Editor-Control) | Screenshot + tab-switch RPCs: headless all-tab capture, tonic channel bridge, EditorService proto |
