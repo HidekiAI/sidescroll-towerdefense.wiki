@@ -160,6 +160,17 @@ Outputs land in `biome_backdrop_layers.texture_key` slots; factors seeded from t
 measured far/near delta ratio. This is tooling only — #68's runtime renderer
 (Parallax2D wiring, camera-driven `scroll_scale`) is separate and still open.
 
+**Provenance / repo policy (2026-09-13):** the source MP4 renders
+(`assets/samples/preview-with-parallax-extended.mp4`, 20s, and
+`preview-with-parallax.mp4`, 10s — two *different* renders) are kept **local-only**
+and gitignored (`.gitignore`: `assets/samples/*.mp4`); they are NOT committed to
+the repo and are not slated for LFS. A fresh clone therefore cannot recompute the
+layers from scratch; the committed `assets/backdrop_layers/*.png` are the derived
+artifact of record. To replay against the local files:
+`cargo run --release -p slice-layers -- <frame_a> <frame_b> --out assets/backdrop_layers`
+with `/tmp`-extracted frame pairs (1 fps frames live in
+`assets/samples/preview-with-parallax-extended/`, also ignored).
+
 ---
 
 ## 5. Design Decisions
