@@ -257,6 +257,8 @@ Findings from systematic cross-reference of all wiki docs against the actual cod
 | DD5 | Entity Runtime Update Model — needsRefresh, nextTurn, needsAttention, limits | `open` | [TDD](TDD_Entity-Instance-System) |
 | DD6 | Scenario/Stage/Wave hierarchy, reward tables, stage progression | `done` | [TDD_Scenario-Builder](TDD_Scenario-Builder) |
 
+| TS60 | (#74) `tools/slice-layers` — recover L0/L1/L2 parallax layer PNGs from a rendered pan video (flow-not-ML: measured 1s horizontal displacement is the depth proxy; depth models rejected as extra dep). Pipeline: 8x8 SAD block match at scale 2, reliability median-fill + border smear, k-means best-of-3-inits + robust p5..p95 single-plane reject, feathered RGBA band compose. 4/4 unit tests. Sample run -> bands 39/141/240 px/s, factor_seed [0.15 0.53 0.90] (TDD ranges), layers + displacement committed `assets/backdrop_layers/` (alpha holes 32/27/41%). TDD_Parallax-Background gained §4.1. Issue closed | `done` (issue #74; commit ref on issue) | TDD_Parallax-Background, tools/slice-layers, issue #74 |
+
 ---
 
-*Last updated: 2026-09-10 (session: #67 def-overrides wiki page committed + #65 terrain type hierarchy designed + TS59 over-engineering audit ledger `Engineering-Audit`; pruning gate applied — grpc_smoke + gen-icons pruned, LuckBot/Revive + schemars kept as TDD-documented)
+*Last updated: 2026-09-13 (session: #74 slice-layers tool shipped — parallax layers recovered from the preview MP4, factor_seed [0.15 0.53 0.90] committed to assets/backdrop_layers/; #68 runtime renderer still open)
