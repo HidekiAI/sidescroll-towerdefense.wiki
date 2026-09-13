@@ -140,6 +140,26 @@ The myth "biome = art palette" explicitly does **not** hold here: `biome_key` is
 gameplay terrain enum ([TDD_Enum-Tables](TDD_Enum-Tables#biome-types)), `palette_key`
 is the visual taxonomy (issue #24) — the stack binds them per corridor.
 
+### 4.1 Source-art recovery (issue #74 — `tools/slice-layers`)
+
+When only a rendered parallax video survives (no per-layer source art), the layers
+are recovered by **flow, not ML**: the video is a camera pan, so the measured
+per-region horizontal displacement between two frames encodes depth directly
+(far = small delta, near = large delta). The `slice-layers` tool (Rust, workspace
+member, mirrors `import-tiles` style) runs:
+
+1. Coarse block match at 1/4 scale (16x16 SAD, horizontal search, pyramid) over
+   two frames ~1 s apart -> displacement map.
+2. Cluster the displacement histogram into `--bands` (default 3) -> per-band mask.
+3. Compose full-res RGBA per band with 1-2 px feathered alpha seams -> `layer_N.png`
+   (far to near) + `displacement.png` diagnostic. Untextured sky mismatches are
+   detected (SAD floor) and nearest-reliable filled, logged.
+4. Optionally `--depth <png>` skips flow and uses an external 2.5D tool depth map.
+
+Outputs land in `biome_backdrop_layers.texture_key` slots; factors seeded from the
+measured far/near delta ratio. This is tooling only — #68's runtime renderer
+(Parallax2D wiring, camera-driven `scroll_scale`) is separate and still open.
+
 ---
 
 ## 5. Design Decisions
