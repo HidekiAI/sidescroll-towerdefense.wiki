@@ -258,7 +258,8 @@ Findings from systematic cross-reference of all wiki docs against the actual cod
 | DD6 | Scenario/Stage/Wave hierarchy, reward tables, stage progression | `done` | [TDD_Scenario-Builder](TDD_Scenario-Builder) |
 
 | TS60 | (#74) `tools/slice-layers` — recover L0/L1/L2 parallax layer PNGs from a rendered pan video (flow-not-ML: measured 1s horizontal displacement is the depth proxy; depth models rejected as extra dep). Pipeline: 8x8 SAD block match at scale 2, reliability median-fill + border smear, k-means best-of-3-inits + robust p5..p95 single-plane reject, feathered RGBA band compose. 4/4 unit tests. Sample run -> bands 39/141/240 px/s, factor_seed [0.15 0.53 0.90] (TDD ranges), layers + displacement committed `assets/backdrop_layers/` (alpha holes 32/27/41%). TDD_Parallax-Background gained §4.1. Issue closed | `done` (issue #74; commit ref on issue) | TDD_Parallax-Background, tools/slice-layers, issue #74 |
+| TS61 | (#68 partial) Map Editor backdrop + runtime preview scene — `tile_grid_display.gd` draws the 3 parallax layer PNGs behind the 60x33 tile grid (cosmetic, scaled 1.5x); `editor/scenes/backdrop_preview.tscn` is a 3-node Parallax2D viewer (scroll_scale [0.15 0.53 0.90]x / [0.13 0.45 0.76]y). Full runtime renderer (camera-linked scroll, repeat_x) still `open` on #68 | `done` (preview-scene + editor-backdrop; commit ref on issue) | TDD_Parallax-Background, issue #68 |
 
 ---
 
-*Last updated: 2026-09-13 (session: #74 slice-layers tool shipped — parallax layers recovered from the preview MP4, factor_seed [0.15 0.53 0.90] committed to assets/backdrop_layers/; #68 runtime renderer still open)
+*Last updated: 2026-09-14 (session: Map Editor backdrop wired behind tile grid `tile_grid_display.gd` + `backdrop_preview.tscn` Parallax2D viewer committed; TS61 row added; full runtime renderer still open on #68)
