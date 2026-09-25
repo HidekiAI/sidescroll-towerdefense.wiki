@@ -171,6 +171,80 @@ artifact of record. To replay against the local files:
 with `/tmp`-extracted frame pairs (1 fps frames live in
 `assets/samples/preview-with-parallax-extended/`, also ignored).
 
+### 4.2 Layer management in the Map Editor (editor tooling, in-flight on #68)
+
+The runtime model above (`biome_backdrop_layers`) is DB-driven. The **Map Editor**
+needs an authoring view of the same stack — a dynamic, in-memory layer list that
+lets the designer compose the backdrop *before* the runtime bindings exist. This
+section covers the editor-side tooling; the runtime DB binding remains v2.
+
+**Data structure** — `editor/scripts/tile_grid_display.gd` owns a single
+`_layers: Array[Dictionary]`, each entry:
+
+```gdscript
+{
+    "name": String,        # display name in the editor
+    "z_order": int,        # < 0 behind tile grid, >= 0 in front (the sandwich)
+    "visible": bool,
+    "opacity": float,      # [0,1], honored via draw_texture_rect modulate
+    "path": String,        # res:// PNG for the layer art ("" = transparent)
+    "texture": Texture2D,  # lazily loaded cache slot
+}
+```
+
+**Array order is NOT draw order.** `_layers` is stored front-to-back for the UI
+list; drawing sorts by `z_order` ascending within each side of the grid
+(`_sorted_layer_indices(back: bool)`, `tile_grid_display.gd:122`).
+
+The default stack (4 layers) maps onto §2 as: `Foreground` (front, empty
+placeholder for foreground eye-candy — pillars, cacti rushing past) drawn in
+front of the tile grid; `Near`/`Mid`/`Far` (L2/L1/L0 from §2) drawn behind it,
+remapped from the sliced PNGs `layer_2_strip_x5.png` / `layer_1.png` /
+`layer_0.png` (`tile_grid_display.gd:22`). `Near` uses the horizontally
+repeated x5 collision strip, not the single-width `layer_2.png`, so the near
+band tiles across a 60-tile screen without a seam.
+
+**Draw sandwich** — compositing back-to-front:
+
+```
+back layers (z_order < 0, ascending) -> tile grid (gameplay) -> front layers (z_order >= 0, ascending)
+```
+
+**Operations** (owner: `tile_grid_display.gd`): `add_layer(back: bool)`,
+`remove_layer(index)`, `swap_layer_z(a, b)` (reorder — takes two indices, not
+a direction), `set_layer_visible(index, visible)`, `set_layer_opacity(index,
+opacity)`, `set_layer_name(index, name)`, `get_layers()`, `set_layers(layers)`.
+Each mutates `_layers` + `queue_redraw()`. `set_layers()` early-returns on an
+empty array, which is what makes the no-`layers` fallback a no-op rather than a
+wipe.
+
+**UI** (owner: `map_editor.gd`, mirrored in BOTH `map_editor.tscn` AND
+`main.tscn` per issue #75): `LayerList` (`ItemList`, one row per layer,
+front-to-back), `LayerVisible` (`CheckButton`), `LayerOpacity` (`HSlider`),
+`LayerName` (`LineEdit`), and `AddLayerBtn` / `DelLayerBtn` / `UpLayerBtn` /
+`DownLayerBtn` (labelled `+` / `-` / `^` / `v`) inside `LeftPanel/LayerBox`,
+replacing the static 4-CheckButton layer box. Keep the node names in sync across
+both scenes when editing.
+
+**Persistence** — `map_editor.gd` `_serializable_layers()` (line 240) copies
+`tile_grid.get_layers()` minus the `texture` cache slot and is passed as the
+final positional argument to `WorldArchive.save_world`, which writes it under
+the `layers` key (`world_archive.gd:135`). `_load_world_package()` reads that
+key back and calls `tile_grid.set_layers()` (`map_editor.gd:1240-1252`). A world
+package without `layers` keeps the 4-layer default (backward compatible).
+
+> **Known gap (not yet fixed):** the legacy single-screen `.json` path does not
+> round-trip layers. `_on_import_file` -> `_load_screen_file` -> `_apply_screen`
+> goes through `_serialize()`, which has no layer payload at all. Only the
+> `.zip` world-package path saves and restores them. Opening an old single-screen
+> JSON therefore shows the default stack regardless of what was authored.
+
+**Editor-vs-runtime reconciliation** — the editor `_layers` entries correspond
+one-to-one to `biome_backdrop_layers` rows: `path` -> `texture_key`, editor
+`z_order` ordering -> `layer_index`+`depth`, and the runtime `factor_x/factor_y`
+come from the recovered seed (§4.1). The editor composes statically (no camera);
+the runtime adds scroll factors.
+
 ---
 
 ## 5. Design Decisions
