@@ -204,6 +204,37 @@ remapped from the sliced PNGs `layer_2_strip_x5.png` / `layer_1.png` /
 repeated x5 collision strip, not the single-width `layer_2.png`, so the near
 band tiles across a 60-tile screen without a seam.
 
+**Backdrop art to editable tiles** (issue [#76](https://github.com/HidekiAI/sidescroll-towerdefense/issues/76))
+— the layers above reference tile-backed strips, so the sliced art has to become
+real, editable map cells before it can be composited. `ImgMapBtn` in the Map
+Editor bottom bar (`map_editor.gd:77`, wired at `map_editor.gd:125`) opens a PNG
+and runs `_on_img_map_import` -> `_import_image_to_tiles` (issue #76,
+`map_editor.gd:2104`):
+
+1. The source is resampled to exactly `_grid_w * STAMP_CELL` by
+   `_grid_h * STAMP_CELL` with `Image.INTERPOLATE_CUBIC`, so the whole image maps
+   one-to-one onto the screen grid regardless of its authored resolution.
+2. Per cell, the average RGB is taken over pixels with `alpha >= 0.5`; a cell that
+   is fully transparent is skipped, leaving no cell there.
+3. `_nearest_terrain_key` (`map_editor.gd:2145`) picks the terrain type with the
+   smallest squared RGB distance to its `color_hex`, then rejects two cases:
+   `air` is never returned, and a squared distance above `0.25` is rejected.
+   Either rejection skips the cell.
+4. The winner is written as `_tiles[_key(gx, gy)] = key` and `_tile_data` for that
+   cell is **erased**, so no flip, `sub_tile_mask` or `z_depth` from a previous
+   placement survives the import.
+
+Rule 3 is what feeds the hole model in §2: sky in the source art becomes *no cell
+at all* rather than an `air` tile, which is the same "absence of art shows the
+layer behind" outcome the alpha cutouts produce. Journal lines bracket the pass
+(`image->terrain import start` / `image->terrain done: <path> (<n> cells)`).
+
+**Verify**: `editor/tests/test_image_to_map.gd` guards `_nearest_terrain_key` and
+`_import_image_to_tiles` (9 assertions). A real near-band import of `layer_2.png`
+produced 1621 cells. The resulting tiles are the tile-backed strip the `Near`
+layer composites, and they carry collision data, so the near band is collidable
+in both the Simulator stack and the Map Editor grid.
+
 **Draw sandwich** — compositing back-to-front:
 
 ```

@@ -3,7 +3,8 @@
 > **Status**: Design — the image-import path already stores reference-only groupings; the *arbitrary region-select → group* tool is NOT yet implemented. The **duplicate-brush bug (#46)** on re-stamping the same image IS fixed.
 > **Related**: `map_editor.gd` (`_commit_stamp`, `_ensure_tile`, `_find_match`, `_register_stamp_brush`, `_record_stamp_map`, `_place_tile_set`), `resources/tile_set_grouping.gd`, `resources/tile_set_entry_res.gd`, `schemas/tile_sets.schema.json`
 > **Prompt**: "after I paste/stamp the hand-drawn image to convert it to tiles, how do I use/reuse individual tiles as a tile? how can I group some of the tiles to make new stamps of already stored tiles (so a 2×2 stamp is just 4 tileIDs instead of a 64×64 image)?"
-> **Issue**: [#46](https://github.com/HidekiAI/sidescroll-towerdefense/issues/46)
+> **Issues**: [#38](https://github.com/HidekiAI/sidescroll-towerdefense/issues/38) (image-stamp importer — the §2 flow, shipped) · [#46](https://github.com/HidekiAI/sidescroll-towerdefense/issues/46) (duplicate-brush fix — §9) · [#49](https://github.com/HidekiAI/sidescroll-towerdefense/issues/49) (visual tile palette — §10) · [#51](https://github.com/HidekiAI/sidescroll-towerdefense/issues/51) (Prune Duplicates — §11)
+> **Verification**: importer — `cargo test -p sstd-core` `test_screen_file_json_roundtrip` carries a `stamp_maps` entry; palette — `_test_tile_palette`; prune — `_test_prune_duplicates`, `_test_prune_boundary_straddler`, `_test_deep_prune`, `_test_a3_neighbor_scan`, `_test_parallel_exact_scan`, `_test_bridge_exact_scan` (all in the editor regression suite).
 
 ## 1. Why the question is already half-answered
 
