@@ -1,6 +1,6 @@
 # TDD: World Archive — self-contained `.zip` package
 
-> **Status**: Implemented — regression suite green (97 Rust tests, 0 failures); framework prototype + override merge system wired end-to-end
+> **Status**: Implemented — regression suite green (110 Rust tests, 0 failures); framework prototype + override merge system wired end-to-end
 > **Related**: `world_archive.gd`, `map_editor.gd`, `placement_editor.gd`, `screen_store.gd`, `world.json`, `default_package/terrain_types.json`, `default_package/entity_defs.json`
 > **Root issue**: [Issue #43](https://github.com/anomalyco/SSTD/issues/43) — saved screens are not self-contained
 
@@ -97,6 +97,26 @@ Partial patches to framework terrain prototypes. Only fields that differ from th
 ```
 
 On load, the editor merges framework defaults + overrides. Unspecified fields inherit from the framework prototype. The Rust side validates with `TerrainTypeOverride` (all `Option<T>` fields, `#[serde(deny_unknown_fields)]`).
+
+**Write rule (delta, not snapshot).** `save_world` writes `terrain_overrides.json`
+**only when the delta is non-empty** (`world_archive.gd:117`). An empty dict writes
+no file at all. This is correct and intentional, not a data-loss bug: a world that
+matches the framework exactly has nothing to record, and writing an empty file
+would make every world look hand-tinted. Read at `world_archive.gd:181-184` is
+symmetric — absent file means "no overrides", not "failed to load".
+
+> Consequence worth stating plainly, because it was misread as corruption once: a
+> world with **no** `terrain_overrides.json` is not evidence that an override was
+> lost. It is the normal representation of a world at framework defaults. To tell
+> the two apart, check whether the world actually diverged from
+> `default_package/terrain_types.json` in the first place.
+
+**The filename is a compatibility contract.** `terrain_overrides.json` is the name
+already on disk in saved worlds, so the literal string — not just the
+`TERRAIN_OVERRIDES_PATH` constant — is part of the format. A round-trip test
+cannot catch a rename of that constant, because writer and reader share it and a
+rename is self-consistent; only asserting the literal on-disk name can. This is
+pinned by `editor/tests/test_override_merge.gd`, Guard C.
 
 ### 3c. World entity defs (`entity_defs.json`)
 
@@ -242,4 +262,32 @@ are no longer per-screen; they live once in the world's `tiles/` dir and are res
    unspecified fields inherit from framework defaults.
 8. A world with `entity_defs.json` overrides existing entity stats and adds new entity types;
    the merged list is available in the placement editor palette.
+
+### 8a. Requirements on the guards themselves
+
+Criterion 6 above ("not a vacuous `failures=0`") is not achievable by assertion
+alone — it has to be *designed* for. `editor/tests/test_override_merge.gd` violated
+it in three ways before #79 was closed, and each is now a stated requirement:
+
+1. **Hermetic.** A guard's inputs come from tracked files only
+   (`res://default_package/`). A guard must not read a saved world archive, because
+   `editor/world.zip` is gitignored and untracked — a guard reading it asserts
+   machine state and cannot pass on a fresh clone.
+2. **Falsifiable.** Every expected value must differ from the framework prototype
+   it is compared against. Asserting a value the framework already holds proves
+   nothing, whether or not the merge ran. A guard must additionally tripwire on
+   this, so that a future framework change that makes a patch a no-op fails loudly
+   instead of silently passing.
+3. **Cannot report a pass it did not earn.** A guard that aborts partway (runtime
+   script error) must not let the suite finish green. Each guard records
+   completion and the runner asserts it, because a truncated guard otherwise
+   reports success while testing nothing.
+4. **Codec pinned, not just the merge.** The override delta must be round-tripped
+   through a real archive with a **non-empty** payload, the literal on-disk
+   filename must be asserted, and the empty-delta-writes-no-file rule must be
+   asserted.
+
+Verify these by mutation, not by reading: neuter the merge function, rename the
+path constant, and inject a script error. Each must turn the guard red. A guard
+that survives all four is not a guard.
 9. Save → load round-trip preserves terrain overrides and world entity defs in the zip.
