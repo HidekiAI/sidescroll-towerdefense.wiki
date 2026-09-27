@@ -26,6 +26,14 @@
 | [Combat & Defense Mechanics](GDD_Combat-Mechanics) | Deterministic resolution, no RNG, damage formula, projectile types, buff/debuff stacking, edge cases + resource gathering, unit roles, enemy factions, Blueprint 2, open design questions |
 | [Game Loop](GDD_Game-Loop) | Core structural flow, hardcore permadeath rules |
 | [Gameplay Systems](GDD_Gameplay) | Towers, transport, tower reload, hazards, teleportation, multiplayer, economy — sub-page index |
+| — [Towers](GDD_Gameplay.Towers) | Strictly defensive: never move, never advance. Drawn 2.5 tiles tall on a 1×1 footprint — drawn height is separate from collision |
+| — [Transport](GDD_Gameplay.Transport) | 魔石 haul progression: tech tiers, hauler sub-tiers, capacity, fuel economy, road/track tiers |
+| — [Tower Reload](GDD_Gameplay.TowerReload) | Gauge-bar mechanic: towers fire until the gauge empties, then a hauler/cart/train must refill the 魔石 container |
+| — [Hazards](GDD_Gameplay.Hazards) | Enemy hazards incl. sappers, which target infrastructure over units and need a counter-strategy |
+| — [Teleportation](GDD_Gameplay.Teleportation) | Player-placed teleporter pads linking screens, with the teleporter cost model |
+| — [Multiplayer](GDD_Gameplay.Multiplayer) | Single-player baseline (1 corridor, linear progression) and the multiplayer modes layered on top |
+| — [Enemies](GDD_Gameplay.Enemies) | Wave system: wave timer and forecast, wave composition |
+| — [Economy](GDD_Gameplay.Economy) | Mining and processing: refinery buffer as the throughput bottleneck, plus mining-model tech progression |
 | [Bots & Drones](GDD_Gameplay.Bots-Drones) | Umbrella taxonomy for all manufactured constructs (drones, haulers, mobile weapons, companion bots) |
 | — [Helper Bots](GDD_Gameplay.Helper-Bots) | Repairers/healers/haulers as bots, luck-bots (エララ/セラフィナ), refuel cycle, bot budget economy |
 | [Progression & Gacha](GDD_Progression-Gacha) | Reward system, difficulty scaling, dynamic escalation |
@@ -44,6 +52,7 @@
 |------|-------------|
 | [GM Config](TDD_GM-Config) | Master parameter registry: inventory, ExP, towers, mines, beasts, difficulty, respec, gacha, ascension (SQLite3 schema) |
 | [Entity Instance System](TDD_Entity-Instance-System) | Config templates → modifier system → per-instance resolution: entity defs, modifier defs, instance registry, per-stack expiry, composition order, runtime update model (needsRefresh/nextTurn/needsAttention), entity limits, auto-save persistence |
+| [Entity Instance Overrides (discussion)](Discussion_Entity-Instance-Overrides) | Open design discussion (2026-07-18): how to handle scenario-specific per-instance tweaks |
 | [Localization System](TDD_Localization-System) | Multi-language text pipeline: config tooltips, help screens, hover-text, UI, dialogue (SQLite3 + locale fallback) |
 | [Skill Designer Templating](TDD_Skill-Designer-Templating) | Evolution from CLI → TUI → Web UI for 5-minute skill creation; interactive templates, validation, export |
 | [Skill Designer Guide](TDD_Skill-Designer-Guide) | Step-by-step guide for adding new skill nodes, branches, and dependencies; complete workflow from SQL inserts to runtime effects |
@@ -53,6 +62,10 @@
 | [Transport Infrastructure](TDD_Transport-Infrastructure) | Tech tiers, hauler sub-tiers, fuel economy table, road/track tiers, combined speed formula, refueling stations, stranded recovery |
 | [ExP System](TDD_ExP-System) | 3-tier distribution (radius/group/clan), entity type leveling rules (organic/autonomous/beast), banking rules, distribution templates |
 | [Tower Stats](TDD_Tower-Stats) | 11-stat table with defaults, upgrade axes per level, 3-range constraint, state machine (active/disabled/repaired/captured), shield mechanics, repair formulas |
+| [Web-Spider Ballista](TDD_Web-Spider-Ballista) | Design spec: a `tower`-class entity that is a giant spider and spits web (freeze / clog), not bolts |
+| [LuckBot Companion](TDD_LuckBot) | `sstd-core/src/luckbot.rs` — luck stat, aura radius, crit-chance and weighted-rarity tuning, seeded rolls |
+| [Luck Gear](TDD_Luck-Gear) | `sstd-core/src/items.rs` — Ring of Luck: drop-luck bonus and a crit-deflect roll, both enemies can wear it |
+| [Death / Revive System](TDD_Death-Revive-System) | `sstd-core/src/resurrection.rs` — pure revive resolution over `PlayerProfile + ReviveConfig`; permanent death is the only hard failure, no negative levels |
 | [Combat Elements](TDD_Combat-Elements) | 12-element definitions, effectiveness table, 7 multi-element combos, conversion cost formula, element tier system (Lv1–Lv9), extension mechanics |
 | [Trap System](TDD_Trap-System) | 5 trap types with capacities, poison multiplier (2^N), thief detection algorithm, enemy trap rules, refuel/replenish costs |
 | [AI Director](TDD_AI-Director) | Budget-based wave composition, convoy role allocation, speed formula, counter-pick logic, dynamic escalation, roster gating |
@@ -62,9 +75,11 @@
 | [Enum & Lookup Tables](TDD_Enum-Tables) | All enum/lookup tables: ownership_types, entity_state_types, config_domains, modifier_categories, modifier_operations, modifier_sources, entity_classes, entity_types, prereq_types, link_types, value_types |
 | [Village Structure](TDD_Map-Village) | Isometric free-scroll village hub: 6 placeable structures, Edgeways → corridors, no tile grid, scene-load transition to side-scroll zones |
 | [Corridor & Screen Structure](TDD_Map-World) | Side-scroll corridor chains: screen templates, tile grid (60×33), slopes (30° standard), Edgeway stitching, junction/fork tiles, teleporter network, loading pipeline, spatial query RPCs for AI agents |
+| [Map Screen Editor](TDD_Map-Screen-Editor) | Stamp engine: stamping a large reference image as a deduped 32×32 brush, why a 1088px stamp froze the editor, and the performance guarantees that fixed it |
 | [Tile Grid & Terrain](TDD_Tiles) | Atomic tile unit: grid dimensions (60×33, 32×32 px), coordinate system, TerrainTile schema, tile classes, terrain/surface/hazard/zone types, elevation, edgeway tiles, stitching constraints, spatial queries |
 | [Terrain Type Hierarchy](TDD_Terrain-Type-Hierarchy) | air/ground inheritance model for terrain types (#65, design): parent_type field, parent-chain merge, root protection, cyclic/invalid-parent validation, inheritance-aware editor UI |
 | [Tile Sub-Tile Resolution](TDD_Tile-Sub-Tile-Resolution) | Sub-tile footprints (full/half-width/half-height/quarter), collision mask map (4-bit per tile), surface resolution, sub-tile schema |
+| [Collision Map Tooling](TDD_Collision-Map-Tooling) | Editor tooling (#63): bulk re-detect collision masks from tile art, direct quadrant paint, smart-brush auto-detect |
 | [Tile Data Structures](TDD_Tile-Data-Structures) | Why three representations (authoring/export/runtime) exist; data flow through the pipeline; sub-tile system rationale — with embedded class diagram |
 | [SpriteSet](TDD_SpriteSet) | Entity visual definition: wraps Godot SpriteFrames, anim frames, footprint (width/height_tiles), stats metadata, native-first rendered pipeline |
 | [SpriteSet Data Structures](TDD_SpriteSet-Data-Structures) | Why SpriteSet wraps SpriteFrames; no sub-tile stitching rationale; timeline optimization — with embedded class diagram |
@@ -77,6 +92,7 @@
 | [Physics System](TDD_Physics) | Kinematic movement, projectile arcs (parabolic), terrain-affected physics, collision, gravity |
 | [World Editor](TDD_World-Editor) | Godot 4 + Rust GDExtension: terrain tile editor, entity def editor, map editor, entity placement, simulator |
 | [Saved World Format](TDD_Saved-World) | Self-contained World Archive `.zip` (manifest + screens + world-shared tile bank) + shared Screen JSON schema, world.json pointer, terrain/entity override semantics, Rust validation contract, cross-editor compatibility |
+| [World Archive](TDD_World-Archive) | The `.zip` package format itself (#43): four-level vocabulary, override-delta write rules, Rust validation contract |
 | [Def Overrides](TDD_Def-Overrides) | Entity/terrain definitions in the world archive as prototype-based partial patches (#67): merge semantics, Rust override types, composition order with the terrain hierarchy |
 | [Engineering Audit](Engineering-Audit) | Over-engineering audit ledger (#73): ranked findings (biggest cut first), delta-check greps so future sessions never re-audit the tree |
 | [Repair System](TDD_Repair-System) | Repair formula spec (linear/logarithmic), Rust API, edge cases, populate_002 template |
@@ -85,5 +101,8 @@
 | [Service Contract & EditorState](TDD_Service-Contract-And-EditorState) | Transport-agnostic headless editor API (#40): EditorService + ConfigService contract, shared EditorState model, CCMV, rollout plan |
 | [Simulator Service Contract](TDD_Simulator-Service-Contract) | PLACEHOLDER: Simulator tab = pure gRPC client (50052); sim state/stepping Rust-only in sstd-headless, shared with batch/AI; Godot transport-face caveat; TBD sections |
 | [Tile Art Pipeline](TDD_Tile-Art) | PNG storage, PixelCanvas, 3×3 tiled preview, hybrid external tool workflow, 32×32 migration |
+| [Tile Art Pipeline — T2I Iconization](TDD_Tile-Art-Pipeline) | Draft: text-to-image workflow turning real-world reference photos into 32×32 pixel-art tile icons |
+| [Tile Duplication Detection](TDD_Tile-Deduplication) | Two-tier prune pipeline: fast grayscale projection + A3 neighbour scan, plus an exhaustive deep pass |
+| [Tile Reuse & Stamp Groups](TDD_Tile-Reuse-and-Stamp-Groups) | Reference-only stamp groupings: a 2×2 stamp is 4 tile IDs, not a 64×64 image; region-select→group tool still pending |
 | [Terrain Paint Palette](TDD_Terrain-Paint-Palette) | Terrain type picker for collision paint: palette UI, paint both collision + type in one pass |
 | [Remaining Items Planning](Planning_Remaining-Items) | Decisions pending: trap formula string, teleporter sync encoding, Python tooling scripts |
