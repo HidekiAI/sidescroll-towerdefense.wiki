@@ -53,6 +53,7 @@
 | [GM Config](TDD_GM-Config) | Master parameter registry: inventory, ExP, towers, mines, beasts, difficulty, respec, gacha, ascension (SQLite3 schema) |
 | [Entity Instance System](TDD_Entity-Instance-System) | Config templates → modifier system → per-instance resolution: entity defs, modifier defs, instance registry, per-stack expiry, composition order, runtime update model (needsRefresh/nextTurn/needsAttention), entity limits, auto-save persistence |
 | [Entity Instance Overrides (discussion)](Discussion_Entity-Instance-Overrides) | Open design discussion (2026-07-18): how to handle scenario-specific per-instance tweaks |
+| [Parallax Restack (decision record)](TDD_Parallax-Restack-2026-09-30) | Decision record (2026-09-30): why #68 restacks on the official 2D Parallax tutorial, why art is self-generated rather than sourced, and the two defects a GREEN probe could not see |
 | [Localization System](TDD_Localization-System) | Multi-language text pipeline: config tooltips, help screens, hover-text, UI, dialogue (SQLite3 + locale fallback) |
 | [Skill Designer Templating](TDD_Skill-Designer-Templating) | Evolution from CLI → TUI → Web UI for 5-minute skill creation; interactive templates, validation, export |
 | [Skill Designer Guide](TDD_Skill-Designer-Guide) | Step-by-step guide for adding new skill nodes, branches, and dependencies; complete workflow from SQL inserts to runtime effects |
