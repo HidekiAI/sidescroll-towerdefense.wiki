@@ -87,20 +87,47 @@ scanline-fake sprites.
 - **Readability rule:** enemies and towers live in the tile layer (factor 1, sharp
   focus and full contrast). Backdrops sit behind it in muted value/contrast so
   silhouettes never compete with combat reads.
-- **Depth per palette:** each palette below is a stack of up to 3 layers —
-  far (sky/silhouette, factor ~0.1), mid (structures/terrain, ~0.35), near
-  (details/foliage, ~0.7).
+- **Depth per palette:** each palette below is filled across the five-layer stack —
+  sky, two cloud bands, hills, near detail — plus a foreground plane that frames the
+  action. The mechanical layer list, the per-axis scroll factors and the compositing
+  rules are owned by [TDD_Parallax-Background](TDD_Parallax-Background#2-layer-model);
+  this table is the *content* of each layer, not the stack's structure.
 
-| Palette | Far (L0) | Mid (L1) | Near (L2) |
-|---|---|---|---|
-| Village hub | Warm dusk sky, brass silhouettes | Hub rooftops, moss-green gullies | Market stalls, lampposts, watch-post framing |
-| Forest path | Amber sky, distant canopy | Root tunnels, vine-canopied walkways | Foreground shrubs, hanging vines (see-through leaves) |
-| Mine / cavern | Faint crystal-blue glow haze | Dark stone stalactites, crystal veins | Industrial lamps, scaffolding near camera |
-| High peak | Pale sky, thin clouds | Bare rock ridges, distant peaks | Wind-blown snow wisps, near crags |
-| Enemy territory | Rusted haze, red glow bleed | Dark iron silhouettes, broken machinery | Foreground conduits, cable frames |
+| Palette | Sky (L0) | Clouds (L1, L2) | Hills (L3) | Near detail (L4) |
+|---|---|---|---|---|
+| Village hub | Warm dusk gradient, low brass sun | High thin cirrus; low copper cloud banks | Terraced hill silhouettes, far hamlets on the ridge | Moss-green gully foliage, near rooftops, lampposts |
+| Forest path | Amber sky, low sun through canopy | High wisps; low green-lit cloud band | Distant canopy ridge, root-tunnel mounds | Foreground shrubs, hanging vines (see-through leaves) |
+| Mine / cavern | Faint crystal-blue glow haze | Dust motes; faint crystal shimmer | Dark stone ridges, stalactite teeth | Crystal veins, industrial lamps, scaffolding near camera |
+| High peak | Pale sky, thin high cirrus | Thin cold cloud band | Bare rock ridges, distant peaks | Wind-blown snow wisps, near crags |
+| Enemy territory | Rusted haze, red glow bleed | Smoke banks, ash streaks | Dark iron silhouettes, broken machinery | Foreground conduits, cable frames |
+
+- **Foreground plane** (drawn in *front* of the tile layer, factor > 1, so it
+  out-runs the camera): the nearest framing element per palette — village
+  lamp-post arms and market awnings, forest trunks and vine curtains, mine scaffold
+  uprights and cable runs, high-peak crags and wind-blown spindrift, enemy conduit
+  arches. It is the only backdrop element allowed to overlap gameplay geometry, so it
+  must stay sparse and low-contrast at its centre.
+- **Holes carry the biome.** A gap in a nearer layer is an authored alpha cutout, not
+  a scanline split. The tell per palette: sky through the cloud band over a hill
+  notch (forest), furnace glow through a broken iron ridge (enemy territory),
+  cavern haze through a stalactite gap (mine).
 
 Vertical parallax (camera bob / sloped seams) uses the same factors scaled per axis —
 both axes move, horizontal dominates.
+
+### Art production: self-generated, no external asset packs
+
+Backdrop art is **generated in-repo** by `tools/gen-backdrop`, not sourced from an
+asset pack or the official tutorial (the tutorial page ships no assets; the layer
+mechanics are its contribution, the art is ours). @me's standing decision,
+2026-09-30: SSTD is a deliberate exercise in working with an LLM as the only
+co-developer, so external art dependencies and their licence review stay out unless
+asked for.
+
+The first generated pass is deliberately **palette-agnostic** — neutral blue-greys
+and greys, readable as five depths, proving the mechanism. The palettes in the table
+above are then applied by re-tinting those same generated layers, not by redrawing
+the stack, so the layer count and factors never diverge from the TDD.
 
 ---
 
