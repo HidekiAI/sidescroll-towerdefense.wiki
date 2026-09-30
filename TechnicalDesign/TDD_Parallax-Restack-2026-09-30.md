@@ -65,7 +65,7 @@ foreground.
 
 ### 2.3 The old art is deleted, not kept as a fallback
 
-Ten tracked PNGs, ~13 MB. The root `assets/backdrop_layers/` copy is read by **no
+Ten tracked PNGs, 12 MB on disk (plus 3 `.import` files). The root `assets/backdrop_layers/` copy is read by **no
 code** — only an old wiki replay command referenced it — so removing it is pure
 duplicate cleanup. The `*_strip_x5.png` collision strips are the one real loss: they
 made the near band tile-backed and collidable. A collidable near band is a future
