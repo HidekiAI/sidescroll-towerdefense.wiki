@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="760" viewBox="0 0 1240 760" font-family="sans-serif">
+  <rect x="0" y="0" width="1240" height="760" fill="#ffffff"/>
+
+  <text x="30" y="34" font-size="24" font-weight="bold" fill="#1f2328">SSTD - Minimap: a scrolling window over one screen_y row</text>
+  <text x="30" y="58" font-size="13" fill="#57606a">MOCKUP. A schematic, not a screenshot of running software. It is drawn in SCREEN UNITS, so it stays correct at any minimap scale:</text>
+  <text x="30" y="76" font-size="13" fill="#57606a">a screen is 60 x 33 tiles at 32 px = 1920 x 1056 px, and the viewport is 1920 x 1080 px - exactly one screen wide.</text>
+  <text x="30" y="94" font-size="13" fill="#57606a">Toggle with M, or the Minimap button. The game keeps running live behind the overlay.</text>
+
+  <rect x="30" y="108" width="13" height="13" fill="none" stroke="#d1242f" stroke-width="3"/>
+  <text x="50" y="119" font-size="12" fill="#57606a">the view</text>
+  <rect x="150" y="108" width="13" height="13" fill="none" stroke="#57606a" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="170" y="119" font-size="12" fill="#57606a">the minimap window (fixed size)</text>
+  <circle cx="450" cy="114" r="5" fill="#0969da"/>
+  <text x="462" y="119" font-size="12" fill="#57606a">ally</text>
+  <circle cx="540" cy="114" r="5" fill="#d1242f"/>
+  <text x="552" y="119" font-size="12" fill="#57606a">enemy</text>
+  <circle cx="640" cy="114" r="5" fill="#6e7781"/>
+  <text x="652" y="119" font-size="12" fill="#57606a">neutral</text>
+  <text x="760" y="119" font-size="12" fill="#8b949e">cells marked 0, 1, 2 ... are one screen each</text>
+
+  <!-- ===== A: map narrower than the window ===== -->
+  <text x="30" y="162" font-size="14" font-weight="bold" fill="#1f2328">A. The map is narrower than the window. Nothing scrolls; the whole row is shown.</text>
+  <text x="30" y="182" font-size="12" fill="#57606a">This is the standard encounter case: GDD_World-Layout says maps span 2 to 3 screens wide.</text>
+
+  <rect x="120" y="200" width="700" height="66" fill="#fafbfc" stroke="#57606a" stroke-width="2" stroke-dasharray="6 4"/>
+  <rect x="290" y="200" width="360" height="66" fill="#eef2f6" stroke="#8b949e" stroke-width="1"/>
+  <line x1="410" y1="200" x2="410" y2="266" stroke="#d0d7de" stroke-width="1"/>
+  <line x1="530" y1="200" x2="530" y2="266" stroke="#d0d7de" stroke-width="1"/>
+  <rect x="410" y="199" width="120" height="68" fill="none" stroke="#d1242f" stroke-width="3"/>
+  <text x="298" y="282" font-size="11" fill="#8b949e">0</text>
+  <text x="418" y="282" font-size="11" fill="#8b949e">1</text>
+  <text x="538" y="282" font-size="11" fill="#8b949e">2</text>
+  <circle cx="350" cy="228" r="4" fill="#0969da"/>
+  <circle cx="620" cy="240" r="4" fill="#d1242f"/>
+  <circle cx="665" cy="222" r="4" fill="#6e7781"/>
+  <text x="840" y="228" font-size="12" fill="#57606a">map = 3 screens</text>
+  <text x="840" y="246" font-size="12" fill="#57606a">window = 5 screens</text>
+  <text x="840" y="264" font-size="12" fill="#8b949e">min(map, window) wins</text>
+
+  <line x1="30" y1="306" x2="1210" y2="306" stroke="#eaeef2" stroke-width="1"/>
+
+  <!-- ===== B: map wider than the window ===== -->
+  <text x="30" y="336" font-size="14" font-weight="bold" fill="#1f2328">B. The map is wider than the window. The window scrolls to follow the player, and clamps at the ends.</text>
+  <text x="30" y="356" font-size="12" fill="#57606a">map = 9 screens; window = 5 screens. Three states, not three maps.</text>
+
+  <!-- B1 centred -->
+  <text x="30" y="392" font-size="11" fill="#8b949e">player near the middle</text>
+  <rect x="120" y="374" width="1080" height="66" fill="#eef2f6" stroke="#8b949e" stroke-width="1"/>
+  <line x1="240" y1="374" x2="240" y2="440" stroke="#d0d7de" stroke-width="1"/>
+  <line x1="360" y1="374" x2="360" y2="440" stroke="#d0d7de" stroke-width="1"/>
+  <line x1="480" y1="374" x2="480" y2="440" stroke="#d0d7de" stroke-width="1"/>
+  <line x1="600" y1="374" x2="600" y2="440" stroke="#d0d7de" stroke-width="1"/>
+  <line x1="720" y1="374" x2="720" y2="440" stroke="#d0d7de" stroke-width="1"/>
+  <line x1="840" y1="374" x2="840" y2="440" stroke="#d0d7de" stroke-width="1"/>
+  <line x1="960" y1="374" x2="960" y2="440" stroke="#d0d7de" stroke-width="1"/>
+  <line x1="1080" y1="374" x2="1080" y2="440" stroke="#d0d7de" stroke-width="1"/>
+  <rect x="310" y="370" width="600" height="74" fill="none" stroke="#57606a" stroke-width="2" stroke-dasharray="6 4"/>
+  <rect x="550" y="369" width="120" height="76" fill="none" stroke="#d1242f" stroke-width="3"/>
+  <text x="700" y="458" font-size="11" fill="#8b949e">2 screens behind</text>
+  <text x="880" y="458" font-size="11" fill="#8b949e">3 screens ahead</text>
+
+  <!-- B2 left edge -->
+  <text x="30" y="492" font-size="11" fill="#8b949e">player at the left edge</text>
+  <rect x="120" y="474" width="1080" height="66" fill="#eef2f6" stroke="#8b949e" stroke-width="1"/>
+  <line x1="240" y1="474" x2="240" y2="540" stroke="#d0d7de" stroke-width="1"/>
+  <line x1="360" y1="474" x2="360" y2="540" stroke="#d0d7de" stroke-width="1"/>
+  <line x1="480" y1="474" x2="480" y2="540" stroke="#d0d7de" stroke-width="1"/>
+  <line x1="600" y1="474" x2="600" y2="540" stroke="#d0d7de" stroke-width="1"/>
+  <line x1="720" y1="474" x2="720" y2="540" stroke="#d0d7de" stroke-width="1"/>
+  <line x1="840" y1="474" x2="840" y2="540" stroke="#d0d7de" stroke-width="1"/>
+  <line x1="960" y1="474" x2="960" y2="540" stroke="#d0d7de" stroke-width="1"/>
+  <line x1="1080" y1="474" x2="1080" y2="540" stroke="#d0d7de" stroke-width="1"/>
+  <rect x="120" y="470" width="600" height="74" fill="none" stroke="#57606a" stroke-width="2" stroke-dasharray="6 4"/>
+  <rect x="120" y="469" width="120" height="76" fill="none" stroke="#d1242f" stroke-width="3"/>
+  <text x="740" y="558" font-size="11" fill="#8b949e">the window stops at the map edge rather than sliding off it; still 5 screens wide</text>
+
+  <!-- B3 right edge -->
+  <text x="30" y="592" font-size="11" fill="#8b949e">player at the right edge</text>
+  <rect x="120" y="574" width="1080" height="66" fill="#eef2f6" stroke="#8b949e" stroke-width="1"/>
+  <line x1="240" y1="574" x2="240" y2="640" stroke="#d0d7de" stroke-width="1"/>
+  <line x1="360" y1="574" x2="360" y2="640" stroke="#d0d7de" stroke-width="1"/>
+  <line x1="480" y1="574" x2="480" y2="640" stroke="#d0d7de" stroke-width="1"/>
+  <line x1="600" y1="574" x2="600" y2="640" stroke="#d0d7de" stroke-width="1"/>
+  <line x1="720" y1="574" x2="720" y2="640" stroke="#d0d7de" stroke-width="1"/>
+  <line x1="840" y1="574" x2="840" y2="640" stroke="#d0d7de" stroke-width="1"/>
+  <line x1="960" y1="574" x2="960" y2="640" stroke="#d0d7de" stroke-width="1"/>
+  <line x1="1080" y1="574" x2="1080" y2="640" stroke="#d0d7de" stroke-width="1"/>
+  <rect x="600" y="570" width="600" height="74" fill="none" stroke="#57606a" stroke-width="2" stroke-dasharray="6 4"/>
+  <rect x="1080" y="569" width="120" height="76" fill="none" stroke="#d1242f" stroke-width="3"/>
+  <text x="740" y="658" font-size="11" fill="#8b949e">mirrored; the view sits hard against the far edge</text>
+
+  <text x="30" y="700" font-size="12" fill="#57606a">Vertical extent is fixed at one screen_y row. Note the viewport is 1080 px tall and a screen is 1056 px, so the view already</text>
+  <text x="30" y="718" font-size="12" fill="#57606a">straddles the next row by 24 px. That is invisible at minimap scale, so it has to be a stated rule and not a visual cue.</text>
+  <text x="30" y="744" font-size="12" fill="#8b949e">Scale (how many pixels one screen occupies on the minimap) is still an open decision; this diagram is scale-agnostic by design.</text>
+</svg>

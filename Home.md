@@ -10,7 +10,7 @@
 | Page | Description |
 |------|-------------|
 | [Executive Summary](GDD_Executive-Summary) | Core pillars & genre overview |
-| [World Layout](GDD_World-Layout) | Village hub (isometric), mine corridors (side-scroll), zone progression + Blueprint 1 ASCII layout |
+| [World Layout](GDD_World-Layout) | Village hub (isometric), mine corridors (side-scroll), zone progression, **minimap overlay**, Blueprint 1 ASCII layout |
 | [Character Roster](GDD_Character-Roster) | Support specialists, supporting cast, character art |
 | [RPG Attribute Engine](GDD_RPG-Attribute-Engine) | Stats matrix, leveling, Inverted Global ExP Pool |
 | [Skill Trees](GDD_Skill_Trees.General) | SP system, respec tax, class evolution, Maou lineage + Blueprint 3 ASCII layout |
