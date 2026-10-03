@@ -25,41 +25,53 @@ When entering an active corridor checkpoint, the view transitions into a side-sc
 
 A minimap overlay for the side-scrolling zones. Toggled with **M** or the **Minimap** button on the HUD. The game **keeps running live** behind it -- it is a glance, not a pause, so the view rectangle and every dot update in real time.
 
-![Minimap schematic: a scrolling window over one screen_y row](https://raw.githubusercontent.com/wiki/HidekiAI/sidescroll-towerdefense/GameDesign/assets/minimap_schematic.png)
+![Minimap schematic: a scrolling window over a map's full vertical extent](https://raw.githubusercontent.com/wiki/HidekiAI/sidescroll-towerdefense/GameDesign/assets/minimap_schematic.png)
 
-> **MOCKUP, not a screenshot** -- no minimap exists to capture yet. Editable source: [`GameDesign/assets/minimap_schematic.svg`](https://raw.githubusercontent.com/wiki/HidekiAI/sidescroll-towerdefense/GameDesign/assets/minimap_schematic.svg). It is drawn in *screen units*, not pixels, so it stays correct whichever scale below is chosen.
+> **MOCKUP, not a screenshot** -- no minimap exists to capture yet. Editable source: [`GameDesign/assets/minimap_schematic.svg`](https://raw.githubusercontent.com/wiki/HidekiAI/sidescroll-towerdefense/GameDesign/assets/minimap_schematic.svg). It is drawn in *screen units*, not pixels, so it stays correct at every zoom level below.
 
-**Extent.** Exactly one `screen_y` row of the encounter map, across the map's full width.
+**Extent.** The map's full vertical extent, across the map's full width. That is **one `screen_y` row** for a standard encounter map, and **up to two rows** for the panoramic maps in [GDD_Combat-Mechanics](GDD_Combat-Mechanics) Blueprint 2 (`4 Screens Wide: 1 High ---> 2 High ---> 1 High`). Both cases are covered by one rule -- each axis takes `min(map, window)` -- so a 1-row map simply leaves the panel's spare height empty rather than needing its own code path.
 
-**The window scrolls, it does not scale.** The minimap panel is a fixed pixel size showing a fixed number of screens `X`. It centres on the player and follows them horizontally:
+**The window scrolls, and it has exactly three zoom levels.** One screen of world occupies `1920 / d` px on the panel, where `d` is the scale divisor: `d = 4` is the most zoomed-in level, `d = 16` the most zoomed-out. At every level the window centres on the player and follows them on both axes:
 
 ```text
-map_w      = world extent of the current screen_y row, in px
-window_w   = X * px_per_screen            (fixed, never derived from map_w)
-shown_w    = min(map_w, window_w)         (panel A when the map is the smaller)
-left       = clamp(player_x - shown_w / 2, 0, map_w - shown_w)
+px_per_screen   = (1920 / d) x (1056 / d)     (one uniform scale, both axes)
+screens_shown_w = (panel_w * d) / 1920
+shown_w         = min(map_w, window_w)
+left            = clamp(player_x - shown_w / 2, 0, map_w - shown_w)
+shown_h         = min(map_h, window_h)        (same rule, vertical)
+top             = clamp(viewport_top - shown_h / 2, 0, map_h - shown_h)
 ```
 
-`left` is clamped at both ends, so at the left or right edge the window stops against the map border instead of sliding off it, and it still shows `shown_w` of map. Panel B in the diagram is the three clamp states.
+`left` and `top` are each clamped at both ends, so at a map edge the window stops against the border instead of sliding off it, and it still shows `shown_w` of map. Panel B in the diagram is the three clamp states.
 
-**What is drawn.** A terrain silhouette of the row, plus one dot per entity: **blue = ally**, **red = enemy**, **grey/white = neutral**. Allies and neutrals are shown everywhere in the window. See the open item below for enemies.
+Recommended panel **480 x 264** px, which yields a **1 / 2 / 4** screens-wide ladder:
 
-**Vertical extent is a rule, not a visual cue.** The viewport is 1920 x 1080 px and one screen is 1920 x 1056 px, so the view already **straddles the next `screen_y` row by 24 px**. That is 2.3% of a screen -- invisible at any minimap scale. The row shown is therefore defined as *the row containing the top edge of the viewport*, and the 24 px overhang is simply part of the neighbouring row. It must not be drawn as a highlight, because a player cannot see it and would be reading a cue that is not there.
-
-#### Open: the scale (px per screen)
-
-This is the one number that changes everything else, and it is not yet decided. It is deliberately not guessed at here.
-
-| px per screen | px per tile | A full-width 1920 px window shows | A 2-screen map | A 3-screen map |
+| level | `d` | one screen on the panel | shown (wide x tall) | on a 3-screen-wide map |
 |---|---|---|---|---|
-| 60 | 1 | 32 screens | 120 px | 180 px |
-| 120 | 2 | 16 screens | 240 px | 360 px |
-| 240 | 4 | 8 screens | 480 px | 720 px |
-| 480 | 8 | 4 screens | 960 px | 1440 px |
+| zoom in | 4 | 480 x 264 | 1 x 1 | **scrolls** -- the map is 1440 px |
+| normal | 8 | 240 x 132 | 2 x 2 | **scrolls** -- the map is 720 px |
+| zoom out | 16 | 120 x 66 | 4 x 4 | fits whole -- the map is 360 px |
 
-**The consequence that matters:** this page says encounter maps span **2 to 3 screens wide**. At *every* scale in the table, a 2-3 screen map fits inside a full-width window, so `shown_w = map_w` always holds and **the scrolling behaviour never engages**. Panel B would be unreachable code.
+Two properties this panel is chosen to guarantee:
 
-So the scale and the window width cannot be decided independently. Either the window is made deliberately narrower than the map -- e.g. 60 px/screen with a 240 px window, giving `X = 4` against a 3-screen map that is 180 px and *does* overflow -- or the scrolling and clamping are dropped and the minimap is a static whole-row strip. Both are defensible; they are different features. **Decide which before building.**
+- **The normal level scrolls on a standard encounter map.** Standard maps span 2 to 3 screens wide, so a 2-screens-wide window is genuinely narrower than a 3-screen map and `left` actually moves. This page previously carried that question as an unresolved open item; the zoom ladder settles it in favour of the scrolling design, because a static whole-map strip would leave `left` and `top` as dead code.
+- **The normal level's 2 x 2 window fits Blueprint 2's 2-High extent exactly**, so a two-row map needs no vertical scrolling at the default zoom.
+
+**Scaling is uniform on both axes, and the panel height is what guarantees it.** `panel_h` must be a multiple of `1056 / d_zoom_in`, where `d_zoom_in` is the *most* zoomed-in level. Here that is `1056 / 4 = 264`, and every level then divides evenly -- 264, 132, 66 -- so terrain is never squashed and the minimap never has a separate x-scale and y-scale. A panel height that is **not** a multiple of 264 is the one thing that would force a mismatch, which is why the panel width is the free dimension and the height is not.
+
+**What is drawn.** A terrain silhouette of the map, plus one dot per entity: **blue = ally**, **red = enemy**, **grey/white = neutral**. Allies and neutrals are shown everywhere in the window. See the open item below for enemies.
+
+**Vertical extent is a rule, not a visual cue.** The viewport is 1920 x 1080 px and one screen is 1920 x 1056 px, so the view already **straddles the next `screen_y` row by 24 px**. That is 2.3% of a screen -- invisible at any minimap scale. The row straddled is therefore defined as *the row containing the top edge of the viewport*, and the 24 px overhang is simply part of the neighbouring row. It must not be drawn as a highlight, because a player cannot see it and would be reading a cue that is not there.
+
+**Constraint carried over from the EvE / ZvZ design.** [TDD_World-Editor](TDD_World-Editor) requires that "none can see what another bot sees unless their viewports overlap", and that no client knows another client exists. A minimap is an information channel, so its contents must be derived from what the *owning* client's own viewport legitimately covers, never from server-global truth. In single-player this is invisible; it is recorded here so that adding a second player later cannot silently leak a rival's tower positions.
+
+#### Open: the panel size
+
+The 480 x 264 px panel above is a **recommendation, not a decision** -- it is the smallest panel that keeps the normal level scrolling on a standard map while satisfying the height constraint, and it is 25% x 24% of a 1920 x 1080 viewport. What *is* decided is the shape of the answer: three levels, 2x steps each way, one uniform scale, and `panel_h` a multiple of `1056 / d_zoom_in`. Widening the panel only widens the window; it does not change the ladder's ratio or the uniform-scale rule.
+
+#### Open: how zoom is triggered
+
+Wheel or keys are both defensible and neither is decided. A mouse wheel is the conventional choice but risks being consumed by the live game behind the overlay, since the minimap does not pause it; discrete keys avoid that but need bindings that do not collide with the combat hotkeys already listed in [GDD_Gameplay.Towers](GDD_Gameplay.Towers).
 
 #### Open: the Alarm tower
 
@@ -69,7 +81,7 @@ The decided "red dot = enemy" conflicts with an existing promise. [GDD_Gameplay.
 
 If every enemy is a red dot at all times, the Alarm has no effect -- the minimap grants it for free, and the tower row becomes wrong.
 
-**Recommended resolution, not yet approved:** make the reveal *the thing the Alarm extends*. Without it, enemies are drawn **only inside the view rectangle**. With it, enemies are drawn across the **entire minimap row**, including the screens ahead and behind. That reading is a literal fit to "reveals enemy position on minimap", it makes the scrolling window worth having, and it leaves the Alarm with a real effect. It also keeps the thief-class clause meaningful: a thief is what makes the reveal itself detectable.
+**Recommended resolution, not yet approved:** make the reveal *the thing the Alarm extends*. Without it, enemies are drawn **only inside the view rectangle**. With it, enemies are drawn across the **entire minimap window**, including the screens ahead and behind. That reading is a literal fit to "reveals enemy position on minimap", it makes the scrolling window worth having, and it leaves the Alarm with a real effect. It also keeps the thief-class clause meaningful: a thief is what makes the reveal itself detectable.
 
 If instead enemies are always visible everywhere, then the Alarm's effect has to be rewritten to something else, and that is a change to `GDD_Gameplay.Towers`, not to this page.
 
