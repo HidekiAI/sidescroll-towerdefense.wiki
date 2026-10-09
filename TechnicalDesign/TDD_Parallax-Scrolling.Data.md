@@ -54,17 +54,17 @@ Location: `editor/assets/backdrop_stacks/<stack_key>/stack.json` plus its PNGs. 
 
 - Art size is read from the PNG, never stored, so it cannot drift. `period_px` = PNG width.
 - The Sky PNG becomes 1920 x 1080 (no 240 px overscan) and no longer contains the sun disc.
-- Depths and dampings are the lossless values of [TDD_Parallax-Depth](TDD_Parallax-Depth) Â§5.2.
+- Depths and dampings are the lossless values of [TDD_Parallax-Depth](TDD_Parallax-Depth) Âsection 5.2.
   The `ref_screen_top_px` values and fill colours are initial values for the neutral art; the
   art pass owns them.
 
-## 2. Names: three quantities, three fields (resolves TDD_Parallax-Depth Â§7)
+## 2. Names: three quantities, three fields (resolves TDD_Parallax-Depth Âsection 7)
 
 | Field | Type | Meaning | Where |
 |---|---|---|---|
 | `parallax_depth` | number in `(-1, +inf)` or `"inf"` | distance from the play plane; drives the rate | stack layer |
 | `draw_order` | int, unique per plane | compositing order, ascending = drawn later | stack layer |
-| `z_depth` | int `-1/0/+1` | tile overlay depth, unchanged | tile data ([TDD_Tile-Sub-Tile-Resolution](TDD_Tile-Sub-Tile-Resolution) Â§8.6) |
+| `z_depth` | int `-1/0/+1` | tile overlay depth, unchanged | tile data ([TDD_Tile-Sub-Tile-Resolution](TDD_Tile-Sub-Tile-Resolution) Âsection 8.6) |
 
 `plane` says which side of the tile layer a layer is drawn on: `back` before tiles, `front`
 after. Tile `z_depth +1` overlays and the `front` plane both cover entities; the difference is
@@ -79,8 +79,8 @@ the rate (tiles: always `1`; front plane: `> 1`).
 | Key | Rule |
 |---|---|
 | `stack_key` | stack from the library. Ignored when the world embeds `backdrop/stack.json` |
-| `backdrop/stack.json` + PNGs (optional) | an embedded stack, so a world stays self-contained ([TDD_World-Archive](TDD_World-Archive) Â§2). Editing layers in the editor makes an embedded copy (copy-on-write) |
-| `anchor` (optional) | `{ "world_px_x", "world_px_y" }`. Default: the camera centre at the home view = screen column 0, bottom row, clamped by [Math](TDD_Parallax-Scrolling.Math) Â§5 |
+| `backdrop/stack.json` + PNGs (optional) | an embedded stack, so a world stays self-contained ([TDD_World-Archive](TDD_World-Archive) Âsection 2). Editing layers in the editor makes an embedded copy (copy-on-write) |
+| `anchor` (optional) | `{ "world_px_x", "world_px_y" }`. Default: the camera centre at the home view = screen column 0, bottom row, clamped by [Math](TDD_Parallax-Scrolling.Math) Âsection 5 |
 
 Corridors: [TDD_Map-Hierarchy](TDD_Map-Hierarchy) gives each corridor a biome, but the world
 archive has no corridor yet, so v1 binds per world. When the archive gains corridors, a
@@ -101,11 +101,11 @@ Each failure is one journal line:
 
 | Rule | Why |
 |---|---|
-| `parallax_depth > -1`, or exactly the string `"inf"`; `null` and other strings rejected | `-1` is a layer at the camera (TDD_Parallax-Depth Â§2.2) |
+| `parallax_depth > -1`, or exactly the string `"inf"`; `null` and other strings rejected | `-1` is a layer at the camera (TDD_Parallax-Depth Âsection 2.2) |
 | `vertical_damping` in `[0, 1]` | it damps, it is not a rate |
 | `plane = back` needs `parallax_depth >= 0`; `plane = front` needs `< 0` | a back layer cannot be nearer than the tiles |
 | within a plane, `draw_order` unique, and ascending `draw_order` has non-increasing `parallax_depth` (`"inf"` largest). The **base layer** (lowest `draw_order` of the back plane) is exempt | far layers are drawn first. The base is the opaque sky canvas: a sun at `"inf"` must be drawn on top of it, not hidden under it |
-| the lowest-`draw_order` back layer has an all-opaque PNG and opaque `fill_above` / `fill_below` | coverage rule, [Math](TDD_Parallax-Scrolling.Math) Â§5 |
+| the lowest-`draw_order` back layer has an all-opaque PNG and opaque `fill_above` / `fill_below` | coverage rule, [Math](TDD_Parallax-Scrolling.Math) Âsection 5 |
 | `file` exists and is an RGBA PNG; `repeat_x` layers keep gen-backdrop's seamless-edge test | holes are alpha; seams must not show |
 | layer count `<= parallax.max_layers` (7) | performance budget, unchanged |
 
