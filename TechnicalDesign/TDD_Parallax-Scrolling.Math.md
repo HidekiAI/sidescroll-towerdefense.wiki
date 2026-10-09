@@ -130,9 +130,11 @@ so the layer is fixed on screen. That is the sun and moon (#90).
   RGBA colour, drawn from the art edge to the view edge. The deepest layer (Sky) must have
   **opaque** art and opaque fills on both sides, so the screen is always fully covered and the
   clear colour is never visible. Validated at load ([Data](TDD_Parallax-Scrolling.Data) section 4).
-- **Camera bounds** come from the map: centre x in `[view_w/(2*zoom), map_w - view_w/(2*zoom)]`,
-  centre y likewise; when the map is smaller than the view on an axis, the centre is fixed so
-  the view's top-left equals the map's top-left on that axis.
+- **Camera bounds** come from the map's world rectangle `[map_left, map_right) x [map_top,
+  map_bottom)`, which may start at negative x (westward corridors, [TDD_Map-World](TDD_Map-World)):
+  centre x in `[map_left + view_w/(2*zoom), map_right - view_w/(2*zoom)]`, centre y likewise.
+  When the map is smaller than the view on an axis, the centre is fixed so the view's top-left
+  equals the map's top-left on that axis.
 
 ## 6. Zoom semantics
 
