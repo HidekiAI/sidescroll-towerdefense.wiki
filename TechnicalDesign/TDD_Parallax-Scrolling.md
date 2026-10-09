@@ -38,7 +38,7 @@ Meanwhile the Map Editor never showed parallax, and no game renderer exists yet.
 | D2 | Own the parallax math in `sstd-core::parallax` (Rust, no Godot types) | testable with `cargo test`; reusable by a future Rust render client |
 | D3 | Registration at an explicit anchor, about the view centre | all layers line up at the anchor for every window size: no stagger (Math section 3) |
 | D4 | Vertical coverage by per-layer edge fills; the camera is bounded by the map only | any map height and zoom is covered; the 240 px clamp is deleted (Math section 5) |
-| D5 | One `WorldView` scene for the editor, the Simulator and the game | one code path; the camera lives in a `SubViewport`, so it cannot move UI (lesson of #89) |
+| D5 | One `WorldView` scene for the editor, the Simulator and the game, while the game client is Godot (D1) | one code path; the camera lives in a `SubViewport`, so it cannot move UI (lesson of #89). A Bevy client replaces only this scene (Evaluation section 4) |
 | D6 | Backdrops are drawn by one `ParallaxDraw` node per plane, on `CanvasLayer`s | the camera moves the tiles only; backdrop placement is explicit and inspectable |
 | D7 | Fields `parallax_depth` / `draw_order` / tile `z_depth` | three quantities, three names (Data section 2) |
 | D8 | Sun and moon are their own layer at `parallax_depth: "inf"` | rate `0`: fixed on screen, never tiles (#90) |
@@ -53,9 +53,15 @@ WorldView              (SubViewportContainer, stretch = true)
     +-- World          (Node2D: tiles, entities, editor overlays; drawn per visible screen)
     +-- Camera2D       position = cam_center, zoom = zoom
     +-- FrontPlane     (CanvasLayer, layer = 1)   +-- ParallaxDraw  plane = front
+    +-- Overlay        (CanvasLayer, layer = 2, follow_viewport_enabled = true)
+                       editor only: grid, dashed outline, brush cursor
 ```
 
-A `CanvasLayer` is not moved by the `Camera2D`, so only `World` follows the camera.
+A `CanvasLayer` is not moved by the `Camera2D`, so only `World` follows the camera. The
+editor's overlays sit on `Overlay`, above the front plane, so foreground art never hides the
+grid or the cursor; `follow_viewport_enabled` makes that layer track the camera like `World`
+([CanvasLayer](https://docs.godotengine.org/en/stable/classes/class_canvaslayer.html#class-canvaslayer-property-follow-viewport-enabled)).
+The game has no `Overlay`; its HUD lives outside the `SubViewport`.
 `ParallaxDraw._draw()` asks the bridge for placements and draws each layer with
 `draw_texture_rect(texture, rect, tile = true)` (`texture_repeat` enabled), plus its fill
 rectangles. It redraws when the `ViewState` changes, not every frame.
@@ -95,6 +101,7 @@ screen). Nothing is global, which is what the EvE/ZvZ visibility rule needs.
 | Start | player's last screen, or the scenario start screen | the screen chosen in the screen spinner or minimap |
 | Jump | teleport = cut (@me 2026-10-09): camera snaps, stack swaps on the same frame if the corridor's stack differs | spinner or minimap pick moves `cam_center` to that screen's centre |
 | Parallax | always on | always on (live preview); per-layer `visible`/`opacity` from editor prefs |
+| Bad stack | falls back to `neutral_default`, one `FALLBACK` journal line, never crashes (Data section 4) | same, plus the failure shown in the status HUD |
 | Edit target | - | the cell under the cursor (@me 2026-10-09): world px -> world tile `(floor(world_px_x / 32), floor(world_px_y / 32))` -> screen `(floor(tile_col / 60), floor(tile_row / 33))` + local tile. A stroke that crosses a seam edits both screens. A cell with no screen (margin or an empty L-shape cell) is not painted; it logs `editor.paint SKIP no_screen cell=<col,row>` |
 
 Screen seams are invisible: the camera works in world pixels and never snaps to screens while
@@ -118,11 +125,11 @@ a follow-up there. Input, resize, HiDPI and headless behaviour: [Math](TDD_Paral
 
 | Step | Work | Closes |
 |---|---|---|
-| 1 | `sstd-core::parallax`: `place_layer`, `validate`, manifest migration, tests U1-U11, U13-U16 (U12 when the sim exists) | #91 |
-| 2 | `gen-backdrop` emits `stack.json`, a 1080 px sky without the disc, and `sun.png` | #90 |
+| 1 | `sstd-core::parallax`: `place_layer`, `validate`, fallback, manifest migration, tests U1-U11, U13-U17, U19-U21 (U12 when the sim exists) | #91 |
+| 2 | `gen-backdrop` emits `stack.json`, a 1080 px sky without the disc, and `sun.png`; U18 | #90 |
 | 3 | `SstdBridge.parallax_placements` | - |
-| 4 | `WorldView` + `ParallaxDraw`; the Simulator uses it; `Parallax2D` and `backdrop_preview.tscn` removed; game camera controller; G1, G3, G5, G6, G7, G9, G11, S1 | #88, #99, #101 |
-| 5 | Map Editor on `WorldView`: free scroll, zoom ladder, live parallax, paint mapping; G2, G8, G10 | #87, #100 |
+| 4 | `WorldView` + `ParallaxDraw`; the Simulator uses it; `Parallax2D` and `backdrop_preview.tscn` removed; game camera controller; G1, G3, G5, G6, G7, G9, G11, G12, G13, G15, S1 | #88, #99, #101 |
+| 5 | Map Editor on `WorldView`: free scroll, zoom ladder, live parallax, paint mapping, `Overlay`; G2, G8, G10, G14 | #87, #100 |
 | 6 | World archive `backdrop.json` + legacy `layers.json` reader; G4 | - |
 
 ## 7. Resolved and open questions
@@ -132,7 +139,7 @@ a follow-up there. Input, resize, HiDPI and headless behaviour: [Math](TDD_Paral
 
 | Question (from the GDD/TDD audit) | Outcome |
 |---|---|
-| C1: what the 24 px is (GDD_World-Layout vs TDD_Map-World "UI border") | **Resolved:** the next row (section 5); TDD_Map-World wording corrected |
+| C1: what the 24 px is (GDD_World-Layout vs TDD_Map-World "UI border") | **Resolved** for the 24 px: the next row (section 5); TDD_Map-World wording corrected. **Open** (@me): Blueprint 2A's Top UI and Command UI bars (GDD_Combat-Mechanics) are far taller than 24 px; whether they overlay the 1080 view or shrink it is a HUD decision outside this design. The function takes `view_h_px`, so either answer works |
 | C2: sky height 1080 + 240 vs a 1056 px screen | **Resolved:** sky is 1080 (the reference view); fills cover the rest |
 | C3: 240 px vertical clamp vs two-row maps | **Resolved:** clamp deleted; bounds come from the map |
 | C4: is there a main-view zoom (`repeat_times`); is Blueprint 2B "Zoomed-Out Panoramic Map" a view mode | **Resolved:** editor only (D9); copies derived per frame. Blueprint 2B is a diagram of a two-row map, not a game zoom (game is always 1:1, @me) |
