@@ -68,6 +68,7 @@ No test was run in this run: it was design only, and the code repo was not touch
 | Iteration | Critic model | Score | Main deficiencies |
 |---|---|---|---|
 | 1 | haiku | 72 | section sign stored as broken bytes; post-mortem unfinished; G1 checks recorded values, not pixels; traceability gaps (minimap, editor, physics rows); editor bounds stated two ways; invented layer placements called a migration; zoom not applied to the tile period; no input/resize/HiDPI design; GDD camera rules added without an @me decision |
+| 2 | haiku | 78 | editor editing target (which screen a stroke hits) undefined; moon named but missing; zoom 0.25 copy count misstated; TDD_Parallax-Depth body and Home still say `z_depth` / `Parallax2D`; tests missing for cursor zoom, snap, anchor default, resize; sun glow radius not in the generator; front-plane rate unbounded; per-corridor anchor and L-shaped maps; post-mortem table broken by a blank line |
 
 ## 6. Still open
 
