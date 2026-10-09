@@ -117,11 +117,11 @@ a follow-up there. Input, resize, HiDPI and headless behaviour: [Math](TDD_Paral
 
 | Step | Work | Closes |
 |---|---|---|
-| 1 | `sstd-core::parallax`: `place_layer`, `validate`, manifest migration, tests U1-U11 (U12 when the sim exists) | #91 |
+| 1 | `sstd-core::parallax`: `place_layer`, `validate`, manifest migration, tests U1-U11, U13-U16 (U12 when the sim exists) | #91 |
 | 2 | `gen-backdrop` emits `stack.json`, a 1080 px sky without the disc, and `sun.png` | #90 |
 | 3 | `SstdBridge.parallax_placements` | - |
-| 4 | `WorldView` + `ParallaxDraw`; the Simulator uses it; `Parallax2D` and `backdrop_preview.tscn` removed; game camera controller; G1, G3, G5, G6, G7, S1 | #88, #99, #101 |
-| 5 | Map Editor on `WorldView`: free scroll, zoom ladder, live parallax; G2 | #87, #100 |
+| 4 | `WorldView` + `ParallaxDraw`; the Simulator uses it; `Parallax2D` and `backdrop_preview.tscn` removed; game camera controller; G1, G3, G5, G6, G7, G9, G11, S1 | #88, #99, #101 |
+| 5 | Map Editor on `WorldView`: free scroll, zoom ladder, live parallax, paint mapping; G2, G8, G10 | #87, #100 |
 | 6 | World archive `backdrop.json` + legacy `layers.json` reader; G4 | - |
 
 ## 7. Resolved and open questions
