@@ -41,6 +41,7 @@ Status: **IN PROGRESS** (living document, updated after every step).
 | 2 | Evaluated approaches A-D and four engine options; decision: Godot 4.7 + owned parallax | new: TDD_Parallax-Scrolling.Evaluation |
 | 3 | Wrote the parallax function: anchor registration, repeat copies, edge fills, zoom; worked examples for #88 and a two-row map | new: TDD_Parallax-Scrolling.Math |
 | 4 | Wrote the data model: stack.json, backdrop.json binding, three-name split, validation, migration table | new: TDD_Parallax-Scrolling.Data |
+| 5 | Wrote GDD traceability table and test plan (Rust U1-U9, Godot G1-G4, screenshot S1), each with its mutation | new: TDD_Parallax-Scrolling.Verification |
 
 ## 4. Page changes (before vs after)
 
