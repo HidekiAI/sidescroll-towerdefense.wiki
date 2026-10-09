@@ -19,12 +19,13 @@ Location: `editor/assets/backdrop_stacks/<stack_key>/stack.json` plus its PNGs. 
   "schema_version": 2,
   "stack_key": "neutral_default",
   "palette_key": "neutral",
+  "generator_seed": 1592598566,
   "ref_view_px": { "width": 1920, "height": 1080 },
   "layers": [
     { "name": "Sky",        "file": "sky.png",         "plane": "back",  "draw_order": 0,
       "parallax_depth": 9,       "vertical_damping": 0.8,    "repeat_x": true,
       "ref_screen_left_px": 0, "ref_screen_top_px": 0,
-      "fill_above": "#5A6E8CFF", "fill_below": "#8C9AAAFF" },
+      "fill_above": "#8A98ACFF", "fill_below": "#C4CCD2FF" },
     { "name": "Sun",        "file": "sun.png",         "plane": "back",  "draw_order": 1,
       "parallax_depth": "inf",   "vertical_damping": 1.0,    "repeat_x": false,
       "ref_screen_left_px": 1241, "ref_screen_top_px": 194,
@@ -66,8 +67,23 @@ Location: `editor/assets/backdrop_stacks/<stack_key>/stack.json` plus its PNGs. 
     `(0.68 * 1920, 0.24 * 1080) = (1305.6, 259.2)`, radius `0.06 * 1080 = 64.8`. The disc fades to nothing at that radius (`smoothstep` from
     0.65 to 1.0 radii), so `sun.png` is `2 * 64.8`, rounded to 130 x 130, and its top-left is
     `(1305.6 - 64.8, 259.2 - 64.8)`, rounded to `(1241, 194)`.
+  - `sun.png` encoding: RGBA. Today the generator blends the disc into the opaque sky as
+    `lerp(sky, [255, 250, 238], disc * 0.85)`; the same picture as a separate layer is RGB =
+    `[255, 250, 238]` at every pixel and `alpha = round(255 * 0.85 * (1 - smoothstep(0.65 * r, r,
+    dist)))`, so alpha is `217` inside `0.65 * r` (`0.85 * 255 = 216.75`) and `0` at and beyond
+    `r`. Alpha-over compositing of that layer on the sky reproduces the old blend exactly; the
+    only difference is that the sky's haze shift no longer touches the disc pixels, which is
+    below one grey level at full alpha (test U18).
+  - The sun moves on the view: old sky 1320 px tall put the disc centre at `0.24 * 1320 =
+    316.8`, the new 1080 px sky at `259.2`. **Intended:** the generator's fractions are relative
+    to the sky height; the art pass owns the final "low sun" position of
+    [GDD_Art-Direction](GDD_Art-Direction#parallax-background), and moves `ref_screen_top_px`
+    when it decides.
   - Fills: `fill_above` / `fill_below` = the mean colour of the PNG's top / bottom row, or
-    `transparent` when that row is fully transparent. The colours shown above are illustrative.
+    `transparent` when that row is fully transparent. For the sky the haze averages to zero
+    over a row, so the values are the generator's gradient ends: top `[138, 152, 172]` =
+    `#8A98AC`, bottom `[196, 204, 210]` = `#C4CCD2`. The Hills and Forest `fill_below` values
+    above are placeholders until the generator emits them from the real PNGs.
 - **Sun or moon.** A celestial body is any layer with `parallax_depth: "inf"` and
   `repeat_x: false`. A night-palette stack names it `Moon` and points `file` at `moon.png`;
   nothing else differs. One celestial layer per stack keeps the count at the cap of 7; the GDD
@@ -132,13 +148,25 @@ Each failure is one journal line:
 | `plane = back` needs `parallax_depth >= 0`; `plane = front` needs `-0.5 <= parallax_depth < 0` (rate `1` to `2`) | a back layer cannot be nearer than the tiles. The front ceiling exists because the rate grows without bound as depth nears `-1` (`-0.99` gives rate 100), which would move the plane 100 px for every 1 px of camera travel; today's Foreground is `-0.2308` (rate 1.3). A nearer plane is a design change, not an edit |
 | within a plane, `draw_order` unique, and ascending `draw_order` has non-increasing `parallax_depth` (`"inf"` largest). The **base layer** (lowest `draw_order` of the back plane) is exempt | far layers are drawn first. The base is the opaque sky canvas: a sun at `"inf"` must be drawn on top of it, not hidden under it |
 | the lowest-`draw_order` back layer has an all-opaque PNG and opaque `fill_above` / `fill_below` | coverage rule, [Math](TDD_Parallax-Scrolling.Math) section 5 |
+| a non-`transparent` `fill_above` / `fill_below` needs the PNG's top / bottom row fully opaque (alpha 255 at every pixel) | a fill is that row extended and occludes farther layers like the art ([Math](TDD_Parallax-Scrolling.Math) section 7); it must never hide a see-through edge. Cloud bands therefore get `transparent`, ground bands may fill below (U17) |
+| `backdrop.json` `anchor`, when present, lies inside the game camera bound | otherwise clamped with `parallax.anchor CLAMP` ([Math](TDD_Parallax-Scrolling.Math) section 5, U19); a warning, not a rejection |
 | `file` exists and is an RGBA PNG; `repeat_x` layers keep gen-backdrop's seamless-edge test | holes are alpha; seams must not show |
 | layer count `<= parallax.max_layers` (7) | performance budget, unchanged |
+
+**On rejection** the stack is not loaded. The loader logs the failing rules (one line each),
+then one line `parallax.load FALLBACK world=<id> stack=<key> reason=validate` and loads the
+library's `neutral_default`, so the world still opens and the editor shows the failure in its
+status HUD. `neutral_default` is validated by the same rules in `gen-backdrop`'s tests at build
+time (U7 uses its fixtures), so the fallback cannot itself be rejected; if it is missing on
+disk the loader returns an error and the view draws nothing but the clear colour, which S1's
+first golden would catch. The game never crashes on a bad stack (G15).
 
 ## 5. Migration
 
 | Today | Becomes | Rule |
 |---|---|---|
+| `manifest.json` `version: "1.0"` | `schema_version: 2` | integer; the loader rejects any other value with `rule=schema_version` |
+| `manifest.json` `seed` | `generator_seed` | kept as is: it is the only way to regenerate the same art (`gen-backdrop --seed`) |
 | `manifest.json` `scroll_scale_x`, `scroll_scale_y` | `parallax_depth`, `vertical_damping` | `1 / rate_x - 1`; `rate_y / rate_x` |
 | `repeat_size_x: 1920`, `repeat_size_y: 0` | `repeat_x: true` | period = PNG width |
 | `z_index` | `draw_order`; Foreground (`z_index 10`) gets `plane: front` | order preserved |
