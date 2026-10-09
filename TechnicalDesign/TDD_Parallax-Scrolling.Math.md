@@ -215,14 +215,63 @@ the transform. If it does not, step 2 falls back to one `draw_texture_rect` per 
 zoom 0.25 instead of 6, and redraws happen only on a `ViewState` change. Either way the cost is
 negligible; the spike decides the code path, not the design.
 
+**Window (game).** The game always renders `1920 x 1080` logical px and is scaled to the
+window with the aspect kept, letterboxed when the aspect differs (@me 2026-10-09): one screen
+wide everywhere. In Godot that is the project setting `display/window/stretch/mode =
+canvas_items` with `stretch/aspect = keep`
+([Multiple resolutions](https://docs.godotengine.org/en/stable/tutorials/rendering/multiple_resolutions.html)),
+so the root viewport stays 1920 x 1080 logical and the engine draws the bars; the game's
+`SubViewport` is a fixed `1920 x 1080`, hence `view_w_px, view_h_px = 1920, 1080` always and
+`ref_view_px` equals the live view: the authored composite is exact at the anchor on every
+monitor. A 2560 x 1440 window scales by `1440 / 1080 = 4/3` with no bars; a 1920 x 1200 window
+scales by `1` and gets `60` px bars top and bottom. The editor keeps stretch `disabled` (the
+current `project.godot` sets only `viewport_width/height`): its `WorldView` panel is any size,
+no letterbox, and `view_*` is the panel size.
+
+**Editor world.** `World` holds one `ScreenGridDisplay` per occupied screen, the existing
+`tile_grid_display.gd` draw code moved under a parent that sets `position = (col * 1920, row *
+1056)`; the editor does not get a second tile drawer. Culling: a screen is drawn only when its
+rectangle intersects the view rectangle `[cam - view / (2 zoom), cam + view / (2 zoom)]`
+(G16). Worst case per axis is `ceil(view_world / screen) + 1` screens: zoom 2 -> `2 x 2 = 4`,
+zoom 1 -> `2 x 3 = 6` (1080 > 1056, so three rows can show), zoom 0.5 -> `3 x 4 = 12`, zoom
+0.25 -> `5 x 6 = 30`; a GDD map has at most 9 screens, so at `0.25` the whole map is drawn.
+Hidden screens keep their data and skip `_draw()` only. Tools: the undo stack stays one per
+world and one stroke is one entry carrying every `(screen, local tile)` it touched, so a
+seam-crossing stroke undoes as one (G17); terrain and TileSet palette selection is global, not
+per screen; the screen spinner and minimap pick move the camera (main page section 4) and set
+the **active screen**, which only add / delete / move / clone act on. Margin cells draw
+nothing but the backdrop and the dashed outline.
+
+**Filtering.** Tiles are pixel art: `ScreenGridDisplay.texture_filter = NEAREST` at zoom `>=
+1`; at zoom `< 1` it switches to `LINEAR_WITH_MIPMAPS` and tile sheets are imported with
+mipmaps, or `0.25` shimmers (4 texels per pixel). Backdrop PNGs are imported with mipmaps and
+`ParallaxDraw.texture_filter = LINEAR_WITH_MIPMAPS` at every zoom; at zoom 1 that is a no-op
+on 1:1 art. `texture_repeat = ENABLED` stays on the draw node
+([CanvasItem.texture_filter](https://docs.godotengine.org/en/stable/classes/class_canvasitem.html#class-canvasitem-property-texture-filter)).
+
+**Cut frame (teleport).** The destination stack must be resident before the cut or the swap
+hitches. When the player enters a screen holding a teleporter whose destination uses another
+stack, the client requests that stack's textures with
+`ResourceLoader.load_threaded_request`; on the cut frame the swap uses the loaded resources.
+If a texture is still not loaded at the cut (slow disk, debug build), that layer draws its
+fills only until it arrives and one line `parallax.swap LATE stack=<key> layer=<name>` is
+logged; the camera cut itself is never delayed (@me: a cut, not a pan).
+
+**Numeric edge.** `rem_euclid` on a tiny negative (`-1e-12`) returns the period, so
+`first_copy_left` becomes `0` instead of `-period_screen`; `copy_count` is then
+`ceil(view_w / period)` and still covers the view, and the snap makes both cases pixel `0`.
+Harmless, noted so U6 does not treat it as a failure.
+
 **Input.** `SubViewportContainer` forwards input to its `SubViewport`, so editor tools read
 `World.get_global_mouse_position()`, which already includes the `Camera2D`. Zoom about the
 cursor keeps the world point under it fixed:
 `new_cam_center = cursor_world - (cursor_screen - view_size / 2) / new_zoom`.
 
 **Resize and HiDPI.** `view_w_px`, `view_h_px` are the `SubViewport`'s size in its own pixels,
-read on its `size_changed` signal, which also queues a redraw. Window content scale is applied
-outside the `SubViewport` by the container, so the function never sees it.
+read on its `size_changed` signal, which also queues a redraw (editor only; the game's is
+fixed). Window content scale and the game's stretch scale are applied outside the
+`SubViewport` by the container and the root viewport, so the function never sees either: a
+2x HiDPI 1920 x 1080 window is still `view = 1920 x 1080` to the function.
 
 **Headless.** With `--headless` there is no renderer, so `_draw()` output cannot be observed;
 the placements are still computed and kept (`last_placements()`), which is what G1 checks.
