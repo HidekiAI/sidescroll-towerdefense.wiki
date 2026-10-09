@@ -1,0 +1,69 @@
+# TDD Parallax Scrolling: Evaluation of Past Approaches and Engine Choice
+
+> **TL;DR:** Do not try a fifth `Parallax2D` configuration. All four past attempts failed on the
+> same root: `Parallax2D` computes a layer's position from engine state we do not own (the
+> camera's canvas, its centred anchor, `screen_offset`, `repeat_times`), so every fix was a
+> measurement of engine internals. Keep Godot 4.7 for UI and drawing; own the parallax math.
+> Part of [TDD_Parallax-Scrolling](TDD_Parallax-Scrolling). Detail below.
+
+---
+
+## 1. Past approaches
+
+State audited 2026-10-09 against the code repo `trunk` and the issue tracker.
+
+| | Approach | What broke | Root cause | Verdict |
+|---|---|---|---|---|
+| A | `Camera2D` + three layers sliced from a video (#74) | Never rendered: the strip was `visible = false`; sprites centred on `(0,0)`, no `repeat_size` | The probe asserted static node properties and never instantiated the scene, so it was GREEN while nothing was drawn | **Retired.** Lesson kept: test the instantiated, visible tree |
+| B | Tutorial restack: 6 generated layers, `Camera2D` in the root viewport (#68) | The camera rewrote the root `canvas_transform`; the whole editor UI moved into one quadrant and both scrollbars drew 0 px (#89) | A `Camera2D` transforms its entire viewport canvas, and every editor `Control` lives in that canvas | **Retired.** Lesson: the world view must not share a canvas with UI |
+| C | No camera; write `scroll_offset = scrub * rate` per layer (#89, #98) | Bands wrapped at different phases (#88 stagger); ground bands clipped in a windowed tab (#99); scrub direction flipped | Without a camera `screen_offset` stays 0, so the engine's wrap uses a different reference than the art's registration; `-291` was a per-window-size measurement | **Retired.** It used the tutorial's phase property as a driver |
+| D | `SubViewport` + its own `Camera2D` (#101), bars write `camera.position` | Half done: framing (B3), test rewrite (B4) and the sign of the registration term (M-1) are open; `test_parallax_backdrop.gd` is red | Isolation is fixed (lesson B), but registration still depends on the engine's centred-camera term `half_viewport * rate`, which differs per layer and per window size (#88) | **Keep the isolation, drop `Parallax2D`.** The SubViewport idea is right; the registration term is what keeps failing |
+
+Two findings that no ticket records yet:
+
+- The #101 plan and the session checkpoint in the code repo say B1 and B2 sit on an unpushed
+  branch. They are on `trunk`; no such branch exists. (Docs not edited: code repo read-only.)
+- The Map Editor never showed parallax. It draws the retired video-sliced art, stretched to one
+  screen (6400 px squeezed to 1920 px), with no scroll (#87).
+
+## 2. Is Godot 4.7 overkill?
+
+What SSTD uses Godot for today, and what it does not:
+
+| Godot feature | Used? | Evidence |
+|---|---|---|
+| UI (`Control`, `TabContainer`, `ItemList`, dialogs) | **Heavily** - the whole editor | [TDD_Map-Screen-Editor](TDD_Map-Screen-Editor), [TDD_World-Editor](TDD_World-Editor) |
+| 2D drawing (`CanvasItem` custom draw) | Yes - tile grid, overlays | `tile_grid_display.gd` `_draw()` |
+| Physics (`CharacterBody2D`, `TileMap` collision, Box2D-style solver) | **No** - none in any scene or script | [TDD_Physics](TDD_Physics): "Kinematic only", own tile-grid lookup |
+| `Parallax2D` | Simulator only, never finished | section 1 |
+| GDExtension (Rust bridge) | Yes - import, config DB, gRPC, hot loops | `crates/sstd-editor-bridge` |
+
+So Godot is overkill only for physics, and SSTD already does not use its physics. The cost
+that matters is the editor UI, which is all Godot.
+
+## 3. Engine options
+
+| Criterion | O1 Finish `Parallax2D` (#101) | **O2 Godot 4.7, owned parallax** | O3 Bevy + egui | O4 macroquad + egui |
+|---|---|---|---|---|
+| Parallax | Engine-owned; registration is the open bug | One pure function, unit-tested | None built in; own code | None built in; own code |
+| Tile collision | Not affected (custom, `sstd-core`) | Same | Same | Same |
+| Editor UI | Kept | Kept | Full rewrite in egui | Full rewrite in egui |
+| Headless simulation | Rust `sstd-core`, engine-free | Same | Same | Same |
+| Editor live parallax | Needs a `Camera2D` per editor view as well | Same function, any view state | Own code | Own code |
+| Testable without a window | No: needs an instantiated scene and camera group | **Yes**: `cargo test` on the function, plus one scene test | Partly | Partly |
+| Migration cost | Low, but open-ended (third redo of framing) | Medium: replace 6 nodes with 1 draw node | Very high | Very high |
+
+**Decision: O2.** The parallax math is four lines; owning it removes the registration and
+coverage bugs, and the editor and the game call the same function. Collision and simulation
+are engine-free in every option, so they do not decide the engine. O3/O4 buy nothing for
+parallax or collision and cost the whole editor. Revisit only when a standalone Rust client
+(the `--render-only` client of [TDD_Multiplayer-Modes](TDD_Multiplayer-Modes)) is actually
+built; the Rust parallax module (see [Math](TDD_Parallax-Scrolling.Math)) is reusable there.
+
+Godot references for the mechanisms O2 relies on:
+[CanvasItem.draw_texture_rect](https://docs.godotengine.org/en/stable/classes/class_canvasitem.html#class-canvasitem-method-draw-texture-rect)
+(`tile` argument, with `texture_repeat` enabled),
+[CanvasLayer](https://docs.godotengine.org/en/stable/classes/class_canvaslayer.html)
+(not moved by a `Camera2D` unless `follow_viewport_enabled`), and
+[SubViewport](https://docs.godotengine.org/en/stable/classes/class_subviewport.html)
+(own canvas, so a camera inside it cannot move editor UI).
