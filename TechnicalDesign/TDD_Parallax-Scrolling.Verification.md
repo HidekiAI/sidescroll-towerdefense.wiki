@@ -67,7 +67,7 @@ Values are chosen so that the expected result differs from the starting state.
 
 | # | Claim | Test | Mutation that must turn it red |
 |---|---|---|---|
-| U1 | Registration holds for any window | anchor `(960, 540)` (non-zero, so the mutation shows); camera at anchor; views 800 x 800, 1920 x 1080, 2560 x 1440; all six layers give the same `art_screen_left` | replace `anchor` with `0` in (1): layers then differ by `anchor_x * (1 - rate)`, e.g. Sky 864 px vs Hills 480 px |
+| U1 | Registration holds for any window, both axes | anchor `(960, 1572)` (non-zero on both axes, so the mutation shows); camera at anchor; views 800 x 800, 1920 x 1080, 2560 x 1440; all seven layers give `art_screen_left = (ref_left - 960) * zoom + view_w / 2` and `art_screen_top = (ref_top - 540) * zoom + view_h / 2` | replace `anchor` with `0` in (1): layers then differ by `anchor * (1 - rate)`, e.g. x: Sky 864 px vs Hills 480 px; y: Sky `1572 * 0.92 = 1446` vs Hills `1572 * 0.58 = 912` |
 | U2 | Shift ratio equals the rate | camera `+1000` px: each layer moves `-1000 * rate` px | use `1 - rate` |
 | U3 | A body at infinity is fixed | Sun placement is identical over 50 camera positions, both axes | parse `"inf"` as `9` |
 | U4 | Vertical coverage | two-row map, camera y from 540 to 1572 step 1, zoom `1` and `0.25`: sky art plus fills covers every screen row | set Sky `fill_above` to `transparent` |
@@ -83,6 +83,11 @@ Values are chosen so that the expected result differs from the starting state.
 | U14 | Default anchor | screens `"0,0"`, `"0,1"`, view 1920 x 1080: anchor = `(960, 1572)` (column 0, bottom row, clamped) | take the top row |
 | U15 | Front-plane ceiling | `parallax_depth -0.5` on `front` loads; `-0.51` is rejected with its journal line | drop the ceiling rule |
 | U16 | Every celestial layer is fixed | a stack with `Moon` instead of `Sun` passes U3 unchanged | special-case the name `Sun` |
+| U17 | A fill needs an opaque edge row | a fixture whose `fill_below` is opaque while the PNG's bottom row has one pixel at alpha 0 is rejected with `rule=fill_edge_opaque`; the same PNG with `fill_below: transparent` loads | check only the corner pixels of the row |
+| U18 | `sun.png` alpha matches the old blend | `gen-backdrop` sun: every pixel RGB `[255, 250, 238]`; alpha `217` at the centre and at `0.65 * r`; `0` at `dist >= r`; alpha-over on a flat `[138, 152, 172]` sky equals the old `lerp` within 1 level at 20 sample points | use `1 - disc` for alpha, or drop the `0.85` |
+| U19 | Anchor override is clamped | map `"0,0"`, `"0,1"`; `anchor (5000, -300)` loads as `(960, 1572)` with one `parallax.anchor CLAMP` line; `anchor (960, 1000)` loads unchanged | skip the clamp: U1 at the raw anchor then needs a camera the bound forbids |
+| U20 | Game camera is clamped to the map | two-row map, player at world y `3000`: `cam_center_y = 1572`; player at `-500`: `540`; x likewise at both edges | drop the clamp (camera y reads 3000) |
+| U21 | Sun under zoom: fixed on pan, scaled on zoom | for each zoom in `2 / 1 / 0.5 / 0.25` and 50 camera positions the Sun placement is constant; across zooms its left is `(1241 - 960) * zoom + 960` (`1522 / 1241 / 1101 / 1030`) and `scale = zoom` | parse `"inf"` as `9`; or drop `zoom` from (3) for `rate 0` layers |
 
 ### 2.2 Godot, headless (`godot --headless --script`): wiring, not pixels
 
@@ -100,6 +105,9 @@ of them may be cited as proof that something is drawn; G5, G7 and S1 do that.
 | G10 | Paint mapping | world with screens `"0,0"` and `"1,0"`: a stroke from world px `(1900, 500)` to `(1940, 500)` edits tiles in screens `"0,0"` and `"1,0"`; a stroke in the margin logs `editor.paint SKIP no_screen` and edits nothing | map strokes to the screen of the stroke start |
 | G11 | Corridor swap on teleport | teleport into a corridor with another stack: stack and anchor both change in the cut frame; the destination at its anchor matches U1 | swap the stack but keep the old anchor |
 | G6 | Game camera rules | game `CameraController` refuses `zoom != 1`; a teleport moves `cam_center` to the destination in one frame and swaps the stack in that same frame | add a tween; allow zoom |
+| G13 | Game camera follows on both axes | two-row map, player render position moved from `(960, 1572)` to `(2000, 700)` over 10 frames: `cam_center` equals the clamped player position each frame on **both** axes, with no lag | follow x only (y stays 1572); or follow the tick position instead of the interpolated one (lag of one tick) |
+| G14 | Editor zoom ladder | Ctrl+wheel up/down and `+` / `-` step through exactly `2 / 1 / 0.5 / 0.25` and stop at the ends; plain wheel changes the brush radius and not the zoom | allow `0.75`; let plain wheel zoom |
+| G15 | Rejected stack falls back | a world whose embedded stack fails one rule opens with `neutral_default`, logs the rule line and one `parallax.load FALLBACK` line, and the status HUD shows it; no crash | return the rejected stack anyway; or `assert()` on failure |
 
 ### 2.3 Godot with a renderer: pixels
 
@@ -108,5 +116,6 @@ Run windowed (or under a virtual display on Linux CI); read `SubViewport.get_tex
 | # | Claim | Test | Mutation |
 |---|---|---|---|
 | G5 | Zoomed tiling has the right period (resolves the Math section 7 unknown) | zoom `1` and `0.25`: the Sky pattern repeats every 1920 px and 480 px on screen | remove the `draw_set_transform` scale: period at `0.25` reads 1920 |
-| G7 | The 24 px overhang shows the backdrop | one-row map: the bottom 24 screen rows are the Sky `fill_below` colour, not the clear colour | set the fill to `transparent` |
+| G7 | The 24 px overhang shows the backdrop | one-row map: the bottom 24 screen rows are the Sky `fill_below` colour `#C4CCD2`, not the clear colour | set the fill to `transparent` |
+| G12 | Fills draw with their layer, in `draw_order` | anchor override so the camera sits 1000 px below the anchor (Math section 7 case): rows 480..1080 at a column with no foreground art read the Forest `fill_below` colour; row 470 reads Forest art | draw all fills before all art: row 700 then reads sky, not ground |
 | S1 | Whole frames match | golden frames at anchor, `+1000` x, and top row via gRPC `capture_screenshot` ([TDD_GRPC-Editor-Control](TDD_GRPC-Editor-Control)), small per-pixel tolerance | change one `parallax_depth`; the diff must exceed the tolerance |
