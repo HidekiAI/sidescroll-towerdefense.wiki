@@ -1,0 +1,143 @@
+# TDD: Parallax and Scrolling (editor and game)
+
+> **TL;DR:** Stop configuring Godot's `Parallax2D`. One pure function in `sstd-core` places
+> every backdrop layer from the view (camera centre, zoom, viewport size), the map's anchor and
+> the layer's depth. The editor and the game call the same function through one shared
+> `WorldView` scene. Godot 4.7 stays for UI and drawing; collision stays in the Rust tile-grid
+> engine. This fixes #88 (stagger), #90 (moving sun), #99 (clipped bands) and the 240 px
+> vertical limit by construction. Design only; sub-pages hold the detail.
+
+Supersedes the rendering, coverage, data and config parts of
+[TDD_Parallax-Background](TDD_Parallax-Background) (its §3, §3.3, §4, §4.2 draw path, §7).
+Its layer model (§2), hole rules and art generator (§4.1) still apply. Issues: #68, #87, #88,
+#90, #91, #99, #100, #101.
+
+| Sub-page | Holds |
+|---|---|
+| [Evaluation](TDD_Parallax-Scrolling.Evaluation) | why approaches A-D failed; engine options and the decision |
+| [Math](TDD_Parallax-Scrolling.Math) | the function, registration, repeat, coverage, zoom, worked examples |
+| [Data](TDD_Parallax-Scrolling.Data) | `stack.json`, world `backdrop.json`, names, validation, migration |
+| [Verification](TDD_Parallax-Scrolling.Verification) | GDD traceability; tests with their mutations |
+
+---
+
+## 1. Why
+
+Four attempts (A-D in [Evaluation](TDD_Parallax-Scrolling.Evaluation)) each fixed one symptom
+and met the next. They share one root: where a `Parallax2D` layer lands depends on engine
+state SSTD does not own (the camera's canvas, its centred `half_viewport * rate` term,
+`screen_offset`, `repeat_times`). Each fix was a measurement of that state for one window size.
+Meanwhile the Map Editor never showed parallax, and no game renderer exists yet.
+
+## 2. Decisions
+
+| # | Decision | Why |
+|---|---|---|
+| D1 | Keep Godot 4.7; do not adopt Bevy or macroquad | Godot's physics is unused anyway; its value is the editor UI, which an engine switch would rewrite. Evaluation §2-3 |
+| D2 | Own the parallax math in `sstd-core::parallax` (Rust, no Godot types) | testable with `cargo test`; reusable by a future Rust render client |
+| D3 | Registration at an explicit anchor, about the view centre | all layers line up at the anchor for every window size: no stagger (Math §3) |
+| D4 | Vertical coverage by per-layer edge fills; the camera is bounded by the map only | any map height and zoom is covered; the 240 px clamp is deleted (Math §5) |
+| D5 | One `WorldView` scene for the editor, the Simulator and the game | one code path; the camera lives in a `SubViewport`, so it cannot move UI (lesson of #89) |
+| D6 | Backdrops are drawn by one `ParallaxDraw` node per plane, on `CanvasLayer`s | the camera moves the tiles only; backdrop placement is explicit and inspectable |
+| D7 | Fields `parallax_depth` / `draw_order` / tile `z_depth` | three quantities, three names (Data §2) |
+| D8 | Sun and moon are their own layer at `parallax_depth: "inf"` | rate `0`: fixed on screen, never tiles (#90) |
+| D9 | Game `zoom = 1`; editor zoom ladder `2 / 1 / 0.5 / 0.25` | @me 2026-10-09; zoom is optical, so parallax is unchanged in relative terms (Math §6) |
+
+## 3. Architecture
+
+```
+WorldView              (SubViewportContainer, stretch = true)
+└── Viewport           (SubViewport: own canvas, own camera)
+    ├── BackPlane      (CanvasLayer, layer = -1)  └── ParallaxDraw  plane = back
+    ├── World          (Node2D: tiles, entities, editor overlays; drawn per visible screen)
+    ├── Camera2D       position = cam_center, zoom = zoom
+    └── FrontPlane     (CanvasLayer, layer = 1)   └── ParallaxDraw  plane = front
+```
+
+A `CanvasLayer` is not moved by the `Camera2D`, so only `World` follows the camera.
+`ParallaxDraw._draw()` asks the bridge for placements and draws each layer with
+`draw_texture_rect(texture, rect, tile = true)` (`texture_repeat` enabled), plus its fill
+rectangles. It redraws when the `ViewState` changes, not every frame.
+
+```plantuml
+@startuml
+actor Player
+participant "Rust sim\n(sstd-core)" as Sim
+participant "CameraController\n(game or editor)" as Cam
+participant "SstdBridge" as Bridge
+participant "sstd-core::parallax" as Par
+participant "ParallaxDraw\n(back, front)" as Draw
+participant "Camera2D + World" as World
+Player -> Sim : input (game)
+Sim -> Cam : player render position (interpolated)
+Player -> Cam : pan / zoom / screen jump (editor)
+Cam -> Cam : clamp to map bounds -> ViewState
+Cam -> World : position, zoom
+Cam -> Draw : ViewState changed
+Draw -> Bridge : parallax_placements(view, anchor, stack, plane)
+Bridge -> Par : place_layer() per layer
+Par --> Draw : placements
+Draw -> Draw : draw fills + tiled textures
+@enduml
+```
+
+Each viewport owns one `ViewState` (a player, a bot agent, the GM camera, a future split
+screen). Nothing is global, which is what the EvE/ZvZ visibility rule needs.
+
+## 4. Camera rules
+
+| Rule | Game | Editor |
+|---|---|---|
+| Follow | player render position, both axes | none; free pan (middle drag, scrollbars, arrow keys) |
+| Bounds | the map rectangle (Math §5) | the map rectangle plus one screen of margin |
+| Zoom | always `1` | ladder `2 / 1 / 0.5 / 0.25` on Ctrl+wheel and `+` / `-` (plain wheel stays brush radius); zoom keeps the world point under the cursor fixed by moving `cam_center` |
+| Start | player's last screen, or the scenario start screen | the screen chosen in the screen spinner or minimap |
+| Jump | teleport = cut: camera snaps, stack swaps on the same frame if the corridor's stack differs | spinner or minimap pick moves `cam_center` to that screen's centre |
+| Parallax | always on | always on (live preview); per-layer `visible`/`opacity` from editor prefs |
+
+Screen seams are invisible: the camera works in world pixels and never snaps to screens while
+following. The gRPC `CameraService.ScrollTo` of
+[TDD_Agent-Action-Architecture](TDD_Agent-Action-Architecture) sets `cam_center`; a zoom RPC is
+a follow-up there.
+
+## 5. Physics and simulation boundary
+
+- Collision is the tile grid: `is_walkable` plus the 4-bit `sub_tile_mask`, resolved by the
+  kinematic Rust engine of [TDD_Physics](TDD_Physics). No Godot physics node is used, now or in
+  this design.
+- Backdrop and foreground layers never collide. The only route from art to collision is the
+  explicit image-to-tiles import (#76).
+- Camera and parallax are render state of one client. They are never part of the simulation
+  state, its hash or its replay, so they cannot affect determinism.
+- The 24 px of the 1080 px view below a 1056 px screen is the next row (GDD_World-Layout); on a
+  one-row map it shows the backdrop fill, not a UI border.
+
+## 6. Implementation order (follow-up tickets; nothing built in this run)
+
+| Step | Work | Closes |
+|---|---|---|
+| 1 | `sstd-core::parallax`: `place_layer`, `validate`, manifest migration, tests U1-U9 | #91 |
+| 2 | `gen-backdrop` emits `stack.json`, a 1080 px sky without the disc, and `sun.png` | #90 |
+| 3 | `SstdBridge.parallax_placements` | - |
+| 4 | `WorldView` + `ParallaxDraw`; the Simulator uses it; `Parallax2D` and `backdrop_preview.tscn` removed; G1, G3, S1 | #88, #99, #101 |
+| 5 | Map Editor on `WorldView`: free scroll, zoom ladder, live parallax; G2 | #87, #100 |
+| 6 | World archive `backdrop.json` + legacy `layers.json` reader; G4 | - |
+
+## 7. Resolved and open questions
+
+| Question (from the GDD/TDD audit) | Outcome |
+|---|---|
+| What the 24 px is (GDD_World-Layout vs TDD_Map-World "UI border") | **Resolved:** the next row (§5); TDD_Map-World wording corrected |
+| Sky height 1080 + 240 vs a 1056 px screen | **Resolved:** sky is 1080 (the reference view); fills cover the rest |
+| 240 px vertical clamp vs two-row maps | **Resolved:** clamp deleted; bounds come from the map |
+| Is there a main-view zoom (`repeat_times`) | **Resolved:** editor only (D9); copies derived per frame |
+| Camera-driven vs `scroll_offset`-driven layers | **Resolved:** neither; placements are computed (D2, D6) |
+| Moving, tiling sun | **Resolved:** D8 |
+| `z_depth` / `depth` name clash | **Resolved:** D7 |
+| Where the stack is stored and bound | **Resolved:** Data §3 |
+| One stack per biome vs many-to-many palettes | **Resolved:** world chooses; `biome_defaults.json` proposes |
+| Village hub has a parallax palette but an isometric view | **Open** (@me): keep as art reference or drop the row |
+| Do N/S corridors scroll horizontally or vertically | **Open** (@me): this design supports both; the GDD must say |
+| Stale grid sizes (30 x 16, 20 x 15, 64 px) in other pages | **Open:** separate cleanup, not parallax |
+
+Run record: [PostMortem_Parallax-Scrolling-2026-10-09](PostMortem_Parallax-Scrolling-2026-10-09).
