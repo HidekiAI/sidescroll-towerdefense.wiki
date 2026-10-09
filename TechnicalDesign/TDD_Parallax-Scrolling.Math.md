@@ -76,12 +76,12 @@ pub fn place_layer(view: &ViewState, anchor: &Anchor, layer: &Layer) -> Placemen
     let art_top_world  = anchor.world_px_y + layer.ref_screen_top_px  - REF_VIEW_H_PX / 2.0;
     let art_screen_left = (art_left_world - layer_cam_x) * view.zoom + view.view_w_px / 2.0;
     let art_screen_top  = (art_top_world  - layer_cam_y) * view.zoom + view.view_h_px / 2.0;
-    let (first_left, count) = if layer.repeat_x {
+    let (first_copy_left, copy_count) = if layer.repeat_x {
         let period_screen = layer.period_px * view.zoom;
-        let first = art_screen_left.rem_euclid(period_screen) - period_screen;
-        (first, ((view.view_w_px - first) / period_screen).ceil() as u32)
+        let first_copy_left = art_screen_left.rem_euclid(period_screen) - period_screen;
+        (first_copy_left, ((view.view_w_px - first_copy_left) / period_screen).ceil() as u32)
     } else { (art_screen_left, 1) };
-    Placement { first_copy_left_px: snap(first_left), copy_count: count,
+    Placement { first_copy_left_px: snap(first_copy_left), copy_count,
                 screen_top_px: snap(art_screen_top), scale: view.zoom }
 }
 ```
@@ -120,8 +120,8 @@ The old 240 px clamp would have stopped this camera after 23% of one row.
 shows.
 
 **Editor zoom 0.25.** The view shows `1920 / 0.25 = 7680` world px, 4 screens.
-`period_screen = 480`. `first_copy_left` lies in `[-480, 0)`, so `copy_count` is 4 or 5
-(5 only when `first_copy_left = -480`). No `repeat_times` tuning is needed: the count is
+`period_screen = 480`. `first_copy_left` lies in `[-480, 0)`, so `(1920 - first_copy_left) / 480`
+lies in `(4, 5]` and `copy_count` is always 5. No `repeat_times` tuning is needed: the count is
 derived per frame.
 
 ## 4. Rates from depth

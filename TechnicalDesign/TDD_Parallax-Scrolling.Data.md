@@ -27,7 +27,7 @@ Location: `editor/assets/backdrop_stacks/<stack_key>/stack.json` plus its PNGs. 
       "fill_above": "#5A6E8CFF", "fill_below": "#8C9AAAFF" },
     { "name": "Sun",        "file": "sun.png",         "plane": "back",  "draw_order": 1,
       "parallax_depth": "inf",   "vertical_damping": 1.0,    "repeat_x": false,
-      "ref_screen_left_px": 1225, "ref_screen_top_px": 178,
+      "ref_screen_left_px": 1241, "ref_screen_top_px": 194,
       "fill_above": "transparent", "fill_below": "transparent" },
     { "name": "HighClouds", "file": "clouds_high.png", "plane": "back",  "draw_order": 2,
       "parallax_depth": 4,       "vertical_damping": 0.85,   "repeat_x": true,
@@ -63,10 +63,15 @@ Location: `editor/assets/backdrop_stacks/<stack_key>/stack.json` plus its PNGs. 
   - The old on-screen framing cannot be preserved, because it was never one value: it depended
     on the window size (#99). The design frame is the only stable source.
   - Sun: `gen-backdrop`'s own disc constants applied to the new 1080 px sky: centre
-    `(0.68 * 1920, 0.24 * 1080) = (1305.6, 259.2)`, radius `0.06 * 1080 = 64.8`, glow to 1.25
-    radii, so `sun.png` is 162 x 162 and its top-left is `(1225, 178)`.
+    `(0.68 * 1920, 0.24 * 1080) = (1305.6, 259.2)`, radius `0.06 * 1080 = 64.8`. The disc fades to nothing at that radius (`smoothstep` from
+    0.65 to 1.0 radii), so `sun.png` is `2 * 64.8`, rounded to 130 x 130, and its top-left is
+    `(1305.6 - 64.8, 259.2 - 64.8)`, rounded to `(1241, 194)`.
   - Fills: `fill_above` / `fill_below` = the mean colour of the PNG's top / bottom row, or
     `transparent` when that row is fully transparent. The colours shown above are illustrative.
+- **Sun or moon.** A celestial body is any layer with `parallax_depth: "inf"` and
+  `repeat_x: false`. A night-palette stack names it `Moon` and points `file` at `moon.png`;
+  nothing else differs. One celestial layer per stack keeps the count at the cap of 7; the GDD
+  has no day/night cycle, so no stack needs both at once.
 - **Inherited, intent unverified:** both cloud bands sit at the same height as the forest
   (old sprite y 1000). The art pass decides whether to raise them; that is a look change, not
   part of this migration.
@@ -97,8 +102,16 @@ the rate (tiles: always `1`; front plane: `> 1`).
 
 Corridors: [TDD_Map-Hierarchy](TDD_Map-Hierarchy) gives each corridor a biome, but the world
 archive has no corridor yet, so v1 binds per world. When the archive gains corridors, a
-corridor's `backdrop_stack_key` overrides the world value; a teleport into a corridor with a
-different stack swaps the stack on the cut frame.
+corridor's `backdrop_stack_key` and `anchor` override the world values, the anchor defaulting
+to the home view of that corridor's own rectangle. A teleport into a corridor with a different
+stack swaps the stack and the anchor on the cut frame, so the destination composite is
+registered exactly as authored. The camera bound is then that corridor's rectangle.
+
+Non-rectangular maps: the map rectangle is a bounding box, so an L-shaped screen set leaves
+empty cells inside the camera bound. In those cells only the backdrop is drawn. The editor
+shows them with a dashed outline and logs `world.validate WARN non_rectangular_map
+empty_cells=<n>` on load; the game accepts them, because a corridor in the GDD is a straight
+run and an L shape is an authoring choice, not an error.
 
 Defaults for new worlds: `backdrop_stacks/biome_defaults.json` maps `biome_key -> stack_key`.
 It only proposes; the world stores its choice, so the many-to-many biome/palette mapping of
@@ -116,7 +129,7 @@ Each failure is one journal line:
 |---|---|
 | `parallax_depth > -1`, or exactly the string `"inf"`; `null` and other strings rejected | `-1` is a layer at the camera (TDD_Parallax-Depth section 2.2) |
 | `vertical_damping` in `[0, 1]` | it damps, it is not a rate |
-| `plane = back` needs `parallax_depth >= 0`; `plane = front` needs `< 0` | a back layer cannot be nearer than the tiles |
+| `plane = back` needs `parallax_depth >= 0`; `plane = front` needs `-0.5 <= parallax_depth < 0` (rate `1` to `2`) | a back layer cannot be nearer than the tiles. The front ceiling exists because the rate grows without bound as depth nears `-1` (`-0.99` gives rate 100), which would move the plane metres per frame; today's Foreground is `-0.2308` (rate 1.3). A nearer plane is a design change, not an edit |
 | within a plane, `draw_order` unique, and ascending `draw_order` has non-increasing `parallax_depth` (`"inf"` largest). The **base layer** (lowest `draw_order` of the back plane) is exempt | far layers are drawn first. The base is the opaque sky canvas: a sun at `"inf"` must be drawn on top of it, not hidden under it |
 | the lowest-`draw_order` back layer has an all-opaque PNG and opaque `fill_above` / `fill_below` | coverage rule, [Math](TDD_Parallax-Scrolling.Math) section 5 |
 | `file` exists and is an RGBA PNG; `repeat_x` layers keep gen-backdrop's seamless-edge test | holes are alpha; seams must not show |
