@@ -51,12 +51,20 @@ that matters is the editor UI, which is all Godot.
 | Headless simulation | Rust `sstd-core`, engine-free | Same | Same | Same |
 | Editor live parallax | Needs a `Camera2D` per editor view as well | Same function, any view state | Own code | Own code |
 | Testable without a window | No: needs an instantiated scene and camera group | **Yes**: `cargo test` on the function, plus one scene test | Partly | Partly |
-| Migration cost | Low, but open-ended (third redo of framing) | Medium: replace 6 nodes with 1 draw node | Very high | Very high |
+| Migration cost | Low, but open-ended (third redo of framing) | Medium: new Rust module `sstd-core::parallax` (function, validation, migration, tests), one bridge method, a `WorldView` scene with two `ParallaxDraw` nodes and a `CameraController` per client; removes the 6 `Parallax2D` nodes, `backdrop_preview.tscn` and the 240 px clamp | Very high | Very high |
 
 **Decision: O2.** The parallax math is four lines; owning it removes the registration and
 coverage bugs, and the editor and the game call the same function. Collision and simulation
 are engine-free in every option, so they do not decide the engine. O3/O4 buy nothing for
-parallax or collision and cost the whole editor. Revisit only when a standalone Rust client
+parallax or collision and cost the whole editor. O2 relies on three documented Godot
+mechanisms: a [SubViewport](https://docs.godotengine.org/en/stable/classes/class_subviewport.html)
+owns its canvas, so its camera cannot move editor UI; a
+[CanvasLayer](https://docs.godotengine.org/en/stable/classes/class_canvaslayer.html) is not
+moved by a `Camera2D` unless `follow_viewport_enabled`, so a backdrop plane stays where the
+function puts it; and
+[CanvasItem.draw_texture_rect](https://docs.godotengine.org/en/stable/classes/class_canvasitem.html#class-canvasitem-method-draw-texture-rect)
+with `tile = true` repeats a texture across a rect, which is all the repeat a layer needs.
+Revisit only when a standalone Rust client
 (the `--render-only` client of [TDD_Multiplayer-Modes](TDD_Multiplayer-Modes)) is actually
 built; the Rust parallax module (see [Math](TDD_Parallax-Scrolling.Math)) is reusable there.
 
@@ -89,12 +97,7 @@ Bevy is pre-1.0 and renames APIs between minor releases.
 audio needs are known. Choosing it then changes only step 4 and S1; steps 1-3 and 5-6 are
 identical. Until then O2 stays the plan, because the editor is the only renderer being built.
 
-Godot references for the mechanisms O2 relies on:
-[Parallax2D](https://docs.godotengine.org/en/stable/classes/class_parallax2d.html) (the node
-this design stops using),
-[CanvasItem.draw_texture_rect](https://docs.godotengine.org/en/stable/classes/class_canvasitem.html#class-canvasitem-method-draw-texture-rect)
-(`tile` argument, with `texture_repeat` enabled),
-[CanvasLayer](https://docs.godotengine.org/en/stable/classes/class_canvaslayer.html)
-(not moved by a `Camera2D` unless `follow_viewport_enabled`), and
-[SubViewport](https://docs.godotengine.org/en/stable/classes/class_subviewport.html)
-(own canvas, so a camera inside it cannot move editor UI).
+The node this design stops using, for reference:
+[Parallax2D](https://docs.godotengine.org/en/stable/classes/class_parallax2d.html)
+(`scroll_scale`, `screen_offset`, `repeat_size`, `repeat_times`: the engine-owned state of
+section 1).
