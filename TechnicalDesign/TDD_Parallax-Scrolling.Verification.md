@@ -21,10 +21,10 @@
 | Maps up to two rows high (GDD_World-Layout, GDD_Combat-Mechanics Blueprint 2B) | Math section 3 two-row example, section 5 fills |
 | Screen seams invisible, world coordinates continuous (TDD_Map-World) | Math section 1: one world space, no per-screen camera |
 | Camera starts on the player's last screen or the scenario start (TDD_Map-World) | Main section 4 |
-| Camera follows the player on both axes (GDD_World-Layout, added this run) | Main section 4 |
+| Camera follows the player on both axes, teleport is a cut ([GDD_World-Layout](GDD_World-Layout), rule confirmed by @me 2026-10-09) | Main section 4 |
 | Teleport is instant, may cross corridors ([GDD_Gameplay.Teleportation](GDD_Gameplay.Teleportation)) | Main section 4 cut; Data section 3 stack swap |
 | Each client sees only its own viewport (GDD_World-Layout EvE/ZvZ) | Main section 3: one `ViewState` per viewport, nothing global |
-| Runtime camera clamped, editor camera free ([TDD_Agent-Action-Architecture](TDD_Agent-Action-Architecture)) | Main section 4 |
+| Runtime camera clamped, editor camera free ([TDD_Agent-Action-Architecture](TDD_Agent-Action-Architecture)); editor bound = map + one screen (@me 2026-10-09) | Math section 5; Main section 4 |
 | Depth-layered, no scanline, holes are alpha (GDD_Art-Direction) | Data section 1, section 4 (RGBA PNG) |
 | Backdrop factors < 1, deepest slowest (GDD_Art-Direction) | Data section 4 plane and ordering rules |
 | Five layers + foreground per palette (GDD_Art-Direction) | Data section 1 (plus Sun = 7, the cap) |
@@ -36,20 +36,35 @@
 | Editor loads the whole world ([TDD_World-Archive](TDD_World-Archive)) | Main section 3 `WorldView` draws every screen in view |
 | Editor free scroll with live parallax, zoom (@me 2026-10-09) | Main section 3, section 4 |
 | Mouse wheel is the brush radius in the editor ([TDD_Collision-Map-Tooling](TDD_Collision-Map-Tooling)) | Main section 4: zoom on Ctrl+wheel and `+`/`-` |
+| Players backtrack in both directions ([GDD_World-Layout](GDD_World-Layout), [GDD_Game-Loop](GDD_Game-Loop)) | Math section 5: bounds are symmetric, the function has no direction |
+| Editor: screen spinner and minimap pick a screen ([TDD_World-Editor](TDD_World-Editor)) | Main section 4 "Jump": they now move the camera instead of switching the edited screen |
+| Editor composes backdrops statically ([TDD_Parallax-Background](TDD_Parallax-Background) section 4.2) | **Superseded** by live parallax (@me 2026-10-09), Main section 4 |
+| Editor layer list UI (`LayerList`, add/remove/reorder, visible, opacity) | Data section 3: edits an embedded stack (copy-on-write); visible/opacity are editor prefs |
+| Parallax verified in the Simulator tab, with a scroll limit | Main section 6 step 4: the Simulator uses `WorldView`; the limit is gone (Math section 5) |
+| Editor stays responsive and headless-safe ([TDD_Map-Screen-Editor](TDD_Map-Screen-Editor)) | Math section 7 "Headless"; redraw only on `ViewState` change |
+| Editor window 1920 x 1080 | `ref_view_px` (Data section 1); other sizes handled by Math section 7 "Resize" |
+| Backdrop art to editable tiles (#76) | unchanged; Main section 5 |
+| Fixed 60 Hz tick ([TDD_Physics](TDD_Physics)) | Main section 3: the camera follows the interpolated render position, between ticks |
+| Sub-tile mask, 30 degree slopes, entity AABB, cosmetic projectiles, animation never collides (TDD_Physics, [TDD_Tile-Sub-Tile-Resolution](TDD_Tile-Sub-Tile-Resolution)) | Main section 5: collision is untouched by this design; backdrops never collide |
+| Tile `z_depth` overlays (Sub-Tile section 8.6) | Data section 2: name and meaning kept |
+| Special `gravity_direction` maps (TDD_Physics) | **Out of scope:** the camera's "down" stays screen-down; revisit when such a map exists |
+| Server is authoritative ([TDD_World-Editor](TDD_World-Editor)) | Main section 5: camera and parallax are client-only |
 | Physics deterministic, kinematic, tile-based, Rust ([TDD_Physics](TDD_Physics)) | Main section 5 |
-| **Out of scope:** minimap (own GDD section), palettes and muted contrast (art pass), animated backdrops and day/night (no GDD requirement), village isometric view (separate pipeline, [TDD_Map-Village](TDD_Map-Village)) | - |
+| **Out of scope - minimap** (toggle, ladder `d = 4/8/16`, panel 480 x 264, window clamp, dots, zoom trigger; [GDD_World-Layout](GDD_World-Layout#minimap)) | the minimap has its own GDD section and a separate future TDD. Only contact point: its view rectangle is read from the main `ViewState` |
+| **Out of scope - art:** palettes and muted contrast (art pass), animated backdrops and day/night (no GDD requirement), village isometric view (separate pipeline, [TDD_Map-Village](TDD_Map-Village)) | - |
 
-## 2. Tests
+## 2. Tests (plan)
 
-Every test is shown to fail under its mutation before it is trusted (see the
-[test falsifiability rule](TDD_Parallax-Restack-2026-09-30) lesson: a GREEN probe once watched a
-hidden strip). Values are chosen so that the expected result differs from the starting state.
+None of these tests exist yet; this run was design only and ran no test. Each one is
+**trusted only after it has been seen to fail under its mutation** (the
+[restack lesson](TDD_Parallax-Restack-2026-09-30): a GREEN probe once watched a hidden strip).
+Values are chosen so that the expected result differs from the starting state.
 
 ### 2.1 Rust, `cargo test -p sstd-core parallax`
 
 | # | Claim | Test | Mutation that must turn it red |
 |---|---|---|---|
-| U1 | Registration holds for any window | camera at anchor; views 800 x 800, 1920 x 1080, 2560 x 1440; all six layers give the same `art_screen_left` | replace `anchor` with `0` in (1): spread becomes `half_view * (1 - rate)`, the #88 values |
+| U1 | Registration holds for any window | anchor `(960, 540)` (non-zero, so the mutation shows); camera at anchor; views 800 x 800, 1920 x 1080, 2560 x 1440; all six layers give the same `art_screen_left` | replace `anchor` with `0` in (1): layers then differ by `anchor_x * (1 - rate)`, e.g. Sky 864 px vs Hills 480 px |
 | U2 | Shift ratio equals the rate | camera `+1000` px: each layer moves `-1000 * rate` px | use `1 - rate` |
 | U3 | A body at infinity is fixed | Sun placement is identical over 50 camera positions, both axes | parse `"inf"` as `9` |
 | U4 | Vertical coverage | two-row map, camera y from 540 to 1572 step 1, zoom `1` and `0.25`: sky art plus fills covers every screen row | set Sky `fill_above` to `transparent` |
@@ -57,18 +72,30 @@ hidden strip). Values are chosen so that the expected result differs from the st
 | U6 | Repeat is seamless in motion | camera moved by `period_px / rate` gives the same placement | drop `rem_euclid` |
 | U7 | Each validation rule fires | one bad fixture per rule in Data section 4, each must be rejected with its journal line | delete the rule: its fixture loads |
 | U8 | Migration is lossless | today's `manifest.json` -> `stack.json`: all twelve rates within `1e-4` | swap `vertical_damping` and `rate_x` |
-| U9 | Bounds | one-row map: camera centre y stays 540 at every player y | remove the small-map branch |
+| U9 | Small-map bound | one-row map: camera centre y stays 540 at every player y | remove the small-map branch |
+| U10 | Map rectangle | screens `"-2,0"`, `"0,0"`, `"0,1"` give `[-3840, 1920) x [0, 2112)` | use `max_col` without `+ 1` |
+| U11 | Editor margin bound | editor bound = map rectangle grown by 1920 x 1056 per side; game bound = map rectangle | margin `0` in the editor |
+| U12 | Simulation ignores the camera (blocked until the Phase 2 sim exists) | run one scenario twice with two different camera paths; the sim state hash is equal at every tick | feed the camera position into an observation the sim reads |
 
-### 2.2 Godot, headless (`godot --headless --script`)
+### 2.2 Godot, headless (`godot --headless --script`): wiring, not pixels
+
+Headless has no renderer (Math section 7), so these tests prove the **data path** only. None
+of them may be cited as proof that something is drawn; G5, G7 and S1 do that.
 
 | # | Claim | Test | Mutation |
 |---|---|---|---|
-| G1 | The backdrop is actually drawn | instantiate `WorldView`; `BackPlane` and `FrontPlane` are `visible`; `ParallaxDraw.last_placements()` equals the bridge result for the same `ViewState` | set `BackPlane.visible = false`; skip one layer |
+| G1 | The draw nodes receive the right placements | instantiate `WorldView`; `BackPlane` and `FrontPlane` are `visible`; `ParallaxDraw.last_placements()` equals the bridge result for the same `ViewState` | set `BackPlane.visible = false`; skip one layer |
 | G2 | Editor and game agree | Map Editor and Simulator `WorldView`s given one `ViewState` return equal placements | pass a constant zoom in the editor |
 | G3 | UI never moves (lesson of #89) | after camera moves and zooms, every editor `Control` keeps its global rect | move the `Camera2D` out of the SubViewport |
 | G4 | Old worlds load | a world with only `layers.json` loads `neutral_default`, writes prefs, logs one line per retired path | skip the legacy reader |
+| G6 | Game camera rules | game `CameraController` refuses `zoom != 1`; a teleport moves `cam_center` to the destination in one frame and swaps the stack in that same frame | add a tween; allow zoom |
 
-### 2.3 Screenshots (gRPC `capture_screenshot`, [TDD_GRPC-Editor-Control](TDD_GRPC-Editor-Control))
+### 2.3 Godot with a renderer: pixels
 
-S1: golden frames at three camera positions (anchor, `+1000` x, top row), compared with a small
-per-pixel tolerance. Mutation: change one `parallax_depth`; the diff must exceed the tolerance.
+Run windowed (or under a virtual display on Linux CI); read `SubViewport.get_texture().get_image()`.
+
+| # | Claim | Test | Mutation |
+|---|---|---|---|
+| G5 | Zoomed tiling has the right period (resolves the Math section 7 unknown) | zoom `1` and `0.25`: the Sky pattern repeats every 1920 px and 480 px on screen | remove the `draw_set_transform` scale: period at `0.25` reads 1920 |
+| G7 | The 24 px overhang shows the backdrop | one-row map: the bottom 24 screen rows are the Sky `fill_below` colour, not the clear colour | set the fill to `transparent` |
+| S1 | Whole frames match | golden frames at anchor, `+1000` x, and top row via gRPC `capture_screenshot` ([TDD_GRPC-Editor-Control](TDD_GRPC-Editor-Control)), small per-pixel tolerance | change one `parallax_depth`; the diff must exceed the tolerance |
