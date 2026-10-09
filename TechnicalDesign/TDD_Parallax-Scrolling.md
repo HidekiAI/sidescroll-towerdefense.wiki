@@ -50,7 +50,8 @@ Meanwhile the Map Editor never showed parallax, and no game renderer exists yet.
 WorldView              (SubViewportContainer, stretch = true)
 +-- Viewport           (SubViewport: own canvas, own camera)
     +-- BackPlane      (CanvasLayer, layer = -1)  +-- ParallaxDraw  plane = back
-    +-- World          (Node2D: tiles, entities, editor overlays; drawn per visible screen)
+    +-- World          (Node2D: one ScreenGridDisplay per occupied screen at (col*1920, row*1056),
+                        entities; a screen draws only when it intersects the view rect)
     +-- Camera2D       position = cam_center, zoom = zoom
     +-- FrontPlane     (CanvasLayer, layer = 1)   +-- ParallaxDraw  plane = front
     +-- Overlay        (CanvasLayer, layer = 2, follow_viewport_enabled = true)
@@ -61,7 +62,10 @@ A `CanvasLayer` is not moved by the `Camera2D`, so only `World` follows the came
 editor's overlays sit on `Overlay`, above the front plane, so foreground art never hides the
 grid or the cursor; `follow_viewport_enabled` makes that layer track the camera like `World`
 ([CanvasLayer](https://docs.godotengine.org/en/stable/classes/class_canvaslayer.html#class-canvaslayer-property-follow-viewport-enabled)).
-The game has no `Overlay`; its HUD lives outside the `SubViewport`.
+The game has no `Overlay`; its HUD lives outside the `SubViewport`. `ScreenGridDisplay` is
+the existing `tile_grid_display.gd` draw code under a positioned parent; culling, filtering at
+zoom `< 1`, undo across seams and the active screen: [Math](TDD_Parallax-Scrolling.Math)
+section 7 "Editor world".
 `ParallaxDraw._draw()` asks the bridge for placements and draws each layer with
 `draw_texture_rect(texture, rect, tile = true)` (`texture_repeat` enabled), plus its fill
 rectangles. It redraws when the `ViewState` changes, not every frame.
@@ -97,9 +101,10 @@ screen). Nothing is global, which is what the EvE/ZvZ visibility rule needs.
 |---|---|---|
 | Follow | player render position, both axes (@me 2026-10-09) | none; free pan (middle drag, scrollbars, arrow keys) |
 | Bounds | the map rectangle (Math section 5) | the map rectangle plus one screen of margin on every side (@me 2026-10-09) |
+| Window | always `1920 x 1080` logical px, scaled to the window with the aspect kept, letterboxed when it differs (@me 2026-10-09; Godot stretch `canvas_items` + `keep`): one screen wide on every monitor, so `view_w/h_px` is constant | the `WorldView` panel is any size, no letterbox; `view_w/h_px` = panel size (Math section 7 "Window") |
 | Zoom | always `1` | ladder `2 / 1 / 0.5 / 0.25` on Ctrl+wheel and `+` / `-` (plain wheel stays brush radius); zoom keeps the world point under the cursor fixed by moving `cam_center` |
 | Start | player's last screen, or the scenario start screen | the screen chosen in the screen spinner or minimap |
-| Jump | teleport = cut (@me 2026-10-09): camera snaps, stack swaps on the same frame if the corridor's stack differs | spinner or minimap pick moves `cam_center` to that screen's centre |
+| Jump | teleport = cut (@me 2026-10-09): camera snaps, stack swaps on the same frame if the corridor's stack differs (textures preloaded on entering the teleporter's screen, Math section 7 "Cut frame") | spinner or minimap pick moves `cam_center` to that screen's centre and makes it the active screen for add / delete / move / clone |
 | Parallax | always on | always on (live preview); per-layer `visible`/`opacity` from editor prefs |
 | Bad stack | falls back to `neutral_default`, one `FALLBACK` journal line, never crashes (Data section 4) | same, plus the failure shown in the status HUD |
 | Edit target | - | the cell under the cursor (@me 2026-10-09): world px -> world tile `(floor(world_px_x / 32), floor(world_px_y / 32))` -> screen `(floor(tile_col / 60), floor(tile_row / 33))` + local tile. A stroke that crosses a seam edits both screens. A cell with no screen (margin or an empty L-shape cell) is not painted; it logs `editor.paint SKIP no_screen cell=<col,row>` |
@@ -126,11 +131,12 @@ a follow-up there. Input, resize, HiDPI and headless behaviour: [Math](TDD_Paral
 | Step | Work | Closes |
 |---|---|---|
 | 1 | `sstd-core::parallax`: `place_layer`, `validate`, fallback, manifest migration, tests U1-U11, U13-U17, U19-U21 (U12 when the sim exists) | #91 |
-| 2 | `gen-backdrop` emits `stack.json`, a 1080 px sky without the disc, and `sun.png`; U18 | #90 |
+| 2 | `gen-backdrop` emits `stack.json` with fills from the real edge rows, a 1080 px sky without the disc, and `sun.png`; U18, U22 | #90 |
 | 3 | `SstdBridge.parallax_placements` | - |
-| 4 | `WorldView` + `ParallaxDraw`; the Simulator uses it; `Parallax2D` and `backdrop_preview.tscn` removed; game camera controller; G1, G3, G5, G6, G7, G9, G11, G12, G13, G15, S1 | #88, #99, #101 |
-| 5 | Map Editor on `WorldView`: free scroll, zoom ladder, live parallax, paint mapping, `Overlay`; G2, G8, G10, G14 | #87, #100 |
+| 4 | `WorldView` + `ParallaxDraw`; the Simulator uses it; `Parallax2D` and `backdrop_preview.tscn` removed; game camera controller and stretch settings; G1, G3, G5, G6, G7, G9, G12, G13, G15, S1 | #88, #99, #101 |
+| 5 | Map Editor on `WorldView`: `ScreenGridDisplay` per screen with culling, free scroll, zoom ladder, live parallax, paint mapping, `Overlay`; G2, G8, G10, G14, G16, G17 | #87, #100 |
 | 6 | World archive `backdrop.json` + legacy `layers.json` reader; G4 | - |
+| 7 | **Deferred until the archive has corridors** ([TDD_World-Archive](TDD_World-Archive) work, not this design): per-corridor stack and anchor override, teleport preload and swap; G11 | - |
 
 ## 7. Resolved and open questions
 

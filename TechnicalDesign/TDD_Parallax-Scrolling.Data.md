@@ -79,11 +79,13 @@ Location: `editor/assets/backdrop_stacks/<stack_key>/stack.json` plus its PNGs. 
     to the sky height; the art pass owns the final "low sun" position of
     [GDD_Art-Direction](GDD_Art-Direction#parallax-background), and moves `ref_screen_top_px`
     when it decides.
-  - Fills: `fill_above` / `fill_below` = the mean colour of the PNG's top / bottom row, or
-    `transparent` when that row is fully transparent. For the sky the haze averages to zero
-    over a row, so the values are the generator's gradient ends: top `[138, 152, 172]` =
-    `#8A98AC`, bottom `[196, 204, 210]` = `#C4CCD2`. The Hills and Forest `fill_below` values
-    above are placeholders until the generator emits them from the real PNGs.
+  - Fills: `gen-backdrop` computes `fill_above` / `fill_below` as the per-channel mean of the
+    PNG's actual top / bottom row after every effect (gradient, haze, clamp), rounded, or
+    `transparent` when that row is fully transparent (U22). The sky values above are the
+    gradient ends `[138, 152, 172]` = `#8A98AC` and `[196, 204, 210]` = `#C4CCD2`, the best
+    estimate before the PNG exists: the haze shift is clamped to `+/-20` levels and is not
+    guaranteed to average to zero, so the emitted values may differ by up to 20 levels. The
+    Hills and Forest `fill_below` values are placeholders on the same footing.
 - **Sun or moon.** A celestial body is any layer with `parallax_depth: "inf"` and
   `repeat_x: false`. A night-palette stack names it `Moon` and points `file` at `moon.png`;
   nothing else differs. One celestial layer per stack keeps the count at the cap of 7; the GDD
@@ -117,7 +119,8 @@ the rate (tiles: always `1`; front plane: `> 1`).
 | `anchor` (optional) | `{ "world_px_x", "world_px_y" }`. Default: the camera centre at the home view = screen column 0 (or the leftmost column if the map has no column 0), bottom row, clamped by [Math](TDD_Parallax-Scrolling.Math) section 5 |
 
 Corridors: [TDD_Map-Hierarchy](TDD_Map-Hierarchy) gives each corridor a biome, but the world
-archive has no corridor yet, so v1 binds per world. When the archive gains corridors, a
+archive has no corridor yet, so v1 binds per world. When the archive gains corridors
+([main](TDD_Parallax-Scrolling) section 6 step 7, deferred), a
 corridor's `backdrop_stack_key` and `anchor` override the world values, the anchor defaulting
 to the home view of that corridor's own rectangle. A teleport into a corridor with a different
 stack swaps the stack and the anchor on the cut frame, so the destination composite is

@@ -43,15 +43,20 @@ that matters is the editor UI, which is all Godot.
 
 ## 3. Engine options
 
+Score per cell: `5` = solved with no new risk, `4` = solved with known small work, `3` =
+workable with a real cost or an open unknown, `2` = large cost, `1` = an open bug or a rewrite.
+Total = sum of the seven rows (max 35).
+
 | Criterion | O1 Finish `Parallax2D` (#101) | **O2 Godot 4.7, owned parallax** | O3 Bevy + egui | O4 macroquad + egui |
 |---|---|---|---|---|
-| Parallax | Engine-owned; registration is the open bug | One pure function, unit-tested | None built in; own code | None built in; own code |
-| Tile collision | Not affected (custom, `sstd-core`) | Same | Same | Same |
-| Editor UI | Kept | Kept | Full rewrite in egui | Full rewrite in egui |
-| Headless simulation | Rust `sstd-core`, engine-free | Same | Same | Same |
-| Editor live parallax | Needs a `Camera2D` per editor view as well | Same function, any view state | Own code | Own code |
-| Testable without a window | No: needs an instantiated scene and camera group | **Yes**: `cargo test` on the function, plus one scene test | Partly | Partly |
-| Migration cost | Low, but open-ended (third redo of framing) | Medium: new Rust module `sstd-core::parallax` (function, validation, migration, tests), one bridge method, a `WorldView` scene with two `ParallaxDraw` nodes and a `CameraController` per client; removes the 6 `Parallax2D` nodes, `backdrop_preview.tscn` and the 240 px clamp | Very high | Very high |
+| Parallax | **1** Engine-owned; registration is the open bug | **5** One pure function, unit-tested | **3** None built in; own code, tiling API unverified | **3** None built in; own code |
+| Tile collision | **5** Not affected (custom, `sstd-core`) | **5** Same | **5** Same | **5** Same |
+| Editor UI | **5** Kept | **5** Kept | **1** Full rewrite in egui | **1** Full rewrite in egui |
+| Headless simulation | **5** Rust `sstd-core`, engine-free | **5** Same | **5** Same | **5** Same |
+| Editor live parallax | **2** Needs a `Camera2D` per editor view as well | **5** Same function, any view state | **3** Own code | **3** Own code |
+| Testable without a window | **2** No: needs an instantiated scene and camera group | **5** `cargo test` on the function, plus one scene test | **3** Partly | **3** Partly |
+| Migration cost | **3** Low, but open-ended (third redo of framing) | **4** Medium: new Rust module `sstd-core::parallax` (function, validation, migration, tests), one bridge method, a `WorldView` scene with two `ParallaxDraw` nodes and a `CameraController` per client; removes the 6 `Parallax2D` nodes, `backdrop_preview.tscn` and the 240 px clamp | **1** Very high | **1** Very high |
+| **Total** | **23** | **34** | **21** | **21** |
 
 **Decision: O2.** The parallax math is four lines; owning it removes the registration and
 coverage bugs, and the editor and the game call the same function. Collision and simulation
@@ -64,9 +69,12 @@ moved by a `Camera2D` unless `follow_viewport_enabled`, so a backdrop plane stay
 function puts it; and
 [CanvasItem.draw_texture_rect](https://docs.godotengine.org/en/stable/classes/class_canvasitem.html#class-canvasitem-method-draw-texture-rect)
 with `tile = true` repeats a texture across a rect, which is all the repeat a layer needs.
-Revisit only when a standalone Rust client
-(the `--render-only` client of [TDD_Multiplayer-Modes](TDD_Multiplayer-Modes)) is actually
-built; the Rust parallax module (see [Math](TDD_Parallax-Scrolling.Math)) is reusable there.
+Two revisit points, not one: the **game client** engine (O2 or the O3a split of section 4) is
+decided at implementation step 4, when the client is actually started; the **editor** stays
+O2 for good unless a standalone Rust client (the `--render-only` client of
+[TDD_Multiplayer-Modes](TDD_Multiplayer-Modes)) is built and @me then wants the editor to
+follow it, which is the full O3. The Rust parallax module (see
+[Math](TDD_Parallax-Scrolling.Math)) is reusable in every case.
 
 ## 4. The Bevy route (kept open as an option, @me 2026-10-09)
 
@@ -94,8 +102,9 @@ image mode can tile a texture across a sprite larger than the image (the role
 Bevy is pre-1.0 and renames APIs between minor releases.
 
 **When to take it:** when the game client work starts (implementation step 4) and the HUD, input and
-audio needs are known. Choosing it then changes only step 4 and S1; steps 1-3 and 5-6 are
+audio needs are known. Choosing it then changes only step 4 and S1; steps 1-3 and 5-7 are
 identical. Until then O2 stays the plan, because the editor is the only renderer being built.
+This is the game-client revisit point of section 3; the editor's is separate and later.
 
 The node this design stops using, for reference:
 [Parallax2D](https://docs.godotengine.org/en/stable/classes/class_parallax2d.html)
