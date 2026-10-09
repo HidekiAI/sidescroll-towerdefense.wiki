@@ -1,0 +1,127 @@
+# TDD Parallax Scrolling: Data Model, Persistence and Migration
+
+> **TL;DR:** A **stack** (`stack.json` + PNGs) describes the layers once; a world says which
+> stack it uses in a new `backdrop.json`, or embeds its own. Distance is `parallax_depth`, draw
+> order is `draw_order`, and the tile `z_depth` keeps its meaning: three names, three
+> quantities. The sun gets its own layer at `"inf"`. Every current field has a migration row.
+> Part of [TDD_Parallax-Scrolling](TDD_Parallax-Scrolling). Detail below.
+
+---
+
+## 1. Stack file
+
+Location: `editor/assets/backdrop_stacks/<stack_key>/stack.json` plus its PNGs. It replaces
+`editor/assets/backdrop_layers/manifest.json` and is emitted by `tools/gen-backdrop`.
+
+```json
+{
+  "schema_version": 2,
+  "stack_key": "neutral_default",
+  "palette_key": "neutral",
+  "ref_view_px": { "width": 1920, "height": 1080 },
+  "layers": [
+    { "name": "Sky",        "file": "sky.png",         "plane": "back",  "draw_order": 0,
+      "parallax_depth": 9,       "vertical_damping": 0.8,    "repeat_x": true,
+      "ref_screen_left_px": 0, "ref_screen_top_px": 0,
+      "fill_above": "#5A6E8CFF", "fill_below": "#8C9AAAFF" },
+    { "name": "Sun",        "file": "sun.png",         "plane": "back",  "draw_order": 1,
+      "parallax_depth": "inf",   "vertical_damping": 1.0,    "repeat_x": false,
+      "ref_screen_left_px": 1248, "ref_screen_top_px": 200,
+      "fill_above": "transparent", "fill_below": "transparent" },
+    { "name": "HighClouds", "file": "clouds_high.png", "plane": "back",  "draw_order": 2,
+      "parallax_depth": 4,       "vertical_damping": 0.85,   "repeat_x": true,
+      "ref_screen_left_px": 0, "ref_screen_top_px": 80,
+      "fill_above": "transparent", "fill_below": "transparent" },
+    { "name": "LowClouds",  "file": "clouds_low.png",  "plane": "back",  "draw_order": 3,
+      "parallax_depth": 2.3333,  "vertical_damping": 0.8333, "repeat_x": true,
+      "ref_screen_left_px": 0, "ref_screen_top_px": 260,
+      "fill_above": "transparent", "fill_below": "transparent" },
+    { "name": "Hills",      "file": "hills.png",       "plane": "back",  "draw_order": 4,
+      "parallax_depth": 1,       "vertical_damping": 0.84,   "repeat_x": true,
+      "ref_screen_left_px": 0, "ref_screen_top_px": 696,
+      "fill_above": "transparent", "fill_below": "#3C4650FF" },
+    { "name": "Forest",     "file": "forest.png",      "plane": "back",  "draw_order": 5,
+      "parallax_depth": 0.4286,  "vertical_damping": 0.8571, "repeat_x": true,
+      "ref_screen_left_px": 0, "ref_screen_top_px": 760,
+      "fill_above": "transparent", "fill_below": "#2D3238FF" },
+    { "name": "Foreground", "file": "foreground.png",  "plane": "front", "draw_order": 0,
+      "parallax_depth": -0.2308, "vertical_damping": 0.8846, "repeat_x": true,
+      "ref_screen_left_px": 0, "ref_screen_top_px": 760,
+      "fill_above": "transparent", "fill_below": "transparent" }
+  ]
+}
+```
+
+- Art size is read from the PNG, never stored, so it cannot drift. `period_px` = PNG width.
+- The Sky PNG becomes 1920 x 1080 (no 240 px overscan) and no longer contains the sun disc.
+- Depths and dampings are the lossless values of [TDD_Parallax-Depth](TDD_Parallax-Depth) §5.2.
+  The `ref_screen_top_px` values and fill colours are initial values for the neutral art; the
+  art pass owns them.
+
+## 2. Names: three quantities, three fields (resolves TDD_Parallax-Depth §7)
+
+| Field | Type | Meaning | Where |
+|---|---|---|---|
+| `parallax_depth` | number in `(-1, +inf)` or `"inf"` | distance from the play plane; drives the rate | stack layer |
+| `draw_order` | int, unique per plane | compositing order, ascending = drawn later | stack layer |
+| `z_depth` | int `-1/0/+1` | tile overlay depth, unchanged | tile data ([TDD_Tile-Sub-Tile-Resolution](TDD_Tile-Sub-Tile-Resolution) §8.6) |
+
+`plane` says which side of the tile layer a layer is drawn on: `back` before tiles, `front`
+after. Tile `z_depth +1` overlays and the `front` plane both cover entities; the difference is
+the rate (tiles: always `1`; front plane: `> 1`).
+
+## 3. World binding (new `backdrop.json` in the world archive)
+
+```json
+{ "version": 1, "stack_key": "neutral_default" }
+```
+
+| Key | Rule |
+|---|---|
+| `stack_key` | stack from the library. Ignored when the world embeds `backdrop/stack.json` |
+| `backdrop/stack.json` + PNGs (optional) | an embedded stack, so a world stays self-contained ([TDD_World-Archive](TDD_World-Archive) §2). Editing layers in the editor makes an embedded copy (copy-on-write) |
+| `anchor` (optional) | `{ "world_px_x", "world_px_y" }`. Default: the camera centre at the home view = screen column 0, bottom row, clamped by [Math](TDD_Parallax-Scrolling.Math) §5 |
+
+Corridors: [TDD_Map-Hierarchy](TDD_Map-Hierarchy) gives each corridor a biome, but the world
+archive has no corridor yet, so v1 binds per world. When the archive gains corridors, a
+corridor's `backdrop_stack_key` overrides the world value; a teleport into a corridor with a
+different stack swaps the stack on the cut frame.
+
+Defaults for new worlds: `backdrop_stacks/biome_defaults.json` maps `biome_key -> stack_key`.
+It only proposes; the world stores its choice, so the many-to-many biome/palette mapping of
+[GDD_Art-Direction](GDD_Art-Direction#biome-palette) is not forced into one stack per biome.
+
+Editor-only view state (layer `visible`, `opacity`) moves to `user://editor_prefs.json`, keyed
+by `stack_key` + layer `name`. It was never runtime data: the game has no layer opacity.
+
+## 4. Validation (load time, `sstd-core::parallax::validate`)
+
+Each failure is one journal line:
+`parallax.validate FAIL stack=<key> layer=<name> field=<field> value=<value> rule=<rule>`.
+
+| Rule | Why |
+|---|---|
+| `parallax_depth > -1`, or exactly the string `"inf"`; `null` and other strings rejected | `-1` is a layer at the camera (TDD_Parallax-Depth §2.2) |
+| `vertical_damping` in `[0, 1]` | it damps, it is not a rate |
+| `plane = back` needs `parallax_depth >= 0`; `plane = front` needs `< 0` | a back layer cannot be nearer than the tiles |
+| within a plane, `draw_order` unique, and ascending `draw_order` has non-increasing `parallax_depth` (`"inf"` largest). The **base layer** (lowest `draw_order` of the back plane) is exempt | far layers are drawn first. The base is the opaque sky canvas: a sun at `"inf"` must be drawn on top of it, not hidden under it |
+| the lowest-`draw_order` back layer has an all-opaque PNG and opaque `fill_above` / `fill_below` | coverage rule, [Math](TDD_Parallax-Scrolling.Math) §5 |
+| `file` exists and is an RGBA PNG; `repeat_x` layers keep gen-backdrop's seamless-edge test | holes are alpha; seams must not show |
+| layer count `<= parallax.max_layers` (7) | performance budget, unchanged |
+
+## 5. Migration
+
+| Today | Becomes | Rule |
+|---|---|---|
+| `manifest.json` `scroll_scale_x`, `scroll_scale_y` | `parallax_depth`, `vertical_damping` | `1 / rate_x - 1`; `rate_y / rate_x` |
+| `repeat_size_x: 1920`, `repeat_size_y: 0` | `repeat_x: true` | period = PNG width |
+| `z_index` | `draw_order`; Foreground (`z_index 10`) gets `plane: front` | order preserved |
+| `height_px`, `width_px`, `overscan_px` | dropped | read from the PNG; fills replace overscan |
+| `backdrop_preview.tscn` `Backdrops.position (-960, -291)` | dropped | `ref_screen_left_px` / `ref_screen_top_px` per layer |
+| world `layers.json` `{name, z_order, path}` | `backdrop.json` (+ embedded stack if a `path` is not in the library) | `z_order < 0` -> `back`, `>= 0` -> `front`; retired `layer_*.png` paths -> default stack, one journal line each |
+| world `layers.json` `visible`, `opacity` | `user://editor_prefs.json` | read once on load; never written back to the world |
+| `biome_backdrop_layers` (SQL, doc only, never built) | retired | replaced by the stack library + `biome_defaults.json` |
+| config `parallax.vertical_travel_px`, `parallax.subpixel_quantize`, `parallax.default_depths`, `parallax.layer_texture_width_px` | removed (never seeded) | replaced by bounds, snap rule and PNG size |
+
+The loader keeps reading `layers.json` for old worlds and stops writing it. A world with
+neither file gets `neutral_default`.
