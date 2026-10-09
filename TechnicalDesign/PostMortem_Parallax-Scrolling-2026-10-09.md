@@ -43,6 +43,13 @@ Status: **IN PROGRESS** (living document, updated after every step).
 | 4 | Wrote the data model: stack.json, backdrop.json binding, three-name split, validation, migration table | new: TDD_Parallax-Scrolling.Data |
 | 5 | Wrote GDD traceability table and test plan (Rust U1-U9, Godot G1-G4, screenshot S1), each with its mutation | new: TDD_Parallax-Scrolling.Verification |
 
+| 6 | Wrote the main page (decisions D1-D9, `WorldView`, camera rules, implementation order) | new: TDD_Parallax-Scrolling |
+| 7 | Aligned the GDD and older TDD pages (section 4 below) | 8 existing pages |
+| 8 | Iteration 1 critic: 72. @me answered its two questions: editor bound = map + one screen; both-axis follow, teleport cut and static sun confirmed. The answers matched the draft, so the same draft was not re-scored | post-mortem |
+| 9 | Iteration 2: fixed broken bytes; derived placements, sun and fills from existing data; map rectangle and editor bound; zoomed tiling, input, resize, headless; traceability rows for minimap, editor and physics; tests split into wiring (headless) and pixels (renderer), plus U10-U12, G5-G7 | all five TDD pages |
+
+No test was run in this run: it was design only, and the code repo was not touched.
+
 ## 4. Page changes (before vs after)
 
 | Page | Before | After |
@@ -64,4 +71,15 @@ Status: **IN PROGRESS** (living document, updated after every step).
 
 ## 6. Still open
 
-Filled in at the end of each iteration.
+| Item | Owner | Where |
+|---|---|---|
+| Does `draw_texture_rect(tile = true)` repeat in the item's local space under `draw_set_transform`? Decides whether one call per layer suffices at zoom < 1 | spike G5 | Math section 7 |
+| Village hub palette row, though the village is isometric | @me | GDD_Art-Direction |
+| Do N/S corridors scroll horizontally or vertically | @me | GDD_World-Layout |
+| Split screen for local co-op | @me | GDD_Gameplay.Multiplayer |
+| Minimap window size and vertical follow target | minimap TDD | GDD_World-Layout |
+| Zoom RPC for gRPC `CameraService` | follow-up | TDD_Agent-Action-Architecture |
+| Code-repo docs (`docs/PLAN-2026-10-06-subviewport-backdrop.md`, `docs/SESSION-CHECKPOINT.md`) describe a branch that no longer exists | next code session | code repo (read-only here) |
+| Stale grid sizes (30 x 16, 20 x 15, 64 px) on other wiki pages | cleanup | TDD_Map-Hierarchy, TDD_Map-World, Terminology, Sub-Tile |
+| Commit hashes in older wiki pages, against the no-hash rule (found by the critic) | cleanup | Engineering-Audit, TDD_Def-Overrides, TODO |
+| Follow-up tickets for the six implementation steps (TDD_Parallax-Scrolling section 6) | @me | issue tracker (not filed in this run) |
