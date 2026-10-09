@@ -7,6 +7,12 @@
 > [2D Parallax tutorial](https://docs.godotengine.org/en/stable/tutorials/2d/2d_parallax.html)
 > (revised 2026-09-30, see §3.1).
 
+> **Partly superseded 2026-10-09 by [TDD_Parallax-Scrolling](TDD_Parallax-Scrolling).**
+> Still in force here: §1 intent, §2 layer model and holes, §4.1 art generation, §5 D5/D7/D9/D10.
+> Replaced there: §3 rendering (`Parallax2D` is no longer used), §3.3 vertical coverage
+> (the 240 px clamp is deleted), §4 data model (`biome_backdrop_layers` is retired), the §4.2
+> draw path and persistence, §6 validation, §7 config.
+
 ---
 
 ## 1. Intent

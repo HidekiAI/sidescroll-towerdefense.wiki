@@ -211,7 +211,10 @@ and makes it the monotonic **compositing order**.
 `z_depth` is used here to avoid the collision. The collision still deserves a deliberate
 resolution rather than two fields that happen to differ: either rename the compositing ordinal,
 or state in [TDD_Parallax-Background](TDD_Parallax-Background) that the two are unrelated and
-must not be conflated. **Open.**
+must not be conflated. **Resolved 2026-10-09** by
+[TDD_Parallax-Scrolling.Data](TDD_Parallax-Scrolling.Data) section 2: this page's quantity is
+renamed `parallax_depth`, the compositing ordinal is `draw_order`, and `z_depth` keeps its tile
+meaning (`-1/0/+1`, a third quantity that also collided). The formula on this page is unchanged.
 
 ---
 

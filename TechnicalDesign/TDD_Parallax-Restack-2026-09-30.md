@@ -5,7 +5,9 @@
 > [TDD_Parallax-Background](TDD_Parallax-Background); this page records *why* each call
 > was made, including the calls that went against the obvious default.
 
-Status: decisions taken, implementation pending. Related: issue #68, the
+Status: decisions taken; the `Parallax2D` node contract (section 1) was dropped on 2026-10-09
+by [TDD_Parallax-Scrolling](TDD_Parallax-Scrolling); the self-generated art (2.1) and the
+5+1 stack (2.2) still stand. Related: issue #68, the
 `TODO.md` row TS71, and the code repo's `docs/PLAN-2026-09-30-parallax-tutorial-stack.md`.
 
 ---

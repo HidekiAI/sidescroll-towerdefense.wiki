@@ -91,7 +91,14 @@ scanline-fake sprites.
   sky, two cloud bands, hills, near detail — plus a foreground plane that frames the
   action. The mechanical layer list, the per-axis scroll factors and the compositing
   rules are owned by [TDD_Parallax-Background](TDD_Parallax-Background#2-layer-model);
-  this table is the *content* of each layer, not the stack's structure.
+  rendering, camera and data by [TDD_Parallax-Scrolling](TDD_Parallax-Scrolling).
+  This table is the *content* of each layer, not the stack's structure.
+- **The sun and moon stay put.** A celestial body is infinitely far away, so it never
+  scrolls and never repeats, whichever way the camera moves. It is its own layer, not
+  part of the sky art.
+- **No visible edge.** Looking up or down a two-row map never shows where a layer's
+  art ends: each layer continues with its edge colour (sky colour above, ground
+  colour below).
 
 | Palette | Sky (L0) | Clouds (L1, L2) | Hills (L3) | Near detail (L4) |
 |---|---|---|---|---|

@@ -45,7 +45,16 @@ Status: **IN PROGRESS** (living document, updated after every step).
 
 ## 4. Page changes (before vs after)
 
-Filled in as pages change.
+| Page | Before | After |
+|---|---|---|
+| TDD_Parallax-Scrolling (+ .Evaluation, .Math, .Data, .Verification) | did not exist | new main spec and four sub-pages |
+| TDD_Parallax-Background | sole spec; `Parallax2D`, 240 px clamp, `biome_backdrop_layers` | banner: which sections still apply, which are replaced |
+| TDD_Parallax-Depth | section 7 name clash **Open** | **Resolved**: `parallax_depth` / `draw_order` / tile `z_depth` |
+| TDD_Parallax-Restack-2026-09-30 | "implementation pending" | status: `Parallax2D` contract dropped; art and 5+1 stack stand |
+| GDD_World-Layout | no main-camera rule (follow was only implied by the minimap) | **Camera** bullet: 1:1, follows on both axes, stops at map edges, teleport cuts, sun still |
+| GDD_Art-Direction | sun only as palette text | sun and moon stay put; no visible layer edge on tall maps; link to the new TDD |
+| TDD_Map-World, TDD_GM-Config | "24px for UI border" | 24 px is the overhang into the next row (matches GDD_World-Layout) |
+| Home | no entry | rows for the new TDD and this post-mortem |
 
 ## 5. Critic scores per iteration
 
