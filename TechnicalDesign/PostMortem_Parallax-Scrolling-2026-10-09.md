@@ -52,6 +52,7 @@ Status: **IN PROGRESS** (living document, updated after every step).
 | 9 | Iteration 2: fixed broken bytes; derived placements, sun and fills from existing data; map rectangle and editor bound; zoomed tiling, input, resize, headless; traceability rows for minimap, editor and physics; tests split into wiring (headless) and pixels (renderer), plus U10-U12, G5-G7 | all five TDD pages |
 | 10 | Iteration 2 critic: 78. @me answered two more questions: a brush stroke edits the cell under the cursor (both screens across a seam); the sun scales with editor zoom (optical zoom), and never moves when panning. Self-checked: the generator's sun disc has no glow ring; one flagged em dash predates this run | post-mortem |
 | 11 | Iteration 3: edit-target rule; moon; sun size corrected to 130 px from the generator code; front-plane rate ceiling; per-corridor anchor; L-shaped maps; copy count at zoom 0.25 corrected; rename banner on TDD_Parallax-Depth and Home; C-number labels; new tests for snap, anchor default, cursor zoom, resize, paint mapping | all TDD pages, Home |
+| 12 | @me opened the Bevy route. Added Evaluation section 4: a Bevy game client beside the Godot editor (no game renderer exists, so nothing is rewritten), compared with Godot-only and Bevy-only; decision deferred to implementation step 4. D1 and the main TL;DR updated | Evaluation, main page |
 
 No test was run in this run: it was design only, and the code repo was not touched.
 
