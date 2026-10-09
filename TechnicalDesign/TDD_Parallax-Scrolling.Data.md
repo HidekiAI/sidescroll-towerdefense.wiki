@@ -3,7 +3,8 @@
 > **TL;DR:** A **stack** (`stack.json` + PNGs) describes the layers once; a world says which
 > stack it uses in a new `backdrop.json`, or embeds its own. Distance is `parallax_depth`, draw
 > order is `draw_order`, and the tile `z_depth` keeps its meaning: three names, three
-> quantities. The sun gets its own layer at `"inf"`. Every current field has a migration row.
+> quantities. The sun gets its own layer at `"inf"`. Every current field and scene placement
+> has a migration row with a rule; placements are derived from the old design frame.
 > Part of [TDD_Parallax-Scrolling](TDD_Parallax-Scrolling). Detail below.
 
 ---
@@ -26,15 +27,15 @@ Location: `editor/assets/backdrop_stacks/<stack_key>/stack.json` plus its PNGs. 
       "fill_above": "#5A6E8CFF", "fill_below": "#8C9AAAFF" },
     { "name": "Sun",        "file": "sun.png",         "plane": "back",  "draw_order": 1,
       "parallax_depth": "inf",   "vertical_damping": 1.0,    "repeat_x": false,
-      "ref_screen_left_px": 1248, "ref_screen_top_px": 200,
+      "ref_screen_left_px": 1225, "ref_screen_top_px": 178,
       "fill_above": "transparent", "fill_below": "transparent" },
     { "name": "HighClouds", "file": "clouds_high.png", "plane": "back",  "draw_order": 2,
       "parallax_depth": 4,       "vertical_damping": 0.85,   "repeat_x": true,
-      "ref_screen_left_px": 0, "ref_screen_top_px": 80,
+      "ref_screen_left_px": 0, "ref_screen_top_px": 760,
       "fill_above": "transparent", "fill_below": "transparent" },
     { "name": "LowClouds",  "file": "clouds_low.png",  "plane": "back",  "draw_order": 3,
       "parallax_depth": 2.3333,  "vertical_damping": 0.8333, "repeat_x": true,
-      "ref_screen_left_px": 0, "ref_screen_top_px": 260,
+      "ref_screen_left_px": 0, "ref_screen_top_px": 760,
       "fill_above": "transparent", "fill_below": "transparent" },
     { "name": "Hills",      "file": "hills.png",       "plane": "back",  "draw_order": 4,
       "parallax_depth": 1,       "vertical_damping": 0.84,   "repeat_x": true,
@@ -55,8 +56,20 @@ Location: `editor/assets/backdrop_stacks/<stack_key>/stack.json` plus its PNGs. 
 - Art size is read from the PNG, never stored, so it cannot drift. `period_px` = PNG width.
 - The Sky PNG becomes 1920 x 1080 (no 240 px overscan) and no longer contains the sun disc.
 - Depths and dampings are the lossless values of [TDD_Parallax-Depth](TDD_Parallax-Depth) section 5.2.
-  The `ref_screen_top_px` values and fill colours are initial values for the neutral art; the
-  art pass owns them.
+- **Placements are derived, not chosen** (all emitted by `gen-backdrop`, none hand-typed):
+  - Bands keep their old design-frame layout, bottom-anchored: every band was placed against the
+    bottom of the 1320 px sky, so `ref_screen_top_px = old_sprite_y - (1320 - 1080)`. Old sprite
+    y 1000 gives 760 (both cloud bands, Forest, Foreground) and 936 gives 696 (Hills).
+  - The old on-screen framing cannot be preserved, because it was never one value: it depended
+    on the window size (#99). The design frame is the only stable source.
+  - Sun: `gen-backdrop`'s own disc constants applied to the new 1080 px sky: centre
+    `(0.68 * 1920, 0.24 * 1080) = (1305.6, 259.2)`, radius `0.06 * 1080 = 64.8`, glow to 1.25
+    radii, so `sun.png` is 162 x 162 and its top-left is `(1225, 178)`.
+  - Fills: `fill_above` / `fill_below` = the mean colour of the PNG's top / bottom row, or
+    `transparent` when that row is fully transparent. The colours shown above are illustrative.
+- **Inherited, intent unverified:** both cloud bands sit at the same height as the forest
+  (old sprite y 1000). The art pass decides whether to raise them; that is a look change, not
+  part of this migration.
 
 ## 2. Names: three quantities, three fields (resolves TDD_Parallax-Depth section 7)
 
@@ -117,7 +130,9 @@ Each failure is one journal line:
 | `repeat_size_x: 1920`, `repeat_size_y: 0` | `repeat_x: true` | period = PNG width |
 | `z_index` | `draw_order`; Foreground (`z_index 10`) gets `plane: front` | order preserved |
 | `height_px`, `width_px`, `overscan_px` | dropped | read from the PNG; fills replace overscan |
-| `backdrop_preview.tscn` `Backdrops.position (-960, -291)` | dropped | `ref_screen_left_px` / `ref_screen_top_px` per layer |
+| `backdrop_preview.tscn` `Backdrops.position (-960, -291)` | dropped | it was a per-window-size measurement (#99), not art data |
+| `backdrop_preview.tscn` sprite y per layer (1000 / 936) | `ref_screen_top_px` | `old_y - 240` (section 1) |
+| sun disc baked into `sky.png` | own `Sun` layer, `sun.png` | same disc constants, new sky height (section 1) |
 | world `layers.json` `{name, z_order, path}` | `backdrop.json` (+ embedded stack if a `path` is not in the library) | `z_order < 0` -> `back`, `>= 0` -> `front`; retired `layer_*.png` paths -> default stack, one journal line each |
 | world `layers.json` `visible`, `opacity` | `user://editor_prefs.json` | read once on load; never written back to the world |
 | `biome_backdrop_layers` (SQL, doc only, never built) | retired | replaced by the stack library + `biome_defaults.json` |
