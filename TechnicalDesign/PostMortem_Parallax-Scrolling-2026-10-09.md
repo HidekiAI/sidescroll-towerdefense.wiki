@@ -1,0 +1,53 @@
+# Post-mortem: Parallax and Scrolling Redesign (2026-10-09)
+
+> **TL;DR:** Four attempts to get parallax on screen (#68, #89, #88/#98, #101) each fixed the
+> previous symptom inside Godot's `Parallax2D` and found a new one. This run evaluated all four,
+> then wrote [TDD_Parallax-Scrolling](TDD_Parallax-Scrolling): one owned parallax function, the
+> same in the editor and the game. Design only, no code was changed. Updated as the work
+> progresses (living log), detail below.
+
+Status: **IN PROGRESS** (living document, updated after every step).
+
+---
+
+## 1. Scope and rules of this run
+
+| Item | Value |
+|---|---|
+| Asked by | @me, 2026-10-09 |
+| Deliverable | a TDD for 2D parallax + scrolling, editor and game, based on the GDD |
+| Allowed | edit GDD and TDD wiki pages |
+| Not allowed | any change to the code repo (read-only) |
+| Quality loop | `rsi-feedback-agent`: independent critic scores 1-100, pass at 90, up to 5 iterations |
+| @me decisions | editor zooms, game stays 1:1; editor scrolls freely across the whole world with live parallax |
+
+## 2. What was found (evaluation input)
+
+- No game runtime renderer exists yet. The Simulator tab is the only place with real `Parallax2D`
+  nodes; the Map Editor draws a static, stretched copy of the old (retired) art.
+- Godot physics is not used anywhere. Collision is tile-grid data (`sub_tile_mask`) and the
+  planned Rust kinematic engine ([TDD_Physics](TDD_Physics)) is not built yet.
+- The code repo's plan and checkpoint docs for #101 describe an unpushed branch that no longer
+  exists; the #101 steps they list are on `trunk`. Those docs were not edited (code repo is
+  read-only this run), recorded here instead.
+- The 240 px vertical clamp of [TDD_Parallax-Background](TDD_Parallax-Background) cannot cover the
+  GDD's two-screen-tall maps (1056 px of travel per row).
+
+## 3. Work log
+
+| Step | What | Pages touched |
+|---|---|---|
+| 1 | Evidence gathered: code + ticket audit, GDD requirement extraction | none (local notes) |
+
+## 4. Page changes (before vs after)
+
+Filled in as pages change.
+
+## 5. Critic scores per iteration
+
+| Iteration | Critic model | Score | Main deficiencies |
+|---|---|---|---|
+
+## 6. Still open
+
+Filled in at the end of each iteration.
