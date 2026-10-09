@@ -51,7 +51,9 @@ snaps on its own; this replaces `parallax.subpixel_quantize`.
 Implementation sketch (Rust, `sstd-core::parallax`, no Godot types):
 
 ```rust
-pub const REF_VIEW_W_PX: f64 = 1920.0;   // from stack.json ref_view_px; constants here for brevity
+// Sketch only: the real function reads `ref_view_px` from the loaded stack (Data section 1)
+// through a `Stack` argument; the two constants stand in for it to keep the sketch short.
+pub const REF_VIEW_W_PX: f64 = 1920.0;
 pub const REF_VIEW_H_PX: f64 = 1080.0;
 
 pub enum Depth { Finite(f64), Infinite }
@@ -89,8 +91,9 @@ pub fn place_layer(view: &ViewState, anchor: &Anchor, layer: &Layer) -> Placemen
 ## 3. Worked examples
 
 **Registration (fixes #88).** At `cam_center = anchor`, `(1)` gives `layer_cam = anchor` for
-every layer, so `(3)` gives `art_screen_left = (ref_screen_left_px - 960) * zoom + view_w_px/2`,
-with no `rate` in it. With `ref_screen_left_px = 0`:
+every layer, so `(3)` gives `art_screen_left = (ref_screen_left_px - 960) * zoom + view_w_px/2`
+and `art_screen_top = (ref_screen_top_px - 540) * zoom + view_h_px/2`, with no `rate` in
+either (U1 checks both axes). With `ref_screen_left_px = 0`:
 
 | View | Old `Parallax2D` offsets (#88), Sky..Foreground | New `art_screen_left`, all six layers |
 |---|---|---|
@@ -150,9 +153,18 @@ so the layer is fixed on screen. That is the sun and moon (#90).
   corridors, [TDD_Map-World](TDD_Map-World)).
 - **Camera bounds:** the bound rectangle is the map rectangle in the game, and the map
   rectangle grown by one screen (1920 x 1056) on every side in the editor (@me 2026-10-09), so
-  the map's edges can be seen and extended. Centre x in `[bound_left + view_w/(2*zoom),
-  bound_right - view_w/(2*zoom)]`, centre y likewise. When the bound is smaller than the view on
-  an axis, the centre is fixed so the view's top-left equals the bound's top-left on that axis.
+  the map's edges are visible with the margin cells around them. Centre x in `[bound_left +
+  view_w/(2*zoom), bound_right - view_w/(2*zoom)]`, centre y likewise. When the bound is
+  smaller than the view on an axis, the centre is fixed so the view's top-left equals the
+  bound's top-left on that axis. The margin is view-only: a brush stroke there is skipped
+  ([main](TDD_Parallax-Scrolling) section 4). A new screen is added by the existing
+  Multi-Screen Management UI of [TDD_World-Editor](TDD_World-Editor) (add / delete / move /
+  clone); once added, its cell is inside the map rectangle, the bound grows by one screen and
+  painting there works. This design adds no second creation path.
+- **Anchor bounds:** an `anchor` override must lie inside the game camera bound (the map
+  rectangle shrunk by half a view at `zoom 1`). An anchor outside it is clamped to that bound
+  at load with one journal line `parallax.anchor CLAMP stack=<key> from=<x,y> to=<x,y>`, so the
+  authored composite is still reachable by the camera (test U19).
 
 ## 6. Zoom semantics
 
@@ -161,11 +173,19 @@ everything about the view centre, so relative layer motion is identical at every
 `zoom < 1` the backdrop art appears smaller and the fills show more; that is accepted for the
 editor, whose zoom-out exists for layout, not for looks. The game never zooms.
 
+The sun (`rate 0`) makes the rule visible: `(1)` pins its camera to the anchor, so panning
+never moves it, while `(3)` scales its screen position and size about the view centre. View
+1920 x 1080, disc left `1241` at zoom 1; at zoom 0.5 it is `(1241 - 960) * 0.5 + 960 =
+1100.5`, snapped to `1101`, and the disc is `130 * 0.5 = 65` px wide (@me 2026-10-09: optical
+zoom; test U21).
+
 ## 7. Drawing, input, resize, headless
 
 **Drawing a placement** (`ParallaxDraw._draw()`, one per plane):
 
-1. Fills first, in screen space, with `art_bottom = screen_top_px + art_h * zoom`:
+Layers are drawn in ascending `draw_order`; for each layer, its fills first, then its art:
+
+1. Fills, in screen space, with `art_bottom = screen_top_px + art_h * zoom`:
    `draw_rect(Rect2(0, 0, view_w, screen_top_px), fill_above)` and
    `draw_rect(Rect2(0, art_bottom, view_w, view_h - art_bottom), fill_below)`; a fill is
    skipped when it is `transparent` or its height is `<= 0`.
@@ -175,10 +195,25 @@ editor, whose zoom-out exists for layout, not for looks. The game never zooms.
    transform applies the zoom, so the tile period on screen is `period_px * zoom`.
 3. `draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)` before the next layer.
 
+**A fill is the layer's edge row, extended.** It occludes farther layers exactly as the art
+does, because it is the same ground (or sky) continued to the view edge. That is why a fill is
+drawn with its layer and not in a separate pass, and why
+[Data](TDD_Parallax-Scrolling.Data) section 4 only allows an opaque fill on an edge whose PNG
+row is fully opaque: a fill may never hide a see-through edge. Worked case, camera 1000 px
+**below** a custom anchor (the default anchor is the bottom row, so the camera is never below
+it; this needs an `anchor` override), view 1080, zoom 1: Sky shifts `-80` (bottom 1000),
+LowClouds `-250` (510..830), Hills `-420` (276..660), Forest `-600` (160..480). Forest's
+`fill_below` paints rows 480..1080 and covers the Hills art 480..660 and the low cloud band:
+the nearest ground is in front of everything farther, which is the intended occlusion. Test
+G12 pins this order; a fills-first pass would put sky between the hills and the ground.
+
 Godot reference: [CanvasItem.draw_set_transform](https://docs.godotengine.org/en/stable/classes/class_canvasitem.html#class-canvasitem-method-draw-set-transform)
 applies to every later draw command of the item. **Unverified until spike G5:** that the
 `tile = true` repeat is computed in the item's local (pre-transform) space, so it scales with
-the transform. If it does not, step 2 falls back to one `draw_texture_rect` per copy (at most 5).
+the transform. If it does not, step 2 falls back to one `draw_texture_rect` per copy: at most
+5 copies per layer (section 3), 6 repeating layers, so at most 30 draw calls per redraw at
+zoom 0.25 instead of 6, and redraws happen only on a `ViewState` change. Either way the cost is
+negligible; the spike decides the code path, not the design.
 
 **Input.** `SubViewportContainer` forwards input to its `SubViewport`, so editor tools read
 `World.get_global_mouse_position()`, which already includes the `Camera2D`. Zoom about the
