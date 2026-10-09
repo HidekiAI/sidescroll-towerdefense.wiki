@@ -38,6 +38,7 @@ Status: **IN PROGRESS** (living document, updated after every step).
 | Step | What | Pages touched |
 |---|---|---|
 | 1 | Evidence gathered: code + ticket audit, GDD requirement extraction | none (local notes) |
+| 2 | Evaluated approaches A-D and four engine options; decision: Godot 4.7 + owned parallax | new: TDD_Parallax-Scrolling.Evaluation |
 
 ## 4. Page changes (before vs after)
 
