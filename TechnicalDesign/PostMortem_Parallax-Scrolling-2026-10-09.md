@@ -53,6 +53,7 @@ Status: **IN PROGRESS** (living document, updated after every step).
 | 10 | Iteration 2 critic: 78. @me answered two more questions: a brush stroke edits the cell under the cursor (both screens across a seam); the sun scales with editor zoom (optical zoom), and never moves when panning. Self-checked: the generator's sun disc has no glow ring; one flagged em dash predates this run | post-mortem |
 | 11 | Iteration 3: edit-target rule; moon; sun size corrected to 130 px from the generator code; front-plane rate ceiling; per-corridor anchor; L-shaped maps; copy count at zoom 0.25 corrected; rename banner on TDD_Parallax-Depth and Home; C-number labels; new tests for snap, anchor default, cursor zoom, resize, paint mapping | all TDD pages, Home |
 | 12 | @me opened the Bevy route. Added Evaluation section 4: a Bevy game client beside the Godot editor (no game renderer exists, so nothing is rewritten), compared with Godot-only and Bevy-only; decision deferred to implementation step 4. D1 and the main TL;DR updated | Evaluation, main page |
+| 13 | Iteration 4 (writer fable): fills defined as the edge row extended, occluding like art, with an edge-row opacity rule and a worked draw-order case; `sun.png` RGBA encoding derived from the generator's blend (alpha 217 inside 0.65 r); sky fills recomputed from the gradient ends (#8A98AC / #C4CCD2); `generator_seed` and `schema_version` migration rows; rejected stack falls back to `neutral_default`; anchor overrides clamped; editor `Overlay` layer above the front plane; D5 scoped to the Godot client; D7 of the Background page split; O2 cost and inline doc links; new tests U17-U21, G12-G15 | all five TDD pages, GDD_Art-Direction, TDD_Parallax-Background |
 
 No test was run in this run: it was design only, and the code repo was not touched.
 
@@ -61,11 +62,11 @@ No test was run in this run: it was design only, and the code repo was not touch
 | Page | Before | After |
 |---|---|---|
 | TDD_Parallax-Scrolling (+ .Evaluation, .Math, .Data, .Verification) | did not exist | new main spec and four sub-pages |
-| TDD_Parallax-Background | sole spec; `Parallax2D`, 240 px clamp, `biome_backdrop_layers` | banner: which sections still apply, which are replaced |
+| TDD_Parallax-Background | sole spec; `Parallax2D`, 240 px clamp, `biome_backdrop_layers` | banner: which sections still apply, which are replaced; D7 split (2D-not-3D stands, the `Parallax2D` half is replaced) |
 | TDD_Parallax-Depth | section 7 name clash **Open** | **Resolved**: `parallax_depth` / `draw_order` / tile `z_depth` |
 | TDD_Parallax-Restack-2026-09-30 | "implementation pending" | status: `Parallax2D` contract dropped; art and 5+1 stack stand |
 | GDD_World-Layout | no main-camera rule (follow was only implied by the minimap) | **Camera** bullet: 1:1, follows on both axes, stops at map edges, teleport cuts, sun still |
-| GDD_Art-Direction | sun only as palette text | sun and moon stay put; no visible layer edge on tall maps; link to the new TDD |
+| GDD_Art-Direction | sun only as palette text | sun and moon stay put; no hard layer edge on tall maps (a flat band of the edge colour, the haze texture may stop); link to the new TDD |
 | TDD_Map-World, TDD_GM-Config | "24px for UI border" | 24 px is the overhang into the next row (matches GDD_World-Layout) |
 | Home | no entry | rows for the new TDD and this post-mortem |
 
@@ -82,6 +83,8 @@ No test was run in this run: it was design only, and the code repo was not touch
 | Item | Owner | Where |
 |---|---|---|
 | Does `draw_texture_rect(tile = true)` repeat in the item's local space under `draw_set_transform`? Decides whether one call per layer suffices at zoom < 1 | spike G5 | Math section 7 |
+| Do the Blueprint 2A Top UI / Command UI bars overlay the 1080 view or shrink it (C1, HUD half) | @me | GDD_Combat-Mechanics; main page section 7 |
+| Bevy sprite tiling API in the pinned version (role of `draw_texture_rect(tile = true)`) | spike, before implementation step 4 | Evaluation section 4 |
 | Village hub palette row, though the village is isometric | @me | GDD_Art-Direction |
 | Do N/S corridors scroll horizontally or vertically | @me | GDD_World-Layout |
 | Split screen for local co-op | @me | GDD_Gameplay.Multiplayer |
