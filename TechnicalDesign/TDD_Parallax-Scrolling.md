@@ -2,9 +2,10 @@
 
 > **TL;DR:** Stop configuring Godot's `Parallax2D`. One pure function in `sstd-core` places
 > every backdrop layer from the view (camera centre, zoom, viewport size), the map's anchor and
-> the layer's depth. The editor and the game call the same function through one shared
-> `WorldView` scene. Godot 4.7 stays for UI and drawing; collision stays in the Rust tile-grid
-> engine. This fixes #88 (stagger), #90 (moving sun), #99 (clipped bands) and the 240 px
+> the layer's depth. The editor and the game call the same function; in Godot both use one
+> shared `WorldView` scene. Godot 4.7 stays for the editor; the not-yet-built game client may be
+> Godot or Bevy (an open option, decided at implementation step 4), because only the drawing step
+> is engine-specific. Collision stays in the Rust tile-grid engine. This fixes #88 (stagger), #90 (moving sun), #99 (clipped bands) and the 240 px
 > vertical limit by construction. Design only; sub-pages hold the detail.
 
 Supersedes the rendering, coverage, data and config parts of
@@ -33,7 +34,7 @@ Meanwhile the Map Editor never showed parallax, and no game renderer exists yet.
 
 | # | Decision | Why |
 |---|---|---|
-| D1 | Keep Godot 4.7; do not adopt Bevy or macroquad | Godot's physics is unused anyway; its value is the editor UI, which an engine switch would rewrite. Evaluation section 2-3 |
+| D1 | Keep Godot 4.7 for the editor; the game client may be Bevy (option, @me) | Godot physics is unused anyway; its value is the editor UI. No game renderer exists yet, so a Bevy game client rewrites nothing; decide at step 4. Evaluation sections 2-4 |
 | D2 | Own the parallax math in `sstd-core::parallax` (Rust, no Godot types) | testable with `cargo test`; reusable by a future Rust render client |
 | D3 | Registration at an explicit anchor, about the view centre | all layers line up at the anchor for every window size: no stagger (Math section 3) |
 | D4 | Vertical coverage by per-layer edge fills; the camera is bounded by the map only | any map height and zoom is covered; the 240 px clamp is deleted (Math section 5) |

@@ -60,7 +60,38 @@ parallax or collision and cost the whole editor. Revisit only when a standalone 
 (the `--render-only` client of [TDD_Multiplayer-Modes](TDD_Multiplayer-Modes)) is actually
 built; the Rust parallax module (see [Math](TDD_Parallax-Scrolling.Math)) is reusable there.
 
+## 4. The Bevy route (kept open as an option, @me 2026-10-09)
+
+@me is open to [Bevy](https://bevy.org/) instead of Godot. The O3 row above prices a **full**
+switch. One fact makes a cheaper split possible: **no game renderer exists yet**, so a game
+client can be written in Bevy without rewriting anything, while the Godot editor stays.
+
+| | O2 Godot for both | O3a Bevy game client, Godot editor | O3 Bevy for both |
+|---|---|---|---|
+| Parallax function | `sstd-core::parallax` | same crate, called directly (no bridge) | same crate |
+| Stack data, camera rules, U-tests | shared | shared | shared |
+| Game client | Godot `WorldView` | Bevy: `Camera2d`, one tiled sprite entity per layer, positioned each frame from `place_layer` | Bevy |
+| Editor | Godot (exists) | Godot (exists) | rewrite in egui (`bevy_egui`) |
+| Simulation | Rust, engine-free | Rust in the same process as the client (no gRPC hop needed for a local game) | same |
+| Parity risk | none (one renderer) | two renderers draw the same placements; S1 goldens per engine | none |
+| Main cost | `WorldView` + `ParallaxDraw` | a Bevy client crate (input, sprites, UI/HUD, audio) | the whole editor |
+
+What makes the split safe is decision D2: the math, the data and the validation live in Rust
+with no engine types, so both front ends consume the same `Placement` values and G2 parity
+holds by construction at the data level. Only the drawing step is per engine.
+
+**Unverified (to check against the pinned Bevy version before choosing):** that Bevy's sprite
+image mode can tile a texture across a sprite larger than the image (the role
+`draw_texture_rect(tile = true)` plays in Godot), and how the API is named in that version;
+Bevy is pre-1.0 and renames APIs between minor releases.
+
+**When to take it:** when the game client work starts (implementation step 4) and the HUD, input and
+audio needs are known. Choosing it then changes only step 4 and S1; steps 1-3 and 5-6 are
+identical. Until then O2 stays the plan, because the editor is the only renderer being built.
+
 Godot references for the mechanisms O2 relies on:
+[Parallax2D](https://docs.godotengine.org/en/stable/classes/class_parallax2d.html) (the node
+this design stops using),
 [CanvasItem.draw_texture_rect](https://docs.godotengine.org/en/stable/classes/class_canvasitem.html#class-canvasitem-method-draw-texture-rect)
 (`tile` argument, with `texture_repeat` enabled),
 [CanvasLayer](https://docs.godotengine.org/en/stable/classes/class_canvaslayer.html)
