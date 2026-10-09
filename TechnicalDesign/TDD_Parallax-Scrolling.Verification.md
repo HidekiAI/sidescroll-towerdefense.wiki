@@ -1,8 +1,9 @@
 # TDD Parallax Scrolling: Traceability and Verification
 
 > **TL;DR:** Every GDD requirement on scrolling and parallax maps to a section or is out of
-> scope with a reason (section 1). Every design claim has a test, and every test names the
-> mutation that must turn it red before it is trusted (section 2). Part of
+> scope with a reason (section 1). Each behavioural claim of the design has a **planned** test,
+> and each test names the mutation that must turn it red before it is trusted (section 2). No
+> test exists yet; U12 waits for the simulator. Part of
 > [TDD_Parallax-Scrolling](TDD_Parallax-Scrolling). Detail below.
 
 ---
@@ -15,6 +16,7 @@
 |---|---|
 | Screen 60 x 33 tiles at 32 px = 1920 x 1056 ([TDD_Map-World](TDD_Map-World)) | Math section 1 |
 | View 1920 x 1080; the 24 px overhang is the next row ([GDD_World-Layout](GDD_World-Layout#minimap)) | Math section 3 one-row map; Main section 5 |
+| The overhang must not be drawn as a highlight or cue (GDD_World-Layout) | Main section 5: it shows the next row, or the backdrop fill; nothing marks it (G7 checks the fill colour) |
 | Main view is one screen wide, 1:1 (GDD_Combat-Mechanics Blueprint 2A) | Main section 4: game `zoom = 1` |
 | Both axes move, horizontal dominates ([GDD_Art-Direction](GDD_Art-Direction#parallax-background)) | Math section 2, section 4; `vertical_damping <= 1` |
 | Maps 2-3 screens wide, corridors deeper; westward = negative x (GDD_World-Layout, TDD_Map-World) | Math section 5 bounds from the map rectangle |
@@ -26,6 +28,7 @@
 | Each client sees only its own viewport (GDD_World-Layout EvE/ZvZ) | Main section 3: one `ViewState` per viewport, nothing global |
 | Runtime camera clamped, editor camera free ([TDD_Agent-Action-Architecture](TDD_Agent-Action-Architecture)); editor bound = map + one screen (@me 2026-10-09) | Math section 5; Main section 4 |
 | Depth-layered, no scanline, holes are alpha (GDD_Art-Direction) | Data section 1, section 4 (RGBA PNG) |
+| Holes carry the biome: sky through a cloud gap, glow through a broken ridge (GDD_Art-Direction) | Data section 1: holes are PNG alpha, drawn back-to-front by draw_order; which biome shows through is art-pass content |
 | Backdrop factors < 1, deepest slowest (GDD_Art-Direction) | Data section 4 plane and ordering rules |
 | Five layers + foreground per palette (GDD_Art-Direction) | Data section 1 (plus Sun = 7, the cap) |
 | Foreground in front of tiles, factor > 1 (GDD_Art-Direction) | Data section 2 `plane: front`, section 4 |
@@ -76,6 +79,10 @@ Values are chosen so that the expected result differs from the starting state.
 | U10 | Map rectangle | screens `"-2,0"`, `"0,0"`, `"0,1"` give `[-3840, 1920) x [0, 2112)` | use `max_col` without `+ 1` |
 | U11 | Editor margin bound | editor bound = map rectangle grown by 1920 x 1056 per side; game bound = map rectangle | margin `0` in the editor |
 | U12 | Simulation ignores the camera (blocked until the Phase 2 sim exists) | run one scenario twice with two different camera paths; the sim state hash is equal at every tick | feed the camera position into an observation the sim reads |
+| U13 | Pixel snap | `snap(10.5) = 11`, `snap(-10.5) = -10`, `snap(10.49) = 10`; each layer snaps independently | use `round()` (ties away from zero) or snap only once for all layers |
+| U14 | Default anchor | screens `"0,0"`, `"0,1"`, view 1920 x 1080: anchor = `(960, 1572)` (column 0, bottom row, clamped) | take the top row |
+| U15 | Front-plane ceiling | `parallax_depth -0.5` on `front` loads; `-0.51` is rejected with its journal line | drop the ceiling rule |
+| U16 | Every celestial layer is fixed | a stack with `Moon` instead of `Sun` passes U3 unchanged | special-case the name `Sun` |
 
 ### 2.2 Godot, headless (`godot --headless --script`): wiring, not pixels
 
@@ -88,6 +95,10 @@ of them may be cited as proof that something is drawn; G5, G7 and S1 do that.
 | G2 | Editor and game agree | Map Editor and Simulator `WorldView`s given one `ViewState` return equal placements | pass a constant zoom in the editor |
 | G3 | UI never moves (lesson of #89) | after camera moves and zooms, every editor `Control` keeps its global rect | move the `Camera2D` out of the SubViewport |
 | G4 | Old worlds load | a world with only `layers.json` loads `neutral_default`, writes prefs, logs one line per retired path | skip the legacy reader |
+| G8 | Zoom about the cursor | cursor at screen `(1500, 300)`, zoom 1 -> 0.5: the world point under the cursor is the same before and after (within 0.5 px) | zoom about the view centre |
+| G9 | Resize | setting the SubViewport to 1280 x 720 updates `view_w_px`, `view_h_px` and queues exactly one redraw | read the size once at startup |
+| G10 | Paint mapping | world with screens `"0,0"` and `"1,0"`: a stroke from world px `(1900, 500)` to `(1940, 500)` edits tiles in screens `"0,0"` and `"1,0"`; a stroke in the margin logs `editor.paint SKIP no_screen` and edits nothing | map strokes to the screen of the stroke start |
+| G11 | Corridor swap on teleport | teleport into a corridor with another stack: stack and anchor both change in the cut frame; the destination at its anchor matches U1 | swap the stack but keep the old anchor |
 | G6 | Game camera rules | game `CameraController` refuses `zoom != 1`; a teleport moves `cam_center` to the destination in one frame and swaps the stack in that same frame | add a tween; allow zoom |
 
 ### 2.3 Godot with a renderer: pixels

@@ -98,7 +98,7 @@ the rate (tiles: always `1`; front plane: `> 1`).
 |---|---|
 | `stack_key` | stack from the library. Ignored when the world embeds `backdrop/stack.json` |
 | `backdrop/stack.json` + PNGs (optional) | an embedded stack, so a world stays self-contained ([TDD_World-Archive](TDD_World-Archive) section 2). Editing layers in the editor makes an embedded copy (copy-on-write) |
-| `anchor` (optional) | `{ "world_px_x", "world_px_y" }`. Default: the camera centre at the home view = screen column 0, bottom row, clamped by [Math](TDD_Parallax-Scrolling.Math) section 5 |
+| `anchor` (optional) | `{ "world_px_x", "world_px_y" }`. Default: the camera centre at the home view = screen column 0 (or the leftmost column if the map has no column 0), bottom row, clamped by [Math](TDD_Parallax-Scrolling.Math) section 5 |
 
 Corridors: [TDD_Map-Hierarchy](TDD_Map-Hierarchy) gives each corridor a biome, but the world
 archive has no corridor yet, so v1 binds per world. When the archive gains corridors, a

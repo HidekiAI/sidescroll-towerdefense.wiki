@@ -94,6 +94,7 @@ screen). Nothing is global, which is what the EvE/ZvZ visibility rule needs.
 | Start | player's last screen, or the scenario start screen | the screen chosen in the screen spinner or minimap |
 | Jump | teleport = cut (@me 2026-10-09): camera snaps, stack swaps on the same frame if the corridor's stack differs | spinner or minimap pick moves `cam_center` to that screen's centre |
 | Parallax | always on | always on (live preview); per-layer `visible`/`opacity` from editor prefs |
+| Edit target | - | the cell under the cursor (@me 2026-10-09): world px -> world tile `(floor(world_px_x / 32), floor(world_px_y / 32))` -> screen `(floor(tile_col / 60), floor(tile_row / 33))` + local tile. A stroke that crosses a seam edits both screens. A cell with no screen (margin or an empty L-shape cell) is not painted; it logs `editor.paint SKIP no_screen cell=<col,row>` |
 
 Screen seams are invisible: the camera works in world pixels and never snaps to screens while
 following. The gRPC `CameraService.ScrollTo` of
@@ -125,17 +126,20 @@ a follow-up there. Input, resize, HiDPI and headless behaviour: [Math](TDD_Paral
 
 ## 7. Resolved and open questions
 
+`C<n>` is the numbering of the GDD/TDD contradiction audit done for this run (25 items, summarised in
+[the post-mortem](PostMortem_Parallax-Scrolling-2026-10-09) section 2). Items not listed are out of scope.
+
 | Question (from the GDD/TDD audit) | Outcome |
 |---|---|
-| What the 24 px is (GDD_World-Layout vs TDD_Map-World "UI border") | **Resolved:** the next row (section 5); TDD_Map-World wording corrected |
-| Sky height 1080 + 240 vs a 1056 px screen | **Resolved:** sky is 1080 (the reference view); fills cover the rest |
-| 240 px vertical clamp vs two-row maps | **Resolved:** clamp deleted; bounds come from the map |
-| Is there a main-view zoom (`repeat_times`) | **Resolved:** editor only (D9); copies derived per frame |
-| Camera-driven vs `scroll_offset`-driven layers | **Resolved:** neither; placements are computed (D2, D6) |
-| Moving, tiling sun | **Resolved:** D8 |
-| `z_depth` / `depth` name clash | **Resolved:** D7 |
-| Where the stack is stored and bound | **Resolved:** Data section 3 |
-| One stack per biome vs many-to-many palettes | **Resolved:** world chooses; `biome_defaults.json` proposes |
+| C1: what the 24 px is (GDD_World-Layout vs TDD_Map-World "UI border") | **Resolved:** the next row (section 5); TDD_Map-World wording corrected |
+| C2: sky height 1080 + 240 vs a 1056 px screen | **Resolved:** sky is 1080 (the reference view); fills cover the rest |
+| C3: 240 px vertical clamp vs two-row maps | **Resolved:** clamp deleted; bounds come from the map |
+| C4: is there a main-view zoom (`repeat_times`); is Blueprint 2B "Zoomed-Out Panoramic Map" a view mode | **Resolved:** editor only (D9); copies derived per frame. Blueprint 2B is a diagram of a two-row map, not a game zoom (game is always 1:1, @me) |
+| C7: camera-driven vs `scroll_offset`-driven layers | **Resolved:** neither; placements are computed (D2, D6) |
+| C8: moving, tiling sun | **Resolved:** D8 |
+| C9: `z_depth` / `depth` name clash | **Resolved:** D7 |
+| C10: where the stack is stored and bound | **Resolved:** Data section 3 |
+| C11: one stack per biome vs many-to-many palettes | **Resolved:** world chooses; `biome_defaults.json` proposes |
 | What the camera does on a teleport, and to the backdrop | **Resolved** (@me 2026-10-09): cut, stack swap on the same frame (section 4) |
 | Mouse wheel wanted for both zoom and brush radius | **Resolved:** wheel stays brush radius; editor zoom is Ctrl+wheel and `+` / `-` (section 4) |
 | Two foreground mechanisms (tile `z_depth +1` vs front plane) | **Resolved:** both kept, different rates (Data section 2) |

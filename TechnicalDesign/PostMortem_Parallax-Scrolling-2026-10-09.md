@@ -32,6 +32,10 @@ Status: **IN PROGRESS** (living document, updated after every step).
   read-only this run), recorded here instead.
 - The 240 px vertical clamp of [TDD_Parallax-Background](TDD_Parallax-Background) cannot cover the
   GDD's two-screen-tall maps (1056 px of travel per row).
+- A GDD/TDD audit numbered 25 contradictions `C1`-`C25`. The ones that bear on parallax and
+  scrolling are resolved or kept open, with an owner, in
+  [TDD_Parallax-Scrolling](TDD_Parallax-Scrolling) section 7. The rest (persistence format,
+  transition style, screen addressing, simulator boundary) are outside this design.
 
 ## 3. Work log
 
@@ -42,11 +46,12 @@ Status: **IN PROGRESS** (living document, updated after every step).
 | 3 | Wrote the parallax function: anchor registration, repeat copies, edge fills, zoom; worked examples for #88 and a two-row map | new: TDD_Parallax-Scrolling.Math |
 | 4 | Wrote the data model: stack.json, backdrop.json binding, three-name split, validation, migration table | new: TDD_Parallax-Scrolling.Data |
 | 5 | Wrote GDD traceability table and test plan (Rust U1-U9, Godot G1-G4, screenshot S1), each with its mutation | new: TDD_Parallax-Scrolling.Verification |
-
 | 6 | Wrote the main page (decisions D1-D9, `WorldView`, camera rules, implementation order) | new: TDD_Parallax-Scrolling |
 | 7 | Aligned the GDD and older TDD pages (section 4 below) | 8 existing pages |
 | 8 | Iteration 1 critic: 72. @me answered its two questions: editor bound = map + one screen; both-axis follow, teleport cut and static sun confirmed. The answers matched the draft, so the same draft was not re-scored | post-mortem |
 | 9 | Iteration 2: fixed broken bytes; derived placements, sun and fills from existing data; map rectangle and editor bound; zoomed tiling, input, resize, headless; traceability rows for minimap, editor and physics; tests split into wiring (headless) and pixels (renderer), plus U10-U12, G5-G7 | all five TDD pages |
+| 10 | Iteration 2 critic: 78. @me answered two more questions: a brush stroke edits the cell under the cursor (both screens across a seam); the sun scales with editor zoom (optical zoom), and never moves when panning. Self-checked: the generator's sun disc has no glow ring; one flagged em dash predates this run | post-mortem |
+| 11 | Iteration 3: edit-target rule; moon; sun size corrected to 130 px from the generator code; front-plane rate ceiling; per-corridor anchor; L-shaped maps; copy count at zoom 0.25 corrected; rename banner on TDD_Parallax-Depth and Home; C-number labels; new tests for snap, anchor default, cursor zoom, resize, paint mapping | all TDD pages, Home |
 
 No test was run in this run: it was design only, and the code repo was not touched.
 
