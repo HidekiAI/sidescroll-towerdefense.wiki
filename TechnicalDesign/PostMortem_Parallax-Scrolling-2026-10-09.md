@@ -60,6 +60,7 @@ Status: **IN PROGRESS** (living document, updated after every step).
 
 | Iteration | Critic model | Score | Main deficiencies |
 |---|---|---|---|
+| 1 | haiku | 72 | section sign stored as broken bytes; post-mortem unfinished; G1 checks recorded values, not pixels; traceability gaps (minimap, editor, physics rows); editor bounds stated two ways; invented layer placements called a migration; zoom not applied to the tile period; no input/resize/HiDPI design; GDD camera rules added without an @me decision |
 
 ## 6. Still open
 
