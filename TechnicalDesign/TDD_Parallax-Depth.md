@@ -1,4 +1,10 @@
-# TDD: Parallax Signed Depth (`z_depth`)
+# TDD: Parallax Signed Depth (`parallax_depth`, formerly `z_depth`)
+
+> **Renamed 2026-10-09.** The field this page derives is now `parallax_depth`
+> ([TDD_Parallax-Scrolling.Data](TDD_Parallax-Scrolling.Data) section 2), because `z_depth`
+> already names the tile overlay depth (`-1/0/+1`). The page body keeps the old name as written
+> history: read every `z_depth` below, except the tile `z_depth` in section 7, as
+> `parallax_depth`. The formula, the `"inf"` spelling and the migration table are unchanged.
 
 > Technical spec for issue #91: replace the six hand-authored `scroll_scale` rate pairs with a
 > **signed** `z_depth` per layer plus a `vertical_damping`, from which the rate is derived.

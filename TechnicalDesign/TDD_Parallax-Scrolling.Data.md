@@ -129,7 +129,7 @@ Each failure is one journal line:
 |---|---|
 | `parallax_depth > -1`, or exactly the string `"inf"`; `null` and other strings rejected | `-1` is a layer at the camera (TDD_Parallax-Depth section 2.2) |
 | `vertical_damping` in `[0, 1]` | it damps, it is not a rate |
-| `plane = back` needs `parallax_depth >= 0`; `plane = front` needs `-0.5 <= parallax_depth < 0` (rate `1` to `2`) | a back layer cannot be nearer than the tiles. The front ceiling exists because the rate grows without bound as depth nears `-1` (`-0.99` gives rate 100), which would move the plane metres per frame; today's Foreground is `-0.2308` (rate 1.3). A nearer plane is a design change, not an edit |
+| `plane = back` needs `parallax_depth >= 0`; `plane = front` needs `-0.5 <= parallax_depth < 0` (rate `1` to `2`) | a back layer cannot be nearer than the tiles. The front ceiling exists because the rate grows without bound as depth nears `-1` (`-0.99` gives rate 100), which would move the plane 100 px for every 1 px of camera travel; today's Foreground is `-0.2308` (rate 1.3). A nearer plane is a design change, not an edit |
 | within a plane, `draw_order` unique, and ascending `draw_order` has non-increasing `parallax_depth` (`"inf"` largest). The **base layer** (lowest `draw_order` of the back plane) is exempt | far layers are drawn first. The base is the opaque sky canvas: a sun at `"inf"` must be drawn on top of it, not hidden under it |
 | the lowest-`draw_order` back layer has an all-opaque PNG and opaque `fill_above` / `fill_below` | coverage rule, [Math](TDD_Parallax-Scrolling.Math) section 5 |
 | `file` exists and is an RGBA PNG; `repeat_x` layers keep gen-backdrop's seamless-edge test | holes are alpha; seams must not show |
