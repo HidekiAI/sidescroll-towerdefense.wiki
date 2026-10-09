@@ -88,17 +88,17 @@ screen). Nothing is global, which is what the EvE/ZvZ visibility rule needs.
 
 | Rule | Game | Editor |
 |---|---|---|
-| Follow | player render position, both axes | none; free pan (middle drag, scrollbars, arrow keys) |
-| Bounds | the map rectangle (Math section 5) | the map rectangle plus one screen of margin |
+| Follow | player render position, both axes (@me 2026-10-09) | none; free pan (middle drag, scrollbars, arrow keys) |
+| Bounds | the map rectangle (Math section 5) | the map rectangle plus one screen of margin on every side (@me 2026-10-09) |
 | Zoom | always `1` | ladder `2 / 1 / 0.5 / 0.25` on Ctrl+wheel and `+` / `-` (plain wheel stays brush radius); zoom keeps the world point under the cursor fixed by moving `cam_center` |
 | Start | player's last screen, or the scenario start screen | the screen chosen in the screen spinner or minimap |
-| Jump | teleport = cut: camera snaps, stack swaps on the same frame if the corridor's stack differs | spinner or minimap pick moves `cam_center` to that screen's centre |
+| Jump | teleport = cut (@me 2026-10-09): camera snaps, stack swaps on the same frame if the corridor's stack differs | spinner or minimap pick moves `cam_center` to that screen's centre |
 | Parallax | always on | always on (live preview); per-layer `visible`/`opacity` from editor prefs |
 
 Screen seams are invisible: the camera works in world pixels and never snaps to screens while
 following. The gRPC `CameraService.ScrollTo` of
 [TDD_Agent-Action-Architecture](TDD_Agent-Action-Architecture) sets `cam_center`; a zoom RPC is
-a follow-up there.
+a follow-up there. Input, resize, HiDPI and headless behaviour: [Math](TDD_Parallax-Scrolling.Math) section 7.
 
 ## 5. Physics and simulation boundary
 
@@ -116,10 +116,10 @@ a follow-up there.
 
 | Step | Work | Closes |
 |---|---|---|
-| 1 | `sstd-core::parallax`: `place_layer`, `validate`, manifest migration, tests U1-U9 | #91 |
+| 1 | `sstd-core::parallax`: `place_layer`, `validate`, manifest migration, tests U1-U11 (U12 when the sim exists) | #91 |
 | 2 | `gen-backdrop` emits `stack.json`, a 1080 px sky without the disc, and `sun.png` | #90 |
 | 3 | `SstdBridge.parallax_placements` | - |
-| 4 | `WorldView` + `ParallaxDraw`; the Simulator uses it; `Parallax2D` and `backdrop_preview.tscn` removed; G1, G3, S1 | #88, #99, #101 |
+| 4 | `WorldView` + `ParallaxDraw`; the Simulator uses it; `Parallax2D` and `backdrop_preview.tscn` removed; game camera controller; G1, G3, G5, G6, G7, S1 | #88, #99, #101 |
 | 5 | Map Editor on `WorldView`: free scroll, zoom ladder, live parallax; G2 | #87, #100 |
 | 6 | World archive `backdrop.json` + legacy `layers.json` reader; G4 | - |
 
@@ -136,6 +136,11 @@ a follow-up there.
 | `z_depth` / `depth` name clash | **Resolved:** D7 |
 | Where the stack is stored and bound | **Resolved:** Data section 3 |
 | One stack per biome vs many-to-many palettes | **Resolved:** world chooses; `biome_defaults.json` proposes |
+| What the camera does on a teleport, and to the backdrop | **Resolved** (@me 2026-10-09): cut, stack swap on the same frame (section 4) |
+| Mouse wheel wanted for both zoom and brush radius | **Resolved:** wheel stays brush radius; editor zoom is Ctrl+wheel and `+` / `-` (section 4) |
+| Two foreground mechanisms (tile `z_depth +1` vs front plane) | **Resolved:** both kept, different rates (Data section 2) |
+| How two local co-op players share one screen | **Open** (@me): one `ViewState` per viewport supports split screen; the GDD has no split-screen rule |
+| Minimap window size (SVG 5 screens vs text 1/2/4) and its vertical follow target | **Open:** minimap TDD, not this page |
 | Village hub has a parallax palette but an isometric view | **Open** (@me): keep as art reference or drop the row |
 | Do N/S corridors scroll horizontally or vertically | **Open** (@me): this design supports both; the GDD must say |
 | Stale grid sizes (30 x 16, 20 x 15, 64 px) in other pages | **Open:** separate cleanup, not parallax |
