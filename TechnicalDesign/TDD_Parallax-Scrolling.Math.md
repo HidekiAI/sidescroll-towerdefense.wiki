@@ -51,6 +51,18 @@ snaps on its own; this replaces `parallax.subpixel_quantize`.
 Implementation sketch (Rust, `sstd-core::parallax`, no Godot types):
 
 ```rust
+pub const REF_VIEW_W_PX: f64 = 1920.0;   // from stack.json ref_view_px; constants here for brevity
+pub const REF_VIEW_H_PX: f64 = 1080.0;
+
+pub enum Depth { Finite(f64), Infinite }
+pub struct Layer { pub depth: Depth, pub vertical_damping: f64, pub repeat_x: bool,
+                   pub period_px: f64, pub ref_screen_left_px: f64, pub ref_screen_top_px: f64 }
+impl Layer {
+    pub fn rate_x(&self) -> f64 { match self.depth { Depth::Finite(depth) => 1.0 / (1.0 + depth), Depth::Infinite => 0.0 } }
+    pub fn rate_y(&self) -> f64 { self.rate_x() * self.vertical_damping }
+}
+fn snap(value: f64) -> i32 { (value + 0.5).floor() as i32 }
+
 pub struct ViewState { pub cam_center_world_px_x: f64, pub cam_center_world_px_y: f64,
                        pub zoom: f64, pub view_w_px: f64, pub view_h_px: f64 }
 pub struct Anchor    { pub world_px_x: f64, pub world_px_y: f64 }
@@ -108,8 +120,9 @@ The old 240 px clamp would have stopped this camera after 23% of one row.
 shows.
 
 **Editor zoom 0.25.** The view shows `1920 / 0.25 = 7680` world px, 4 screens.
-`period_screen = 480`, `copy_count = ceil((1920 + 480) / 480) = 5`. No `repeat_times`
-tuning is needed: the count is derived per frame.
+`period_screen = 480`. `first_copy_left` lies in `[-480, 0)`, so `copy_count` is 4 or 5
+(5 only when `first_copy_left = -480`). No `repeat_times` tuning is needed: the count is
+derived per frame.
 
 ## 4. Rates from depth
 
@@ -130,11 +143,16 @@ so the layer is fixed on screen. That is the sun and moon (#90).
   RGBA colour, drawn from the art edge to the view edge. The deepest layer (Sky) must have
   **opaque** art and opaque fills on both sides, so the screen is always fully covered and the
   clear colour is never visible. Validated at load ([Data](TDD_Parallax-Scrolling.Data) section 4).
-- **Camera bounds** come from the map's world rectangle `[map_left, map_right) x [map_top,
-  map_bottom)`, which may start at negative x (westward corridors, [TDD_Map-World](TDD_Map-World)):
-  centre x in `[map_left + view_w/(2*zoom), map_right - view_w/(2*zoom)]`, centre y likewise.
-  When the map is smaller than the view on an axis, the centre is fixed so the view's top-left
-  equals the map's top-left on that axis.
+- **Map rectangle:** the bounding box of the occupied screens in the world archive's
+  `manifest.json` screens table (`"col,row"` keys, [TDD_World-Archive](TDD_World-Archive)
+  section 3): `map_left = min_col * 1920`, `map_right = (max_col + 1) * 1920`, `map_top =
+  min_row * 1056`, `map_bottom = (max_row + 1) * 1056`. Columns may be negative (westward
+  corridors, [TDD_Map-World](TDD_Map-World)).
+- **Camera bounds:** the bound rectangle is the map rectangle in the game, and the map
+  rectangle grown by one screen (1920 x 1056) on every side in the editor (@me 2026-10-09), so
+  the map's edges can be seen and extended. Centre x in `[bound_left + view_w/(2*zoom),
+  bound_right - view_w/(2*zoom)]`, centre y likewise. When the bound is smaller than the view on
+  an axis, the centre is fixed so the view's top-left equals the bound's top-left on that axis.
 
 ## 6. Zoom semantics
 
@@ -142,3 +160,35 @@ Zoom is optical (focal length), not a dolly: `(1)` does not depend on zoom, `(3)
 everything about the view centre, so relative layer motion is identical at every zoom. At
 `zoom < 1` the backdrop art appears smaller and the fills show more; that is accepted for the
 editor, whose zoom-out exists for layout, not for looks. The game never zooms.
+
+## 7. Drawing, input, resize, headless
+
+**Drawing a placement** (`ParallaxDraw._draw()`, one per plane):
+
+1. Fills first, in screen space, with `art_bottom = screen_top_px + art_h * zoom`:
+   `draw_rect(Rect2(0, 0, view_w, screen_top_px), fill_above)` and
+   `draw_rect(Rect2(0, art_bottom, view_w, view_h - art_bottom), fill_below)`; a fill is
+   skipped when it is `transparent` or its height is `<= 0`.
+2. Then `draw_set_transform(Vector2(first_copy_left_px, screen_top_px), 0, Vector2(zoom, zoom))`
+   and `draw_texture_rect(texture, Rect2(0, 0, period_px * copy_count, art_h), true)` with the
+   node's `texture_repeat = TEXTURE_REPEAT_ENABLED`. The rect is in **unscaled art pixels**; the
+   transform applies the zoom, so the tile period on screen is `period_px * zoom`.
+3. `draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)` before the next layer.
+
+Godot reference: [CanvasItem.draw_set_transform](https://docs.godotengine.org/en/stable/classes/class_canvasitem.html#class-canvasitem-method-draw-set-transform)
+applies to every later draw command of the item. **Unverified until spike G5:** that the
+`tile = true` repeat is computed in the item's local (pre-transform) space, so it scales with
+the transform. If it does not, step 2 falls back to one `draw_texture_rect` per copy (at most 5).
+
+**Input.** `SubViewportContainer` forwards input to its `SubViewport`, so editor tools read
+`World.get_global_mouse_position()`, which already includes the `Camera2D`. Zoom about the
+cursor keeps the world point under it fixed:
+`new_cam_center = cursor_world - (cursor_screen - view_size / 2) / new_zoom`.
+
+**Resize and HiDPI.** `view_w_px`, `view_h_px` are the `SubViewport`'s size in its own pixels,
+read on its `size_changed` signal, which also queues a redraw. Window content scale is applied
+outside the `SubViewport` by the container, so the function never sees it.
+
+**Headless.** With `--headless` there is no renderer, so `_draw()` output cannot be observed;
+the placements are still computed and kept (`last_placements()`), which is what G1 checks.
+Pixel claims are checked only by G5 and S1, which need a real renderer.
