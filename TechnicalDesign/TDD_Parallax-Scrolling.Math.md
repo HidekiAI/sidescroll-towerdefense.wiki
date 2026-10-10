@@ -46,7 +46,13 @@ copy_count      = ceil((view_w_px - first_copy_left) / period_screen)
 ```
 
 Pixel snap: `screen_px = floor(value + 0.5)` on the final left/top of each layer. Each layer
-snaps on its own; this replaces `parallax.subpixel_quantize`.
+snaps on its own; this replaces `parallax.subpixel_quantize`. The camera snaps too: the
+`CameraController` rounds `cam_center` to a multiple of `1 / zoom` world px (integer world px
+at zoom `1`, half px at zoom `2`) before building the `ViewState`, so the tile layer and the
+backdrops land on one screen pixel grid; the interpolated player position is still read at
+full precision, only the camera copy is rounded. At zoom `< 1` (editor only) the camera is not
+snapped. Godot's `rendering/2d/snap/snap_2d_transforms_to_pixel` is **not** used: it would
+snap the canvas transform while the function snaps placements, two grids instead of one (U23).
 
 Implementation sketch (Rust, `sstd-core::parallax`, no Godot types):
 
@@ -224,9 +230,26 @@ so the root viewport stays 1920 x 1080 logical and the engine draws the bars; th
 `SubViewport` is a fixed `1920 x 1080`, hence `view_w_px, view_h_px = 1920, 1080` always and
 `ref_view_px` equals the live view: the authored composite is exact at the anchor on every
 monitor. A 2560 x 1440 window scales by `1440 / 1080 = 4/3` with no bars; a 1920 x 1200 window
-scales by `1` and gets `60` px bars top and bottom. The editor keeps stretch `disabled` (the
-current `project.godot` sets only `viewport_width/height`): its `WorldView` panel is any size,
-no letterbox, and `view_*` is the panel size.
+scales by `1` and gets `60` px bars top and bottom. One Godot project hosts the editor, its
+Simulator tab and the game scene, so the setting cannot live in `project.godot` (which stays
+stretch `disabled`; today it sets only `viewport_width/height`). The game scene sets it at
+runtime when it starts: `get_window().content_scale_size = Vector2i(1920, 1080)`,
+`content_scale_mode = CONTENT_SCALE_MODE_CANVAS_ITEMS`, `content_scale_aspect =
+CONTENT_SCALE_ASPECT_KEEP`
+([Window.content_scale_mode](https://docs.godotengine.org/en/stable/classes/class_window.html#class-window-property-content-scale-mode));
+the editor never runs that scene, so its `WorldView` panel is any size, no letterbox, and
+`view_*` is the panel size (G19). If the game is later split into its own project or export
+preset, the three values move into that project's `display/window/stretch/*` and nothing else
+changes.
+
+**Letterbox scale filter (open, @me).** In the game the `SubViewport` texture (1920 x 1080) is
+drawn by its container at the stretch scale; at a non-integer scale such as `4/3` on 1440p
+32 px pixel art is resampled. Options, with the container's `texture_filter`: `LINEAR`, soft at
+every non-integer scale, even pixels; `NEAREST`, sharp but a `4/3` scale makes every third
+texel 2 px wide (uneven); or `stretch/scale_mode = integer` (Godot 4.2+), which rounds the
+scale down, so 1440p runs at scale `1` with `320` px side bars and `180` px top and bottom
+(`(2560 - 1920) / 2`, `(1440 - 1080) / 2`) while 4K runs at an exact `2`. The function is
+unaffected by the choice; the design assumes `LINEAR` until @me decides.
 
 **Editor world.** `World` holds one `ScreenGridDisplay` per occupied screen, the existing
 `tile_grid_display.gd` draw code moved under a parent that sets `position = (col * 1920, row *
@@ -244,10 +267,21 @@ nothing but the backdrop and the dashed outline.
 
 **Filtering.** Tiles are pixel art: `ScreenGridDisplay.texture_filter = NEAREST` at zoom `>=
 1`; at zoom `< 1` it switches to `LINEAR_WITH_MIPMAPS` and tile sheets are imported with
-mipmaps, or `0.25` shimmers (4 texels per pixel). Backdrop PNGs are imported with mipmaps and
-`ParallaxDraw.texture_filter = LINEAR_WITH_MIPMAPS` at every zoom; at zoom 1 that is a no-op
-on 1:1 art. `texture_repeat = ENABLED` stays on the draw node
+mipmaps, or `0.25` shimmers (4 texels per pixel). `ParallaxDraw` follows the same rule:
+`NEAREST` at zoom `>= 1` (the game always), `LINEAR_WITH_MIPMAPS` at zoom `< 1`, with the
+backdrop PNGs imported with mipmaps. `texture_repeat = ENABLED` stays on the draw node
 ([CanvasItem.texture_filter](https://docs.godotengine.org/en/stable/classes/class_canvasitem.html#class-canvasitem-property-texture-filter)).
+
+**Edge bleed (failure mode).** `texture_repeat = ENABLED` wraps on both axes, and a linear
+filter samples half a texel across the edge, so a layer's top row would blend with its bottom
+row (a ground-coloured line along the top of the hills). With `NEAREST` there is no blend, so
+the game and zoom `1` / `2` are free of it. At zoom `< 1` the blended row is at most half a
+screen pixel (`0.5` at zoom `0.5`, `0.25` at `0.25`) and is accepted in the editor, which
+zooms out for layout, not for looks (section 6). G5 gets an edge-bleed probe: the screen row
+just above a layer's top edge must read the layer behind it, not a blend. If @me later wants
+linear filtering in the game, the fix is a 1 px transparent pad row at the top and bottom of
+every non-base PNG, emitted by `gen-backdrop`, with the edge-row rules reading the row inside
+the pad; not needed under this policy.
 
 **Cut frame (teleport).** The destination stack must be resident before the cut or the swap
 hitches. When the player enters a screen holding a teleporter whose destination uses another
