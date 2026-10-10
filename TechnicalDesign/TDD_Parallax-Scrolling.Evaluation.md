@@ -43,11 +43,15 @@ that matters is the editor UI, which is all Godot.
 
 ## 3. Engine options
 
+Three engines are compared side by side on the same rows and scale: **Godot 4.7** (O1 as it
+is used today, O2 as this design uses it), **Bevy** (O3) and **Fyrox** (O5). macroquad (O4) is
+a minor row: a rendering framework without a scene graph or editor, kept for completeness.
 Score per cell: `5` = solved with no new risk, `4` = solved with known small work, `3` =
 workable with a real cost or an open unknown, `2` = large cost, `1` = an open bug or a rewrite.
-Total = sum of the eight rows (max 40).
+Total = sum of the eight rows (max 40). Section 4 scores the same three engines again, split
+by role (game client, editor).
 
-| Criterion | O1 Finish `Parallax2D` (#101) | **O2 Godot 4.7, owned parallax** | O3 Bevy + egui | O4 macroquad + egui | O5 Fyrox |
+| Criterion | O1 Finish `Parallax2D` (#101) | **O2 Godot 4.7, owned parallax** | O3 Bevy + egui | O4 macroquad + egui (minor) | O5 Fyrox |
 |---|---|---|---|---|---|
 | Parallax | **1** Engine-owned; registration is the open bug | **5** One pure function, unit-tested | **3** None built in; own code, tiling API unverified | **3** None built in; own code | **3** None built in; own code on 2D `Rectangle` nodes, texture wrap unverified |
 | Tile collision | **5** Not affected (custom, `sstd-core`) | **5** Same | **5** Same | **5** Same | **5** Same (Fyrox physics unused, like Godot's) |
@@ -116,6 +120,24 @@ Godot editor stays.
 What makes the split safe is decision D2: the math, the data and the validation live in Rust
 with no engine types, so both front ends consume the same `Placement` values and G2 parity
 holds by construction at the data level. Only the drawing step is per engine.
+
+**The three engines by role**, same 1-5 scale as section 3 (a role total is out of 20):
+
+| Role and criterion | Godot 4.7 | Bevy | Fyrox |
+|---|---|---|---|
+| Game client: layer drawing | **5** `draw_texture_rect(tile = true)` on a `CanvasLayer`, documented | **3** sprite tiling unverified | **3** `Rectangle` texture wrap unverified |
+| Game client: compile-time checking | **3** function and data in Rust via gdext; scene, HUD and camera scripts runtime-checked | **5** all Rust | **5** all Rust, scripts included |
+| Game client: HUD and input toolkit | **5** `Control` nodes, used today | **3** `bevy_ui` or egui, immediate-mode HUD | **3** `fyrox-ui`, retained-mode; maturity for a game HUD unverified |
+| Game client: cost | **4** the `WorldView` scene of D5, nothing else new | **2** a new client crate (input, sprites, HUD, audio) | **2** same list |
+| **Game client total** | **17** | **13** | **13** |
+| Editor: UI toolkit | **5** exists (`TabContainer`, `ItemList`, dialogs) | **1** rewrite in egui from a blank window | **1** rewrite in `fyrox-ui`, possibly inside FyroxEd; unmeasured, so scored as a rewrite |
+| Editor: compile-time checking | **3** bridge logic in Rust; editor scripts GDScript | **5** all Rust | **5** all Rust |
+| Editor: cost | **5** keep | **1** the whole editor | **1** the whole editor |
+| **Editor total** | **13** | **7** | **7** |
+
+Arithmetic: game client Godot `5+3+5+4 = 17`, Bevy `3+5+3+2 = 13`, Fyrox `3+5+3+2 = 13`;
+editor Godot `5+3+5 = 13`, Bevy `1+5+1 = 7`, Fyrox `1+5+1 = 7`. Bevy and Fyrox tie on both
+roles; what separates them is the editor route below, and the two tiling spikes.
 
 **Fyrox against Bevy, for SSTD.** Fyrox is a scene-graph engine (nodes, like Godot) with its
 own editor, FyroxEd, and its own UI library, `fyrox-ui`, documented in the
