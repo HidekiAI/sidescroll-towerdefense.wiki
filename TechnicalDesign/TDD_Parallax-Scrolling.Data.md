@@ -56,7 +56,8 @@ Location: `editor/assets/backdrop_stacks/<stack_key>/stack.json` plus its PNGs. 
 
 - Art size is read from the PNG, never stored, so it cannot drift. `period_px` = PNG width.
 - The Sky PNG becomes 1920 x 1080 (no 240 px overscan) and no longer contains the sun disc.
-- Depths and dampings are the lossless values of [TDD_Parallax-Depth](TDD_Parallax-Depth) section 5.2.
+- Depths and dampings are the values of [TDD_Parallax-Depth](TDD_Parallax-Depth) section 5.2:
+  4-decimal roundings that reproduce today's rates to within `1e-4` (U8), not exact fractions.
 - **Placements are derived, not chosen** (all emitted by `gen-backdrop`, none hand-typed):
   - Bands keep their old design-frame layout, bottom-anchored: every band was placed against the
     bottom of the 1320 px sky, so `ref_screen_top_px = old_sprite_y - (1320 - 1080)`. Old sprite
@@ -179,6 +180,7 @@ first golden would catch. The game never crashes on a bad stack (G15).
 | sun disc baked into `sky.png` | own `Sun` layer, `sun.png` | same disc constants, new sky height (section 1) |
 | world `layers.json` `{name, z_order, path}` | `backdrop.json` (+ embedded stack if a `path` is not in the library) | `z_order < 0` -> `back`, `>= 0` -> `front`; retired `layer_*.png` paths -> default stack, one journal line each |
 | world `layers.json` `visible`, `opacity` | `user://editor_prefs.json` | read once on load; never written back to the world |
+| `tile_grid_display.gd` `_layers` (in-memory default stack `Near` / `Mid` / `Far`, `z_order -3..-1`, retired `layer_*.png` strips) and its `set_layer_visible` / `set_layer_opacity` | deleted; `ScreenGridDisplay` draws tiles only | the editor's `LayerList` binds to the loaded world's stack through the bridge; visibility and opacity go to editor prefs; the strip art is gone (TDD_Parallax-Background D10) |
 | `biome_backdrop_layers` (SQL, doc only, never built) | retired | replaced by the stack library + `biome_defaults.json` |
 | config `parallax.vertical_travel_px`, `parallax.subpixel_quantize`, `parallax.default_depths`, `parallax.layer_texture_width_px` | removed (never seeded) | replaced by bounds, snap rule and PNG size |
 

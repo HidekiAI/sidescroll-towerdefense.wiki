@@ -4,8 +4,8 @@
 > every backdrop layer from the view (camera centre, zoom, viewport size), the map's anchor and
 > the layer's depth. The editor and the game call the same function; in Godot both use one
 > shared `WorldView` scene. Godot 4.7 stays for the editor; the not-yet-built game client may be
-> Godot or Bevy (an open option, decided at implementation step 4), because only the drawing step
-> is engine-specific. Collision stays in the Rust tile-grid engine. This fixes #88 (stagger), #90 (moving sun), #99 (clipped bands) and the 240 px
+> Godot, Bevy or Fyrox (an open option, decided at implementation step 4), because only the
+> drawing step is engine-specific. Collision stays in the Rust tile-grid engine. This fixes #88 (stagger), #90 (moving sun), #99 (clipped bands) and the 240 px
 > vertical limit by construction. Design only; sub-pages hold the detail.
 
 Supersedes the rendering, coverage, data and config parts of
@@ -34,7 +34,7 @@ Meanwhile the Map Editor never showed parallax, and no game renderer exists yet.
 
 | # | Decision | Why |
 |---|---|---|
-| D1 | Keep Godot 4.7 for the editor; the game client may be Bevy (option, @me) | Godot physics is unused anyway; its value is the editor UI. No game renderer exists yet, so a Bevy game client rewrites nothing; decide at step 4. Evaluation sections 2-4 |
+| D1 | Keep Godot 4.7 for the editor; the game client may be Bevy or Fyrox (option, @me) | Godot physics is unused anyway; its value is the editor UI. No game renderer exists yet, so a Rust game client rewrites nothing; decide at step 4. Godot, Bevy and Fyrox are scored side by side in Evaluation sections 3-4 (37 / 26 / 26 overall; by role 17 / 13 / 13 game client, 13 / 7 / 7 editor) |
 | D2 | Own the parallax math in `sstd-core::parallax` (Rust, no Godot types) | testable with `cargo test`; reusable by a future Rust render client |
 | D3 | Registration at an explicit anchor, about the view centre | all layers line up at the anchor for every window size: no stagger (Math section 3) |
 | D4 | Vertical coverage by per-layer edge fills; the camera is bounded by the map only | any map height and zoom is covered; the 240 px clamp is deleted (Math section 5) |
@@ -101,7 +101,7 @@ screen). Nothing is global, which is what the EvE/ZvZ visibility rule needs.
 |---|---|---|
 | Follow | player render position, both axes (@me 2026-10-09) | none; free pan (middle drag, scrollbars, arrow keys) |
 | Bounds | the map rectangle (Math section 5) | the map rectangle plus one screen of margin on every side (@me 2026-10-09) |
-| Window | always `1920 x 1080` logical px, scaled to the window with the aspect kept, letterboxed when it differs (@me 2026-10-09; Godot stretch `canvas_items` + `keep`): one screen wide on every monitor, so `view_w/h_px` is constant | the `WorldView` panel is any size, no letterbox; `view_w/h_px` = panel size (Math section 7 "Window") |
+| Window | always `1920 x 1080` logical px, scaled to the window with the aspect kept, letterboxed when it differs (@me 2026-10-09; the game scene sets `Window.content_scale_*` to `canvas_items` + `keep` at runtime, the shared project file stays unchanged): one screen wide on every monitor, so `view_w/h_px` is constant. `cam_center` is rounded to whole world px so tiles and backdrops share one pixel grid | the `WorldView` panel is any size, no letterbox; `view_w/h_px` = panel size (Math section 7 "Window") |
 | Zoom | always `1` | ladder `2 / 1 / 0.5 / 0.25` on Ctrl+wheel and `+` / `-` (plain wheel stays brush radius); zoom keeps the world point under the cursor fixed by moving `cam_center` |
 | Start | player's last screen, or the scenario start screen | the screen chosen in the screen spinner or minimap |
 | Jump | teleport = cut (@me 2026-10-09): camera snaps, stack swaps on the same frame if the corridor's stack differs (textures preloaded on entering the teleporter's screen, Math section 7 "Cut frame") | spinner or minimap pick moves `cam_center` to that screen's centre and makes it the active screen for add / delete / move / clone |
@@ -157,6 +157,8 @@ a follow-up there. Input, resize, HiDPI and headless behaviour: [Math](TDD_Paral
 | What the camera does on a teleport, and to the backdrop | **Resolved** (@me 2026-10-09): cut, stack swap on the same frame (section 4) |
 | Mouse wheel wanted for both zoom and brush radius | **Resolved:** wheel stays brush radius; editor zoom is Ctrl+wheel and `+` / `-` (section 4) |
 | Two foreground mechanisms (tile `z_depth +1` vs front plane) | **Resolved:** both kept, different rates (Data section 2) |
+| Does compile-time checking outweigh the other seven criteria (Evaluation section 3)? Godot scores `3` there, Bevy and Fyrox `5`; the totals still favour Godot (37 vs 26) | **Open** (@me): if weighed as a gate, the step-4 game client becomes a Rust client (Bevy or Fyrox, after both tiling spikes); the editor stays Godot either way |
+| Letterbox scale filter on non-integer scales such as 1440p (`LINEAR` soft, `NEAREST` uneven, integer scale with 320 / 180 px bars) | **Open** (@me): design assumes `LINEAR` (Math section 7) |
 | How two local co-op players share one screen | **Open** (@me): one `ViewState` per viewport supports split screen; the GDD has no split-screen rule |
 | Minimap window size (SVG 5 screens vs text 1/2/4) and its vertical follow target | **Open:** minimap TDD, not this page |
 | Village hub has a parallax palette but an isometric view | **Open** (@me): keep as art reference or drop the row |
