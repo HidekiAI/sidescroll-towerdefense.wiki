@@ -52,7 +52,7 @@ All distances, ranges, and dimensions are measured in **tiles** (1 tile = 1 grid
 | Config Key | Default | Description |
 |---|---|---|
 | `grid.max_tiles_per_screen_x` | 60 | Width of every screen in tiles (1920 ÷ 32) |
-| `grid.max_tiles_per_screen_y` | 33 | Height of every screen in tiles (1056px, 24px for UI border) |
+| `grid.max_tiles_per_screen_y` | 33 | Height of every screen in tiles (1056px; the 1080px view overhangs 24px into the next row, see [GDD_World-Layout](GDD_World-Layout#minimap)) |
 | `grid.tile_width_in_pixels` | 32 | Pixel width of one tile (power of 2) |
 | `grid.tile_height_in_pixels` | 32 | Pixel height of one tile (power of 2) |
 

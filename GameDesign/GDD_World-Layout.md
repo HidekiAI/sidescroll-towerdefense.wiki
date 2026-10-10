@@ -20,6 +20,7 @@ When entering an active corridor checkpoint, the view transitions into a side-sc
 - **Topography & Verticality:** Maps feature complex layers mimicking classic tactical platformers (_Abuse, Super Metroids, Lemmings, Prince of Persia_). Levels include:
     - _Deep Caves:_ Distinct upper and lower subterranean pathways requiring separate defensive clusters.
     - _High Ridges:_ Natural hills requiring players to climb heights to construct dedicated anti-air batteries against descending enemy gunships.
+- **Camera:** the main view is always 1:1 and exactly one screen wide; it never zooms. It follows the player on both axes, so climbing to an upper row moves the view up with them, and it stops at the map's edges. On a window that is not 1920 x 1080 the game renders at 1920 x 1080 and scales to fit, letterboxing when the aspect differs, so the view is one screen wide on every monitor. Screen seams are never visible. A teleport is a cut, not a pan. The backdrop keeps its depth while the view moves: distant layers drift slowly, near ones faster, and the sun or moon stays still. (Technical spec: [TDD_Parallax-Scrolling](TDD_Parallax-Scrolling).)
 
 ### Minimap (Side-Scrolling Defense Zones)
 

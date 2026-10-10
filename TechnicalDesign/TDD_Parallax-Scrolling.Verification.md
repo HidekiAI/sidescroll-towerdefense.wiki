@@ -1,0 +1,127 @@
+# TDD Parallax Scrolling: Traceability and Verification
+
+> **TL;DR:** Every GDD requirement on scrolling and parallax maps to a section or is out of
+> scope with a reason (section 1). Each behavioural claim of the design has a **planned** test,
+> and each test names the mutation that must turn it red before it is trusted (section 2). No
+> test exists yet; U12 waits for the simulator. Part of
+> [TDD_Parallax-Scrolling](TDD_Parallax-Scrolling). Detail below.
+
+---
+
+## 1. GDD traceability
+
+`Main` = [TDD_Parallax-Scrolling](TDD_Parallax-Scrolling), `Math` / `Data` = its sub-pages.
+`ID` is the requirement number of the evidence audit done for this run (`R` camera and
+scrolling, `P` parallax visuals, `E` editor view, `X` physics; `C` contradictions are on the
+main page section 7). Every R1-R21, P1-P13, E1-E10 and X1-X12 appears exactly once.
+
+| ID | Requirement (source) | Covered by |
+|---|---|---|
+| R1 | Screen 60 x 33 tiles at 32 px = 1920 x 1056 ([TDD_Map-World](TDD_Map-World)) | Math section 1 |
+| R2 | View 1920 x 1080; the 24 px overhang is the next row and must not be drawn as a cue ([GDD_World-Layout](GDD_World-Layout#minimap)) | Math section 3 one-row map; Main section 5: it shows the next row, or the backdrop fill; nothing marks it (G7 checks the fill colour) |
+| R3 | Main view is one screen wide, 1:1 (GDD_Combat-Mechanics Blueprint 2A); any window size letterboxes (@me 2026-10-09) | Main section 4: game `zoom = 1`, logical 1920 x 1080; Math section 7 "Window" |
+| R4 | Both axes move, horizontal dominates ([GDD_Art-Direction](GDD_Art-Direction#parallax-background)) | Math section 2, section 4; `vertical_damping <= 1` |
+| R5 | Maps 2-3 screens wide, corridors deeper (GDD_World-Layout) | Math section 5 bounds from the map rectangle |
+| R6 | Maps up to two rows high (GDD_World-Layout, GDD_Combat-Mechanics Blueprint 2B) | Math section 3 two-row example, section 5 fills |
+| R7 | Screen seams invisible, world coordinates continuous, partial screens shown (TDD_Map-World) | Math section 1: one world space, no per-screen camera |
+| R8 | Camera starts on the player's last screen or the scenario start (TDD_Map-World) | Main section 4 |
+| R9 | Camera follows the player on both axes ([GDD_World-Layout](GDD_World-Layout), rule confirmed by @me 2026-10-09) | Main section 4; G13 |
+| R10-R14, R21 | **Out of scope - minimap** (toggle, ladder `d = 4/8/16`, panel 480 x 264, window clamp, dots, zoom trigger; [GDD_World-Layout](GDD_World-Layout#minimap)) | the minimap has its own GDD section and a separate future TDD. Only contact point: its view rectangle is read from the main `ViewState` |
+| R15, R19 | Each client sees only its own viewport (GDD_World-Layout EvE/ZvZ); several viewports (agents, GM), no split screen | Main section 3: one `ViewState` per viewport, nothing global |
+| R16 | Players backtrack in both directions; westward = negative x ([GDD_World-Layout](GDD_World-Layout), [GDD_Game-Loop](GDD_Game-Loop), TDD_Map-World) | Math section 5: bounds are symmetric, columns may be negative, the function has no direction |
+| R17 | Teleport is instant, may cross corridors ([GDD_Gameplay.Teleportation](GDD_Gameplay.Teleportation)); camera cut (@me 2026-10-09) | Main section 4 cut; Data section 3 stack swap; Math section 7 "Cut frame" |
+| R18 | Village to corridor is a scene load, village camera pans freely ([TDD_Map-Village](TDD_Map-Village)) | **Out of scope:** separate rendering pipeline; this design starts after the scene load |
+| R20 | Runtime camera clamped, editor camera free ([TDD_Agent-Action-Architecture](TDD_Agent-Action-Architecture)); editor bound = map + one screen (@me 2026-10-09) | Math section 5; Main section 4; U11, U20 |
+| P1 | Depth-layered, no scanline, holes are alpha (GDD_Art-Direction) | Data section 1, section 4 (RGBA PNG) |
+| P2 | Backdrop factors < 1, deepest slowest (GDD_Art-Direction) | Data section 4 plane and ordering rules |
+| P3, P5, P11, P12 | **Out of scope - art:** muted contrast and palette content (art pass), animated backdrops and day/night (no GDD requirement) | - |
+| P4 | Five layers + foreground per palette (GDD_Art-Direction) | Data section 1 (plus Sun = 7, the cap) |
+| P6 | Foreground in front of tiles, factor > 1 (GDD_Art-Direction) | Data section 2 `plane: front`, section 4 |
+| P7 | Holes carry the biome: sky through a cloud gap, glow through a broken ridge (GDD_Art-Direction) | Data section 1: holes are PNG alpha, drawn back-to-front by draw_order; which biome shows through is art-pass content |
+| P8 | Palette separate from gameplay biome (GDD_Art-Direction) | Data section 3 `biome_defaults.json` only proposes |
+| P9 | Backdrop per corridor (TDD_Map-Hierarchy, TDD_Parallax-Background section 4) | Data section 3 (per world in v1, per corridor at Main section 6 step 7) |
+| P10 | Low sun that does not travel (GDD_Art-Direction palettes, #90) | Data section 1 Sun at `"inf"`; Math section 4; U3, U21 |
+| P13 | Art self-generated (GDD_Art-Direction) | Main section 6 step 2: `gen-backdrop` emits `stack.json`; U18, U22 |
+| E1 | Editor edits one screen at a time; screen spinner and minimap pick a screen ([TDD_World-Editor](TDD_World-Editor)) | **Superseded** in part: Main section 4 "Jump" moves the camera; Math section 7 "Editor world" keeps the active screen for add/delete/move/clone |
+| E2 | Editor loads the whole world ([TDD_World-Archive](TDD_World-Archive)) | Main section 3 `WorldView` draws every screen in view; Math section 7 "Editor world" |
+| E3 | Editor composes backdrops statically ([TDD_Parallax-Background](TDD_Parallax-Background) section 4.2) | **Superseded** by live parallax (@me 2026-10-09), Main section 4 |
+| E4 | Editor layer list UI (`LayerList`, add/remove/reorder, visible, opacity) | Data section 3: edits an embedded stack (copy-on-write); visible/opacity are editor prefs |
+| E5 | Parallax verified in the Simulator tab, with a scroll limit | Main section 6 step 4: the Simulator uses `WorldView`; the limit is gone (Math section 5) |
+| E6 | Editor free scroll designed, not built (`CameraService.ScrollTo`) | Main section 4: free pan; `ScrollTo` sets `cam_center` |
+| E7 | Editor zoom unspecified; mouse wheel is the brush radius ([TDD_Collision-Map-Tooling](TDD_Collision-Map-Tooling)) | Main section 4: ladder on Ctrl+wheel and `+`/`-` (@me 2026-10-09); G14 |
+| E8 | Editor stays responsive and headless-safe ([TDD_Map-Screen-Editor](TDD_Map-Screen-Editor)) | Math section 7 "Headless"; redraw only on `ViewState` change; visible-screen culling |
+| E9 | Editor window 1920 x 1080 | `ref_view_px` (Data section 1); other sizes handled by Math section 7 "Resize" |
+| E10 | Backdrop art to editable tiles (#76) | unchanged; Main section 5 |
+| X1, X12 | Physics deterministic, kinematic, tile-based, Rust, runs outside Godot ([TDD_Physics](TDD_Physics), TDD_Simulator-Service-Contract) | Main section 5; U12 |
+| X2 | Fixed 60 Hz tick ([TDD_Physics](TDD_Physics)) | Main section 3: the camera follows the interpolated render position, between ticks |
+| X3-X5, X7, X8, X10 | Tile and sub-tile collision, 30 degree slopes, entity AABB, cosmetic projectiles, animation never collides (TDD_Physics, [TDD_Tile-Sub-Tile-Resolution](TDD_Tile-Sub-Tile-Resolution)) | Main section 5: collision is untouched by this design; backdrops never collide |
+| X6 | Tile `z_depth` overlays do not collide (Sub-Tile section 8.6) | Data section 2: name and meaning kept |
+| X9 | Special `gravity_direction` maps (TDD_Physics) | **Out of scope:** the camera's "down" stays screen-down; revisit when such a map exists |
+| X11 | Server is authoritative ([TDD_World-Editor](TDD_World-Editor)) | Main section 5: camera and parallax are client-only |
+
+## 2. Tests (plan)
+
+None of these tests exist yet; this run was design only and ran no test. Each one is
+**trusted only after it has been seen to fail under its mutation** (the
+[restack lesson](TDD_Parallax-Restack-2026-09-30): a GREEN probe once watched a hidden strip).
+Values are chosen so that the expected result differs from the starting state.
+
+### 2.1 Rust, `cargo test -p sstd-core parallax`
+
+| # | Claim | Test | Mutation that must turn it red |
+|---|---|---|---|
+| U1 | Registration holds for any window, both axes | anchor `(960, 1572)` (non-zero on both axes, so the mutation shows); camera at anchor; views 800 x 800, 1920 x 1080, 2560 x 1440; all seven layers give `art_screen_left = (ref_left - 960) * zoom + view_w / 2` and `art_screen_top = (ref_top - 540) * zoom + view_h / 2` | replace `anchor` with `0` in (1): layers then differ by `anchor * (1 - rate)`, e.g. x: Sky 864 px vs Hills 480 px; y: Sky `1572 * 0.92 = 1446` vs Hills `1572 * 0.58 = 912` |
+| U2 | Shift ratio equals the rate | camera `+1000` px: each layer moves `-1000 * rate` px | use `1 - rate` |
+| U3 | A body at infinity is fixed | Sun placement is identical over 50 camera positions, both axes | parse `"inf"` as `9` |
+| U4 | Vertical coverage | two-row map, camera y from 540 to 1572 step 1, zoom `1` and `0.25`: sky art plus fills covers every screen row. The fixture is built in code and calls `place_layer` directly, bypassing `validate` (which would reject the mutated fixture before the test ran) | set Sky `fill_above` to `transparent` |
+| U5 | Horizontal coverage | copies cover `[0, view_w)` for the zoom ladder and 1000 random camera x values | `copy_count - 1` |
+| U6 | Repeat is seamless in motion | camera moved by `period_px / rate` gives the same placement | drop `rem_euclid` |
+| U7 | Each validation rule fires | one bad fixture per rule in Data section 4, each must be rejected with its journal line | delete the rule: its fixture loads |
+| U8 | Migration is lossless | today's `manifest.json` -> `stack.json`: all twelve rates within `1e-4` | swap `vertical_damping` and `rate_x` |
+| U9 | Small-map bound | one-row map: camera centre y stays 540 at every player y | remove the small-map branch |
+| U10 | Map rectangle | screens `"-2,0"`, `"0,0"`, `"0,1"` give `[-3840, 1920) x [0, 2112)` | use `max_col` without `+ 1` |
+| U11 | Editor margin bound | editor bound = map rectangle grown by 1920 x 1056 per side; game bound = map rectangle | margin `0` in the editor |
+| U12 | Simulation ignores the camera (blocked until the Phase 2 sim exists) | run one scenario twice with two different camera paths; the sim state hash is equal at every tick | feed the camera position into an observation the sim reads |
+| U13 | Pixel snap | `snap(10.5) = 11`, `snap(-10.5) = -10`, `snap(10.49) = 10`; each layer snaps independently | use `round()` (ties away from zero) or snap only once for all layers |
+| U14 | Default anchor | screens `"0,0"`, `"0,1"`, view 1920 x 1080: anchor = `(960, 1572)` (column 0, bottom row, clamped) | take the top row |
+| U15 | Front-plane ceiling | `parallax_depth -0.5` on `front` loads; `-0.51` is rejected with its journal line | drop the ceiling rule |
+| U16 | Every celestial layer is fixed | a stack with `Moon` instead of `Sun` passes U3 unchanged | special-case the name `Sun` |
+| U17 | A fill needs an opaque edge row | a fixture whose `fill_below` is opaque while the PNG's bottom row has one pixel at alpha 0 is rejected with `rule=fill_edge_opaque`; the same PNG with `fill_below: transparent` loads | check only the corner pixels of the row |
+| U18 | `sun.png` alpha matches the old blend | `gen-backdrop` sun: every pixel RGB `[255, 250, 238]`; alpha `217` at the centre and at `0.65 * r`; `0` at `dist >= r`; alpha-over on a flat `[138, 152, 172]` sky equals the old `lerp` within 1 level at 20 sample points | use `1 - disc` for alpha, or drop the `0.85` |
+| U19 | Anchor override is clamped | map `"0,0"`, `"0,1"` (1920 x 2112): the anchor bound at zoom 1 is x in `[960, 960]`, y in `[540, 1572]`; `anchor (5000, -300)` loads as `(960, 540)` with one `parallax.anchor CLAMP` line; `anchor (960, 1000)` loads unchanged | skip the clamp: U1 at the raw anchor then needs a camera the bound forbids |
+| U20 | Game camera is clamped to the map | two-row map, player at world y `3000`: `cam_center_y = 1572`; player at `-500`: `540`; x likewise at both edges | drop the clamp (camera y reads 3000) |
+| U22 | Fills are the real edge-row mean (`gen-backdrop` test) | for every emitted layer, `fill_above` equals the per-channel mean of the PNG's row 0 (rounded) when that row is fully opaque, else `transparent`; same for `fill_below` and the last row. For the sky the test also asserts the mean lies within 20 levels of the gradient end `[138, 152, 172]` (the haze clamp) | emit the gradient constant instead of the mean; or compute the mean over row 1 |
+| U21 | Sun under zoom: fixed on pan, scaled on zoom | for each zoom in `2 / 1 / 0.5 / 0.25` and 50 camera positions the Sun placement is constant; across zooms its left is `(1241 - 960) * zoom + 960` (`1522 / 1241 / 1101 / 1030`) and `scale = zoom` | parse `"inf"` as `9`; or drop `zoom` from (3) for `rate 0` layers |
+
+### 2.2 Godot, headless (`godot --headless --script`): wiring, not pixels
+
+Headless has no renderer (Math section 7), so these tests prove the **data path** only. None
+of them may be cited as proof that something is drawn; G5, G7 and S1 do that.
+
+| # | Claim | Test | Mutation |
+|---|---|---|---|
+| G1 | The draw nodes receive the right placements | instantiate `WorldView`; `BackPlane` and `FrontPlane` are `visible`; `ParallaxDraw.last_placements()` equals the bridge result for the same `ViewState` | set `BackPlane.visible = false`; skip one layer |
+| G2 | Editor and game agree | Map Editor and Simulator `WorldView`s given one `ViewState` return equal placements | pass a constant zoom in the editor |
+| G3 | UI never moves (lesson of #89) | after camera moves and zooms, every editor `Control` keeps its global rect | move the `Camera2D` out of the SubViewport |
+| G4 | Old worlds load | a world with only `layers.json` loads `neutral_default`, writes prefs, logs one line per retired path | skip the legacy reader |
+| G8 | Zoom about the cursor | cursor at screen `(1500, 300)`, zoom 1 -> 0.5: the world point under the cursor is the same before and after (within 0.5 px) | zoom about the view centre |
+| G9 | Resize | setting the SubViewport to 1280 x 720 updates `view_w_px`, `view_h_px` and queues exactly one redraw | read the size once at startup |
+| G10 | Paint mapping | world with screens `"0,0"` and `"1,0"`: a stroke from world px `(1900, 500)` to `(1940, 500)` edits tiles in screens `"0,0"` and `"1,0"`; a stroke in the margin logs `editor.paint SKIP no_screen` and edits nothing | map strokes to the screen of the stroke start |
+| G11 | Corridor swap on teleport (**deferred** to Main section 6 step 7: the archive has no corridors yet) | teleport into a corridor with another stack: stack and anchor both change in the cut frame; the destination at its anchor matches U1 | swap the stack but keep the old anchor |
+| G6 | Game camera rules | game `CameraController` refuses `zoom != 1`; a teleport moves `cam_center` to the destination in one frame and swaps the stack in that same frame | add a tween; allow zoom |
+| G13 | Game camera follows on both axes | two-row map, player render position moved from `(960, 1572)` to `(2000, 700)` over 10 frames: `cam_center` equals the clamped player position each frame on **both** axes, with no lag | follow x only (y stays 1572); or follow the tick position instead of the interpolated one (lag of one tick) |
+| G14 | Editor zoom ladder | Ctrl+wheel up/down and `+` / `-` step through exactly `2 / 1 / 0.5 / 0.25` and stop at the ends; plain wheel changes the brush radius and not the zoom | allow `0.75`; let plain wheel zoom |
+| G16 | Visible-screen culling | map 3 x 2 screens, camera at world `(2000, 1000)`; at each zoom of the ladder the set of drawn `ScreenGridDisplay`s equals the screens whose rectangle intersects the view rectangle (Math section 7 "Editor world"): zoom 2 (view 960 x 540, x 1520..2480, y 730..1270) -> 4 screens; zoom 1 (x 1040..2960, y 460..1540) -> 4; zoom 0.5 (x 80..3920, y -80..2080) -> all 6; zoom 0.25 -> all 6; a screen one world px outside the view is not drawn | draw every screen; or cull with the zoom-1 view size at every zoom |
+| G17 | One stroke, one undo | a stroke across the `"0,0"` / `"1,0"` seam then Undo restores both screens; the undo stack length grew by exactly 1 | record one undo entry per screen touched |
+| G15 | Rejected stack falls back | a world whose embedded stack fails one rule opens with `neutral_default`, logs the rule line and one `parallax.load FALLBACK` line, and the status HUD shows it; no crash | return the rejected stack anyway; or `assert()` on failure |
+
+### 2.3 Godot with a renderer: pixels
+
+Run windowed (or under a virtual display on Linux CI); read `SubViewport.get_texture().get_image()`.
+
+| # | Claim | Test | Mutation |
+|---|---|---|---|
+| G5 | Zoomed tiling has the right period (resolves the Math section 7 unknown) | zoom `1` and `0.25`: the Sky pattern repeats every 1920 px and 480 px on screen | remove the `draw_set_transform` scale: period at `0.25` reads 1920 |
+| G7 | The 24 px overhang shows the backdrop | one-row map: the bottom 24 screen rows are the Sky `fill_below` colour `#C4CCD2`, not the clear colour | set the fill to `transparent` |
+| G12 | Fills draw with their layer, in `draw_order` | anchor override so the camera sits 1000 px below the anchor (Math section 7 case): rows 480..1080 at a column with no foreground art read the Forest `fill_below` colour; row 470 reads Forest art | draw all fills before all art: row 700 then reads sky, not ground |
+| S1 | Whole frames match | golden frames at anchor, `+1000` x, and top row via gRPC `capture_screenshot` ([TDD_GRPC-Editor-Control](TDD_GRPC-Editor-Control)), small per-pixel tolerance | change one `parallax_depth`; the diff must exceed the tolerance |
