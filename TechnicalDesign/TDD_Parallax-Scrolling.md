@@ -34,7 +34,7 @@ Meanwhile the Map Editor never showed parallax, and no game renderer exists yet.
 
 | # | Decision | Why |
 |---|---|---|
-| D1 | Keep Godot 4.7 for the editor; the game client may be Bevy or Fyrox (option, @me) | Godot physics is unused anyway; its value is the editor UI. No game renderer exists yet, so a Rust game client rewrites nothing; decide at step 4. Godot, Bevy and Fyrox are scored side by side in Evaluation sections 3-4 (37 / 26 / 26 overall; by role 17 / 13 / 13 game client, 13 / 7 / 7 editor) |
+| D1 | Keep Godot 4.7 for the editor; the game client may be Bevy or Fyrox (option, @me) | Godot physics is unused anyway; its value is the editor UI. No game renderer exists yet, so a Rust game client rewrites nothing; decide at step 4. Godot, Bevy and Fyrox are scored side by side in Evaluation sections 3-4 (30 / 25 / 25 overall; by role 15 / 12 / 12 game client, 8 / 5 / 5 editor) |
 | D2 | Own the parallax math in `sstd-core::parallax` (Rust, no Godot types) | testable with `cargo test`; reusable by a future Rust render client |
 | D3 | Registration at an explicit anchor, about the view centre | all layers line up at the anchor for every window size: no stagger (Math section 3) |
 | D4 | Vertical coverage by per-layer edge fills; the camera is bounded by the map only | any map height and zoom is covered; the 240 px clamp is deleted (Math section 5) |
@@ -157,7 +157,7 @@ a follow-up there. Input, resize, HiDPI and headless behaviour: [Math](TDD_Paral
 | What the camera does on a teleport, and to the backdrop | **Resolved** (@me 2026-10-09): cut, stack swap on the same frame (section 4) |
 | Mouse wheel wanted for both zoom and brush radius | **Resolved:** wheel stays brush radius; editor zoom is Ctrl+wheel and `+` / `-` (section 4) |
 | Two foreground mechanisms (tile `z_depth +1` vs front plane) | **Resolved:** both kept, different rates (Data section 2) |
-| Does compile-time checking outweigh the other seven criteria (Evaluation section 3)? Godot scores `3` there, Bevy and Fyrox `5`; the totals still favour Godot (37 vs 26) | **Open** (@me): if weighed as a gate, the step-4 game client becomes a Rust client (Bevy or Fyrox, after both tiling spikes); the editor stays Godot either way |
+| Does compile-time checking outweigh the other six criteria (Evaluation section 3)? Godot scores `3` there, Bevy and Fyrox `4`; the totals still favour Godot (30 vs 25) | **Open** (@me): if weighed as a gate, the step-4 game client becomes a Rust client (Bevy or Fyrox, after both tiling spikes); the editor stays Godot either way |
 | Letterbox scale filter on non-integer scales such as 1440p (`LINEAR` soft, `NEAREST` uneven, integer scale with 320 / 180 px bars) | **Open** (@me): design assumes `LINEAR` (Math section 7) |
 | How two local co-op players share one screen | **Open** (@me): one `ViewState` per viewport supports split screen; the GDD has no split-screen rule |
 | Minimap window size (SVG 5 screens vs text 1/2/4) and its vertical follow target | **Open:** minimap TDD, not this page |

@@ -48,43 +48,57 @@ is used today, O2 as this design uses it), **Bevy** (O3) and **Fyrox** (O5). mac
 a minor row: a rendering framework without a scene graph or editor, kept for completeness.
 Score per cell: `5` = solved with no new risk, `4` = solved with known small work, `3` =
 workable with a real cost or an open unknown, `2` = large cost, `1` = an open bug or a rewrite.
-Total = sum of the eight rows (max 40). Section 4 scores the same three engines again, split
+Total = sum of the seven rows (max 35). Section 4 scores the same three engines again, split
 by role (game client, editor).
+
+**Scoring rule (corrected after iteration 6):** a row scores only what differs per engine. The
+parallax function and its `cargo test` live in engine-free `sstd-core` (D2), so they score the
+same for every engine that calls them; the editor rewrite is counted once (Editor UI), not
+again under migration; and an unverified draw path scores `3` in every engine.
 
 | Criterion | O1 Finish `Parallax2D` (#101) | **O2 Godot 4.7, owned parallax** | O3 Bevy + egui | O4 macroquad + egui (minor) | O5 Fyrox |
 |---|---|---|---|---|---|
-| Parallax | **1** Engine-owned; registration is the open bug | **5** One pure function, unit-tested | **3** None built in; own code, tiling API unverified | **3** None built in; own code | **3** None built in; own code on 2D `Rectangle` nodes, texture wrap unverified |
+| Parallax math and its tests | **1** Engine-owned; registration is the open bug; needs an instantiated scene to test | **5** Shared `sstd-core::parallax`, `cargo test` | **5** Same crate | **5** Same crate | **5** Same crate |
+| Layer drawing (per engine) | **1** `Parallax2D` repeat and registration are the bugs of section 1 | **3** `draw_texture_rect(tile = true)` is documented; its interplay with `draw_set_transform` is unverified (spike G5) | **3** sprite tiling mode unverified for the pinned version | **3** own tiled-quad code | **3** `Rectangle` texture wrap unverified |
 | Tile collision | **5** Not affected (custom, `sstd-core`) | **5** Same | **5** Same | **5** Same | **5** Same (Fyrox physics unused, like Godot's) |
-| Editor UI | **5** Kept | **5** Kept | **1** Full rewrite in egui | **1** Full rewrite in egui | **1** Full rewrite in `fyrox-ui` or as a FyroxEd plugin (section 4) |
+| Editor UI (the only row that prices the editor rewrite) | **5** Kept | **5** Kept | **1** Full rewrite in egui | **1** Full rewrite in egui | **1** Full rewrite in `fyrox-ui` or as a FyroxEd plugin (section 4) |
 | Headless simulation | **5** Rust `sstd-core`, engine-free | **5** Same | **5** Same | **5** Same | **5** Same |
-| Editor live parallax | **2** Needs a `Camera2D` per editor view as well | **5** Same function, any view state | **3** Own code | **3** Own code | **3** Own code |
-| Testable without a window | **2** No: needs an instantiated scene and camera group | **5** `cargo test` on the function, plus one scene test | **3** Partly | **3** Partly | **3** Partly |
-| Compile-time checking | **1** GDScript only: no ahead-of-time compiler; typed GDScript moves some errors to parse or load time, scene and property errors stay runtime (#68 history) | **3** The math, data and validation are `rustc`-checked (gdext bridge); scene wiring, node paths, signals and the draw node stay runtime-checked GDScript | **5** Game and editor code all `rustc`-checked | **5** Same | **5** Same; Fyrox scripts are Rust `Script` impls, so scene logic is checked too |
-| Migration cost | **3** Low, but open-ended (third redo of framing) | **4** Medium: new Rust module `sstd-core::parallax` (function, validation, migration, tests), one bridge method, a `WorldView` scene with two `ParallaxDraw` nodes and a `CameraController` per client; removes the 6 `Parallax2D` nodes, `backdrop_preview.tscn` and the 240 px clamp | **1** Very high | **1** Very high | **1** Very high |
-| **Total** | **24** | **37** | **26** | **26** | **26** |
+| Compile-time checking and unit tests | **1** GDScript only: no ahead-of-time compiler; typed GDScript moves some errors to parse or load time, scene and property errors stay runtime (#68 history) | **3** Math, data and validation `rustc`-checked (gdext bridge); scene wiring, node paths, signals and the draw and camera scripts stay runtime-checked GDScript | **4** Logic and types `rustc`-checked; asset paths, entity and handle lookups, egui IDs and shaders stay runtime | **4** Same | **4** Logic, types and `Script` impls `rustc`-checked; asset paths, scene and node handles and shaders stay runtime |
+| Migration cost (excluding the editor) | **3** Low, but open-ended (third redo of framing) | **4** New Rust module, one bridge method, a `WorldView` scene with two `ParallaxDraw` nodes and a `CameraController` per client; removes the 6 `Parallax2D` nodes, `backdrop_preview.tscn` and the 240 px clamp | **2** Same Rust module plus a new game-client crate (input, sprites, HUD, audio) | **2** Same | **2** Same |
+| **Total** | **21** | **30** | **25** | **25** | **25** |
 
-Arithmetic: O1 `1+5+5+5+2+2+1+3 = 24`; O2 `5+5+5+5+5+5+3+4 = 37`; O3, O4, O5 each
-`3+5+1+5+3+3+5+1 = 26`. The O3a / O5a splits of section 4 (Rust game client, Godot editor)
-score the compile-time row `5` for the game client and `3` for the editor.
+Arithmetic: O1 `1+1+5+5+5+1+3 = 21`; O2 `5+3+5+5+5+3+4 = 30`; O3, O4, O5 each
+`5+3+5+1+5+4+2 = 25`. Iteration 6 had O2 37 and the Rust engines 26, because it scored the
+shared function as a Godot advantage and counted the editor rewrite three times; the gap is
+now 5 points: Editor UI `+4` and migration `+2` for O2, less compile-time checking `-1`. The O3a / O5a
+splits of section 4 (Rust game client, Godot editor) score the compile-time row `4` for the
+game client and `3` for the editor.
 
-**Compile-time checking, honestly (@me 2026-10-09: a native Rust engine catches issues before
-runtime).** GDScript has no ahead-of-time compiler: the project's own typing rule (explicit
+**Compile-time checking and unit tests, honestly (@me 2026-10-09: the beauty of a native Rust
+engine is that bugs are caught at compile time, and the code can be unit-tested).** With a Rust
+engine the game-client and editor code itself is `rustc`-checked and runs under plain
+`cargo test`: a camera controller or a draw system is tested like any other Rust function, in
+milliseconds, with no engine window. In O2 only the Rust half gets that; the Godot half is tested
+by launching `godot --headless` scenes (the G tests), which is slower and only finds what
+the run happens to execute. GDScript has no ahead-of-time compiler: the project's own typing rule (explicit
 types everywhere) turns some mistakes into parse errors when Godot loads the script, which is
 the closest it gets, and the #68 history is a list of scene, property and node-path failures
 that only showed at runtime. The middle path already exists: Godot plus gdext
 (`crates/sstd-editor-bridge`) lets logic move into Rust, and this design puts the parallax
 function, the data model and the validation there (D2), so O2 scores `3` rather than `1`. What
 stays runtime-checked in O2 is the Godot side: scene wiring, node paths, signals and the
-`ParallaxDraw` and `CameraController` scripts. A Rust engine checks all of it.
+`ParallaxDraw` and `CameraController` scripts. A Rust engine checks and unit-tests all of the
+code; what stays runtime in every engine, Rust or not, is asset paths, scene and node handles,
+UI IDs and shaders, which is why the Rust engines score `4`, not `5`.
 
-**Decision: O2, unchanged by the re-total** (37 against 26). The parallax math is four
-lines; owning it removes the registration and coverage bugs, and the editor and the game call
-the same function. Collision and simulation are engine-free in every option, so they do not
-decide the engine. O3/O4/O5 buy compile-time checking for the Godot side and nothing for
-parallax or collision, and cost the whole editor. **Open for @me:** the compile-time row is
-O2's only `3`; if @me weighs it as a gate rather than one row of eight, the step-4 game-client
-question tilts to a Rust client (O3a or O5a, section 4) while the editor still stays O2. This
-page does not make that call. O2 relies on three documented Godot
+**Decision: O2, unchanged by the corrected re-total** (30 against 25). The parallax math is
+four lines; owning it removes the registration and coverage bugs, and the editor and the game
+call the same function. Collision, simulation and the parallax math are engine-free in every
+option, so they do not decide the engine. O3/O4/O5 buy more compile-time checking for the
+Godot side (`4` against `3`) and cost the whole editor. **Open for @me:** if compile-time
+checking is weighed as a gate rather than one row of seven, the step-4 game-client question
+tilts to a Rust client (O3a or O5a, section 4) while the editor still stays O2. This page does
+not make that call. O2 relies on three documented Godot
 mechanisms: a [SubViewport](https://docs.godotengine.org/en/stable/classes/class_subviewport.html)
 owns its canvas, so its camera cannot move editor UI; a
 [CanvasLayer](https://docs.godotengine.org/en/stable/classes/class_canvaslayer.html) is not
@@ -121,23 +135,24 @@ What makes the split safe is decision D2: the math, the data and the validation 
 with no engine types, so both front ends consume the same `Placement` values and G2 parity
 holds by construction at the data level. Only the drawing step is per engine.
 
-**The three engines by role**, same 1-5 scale as section 3 (a role total is out of 20):
+**The three engines by role**, same 1-5 scale and scoring rule as section 3 (game client out
+of 20, editor out of 10):
 
 | Role and criterion | Godot 4.7 | Bevy | Fyrox |
 |---|---|---|---|
-| Game client: layer drawing | **5** `draw_texture_rect(tile = true)` on a `CanvasLayer`, documented | **3** sprite tiling unverified | **3** `Rectangle` texture wrap unverified |
-| Game client: compile-time checking | **3** function and data in Rust via gdext; scene, HUD and camera scripts runtime-checked | **5** all Rust | **5** all Rust, scripts included |
+| Game client: layer drawing | **3** `draw_texture_rect(tile = true)` documented; transform interplay unverified (G5) | **3** sprite tiling unverified | **3** `Rectangle` texture wrap unverified |
+| Game client: compile-time checking and unit tests | **3** function and data in Rust via gdext; scene, HUD and camera scripts runtime-checked | **4** logic and types checked; assets, handles, shaders runtime | **4** same, `Script` impls included |
 | Game client: HUD and input toolkit | **5** `Control` nodes, used today | **3** `bevy_ui` or egui, immediate-mode HUD | **3** `fyrox-ui`, retained-mode; maturity for a game HUD unverified |
 | Game client: cost | **4** the `WorldView` scene of D5, nothing else new | **2** a new client crate (input, sprites, HUD, audio) | **2** same list |
-| **Game client total** | **17** | **13** | **13** |
-| Editor: UI toolkit | **5** exists (`TabContainer`, `ItemList`, dialogs) | **1** rewrite in egui from a blank window | **1** rewrite in `fyrox-ui`, possibly inside FyroxEd; unmeasured, so scored as a rewrite |
-| Editor: compile-time checking | **3** bridge logic in Rust; editor scripts GDScript | **5** all Rust | **5** all Rust |
-| Editor: cost | **5** keep | **1** the whole editor | **1** the whole editor |
-| **Editor total** | **13** | **7** | **7** |
+| **Game client total** | **15** | **12** | **12** |
+| Editor: UI toolkit (prices the rewrite, once) | **5** exists (`TabContainer`, `ItemList`, dialogs) | **1** rewrite in egui from a blank window | **1** rewrite in `fyrox-ui`, possibly inside FyroxEd; unmeasured, so scored as a rewrite |
+| Editor: compile-time checking and unit tests | **3** bridge logic in Rust; editor scripts GDScript | **4** logic and types checked; assets and UI IDs runtime | **4** same |
+| **Editor total** | **8** | **5** | **5** |
 
-Arithmetic: game client Godot `5+3+5+4 = 17`, Bevy `3+5+3+2 = 13`, Fyrox `3+5+3+2 = 13`;
-editor Godot `5+3+5 = 13`, Bevy `1+5+1 = 7`, Fyrox `1+5+1 = 7`. Bevy and Fyrox tie on both
-roles; what separates them is the editor route below, and the two tiling spikes.
+Arithmetic: game client Godot `3+3+5+4 = 15`, Bevy `3+4+3+2 = 12`, Fyrox `3+4+3+2 = 12`;
+editor Godot `5+3 = 8`, Bevy `1+4 = 5`, Fyrox `1+4 = 5`. The game-client gap is 3 points:
+HUD toolkit `+2` and new-crate cost `+2` for Godot, less compile-time checking `-1`, which is why the step-4 choice stays open. Bevy and Fyrox
+tie on both roles; what separates them is the editor route below, and the two tiling spikes.
 
 **Fyrox against Bevy, for SSTD.** Fyrox is a scene-graph engine (nodes, like Godot) with its
 own editor, FyroxEd, and its own UI library, `fyrox-ui`, documented in the

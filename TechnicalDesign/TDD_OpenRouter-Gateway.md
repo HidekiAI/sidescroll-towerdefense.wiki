@@ -51,7 +51,7 @@ errors** back so it can re-propose — see [§6 Validation Contracts](#6-validat
 | Channel | Who calls OpenRouter | Key |
 |---------|---------------------|-----|
 | **Image generation** (Slice A) | New SSTD-side HTTP client (`sstd-openrouter`) | SSTD secret (below) |
-| **Text instruction / reasoning** (agent's own conversation) | The agent host (e.g. opencode, Claude Desktop) — **out of scope here** | Agent host's own key |
+| **Text instruction / reasoning** (agent's own conversation) | The agent host (e.g. opencode or another desktop agent host) — **out of scope here** | Agent host's own key |
 
 The API key is a **SECRET**: read from `OPENROUTER_API_KEY` env var, or from
 `user://data/secrets/openrouter.key` (0600, gitignored). It is NEVER stored in
