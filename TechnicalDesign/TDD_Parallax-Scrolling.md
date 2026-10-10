@@ -126,17 +126,20 @@ a follow-up there. Input, resize, HiDPI and headless behaviour: [Math](TDD_Paral
 - The 24 px of the 1080 px view below a 1056 px screen is the next row (GDD_World-Layout); on a
   one-row map it shows the backdrop fill, not a UI border.
 
-## 6. Implementation order (follow-up tickets; nothing built in this run)
+## 6. Implementation order (one ticket per step, filed 2026-10-10; nothing built in this run)
 
-| Step | Work | Closes |
-|---|---|---|
-| 1 | `sstd-core::parallax`: `place_layer`, `validate`, fallback, manifest migration, tests U1-U11, U13-U17, U19-U21 (U12 when the sim exists) | #91 |
-| 2 | `gen-backdrop` emits `stack.json` with fills from the real edge rows, a 1080 px sky without the disc, and `sun.png`; U18, U22 | #90 |
-| 3 | `SstdBridge.parallax_placements` | - |
-| 4 | `WorldView` + `ParallaxDraw`; the Simulator uses it; `Parallax2D` and `backdrop_preview.tscn` removed; game camera controller and stretch settings; G1, G3, G5, G6, G7, G9, G12, G13, G15, S1 | #88, #99, #101 |
-| 5 | Map Editor on `WorldView`: `ScreenGridDisplay` per screen with culling, free scroll, zoom ladder, live parallax, paint mapping, `Overlay`; G2, G8, G10, G14, G16, G17 | #87, #100 |
-| 6 | World archive `backdrop.json` + legacy `layers.json` reader; G4 | - |
-| 7 | **Deferred until the archive has corridors** ([TDD_World-Archive](TDD_World-Archive) work, not this design): per-corridor stack and anchor override, teleport preload and swap; G11 | - |
+One issue per step, so each step lands and closes on its own. The epic hub #68 stays open until
+all seven land. The first slice is steps 1-3, Rust only, with no Godot scene change.
+
+| Step | Ticket | Work | Closes |
+|---|---|---|---|
+| 1 | #104 | `sstd-core::parallax`: `place_layer`, `validate`, fallback, manifest migration, tests U1-U11, U13-U17, U19-U21 (U12 when the sim exists) | #91 |
+| 2 | #105 | `gen-backdrop` emits `stack.json` with fills from the real edge rows, a 1080 px sky without the disc, and `sun.png`; U18, U22 | #90 |
+| 3 | #106 | `SstdBridge.parallax_placements` | - |
+| 4 | #107 | `WorldView` + `ParallaxDraw`; the Simulator uses it; `Parallax2D` and `backdrop_preview.tscn` removed; game camera controller and stretch settings; G1, G3, G5, G6, G7, G9, G12, G13, G15, S1 | #88, #99, #101 |
+| 5 | #108 | Map Editor on `WorldView`: `ScreenGridDisplay` per screen with culling, free scroll, zoom ladder, live parallax, paint mapping, `Overlay`; G2, G8, G10, G14, G16, G17 | #87, #100 |
+| 6 | #109 | World archive `backdrop.json` + legacy `layers.json` reader; G4 | - |
+| 7 | #110 | **Deferred until the archive has corridors** ([TDD_World-Archive](TDD_World-Archive) work, not this design): per-corridor stack and anchor override, teleport preload and swap; G11 | - |
 
 ## 7. Resolved and open questions
 

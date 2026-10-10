@@ -97,10 +97,10 @@ No test was run in this run: it was design only, and the code repo was not touch
 | Minimap window size and vertical follow target | minimap TDD | GDD_World-Layout |
 | Zoom RPC for gRPC `CameraService` | follow-up | TDD_Agent-Action-Architecture |
 | Corridors in the world archive (needed before per-corridor stacks, teleport preload and G11; implementation step 7) | TDD_World-Archive work | TDD_Parallax-Scrolling section 6, Data section 3 |
-| Code-repo docs (`docs/PLAN-2026-10-06-subviewport-backdrop.md`, `docs/SESSION-CHECKPOINT.md`) describe a branch that no longer exists | next code session | code repo (read-only here) |
+| Code-repo docs described a branch that no longer exists: `docs/SESSION-CHECKPOINT.md` retargeted to #104-#110 on 2026-10-10; `docs/PLAN-2026-10-06-subviewport-backdrop.md` kept deliberately as the superseded record | checkpoint done; plan kept on purpose | code repo |
 | Stale grid sizes (30 x 16, 20 x 15, 64 px) on other wiki pages | cleanup | TDD_Map-Hierarchy, TDD_Map-World, Terminology, Sub-Tile |
 | Commit hashes in older wiki pages, against the no-hash rule (found by the critic) | cleanup | Engineering-Audit, TDD_Def-Overrides, TODO |
-| Follow-up tickets for the seven implementation steps (TDD_Parallax-Scrolling section 6) | @me | issue tracker (not filed in this run) |
+| Follow-up tickets for the seven implementation steps (TDD_Parallax-Scrolling section 6) | **filed 2026-10-10 as #104-#110** (epic #68; step 4 supersedes #101) | issue tracker |
 | Weight of compile-time checking in the engine choice: Godot 3 vs Bevy / Fyrox 4; totals 30 vs 25 after the table fix. If weighed as a gate the step-4 game client goes Rust | @me | Evaluation section 3; main page section 7 |
 | Letterbox scale filter at non-integer scales (`LINEAR` assumed) | @me | Math section 7 |
 | Fyrox texture wrap, FyroxEd tile-painting plugin, 2D camera API in the pinned release | spike, before step 4 | Evaluation section 4 |
