@@ -40,7 +40,7 @@ main page section 7). Every R1-R21, P1-P13, E1-E10 and X1-X12 appears exactly on
 | P7 | Holes carry the biome: sky through a cloud gap, glow through a broken ridge (GDD_Art-Direction) | Data section 1: holes are PNG alpha, drawn back-to-front by draw_order; which biome shows through is art-pass content |
 | P8 | Palette separate from gameplay biome (GDD_Art-Direction) | Data section 3 `biome_defaults.json` only proposes |
 | P9 | Backdrop per corridor (TDD_Map-Hierarchy, TDD_Parallax-Background section 4) | Data section 3 (per world in v1, per corridor at Main section 6 step 7) |
-| P10 | Low sun that does not travel (GDD_Art-Direction palettes, #90) | Data section 1 Sun at `"inf"`; Math section 4; U3, U21 |
+| P10 | Low sun that does not travel (GDD_Art-Direction palettes, #90) | Data section 1 Sun tagged `{ "kind": "infinite" }`; Math section 4; U3, U21 |
 | P13 | Art self-generated (GDD_Art-Direction) | Main section 6 step 2: `gen-backdrop` emits `stack.json`; U18, U22 |
 | E1 | Editor edits one screen at a time; screen spinner and minimap pick a screen ([TDD_World-Editor](TDD_World-Editor)) | **Superseded** in part: Main section 4 "Jump" moves the camera; Math section 7 "Editor world" keeps the active screen for add/delete/move/clone |
 | E2 | Editor loads the whole world ([TDD_World-Archive](TDD_World-Archive)) | Main section 3 `WorldView` draws every screen in view; Math section 7 "Editor world" |
@@ -72,7 +72,7 @@ Values are chosen so that the expected result differs from the starting state.
 |---|---|---|---|
 | U1 | Registration holds for any window, both axes | anchor `(960, 1572)` (non-zero on both axes, so the mutation shows); camera at anchor; views 800 x 800, 1920 x 1080, 2560 x 1440; all seven layers give `art_screen_left = (ref_left - 960) * zoom + view_w / 2` and `art_screen_top = (ref_top - 540) * zoom + view_h / 2` | replace `anchor` with `0` in (1): layers then differ by `anchor * (1 - rate)`, e.g. x: Sky 864 px vs Hills 480 px; y: Sky `1572 * 0.92 = 1446` vs Hills `1572 * 0.58 = 912` |
 | U2 | Shift ratio equals the rate | camera `+1000` px: each layer moves `-1000 * rate` px | use `1 - rate` |
-| U3 | A body at infinity is fixed | Sun placement is identical over 50 camera positions, both axes | parse `"inf"` as `9` |
+| U3 | A body at infinity is fixed | Sun placement is identical over 50 camera positions, both axes | read the `infinite` tag as a finite depth of `9` |
 | U4 | Vertical coverage | two-row map; game range: camera y from 540 to 1572 step 1 at zoom `1`; editor range (bound y `[-1056, 3168]`): zoom `2` y `-786..2898` (half view 270), zoom `1` y `-516..2628`, zoom `0.5` y `24..2088`, zoom `0.25` the fixed centre `1104` (view 4320 > bound 4224), each stepped by 1: sky art plus fills covers every screen row. The fixture is built in code and calls `place_layer` directly, bypassing `validate` (which would reject the mutated fixture before the test ran) | set Sky `fill_above` to `transparent` |
 | U5 | Horizontal coverage | copies cover `[0, view_w)` for the zoom ladder and 1000 random camera x values | `copy_count - 1` |
 | U6 | Repeat is seamless in motion | camera moved by `period_px / rate` gives the same placement | drop `rem_euclid` |
@@ -92,7 +92,7 @@ Values are chosen so that the expected result differs from the starting state.
 | U20 | Game camera is clamped to the map | two-row map, player at world y `3000`: `cam_center_y = 1572`; player at `-500`: `540`; x likewise at both edges | drop the clamp (camera y reads 3000) |
 | U22 | Fills are the real edge-row mean (`gen-backdrop` test) | for every emitted layer, `fill_above` equals the per-channel mean of the PNG's row 0 (rounded) when that row is fully opaque, else `transparent`; same for `fill_below` and the last row. For the sky the test also asserts the mean lies within 20 levels of the gradient end `[138, 152, 172]` (the haze clamp) | emit the gradient constant instead of the mean; or compute the mean over row 1 |
 | U23 | Camera snap puts tiles and backdrops on one grid | fractional player position `(1000.4, 700.6)`, zoom `1`: `ViewState.cam_center = (1000, 701)`; the tile layer offset and every layer's `first_copy_left_px` / `screen_top_px` are integers; at zoom `2`, `cam_center` is a multiple of `0.5` and screen offsets are integers; at zoom `0.5` the camera is not rounded | skip the camera rounding: the tile offset is `-0.4` while the backdrops are integers |
-| U21 | Sun under zoom: fixed on pan, scaled on zoom | for each zoom in `2 / 1 / 0.5 / 0.25` and 50 camera positions the Sun placement is constant; across zooms its left is `(1241 - 960) * zoom + 960` (`1522 / 1241 / 1101 / 1030`) and `scale = zoom` | parse `"inf"` as `9`; or drop `zoom` from (3) for `rate 0` layers |
+| U21 | Sun under zoom: fixed on pan, scaled on zoom | for each zoom in `2 / 1 / 0.5 / 0.25` and 50 camera positions the Sun placement is constant; across zooms its left is `(1241 - 960) * zoom + 960` (`1522 / 1241 / 1101 / 1030`) and `scale = zoom` | read the `infinite` tag as a finite depth of `9`; or drop `zoom` from (3) for `rate 0` layers |
 
 ### 2.2 Godot, headless (`godot --headless --script`): wiring, not pixels
 

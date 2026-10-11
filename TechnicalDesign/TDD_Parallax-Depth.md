@@ -4,7 +4,8 @@
 > ([TDD_Parallax-Scrolling.Data](TDD_Parallax-Scrolling.Data) section 2), because `z_depth`
 > already names the tile overlay depth (`-1/0/+1`). The page body keeps the old name as written
 > history: read every `z_depth` below, except the tile `z_depth` in section 7, as
-> `parallax_depth`. The formula, the `"inf"` spelling and the migration table are unchanged.
+> `parallax_depth`. The formula and the migration table are unchanged; section 4 was revised on
+> 2026-10-11, when the bare token `"inf"` was superseded by a tagged object.
 
 > Technical spec for issue #91: replace the six hand-authored `scroll_scale` rate pairs with a
 > **signed** `z_depth` per layer plus a `vertical_damping`, from which the rate is derived.
@@ -118,17 +119,21 @@ authored values.
 ## 4. Infinity, and why the representation matters
 
 JSON has no `Infinity` literal, so `z_depth` needs an explicit in-band spelling for "at
-infinity". Adopted: **the string `"inf"`**.
+infinity". **Revisited 2026-10-11** (user directive): the token was superseded by a tagged
+object, so the reader never infers the variant from the JSON value's own type. Adopted:
+`{ "kind": "finite", "value": n }` and `{ "kind": "infinite" }`; a unit variant writes no
+`value` key (verified against serde 1.0.229).
 
 | Candidate | Assessment |
 |---|---|
-| `"z_depth": "inf"` | **Adopted.** Obviously deliberate, survives any JSON parser, and lets a validator reject every other non-numeric value. |
+| `"z_depth": "inf"` | Adopted 2026-10-09, superseded 2026-10-11. Obviously deliberate, survives any JSON parser, and lets a validator reject every other non-numeric value. Retired because a bare string is parsed and compared to a constant, the text token must be respelled at every site that reads or reports it, and a stale one states a falsehood silently. |
 | `null` | Rejected — indistinguishable from "field omitted", which is the mistake this design exists to prevent. |
 | A large finite number | Rejected — silently approximate. `1e9` still moves the sun. |
+| `{ "kind": "finite", "value": n }` / `{ "kind": "infinite" }` | **Adopted 2026-10-11.** The tag states the variant, so a number can never be mistaken for a body at infinity; the token follows the Rust variant names, so respelling is one edit; a wrong tag fails with an unknown-variant error that names what it saw. Cost: one extra map and key per layer, load-time only. |
 
 Derived rate is `scroll_scale.x = 0`, which
 [TDD_Parallax-Background](TDD_Parallax-Background) §3.1 already specifies as `locked`. So no new
-runtime semantics are introduced: a body at infinity becomes `"z_depth": "inf"` and stops moving.
+runtime semantics are introduced: a body at infinity becomes the `infinite` tag and stops moving.
 
 This is the concrete blocker behind #90. That issue carries the measured evidence that the sun
 currently scrolls a third of a screen width and can tile; this page carries the schema that
@@ -232,7 +237,7 @@ parallax speed at all. The manifest validator is the only place that can catch e
 must:
 
 - reject `z_depth <= -1`;
-- reject `z_depth` outside `(-1, +infinity)` or the string `"inf"`;
+- reject a `z_depth` that is not the tagged object, or a finite `value` outside `(-1, +infinity)`, or an unknown `kind`;
 - reject `vertical_damping` outside `[0, 1]` (it is a damping factor, not a rate);
 - assert depth ordering is monotonic **among layers that declare one**, so a nearer layer cannot
   sit behind a farther one — the existing rule in

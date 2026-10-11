@@ -3,7 +3,7 @@
 > **TL;DR:** A **stack** (`stack.json` + PNGs) describes the layers once; a world says which
 > stack it uses in a new `backdrop.json`, or embeds its own. Distance is `parallax_depth`, draw
 > order is `draw_order`, and the tile `z_depth` keeps its meaning: three names, three
-> quantities. The sun gets its own layer at `"inf"`. Every current field and scene placement
+> quantities. The sun gets its own layer at an infinite depth. Every current field and scene placement
 > has a migration row with a rule; placements are derived from the old design frame.
 > Part of [TDD_Parallax-Scrolling](TDD_Parallax-Scrolling). Detail below.
 
@@ -27,7 +27,7 @@ Location: `editor/assets/backdrop_stacks/<stack_key>/stack.json` plus its PNGs. 
       "ref_screen_left_px": 0, "ref_screen_top_px": 0,
       "fill_above": "#8A98ACFF", "fill_below": "#C4CCD2FF" },
     { "name": "Sun",        "file": "sun.png",         "plane": "back",  "draw_order": 1,
-      "parallax_depth": "inf",   "vertical_damping": 1.0,    "repeat_x": false,
+      "parallax_depth": { "kind": "infinite" }, "vertical_damping": 1.0, "repeat_x": false,
       "ref_screen_left_px": 1241, "ref_screen_top_px": 194,
       "fill_above": "transparent", "fill_below": "transparent" },
     { "name": "HighClouds", "file": "clouds_high.png", "plane": "back",  "draw_order": 2,
@@ -87,7 +87,7 @@ Location: `editor/assets/backdrop_stacks/<stack_key>/stack.json` plus its PNGs. 
     estimate before the PNG exists: the haze shift is clamped to `+/-20` levels and is not
     guaranteed to average to zero, so the emitted values may differ by up to 20 levels. The
     Hills and Forest `fill_below` values are placeholders on the same footing.
-- **Sun or moon.** A celestial body is any layer with `parallax_depth: "inf"` and
+- **Sun or moon.** A celestial body is any layer whose `parallax_depth` is `{ "kind": "infinite" }` and
   `repeat_x: false`. A night-palette stack names it `Moon` and points `file` at `moon.png`;
   nothing else differs. One celestial layer per stack keeps the count at the cap of 7; the GDD
   has no day/night cycle, so no stack needs both at once.
@@ -99,7 +99,7 @@ Location: `editor/assets/backdrop_stacks/<stack_key>/stack.json` plus its PNGs. 
 
 | Field | Type | Meaning | Where |
 |---|---|---|---|
-| `parallax_depth` | number in `(-1, +inf)` or `"inf"` | distance from the play plane; drives the rate | stack layer |
+| `parallax_depth` | `{ "kind": "finite", "value": n }` (`n` in `(-1, +inf)`) or `{ "kind": "infinite" }`; a bare number or string is rejected | distance from the play plane; drives the rate | stack layer |
 | `draw_order` | int, unique per plane | compositing order, ascending = drawn later | stack layer |
 | `z_depth` | int `-1/0/+1` | tile overlay depth, unchanged | tile data ([TDD_Tile-Sub-Tile-Resolution](TDD_Tile-Sub-Tile-Resolution) section 8.6) |
 
@@ -147,10 +147,10 @@ Each failure is one journal line:
 
 | Rule | Why |
 |---|---|
-| `parallax_depth > -1`, or exactly the string `"inf"`; `null` and other strings rejected | `-1` is a layer at the camera (TDD_Parallax-Depth section 2.2) |
+| `parallax_depth` finite with `value > -1`, or the `{ "kind": "infinite" }` tag; `null`, a bare number, the retired `"inf"` string and an unknown `kind` are rejected | `-1` is a layer at the camera (TDD_Parallax-Depth section 2.2) |
 | `vertical_damping` in `[0, 1]` | it damps, it is not a rate |
 | `plane = back` needs `parallax_depth >= 0`; `plane = front` needs `-0.5 <= parallax_depth < 0` (rate `1` to `2`) | a back layer cannot be nearer than the tiles. The front ceiling exists because the rate grows without bound as depth nears `-1` (`-0.99` gives rate 100), which would move the plane 100 px for every 1 px of camera travel; today's Foreground is `-0.2308` (rate 1.3). A nearer plane is a design change, not an edit |
-| within a plane, `draw_order` unique, and ascending `draw_order` has non-increasing `parallax_depth` (`"inf"` largest). The **base layer** (lowest `draw_order` of the back plane) is exempt | far layers are drawn first. The base is the opaque sky canvas: a sun at `"inf"` must be drawn on top of it, not hidden under it |
+| within a plane, `draw_order` unique, and ascending `draw_order` has non-increasing `parallax_depth` (the `infinite` tag is largest). The **base layer** (lowest `draw_order` of the back plane) is exempt | far layers are drawn first. The base is the opaque sky canvas: a sun tagged `infinite` must be drawn on top of it, not hidden under it |
 | the lowest-`draw_order` back layer has an all-opaque PNG and opaque `fill_above` / `fill_below` | coverage rule, [Math](TDD_Parallax-Scrolling.Math) section 5 |
 | a non-`transparent` `fill_above` / `fill_below` needs the PNG's top / bottom row fully opaque (alpha 255 at every pixel) | a fill is that row extended and occludes farther layers like the art ([Math](TDD_Parallax-Scrolling.Math) section 7); it must never hide a see-through edge. Cloud bands therefore get `transparent`, ground bands may fill below (U17) |
 | `backdrop.json` `anchor`, when present, lies inside the game camera bound | otherwise clamped with `parallax.anchor CLAMP` ([Math](TDD_Parallax-Scrolling.Math) section 5, U19); a warning, not a rejection |

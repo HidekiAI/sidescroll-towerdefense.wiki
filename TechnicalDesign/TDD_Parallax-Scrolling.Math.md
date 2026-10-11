@@ -138,11 +138,11 @@ derived per frame.
 Kept from [TDD_Parallax-Depth](TDD_Parallax-Depth) (#91), with the field renamed:
 
 ```
-rate_x = 1 / (1 + parallax_depth)          parallax_depth in (-1, +inf) or "inf"
+rate_x = 1 / (1 + parallax_depth)          parallax_depth finite in (-1, +inf), or infinite
 rate_y = rate_x * vertical_damping         vertical_damping in [0, 1]
 ```
 
-`parallax_depth = "inf"` gives `rate = 0`: by `(1)` the layer's camera never leaves the anchor,
+An infinite `parallax_depth` (`{ "kind": "infinite" }`) gives `rate = 0`: by `(1)` the layer's camera never leaves the anchor,
 so the layer is fixed on screen. That is the sun and moon (#90).
 
 ## 5. Coverage rule (replaces the 240 px clamp)

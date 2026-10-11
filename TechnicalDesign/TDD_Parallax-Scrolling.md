@@ -41,7 +41,7 @@ Meanwhile the Map Editor never showed parallax, and no game renderer exists yet.
 | D5 | One `WorldView` scene for the editor, the Simulator and the game, while the game client is Godot (D1) | one code path; the camera lives in a `SubViewport`, so it cannot move UI (lesson of #89). A Bevy client replaces only this scene (Evaluation section 4) |
 | D6 | Backdrops are drawn by one `ParallaxDraw` node per plane, on `CanvasLayer`s | the camera moves the tiles only; backdrop placement is explicit and inspectable |
 | D7 | Fields `parallax_depth` / `draw_order` / tile `z_depth` | three quantities, three names (Data section 2) |
-| D8 | Sun and moon are their own layer at `parallax_depth: "inf"` | rate `0`: fixed on screen, never tiles (#90) |
+| D8 | Sun and moon are their own layer at an infinite `parallax_depth` | rate `0`: fixed on screen, never tiles (#90) |
 | D9 | Game `zoom = 1`; editor zoom ladder `2 / 1 / 0.5 / 0.25` | @me 2026-10-09; zoom is optical, so parallax is unchanged in relative terms (Math section 6) |
 
 ## 3. Architecture
