@@ -61,9 +61,12 @@ main page section 7). Every R1-R21, P1-P13, E1-E10 and X1-X12 appears exactly on
 
 ## 2. Tests (plan)
 
-None of these tests exist yet; this run was design only and ran no test. Each one is
-**trusted only after it has been seen to fail under its mutation** (the
-[restack lesson](TDD_Parallax-Restack-2026-09-30): a GREEN probe once watched a hidden strip).
+Section 2.1's Rust tests exist as of the step-1 and step-2 landings: U1-U11, U13-U17 and U19-U23 run
+in `sstd-core` (`cargo test -p sstd-core`), and U18/U22 run in `gen-backdrop` (28 green) - the two
+rows that name that crate. U12 still waits for the sim; sections 2.2 and 2.3 (G/S, Godot) are
+unbuilt until steps 4-5. Every test is **trusted only after it has been seen to fail under its
+mutation** (the [restack lesson](TDD_Parallax-Restack-2026-09-30): a GREEN probe once watched a
+hidden strip); the step-2 tests were mutation-checked one at a time, six mutations and six caught.
 Values are chosen so that the expected result differs from the starting state.
 
 ### 2.1 Rust, `cargo test -p sstd-core parallax`

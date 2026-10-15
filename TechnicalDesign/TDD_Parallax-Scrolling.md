@@ -6,7 +6,8 @@
 > shared `WorldView` scene. Godot 4.7 stays for the editor; the not-yet-built game client may be
 > Godot, Bevy or Fyrox (an open option, decided at implementation step 4), because only the
 > drawing step is engine-specific. Collision stays in the Rust tile-grid engine. This fixes #88 (stagger), #90 (moving sun), #99 (clipped bands) and the 240 px
-> vertical limit by construction. Design only; sub-pages hold the detail.
+> vertical limit by construction. Section 6: steps 1-2 (Rust only) are code-complete, steps 3-7
+> remain; sub-pages hold the detail.
 
 Supersedes the rendering, coverage, data and config parts of
 [TDD_Parallax-Background](TDD_Parallax-Background) (its section 3, section 3.3, section 4, section 4.2 draw path, section 7).
@@ -126,20 +127,25 @@ a follow-up there. Input, resize, HiDPI and headless behaviour: [Math](TDD_Paral
 - The 24 px of the 1080 px view below a 1056 px screen is the next row (GDD_World-Layout); on a
   one-row map it shows the backdrop fill, not a UI border.
 
-## 6. Implementation order (one ticket per step, filed 2026-10-10; nothing built in this run)
+## 6. Implementation order (one ticket per step, filed 2026-10-10)
 
 One issue per step, so each step lands and closes on its own. The epic hub #68 stays open until
 all seven land. The first slice is steps 1-3, Rust only, with no Godot scene change.
 
-| Step | Ticket | Work | Closes |
-|---|---|---|---|
-| 1 | #104 | `sstd-core::parallax`: `place_layer`, `validate`, fallback, manifest migration, tests U1-U11, U13-U17, U19-U21 (U12 when the sim exists) | #91 |
-| 2 | #105 | `gen-backdrop` emits `stack.json` with fills from the real edge rows, a 1080 px sky without the disc, and `sun.png`; U18, U22 | #90 |
-| 3 | #106 | `SstdBridge.parallax_placements` | - |
-| 4 | #107 | `WorldView` + `ParallaxDraw`; the Simulator uses it; `Parallax2D` and `backdrop_preview.tscn` removed; game camera controller and stretch settings; G1, G3, G5, G6, G7, G9, G12, G13, G15, S1 | #88, #99, #101 |
-| 5 | #108 | Map Editor on `WorldView`: `ScreenGridDisplay` per screen with culling, free scroll, zoom ladder, live parallax, paint mapping, `Overlay`; G2, G8, G10, G14, G16, G17 | #87, #100 |
-| 6 | #109 | World archive `backdrop.json` + legacy `layers.json` reader; G4 | - |
-| 7 | #110 | **Deferred until the archive has corridors** ([TDD_World-Archive](TDD_World-Archive) work, not this design): per-corridor stack and anchor override, teleport preload and swap; G11 | - |
+Status column: the design's own progress record. `code-complete` means built and green on an
+unpushed branch, awaiting review and the merge back; `landed` would mean on the default branch. The
+commit reference lives on the step's ticket, never here (a wiki page carries issue numbers, not
+hashes).
+
+| Step | Ticket | Work | Closes | Status |
+|---|---|---|---|---|
+| 1 | #104 | `sstd-core::parallax`: `place_layer`, `validate`, fallback, manifest migration, tests U1-U11, U13-U17, U19-U21 (U12 when the sim exists) | #91 | **code-complete** 2026-10-13 (the `Depth` wire form switched 2026-10-11) |
+| 2 | #105 | `gen-backdrop` emits `stack.json` with fills from the real edge rows, a 1080 px sky without the disc, and `sun.png`; U18, U22 | #90 | **code-complete** 2026-10-15 (`gen-backdrop` 28 tests, `sstd-core` 134) |
+| 3 | #106 | `SstdBridge.parallax_placements` | - | next |
+| 4 | #107 | `WorldView` + `ParallaxDraw`; the Simulator uses it; `Parallax2D` and `backdrop_preview.tscn` removed; game camera controller and stretch settings; G1, G3, G5, G6, G7, G9, G12, G13, G15, S1 | #88, #99, #101 | pending (first Godot step) |
+| 5 | #108 | Map Editor on `WorldView`: `ScreenGridDisplay` per screen with culling, free scroll, zoom ladder, live parallax, paint mapping, `Overlay`; G2, G8, G10, G14, G16, G17 | #87, #100 | pending |
+| 6 | #109 | World archive `backdrop.json` + legacy `layers.json` reader; G4 | - | pending |
+| 7 | #110 | **Deferred until the archive has corridors** ([TDD_World-Archive](TDD_World-Archive) work, not this design): per-corridor stack and anchor override, teleport preload and swap; G11 | - | deferred by design |
 
 ## 7. Resolved and open questions
 
