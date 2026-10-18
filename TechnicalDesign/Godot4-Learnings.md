@@ -62,6 +62,22 @@ right after the notification fires, while the dialog is still awaiting. Set
 `get_tree().auto_accept_quit = false` in `_ready()`, and call `get_tree().quit()` explicitly
 from the handler.
 
+### A gdext object made by `ClassDB.instantiate` can leak one instance at exit
+
+Measured 2026-10-18 on `SstdBridge`, issue #107: `ClassDB.instantiate("SstdBridge")` leaves
+exactly one leaked ObjectDB instance at process exit. Three ways of holding it were tried —
+a bare instantiate-and-drop, a local inside `_init()`, and a member on a `Node` that was
+`queue_freed` and given a frame to die — and all three leak. The class is a gdext
+`RefCounted` (no `base=` attribute in `#[derive(GodotClass)]`), so the refcount should reach
+zero and free it; it does not.
+
+It has no runtime consequence and it is not new: `main.gd` has instantiated the bridge the
+same way since the bridge existed. It matters only as a **headless-probe signal you should
+not chase** — a `WARNING: 1 ObjectDB instance was leaked at exit` line after a probe that
+touched the bridge is this, not a node you forgot to free. To tell the two apart, bisect by
+stripping scripts (`node.set_script(null)` before `add_child`) and re-running; the class name
+next to `Leaked instance:` is empty for this one, which is itself the tell.
+
 ---
 
 ## 3. Rendering, and what "verified" can mean
@@ -140,6 +156,32 @@ into it.
 A passing suite once exited 1 because of an inverted ternary, and it survived review because
 failing runs also exit non-zero. The printed `failures=0` line is decoration; the exit code is
 the contract.
+
+### Every number crosses JSON as a float, so `u32`/`u64`/`i32` fields reject a whole-number round trip
+
+`JSON.parse_string` stores every number as a float and `JSON.stringify` re-emits it with a
+decimal point: `2` comes back as `2.0`, `1592598566` as `1592598566.0`. JSON has no integer
+type — `2` and `2.0` are the *same number* — so refusing one of them is a rule the format
+cannot express, and a `u32`/`u64`/`i32` serde field will reject a perfectly valid value that
+made the trip through GDScript. Measured 2026-10-18 on `stack.json`'s `generator_seed`
+(issue #107): `invalid type: floating point 1592598566.0, expected u64`.
+
+The trap is that **a Dictionary-based test cannot see it.** `test_parallax_bridge.gd` passed
+for a day because `{"generator_seed": 1}` built in GDScript keeps an INT Variant and never
+crosses JSON. Only the on-disk path — parse a file, re-emit, forward — reproduces it. Test
+the wire with a real round trip, or a hand-built Dictionary will keep lying to you.
+
+The fix belongs on the Rust side: read an integral JSON number whichever way it was spelled
+(widen to `i128`, then narrow and report a fractional or out-of-range value as an error), so
+the representation widens while the accepted *value set* does not.
+
+### `String.hex_to_int()` parses until it hits an invalid character
+
+`"#8A98ACGG"` does **not** fail — it returns `0x8A98AC`, silently, and whatever you draw next
+uses the wrong colour. A length check does not catch it either: the length is still 9. Guard
+the characters explicitly against a hex-digit set before converting. Found 2026-10-18 in
+`parallax_draw.gd`'s fill parsing (issue #107), where the bad value drew a band instead of
+erroring.
 
 ---
 
