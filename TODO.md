@@ -116,6 +116,14 @@ redirects to Home. Verified empirically on the live wiki before rewriting.
 
 ---
 
+## This Session (2026-10-18) — Godot 4 Learnings ledger
+
+| # | Item | Status | Doc |
+|---|---|---|---|
+| TS72 | New engineering ledger `Godot4-Learnings.md` — 20 findings measured in this repo, grouped as scene/layout (nested-Control anchors, `layout_mode` sizing nothing, `TabContainer` hiding an unselected child, `main.tscn` embedding the editors inline), lifecycle & signals (`await` in `_notification()`, `auto_accept_quit`), rendering/verification (headless has no renderer, a probe that assigns what it asserts, the green-probes-a-hidden-strip lesson), files & editor churn (`project.godot` drift, `class_name` needing `--import`, ZIPPacker 4.7 directory entries #85, the vacuous `grep -q $'\x00'` count), GDScript discipline, and the Godot MCP bridge (websocket *client* scanning 6505-6514; "editor is not connected" = editor process not running; `execute_editor_script` escape hatch; PNG screenshots unusable by image-less models for pixel probes); indexed on Home.md in the same commit | `done` | Godot4-Learnings |
+
+---
+
 ## Design Decisions (Pending)
 
 | # | Item | Status | Doc | Notes |
