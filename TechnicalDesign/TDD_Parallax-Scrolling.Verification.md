@@ -122,8 +122,45 @@ Run windowed (or under a virtual display on Linux CI); read `SubViewport.get_tex
 
 | # | Claim | Test | Mutation |
 |---|---|---|---|
-| G5 | Zoomed tiling has the right period (resolves the Math section 7 unknown); no edge bleed at zoom `>= 1` | zoom `1` and `0.25`: the Sky pattern repeats every 1920 px and 480 px on screen. Edge probe at zoom `1`: the screen row just above the Hills art top (row 695 at the anchor) reads the cloud or sky pixel behind it, with no component of the Hills bottom-row colour | remove the `draw_set_transform` scale: period at `0.25` reads 1920; set `ParallaxDraw.texture_filter = LINEAR` at zoom 1: the probe row blends |
+| G5 | Zoomed tiling has the right period (resolves the Math section 7 unknown); no edge bleed at zoom `>= 1` | zoom `1`: a whole-period pan (19200 px, the smallest pan that is whole-period for all six strips — rates k/10, k = 1, 2, 3, 5, 7, 13) reproduces the frame within a measured 152 px residual, budget 160. Zoom `0.25`: the frame repeats every 480 px (`1920 x 0.25`) across probe row 620. Edge probe at zoom `1`: the screen row just above the Hills art top (row 695 at the anchor) reads the cloud or sky pixel behind it, with no component of the Hills bottom-row colour | remove the `draw_set_transform` scale: the zoom-0.25 period check reads 1205 mismatches (measured 2026-10-19). A whole-period pan does **not** kill it — `first_copy_left_px` sits at the same phase either way, so the pan form is unfalsifiable. `ParallaxDraw.texture_filter = LINEAR` is a no-op at zoom `1`, where the strips draw 1:1: still asserted, no mutant behind it |
 | G19 | Game stretch set at runtime, editor untouched | starting the game scene sets the window's `content_scale_size = (1920, 1080)`, mode `canvas_items`, aspect `keep`; a 1920 x 1200 window reports a 1920 x 1080 content area with 60 px bars; the editor scene leaves `content_scale_mode = disabled` | put the stretch in `project.godot`: the editor panel letterboxes |
-| G7 | The 24 px overhang shows the backdrop | one-row map: the bottom 24 screen rows are the Sky `fill_below` colour `#C4CCD2`, not the clear colour | set the fill to `transparent` |
-| G12 | Fills draw with their layer, in `draw_order` | anchor override so the camera sits 1000 px below the anchor (Math section 7 case): rows 480..1080 at a column with no foreground art read the Forest `fill_below` colour; row 470 reads Forest art | draw all fills before all art: row 700 then reads sky, not ground |
-| S1 | Whole frames match | golden frames at anchor, `+1000` x, and top row via gRPC `capture_screenshot` ([TDD_GRPC-Editor-Control](TDD_GRPC-Editor-Control)), small per-pixel tolerance | change one `parallax_depth`; the diff must exceed the tolerance |
+| G7 | The 24 px overhang shows the backdrop | one-row map: the bottom 24 screen rows read the ground colour `#2E3834` (measured 2026-10-19), not the clear colour | set the fill to `transparent` — **measured ineffective for G7 itself**: the overhang colour is ground-coloured art, so this mutation leaves G7 green. The fill mutation is killed by G12's first check instead |
+| G12 | Fills draw with their layer, in `draw_order` | anchor override so the camera sits 1000 px below the anchor (Math section 7 case): rows 480..1080 at a column with no foreground art read the Forest `fill_below` colour; row 470 reads Forest art | draw all fills before all art: **measured a bit-identical frame** (0 of 2073600 pixels differ, five cameras x three zooms, measured 2026-10-19), so this mutation is a rendering no-op and cannot be killed at these cameras. The killable half is skipping the `fill_below` draw, which turns the first check red |
+| S1 | Whole frames match | golden frames at anchor, `+1000` x, and top row **read by script** (`SubViewport.get_texture().get_image()`), with the MCP screenshot as the human-facing check ([TDD_GRPC-Editor-Control](TDD_GRPC-Editor-Control)); small per-pixel tolerance | change one `parallax_depth`; the diff must exceed the tolerance |
+
+**Measured 2026-10-19 (issue #107, step 4 landing).** The rows above carry their own corrections; these
+are the findings that no single row can hold. Detail and full measurements: code repo
+`docs/PLAN-2026-10-16-parallax-step4.md` section 4.3.2.
+
+- **S1's mechanism was changed from gRPC to the scripted texture read.** gRPC `capture_screenshot`
+  needs grpcurl plus a running server that do not exist in this environment, and a PNG cannot be
+  inspected by the image-less model writing the gate. The committed assertion is a **full-frame
+  coverage invariant** (0 clear-colour pixels in the anchored frame), re-derivable anywhere. Golden
+  frames were deliberately **not** committed: the render is GPU-produced and not bit-reproducible
+  across machines, so a stored baseline could not be honestly re-baselined.
+- **The zoom-1 pan residual of 152 px is a data property, not a code defect.** `stack.json` carries
+  `parallax_depth` rounded to 4 decimal places (2.3333, 0.4286, -0.2308), so Foreground's rate is
+  1.30000522 rather than 1.3; that is 0.9984 px of drift over a 19200 px pan, which `snap()`
+  (`floor(v + 0.5)`) turns into a genuine 1 px shift on rows 1015..1033. A search over
+  P = 19200m ± 12 (m <= 400) found **no** pan where all six layers are whole-period, so an exact
+  reproduce assertion is unachievable with the current data. Depth precision belongs to
+  `tools/gen-backdrop`.
+- **The per-layer periods differ, so whole-frame zoom-0.25 periodicity does not hold.** At zoom 0.25
+  the six strips have `period_px` 1920; `sun.png` is a single non-tiling sprite with 130. A full-frame
+  480-periodicity check measures 1590 mismatches (the sun band rows 455..485, plus 1-5-per-row
+  copy-coverage edges in rows 595..661), which is why G5 probes a single row (620), and why row 250 —
+  flat, variation 0 — would have been a vacuous probe.
+- **Pan invariance depends on the DELTA being whole-period**, not on the absolute camera position:
+  capturing at the scene default `(0, 0)` and then panning to 960 + 19200 gives a delta of 20160
+  (Sky drifts one period + 96) and a large false diff that reads as a rendering defect.
+- **The generated Sky fill values differ from the Data page's pre-generation estimate** (`#8896AAFF` /
+  `#C2CAD0FF` emitted, against the `#8A98AC` / `#C4CCD2` estimate): both are within the ±20-level
+  tolerance that [TDD_Parallax-Scrolling.Data](TDD_Parallax-Scrolling.Data) section 3 already
+  documents, so the estimate needs no correction — but any gate must read the emitted values, never
+  the estimate.
+- **A latent defect in the drawer, not fixed and not gated:** the fill rects are screen-space by
+  construction yet are drawn under the **previous** layer's transform (the transform persists), so
+  only each plane's first layer actually paints a screen-space fill. With the `neutral_default` stack
+  this is invisible — every fill is the same ground colour and the front-plane foreground art covers
+  the same band — and the one-line fix measured as a rendering no-op, so it wants its own ticket and a
+  stack whose mid-layer fill colour differs from the ground.
