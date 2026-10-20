@@ -196,9 +196,10 @@ so
 
 `cam' = cam + (cursor_px - view_px / 2) * (1 / zoom_old - 1 / zoom_new)`
 
-then clamp (section 5) and round to whole world px (section 4, Window row). With `cursor_px` at
-the view centre the bracket is zero and the centre is preserved, which is the `+` / `-` form of
-the same rule.
+then clamp (section 5) and snap (section 2: a multiple of `1 / zoom` world px while zoom is
+`>= 1`, unsnapped below it — section 2 is the single statement of the snapping rule). With
+`cursor_px` at the view centre the bracket is zero and the centre is preserved, which is the
+`+` / `-` form of the same rule.
 
 Worked case (G8): view `1920 x 1080`, `cam = (960, 528)`, zoom `1 -> 0.5`, cursor `(1500, 300)`.
 `p = (960, 528) + (540, -240) = (1500, 288)`; at `0.5`, `cam' = (1500, 288) - (540, -240) / 0.5 =
