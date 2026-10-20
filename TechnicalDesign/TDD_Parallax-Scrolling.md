@@ -102,7 +102,7 @@ screen). Nothing is global, which is what the EvE/ZvZ visibility rule needs.
 |---|---|---|
 | Follow | player render position, both axes (@me 2026-10-09) | none; free pan by middle drag and arrow keys (the two scrollbars #107 removed are not replaced — section 4.1) |
 | Bounds | the map rectangle (Math section 5) | the map rectangle plus one screen of margin on every side (@me 2026-10-09) |
-| Window | always `1920 x 1080` logical px, scaled to the window with the aspect kept, letterboxed when it differs (@me 2026-10-09; the game scene sets `Window.content_scale_*` to `canvas_items` + `keep` at runtime, the shared project file stays unchanged): one screen wide on every monitor, so `view_w/h_px` is constant. `cam_center` is rounded to whole world px so tiles and backdrops share one pixel grid | the `WorldView` panel is any size, no letterbox; `view_w/h_px` = panel size (Math section 7 "Window") |
+| Window | always `1920 x 1080` logical px, scaled to the window with the aspect kept, letterboxed when it differs (@me 2026-10-09; the game scene sets `Window.content_scale_*` to `canvas_items` + `keep` at runtime, the shared project file stays unchanged): one screen wide on every monitor, so `view_w/h_px` is constant. `cam_center` is snapped to a multiple of `1 / zoom` world px so tiles and backdrops share one screen pixel grid (Math section 2; unsnapped at zoom `< 1`) | the `WorldView` panel is any size, no letterbox; `view_w/h_px` = panel size (Math section 7 "Window"); snapping as Math section 2 |
 | Zoom | always `1` | ladder `2 / 1 / 0.5 / 0.25` on Ctrl+wheel and `+` / `-` (plain wheel stays brush radius); zoom keeps the world point under the cursor fixed by moving `cam_center` |
 | Start | player's last screen, or the scenario start screen | the screen chosen in the screen spinner or minimap |
 | Jump | teleport = cut (@me 2026-10-09): camera snaps, stack swaps on the same frame if the corridor's stack differs (textures preloaded on entering the teleporter's screen, Math section 7 "Cut frame") | spinner or minimap pick moves `cam_center` to that screen's centre and makes it the active screen for add / delete / move / clone |
@@ -155,7 +155,10 @@ to `static` so there is one copy; its small-bound case is Math section 5's rule.
 
 **Zoom** is the ladder only, never an intermediate value, with the anchored centre move and the
 new `Camera2D.zoom` written in the same frame so the poll sees one change. Formula and the
-optical-zoom argument: Math section 6.
+optical-zoom argument: Math section 6. Snapping follows Math section 2 exactly: `cam_center` is
+kept on a multiple of `1 / zoom` world px while zoom is `>= 1` (whole px at `1`, half px at `2`),
+and **not** snapped on the `0.5` / `0.25` rungs, where the screen-pixel grid is already coarser
+than a world pixel.
 
 **Start and Jump are one rule.** The camera is observable only while the Simulator tab is
 showing, and a spinner or minimap pick cannot be made while it is showing, so both rows are
