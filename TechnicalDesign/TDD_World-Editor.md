@@ -398,6 +398,9 @@ The Simulator runs the physics engine **in-process** via the bridge — same `Ss
 ```
 
 **How it works:**
+**Design target, not built.** The flow below describes the simulator as designed; the status
+block above is what the tab is today (a `WorldView` camera over the `ParallaxDraw` planes).
+
 1. Simulator calls `SstdBridge.step_simulation(tick_count)` to advance physics
 2. Bridge calls sstd-core's `KinematicEngine::step()` in-process, no gRPC needed
 3. Bridge returns serialized `SimState` (entity positions, HP, projectile visuals)

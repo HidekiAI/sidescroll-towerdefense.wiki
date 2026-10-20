@@ -48,15 +48,17 @@ Meanwhile the Map Editor never showed parallax, and no game renderer exists yet.
 ## 3. Architecture
 
 ```
-WorldView              (SubViewportContainer, stretch = true)
-+-- Viewport           (SubViewport: own canvas, own camera)
-    +-- BackPlane      (CanvasLayer, layer = -1)  +-- ParallaxDraw  plane = back
-    +-- World          (Node2D: one ScreenGridDisplay per occupied screen at (col*1920, row*1056),
-                        entities; a screen draws only when it intersects the view rect)
-    +-- Camera2D       position = cam_center, zoom = zoom
-    +-- FrontPlane     (CanvasLayer, layer = 1)   +-- ParallaxDraw  plane = front
-    +-- Overlay        (CanvasLayer, layer = 2, follow_viewport_enabled = true)
-                       editor only: grid, dashed outline, brush cursor
+WorldView              (Control, @tool, owns pan/zoom + the poll loop)
++-- SubViewportContainer (stretch = true)  absorbs GUI mouse events -> _input(), not _unhandled_input()
+    +-- Viewport       (SubViewport: own canvas, own camera)
+        +-- BackPlane      (CanvasLayer, layer = -1)  +-- ParallaxDraw  plane = back
+        +-- World          (Node2D: one ScreenGridDisplay per occupied screen at (col*1920, row*1056),
+                            entities; a screen draws only when it intersects the view rect)
+        +-- Camera2D       position = cam_center, zoom = zoom
+        +-- FrontPlane     (CanvasLayer, layer = 1)   +-- ParallaxDraw  plane = front
+        +-- Overlay        (CanvasLayer, layer = 2, follow_viewport_enabled = true)
+                           editor only: grid, dashed outline, brush cursor
++-- Overlay / StatusLabel  (Control siblings, outside the container)
 ```
 
 A `CanvasLayer` is not moved by the `Camera2D`, so only `World` follows the camera. The
