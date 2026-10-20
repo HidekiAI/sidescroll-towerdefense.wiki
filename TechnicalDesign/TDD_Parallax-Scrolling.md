@@ -129,12 +129,15 @@ that re-queries the bridge whenever `cam_center`, `zoom` or the view size change
 owns exactly one thing, the Start and Jump rows below.
 
 **Input map.** Pointer events act only while the `WorldView` is visible and the pointer is
-inside its rect; keys act only while it is visible and no text-entry Control has focus, because
-a `SpinBox` on another tab consumes the arrow keys.
+inside its rect; keys act only while it is visible and **no visible text-entry Control has
+focus**. The visible qualifier matters: a `SpinBox` on a hidden tab can still be the focus owner,
+and treating that as "typing" would block arrow-pan for the rest of the session after any other
+tab's field was focused. A visible `SpinBox` does consume the arrow keys, which is the case the
+guard exists for.
 
 | Event | Effect |
 |---|---|
-| middle-button drag | pan by `-motion.relative / zoom` (grab the world: drag right, the world moves right), then clamp and round |
+| middle-button drag | pan by `-motion.relative / zoom` (grab the world: drag right, the world moves right), then clamp and snap (Math section 2) |
 | `ui_left` / `ui_right` / `ui_up` / `ui_down`, key echo included | pan one step of `view_px / (8 * zoom)` world px |
 | Ctrl+wheel up / down | next / previous rung of the zoom ladder, anchored on the cursor |
 | `+` / `-` | the same rung step, anchored on the view centre |
