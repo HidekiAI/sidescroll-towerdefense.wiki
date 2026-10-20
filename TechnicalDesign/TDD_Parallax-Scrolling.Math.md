@@ -185,6 +185,35 @@ never moves it, while `(3)` scales its screen position and size about the view c
 1100.5`, snapped to `1101`, and the disc is `130 * 0.5 = 65` px wide (@me 2026-10-09: optical
 zoom; test U21).
 
+### 6.1 Anchored zoom (editor)
+
+For a rung change with the cursor at `cursor_px` (screen px inside the `WorldView`):
+
+- before: the world point under the cursor is `p = cam + (cursor_px - view_px / 2) / zoom_old`
+- after: it must be the same point, `p = cam' + (cursor_px - view_px / 2) / zoom_new`
+
+so
+
+`cam' = cam + (cursor_px - view_px / 2) * (1 / zoom_old - 1 / zoom_new)`
+
+then clamp (section 5) and round to whole world px (section 4, Window row). With `cursor_px` at
+the view centre the bracket is zero and the centre is preserved, which is the `+` / `-` form of
+the same rule.
+
+Worked case (G8): view `1920 x 1080`, `cam = (960, 528)`, zoom `1 -> 0.5`, cursor `(1500, 300)`.
+`p = (960, 528) + (540, -240) = (1500, 288)`; at `0.5`, `cam' = (1500, 288) - (540, -240) / 0.5 =
+(420, 768)`. The cursor still sits over `(1500, 288)`. Zooming about the view centre instead
+would leave `cam` at `(960, 528)` and slide the world `(540, -240)` px under the cursor.
+
+The game never zooms (its controller refuses `zoom != 1`), so this section is editor-only.
+
+### 6.2 Pan step (editor)
+
+One arrow press moves `view_px / (8 * zoom)` world px, so the same keystroke covers the same
+fraction of what is on screen at every rung: `240` px at zoom `1` in a 1920-wide panel, `480` at
+`0.5`, `960` at `0.25`. Key echo repeats the step, so holding a key is a steady pan. A middle
+drag is continuous instead and moves `-motion.relative / zoom`, so the world follows the pointer.
+
 ## 7. Drawing, input, resize, headless
 
 **Drawing a placement** (`ParallaxDraw._draw()`, one per plane):

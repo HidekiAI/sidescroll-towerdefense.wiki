@@ -363,6 +363,15 @@ Data stored within the screen JSON as a `placed_entities` array.
 
 ### Editor 5: Simulator
 
+**Status (2026-10-19).** The tab exists, but not yet as the physics simulator below: it is a
+`WorldView` — one `SubViewport` with a `Camera2D` and the two `ParallaxDraw` planes showing the
+world's screens under the live backdrop stack ([TDD_Parallax-Scrolling](TDD_Parallax-Scrolling)
+section 4.1). Its camera is the editor camera of the same page: middle-drag pan, arrow-key pan,
+Ctrl+wheel and `+` / `-` over the `2 / 1 / 0.5 / 0.25` ladder, clamped to the map plus one
+screen of margin, centred on the active screen whenever the tab is entered (issue #119). The
+physics controls described below are **not built**: the bridge exposes no `step_simulation` /
+`reset_simulation` entry point yet.
+
 The Simulator runs the physics engine **in-process** via the bridge — same `SstdBridge` that all other editors use. The gRPC server is optional and external; the local Simulator never needs it.
 
 ```
