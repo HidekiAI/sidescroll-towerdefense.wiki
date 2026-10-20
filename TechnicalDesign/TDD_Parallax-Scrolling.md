@@ -115,6 +115,55 @@ following. The gRPC `CameraService.ScrollTo` of
 [TDD_Agent-Action-Architecture](TDD_Agent-Action-Architecture) sets `cam_center`; a zoom RPC is
 a follow-up there. Input, resize, HiDPI and headless behaviour: [Math](TDD_Parallax-Scrolling.Math) section 7.
 
+### 4.1 Editor camera input (the contract)
+
+#107 deleted the scrollbars together with the `Parallax2D` wiring they drove, so until issue
+#119 the Simulator had no camera control at all: no pan, no zoom, no jump. This is the contract
+that builds the other two controls of the table above and restores the first.
+
+**Ownership.** `WorldView` owns pan and zoom, because it owns the `Camera2D` and the poll loop
+that re-queries the bridge whenever `cam_center`, `zoom` or the view size changes
+(`_poll_view_state`): one write through `move_camera_to()` is the whole of the wiring. `main.gd`
+owns exactly one thing, the Start and Jump rows below.
+
+**Input map.** Pointer events act only while the `WorldView` is visible and the pointer is
+inside its rect; keys act only while it is visible and no text-entry Control has focus, because
+a `SpinBox` on another tab consumes the arrow keys.
+
+| Event | Effect |
+|---|---|
+| middle-button drag | pan by `-motion.relative / zoom` (grab the world: drag right, the world moves right), then clamp and round |
+| `ui_left` / `ui_right` / `ui_up` / `ui_down`, key echo included | pan one step of `view_px / (8 * zoom)` world px |
+| Ctrl+wheel up / down | next / previous rung of the zoom ladder, anchored on the cursor |
+| `+` / `-` | the same rung step, anchored on the view centre |
+| plain wheel | untouched: it stays the Map tab's brush radius (G14) |
+
+The handler is `_input()`, not `_unhandled_input()`: the `SubViewportContainer` has
+`stretch = true` and consumes GUI mouse events, so a middle press never reaches unhandled input.
+
+**Bounds.** The editor bound is the map rectangle grown by one screen on every side (Math
+section 5), derived on demand from `ScreenStore.bounds()` and the screen size in the grid config
+and never cached, so add / move / clone of a screen needs no invalidation.
+`ScreenStore.bounds()` seeds its min/max at `(0, 0)`, so `(0, 0)` is always inside the
+rectangle; that is the screen grid's own convention, not a defect in the bound. The clamp is
+`CameraController.clamp_center()`, the same function the game camera uses, promoted from private
+to `static` so there is one copy; its small-bound case is Math section 5's rule.
+
+**Zoom** is the ladder only, never an intermediate value, with the anchored centre move and the
+new `Camera2D.zoom` written in the same frame so the poll sees one change. Formula and the
+optical-zoom argument: Math section 6.
+
+**Start and Jump are one rule.** The camera is observable only while the Simulator tab is
+showing, and a spinner or minimap pick cannot be made while it is showing, so both rows are
+*entering the Simulator tab centres the camera on the active screen*. That is deliberately
+always rather than remembering a pan from an earlier tab visit: the tab is not a persistent
+viewport, and the Start row defines its subject as the screen chosen in the spinner or minimap.
+No signal is added to the map or placement editor — their picks end in
+`set_value_no_signal`, so `value_changed` alone would miss them.
+
+**The game is untouched.** `CameraController` still follows its target and still refuses
+`zoom != 1` (G6); nothing in this contract reaches the game scene.
+
 ## 5. Physics and simulation boundary
 
 - Collision is the tile grid: `is_walkable` plus the 4-bit `sub_tile_mask`, resolved by the
