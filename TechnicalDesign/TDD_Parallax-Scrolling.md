@@ -100,7 +100,7 @@ screen). Nothing is global, which is what the EvE/ZvZ visibility rule needs.
 
 | Rule | Game | Editor |
 |---|---|---|
-| Follow | player render position, both axes (@me 2026-10-09) | none; free pan (middle drag, scrollbars, arrow keys) |
+| Follow | player render position, both axes (@me 2026-10-09) | none; free pan by middle drag and arrow keys (the two scrollbars #107 removed are not replaced — section 4.1) |
 | Bounds | the map rectangle (Math section 5) | the map rectangle plus one screen of margin on every side (@me 2026-10-09) |
 | Window | always `1920 x 1080` logical px, scaled to the window with the aspect kept, letterboxed when it differs (@me 2026-10-09; the game scene sets `Window.content_scale_*` to `canvas_items` + `keep` at runtime, the shared project file stays unchanged): one screen wide on every monitor, so `view_w/h_px` is constant. `cam_center` is rounded to whole world px so tiles and backdrops share one pixel grid | the `WorldView` panel is any size, no letterbox; `view_w/h_px` = panel size (Math section 7 "Window") |
 | Zoom | always `1` | ladder `2 / 1 / 0.5 / 0.25` on Ctrl+wheel and `+` / `-` (plain wheel stays brush radius); zoom keeps the world point under the cursor fixed by moving `cam_center` |
@@ -161,6 +161,12 @@ viewport, and the Start row defines its subject as the screen chosen in the spin
 No signal is added to the map or placement editor — their picks end in
 `set_value_no_signal`, so `value_changed` alone would miss them.
 
+**Which screen is "active".** The two editors each hold a `_screen_id`, and `main.gd` copies
+Map's into Placement on entering the Placement tab, never the reverse. The Simulator therefore
+reads the id from the tab the user actually left: Placement's when the previous tab was
+Placement, otherwise Map's. Reading, not copying, keeps the two editors' state as it is today and
+makes a pick made inside the Placement tab reach the camera (G20).
+
 **The game is untouched.** `CameraController` still follows its target and still refuses
 `zoom != 1` (G6); nothing in this contract reaches the game scene.
 
@@ -192,9 +198,10 @@ hashes).
 | 2 | #105 | `gen-backdrop` emits `stack.json` with fills from the real edge rows, a 1080 px sky without the disc, and `sun.png`; U18, U22 | #90 | **code-complete** 2026-10-15 (`gen-backdrop` 28 tests, `sstd-core` 134) |
 | 3 | #106 | `SstdBridge.parallax_placements` | - | next |
 | 4 | #107 | `WorldView` + `ParallaxDraw`; the Simulator uses it; `Parallax2D` and `backdrop_preview.tscn` removed; game camera controller and stretch settings; G1, G3, G5, G6, G7, G9, G12, G13, G15, S1 | #88, #99, #101 | pending (first Godot step) |
-| 5 | #108 | Map Editor on `WorldView`: `ScreenGridDisplay` per screen with culling, free scroll, zoom ladder, live parallax, paint mapping, `Overlay`; G2, G8, G10, G14, G16, G17 | #87, #100 | pending |
+| 5 | #108 | Map Editor on `WorldView`: `ScreenGridDisplay` per screen with culling, free scroll, zoom ladder, live parallax, paint mapping, `Overlay`; G2, G10, G16, G17 (the zoom path itself is step 8's) | #87, #100 | pending |
 | 6 | #109 | World archive `backdrop.json` + legacy `layers.json` reader; G4 | - | pending |
 | 7 | #110 | **Deferred until the archive has corridors** ([TDD_World-Archive](TDD_World-Archive) work, not this design): per-corridor stack and anchor override, teleport preload and swap; G11 | - | deferred by design |
+| 8 | #119 | Simulator camera: pan (middle drag, arrow keys), editor bound (map + one screen), the zoom ladder anchored on the cursor, start/jump on tab activation. Input contract section 4.1, math in Math sections 6.1/6.2; G8, G14, G18, G20 | - | pending |
 
 ## 7. Resolved and open questions
 
