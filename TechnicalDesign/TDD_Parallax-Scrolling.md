@@ -145,7 +145,11 @@ The handler is `_input()`, not `_unhandled_input()`: the `SubViewportContainer` 
 section 5), derived on demand from `ScreenStore.bounds()` and the screen size in the grid config
 and never cached, so add / move / clone of a screen needs no invalidation.
 `ScreenStore.bounds()` seeds its min/max at `(0, 0)`, so `(0, 0)` is always inside the
-rectangle; that is the screen grid's own convention, not a defect in the bound. The clamp is
+rectangle; that is the screen grid's own convention, not a defect in the bound. It also means a
+store with **no screens registered** returns `Rect2i(0, 0, 1, 1)`, so a world that has not been
+authored yet gets the origin screen plus the one-screen margin and the ordinary clamp — pan and
+zoom work inside it. Only a `WorldView` with no store or no grid config injected at all (the
+scene opened bare, before `main.gd` wires it) skips the clamp. The clamp is
 `CameraController.clamp_center()`, the same function the game camera uses, promoted from private
 to `static` so there is one copy; its small-bound case is Math section 5's rule.
 
