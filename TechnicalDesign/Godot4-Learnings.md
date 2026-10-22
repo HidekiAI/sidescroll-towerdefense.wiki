@@ -187,6 +187,10 @@ erroring.
 
 ## 6. Tooling: the Godot MCP bridge
 
+Status: removed on 2026-10-21. The bridge (`@keeveeg/godot-mcp`) is no longer installed or registered,
+and `editor/project.godot` no longer autoloads or enables its plugin (issue #112). The findings below are
+kept as the record of how it behaved while it was installed.
+
 Recorded 2026-10-18, when the bridge was first made to work end to end.
 
 ### The editor plugin is a websocket *client*
