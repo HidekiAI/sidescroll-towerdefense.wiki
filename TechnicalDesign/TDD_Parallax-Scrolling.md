@@ -146,6 +146,13 @@ guard exists for.
 The handler is `_input()`, not `_unhandled_input()`: the `SubViewportContainer` has
 `stretch = true` and consumes GUI mouse events, so a middle press never reaches unhandled input.
 
+**Latch.** A drag is latched on the middle press (inside the rect only) and cleared on the
+release **wherever the pointer is**, and it is also cleared on every frame in which the view is
+not visible. `visibility_changed` cannot do that second job: a `TabContainer` hides the *page*,
+not the `WorldView` inside it, so the node's own `visible` never changes and the signal never
+fires. `_process` still runs while the page is hidden, so the clear belongs there, and without it
+a drag that spans a tab switch resumes panning when the tab comes back.
+
 **Bounds.** The editor bound is the map rectangle grown by one screen on every side (Math
 section 5), derived on demand from `ScreenStore.bounds()` and the screen size in the grid config
 and never cached, so add / move / clone of a screen needs no invalidation.
