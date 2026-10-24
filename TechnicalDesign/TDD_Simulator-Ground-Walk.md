@@ -7,6 +7,10 @@
 
 Add a visible ground layer in the Simulator tab and a walkable avatar driven by a minimal deterministic kinematic stepper. This is a subset of [TDD_Physics](TDD_Physics): use whole-tile `is_walkable` from terrain, gravity/ground-snap/axis-block, with no slopes/conveyors/traction/vehicles/sub-tile masks in this slice.
 
+**Control abstraction (TDD scope):** movement/placement/interaction are **gRPC-based** and gamepad/mouse/keyboard agnostic. Input mapping (WASD, arrows, gamepad d-pad/sticks, mouse cursor movement/left/right buttons, middle button for zoom, Q/Z or other zoom keys) is a **GDD concern**, not specified here. The TDD only defines the **minimal controllable surface** the Simulator must expose over gRPC: avatar movement in allowed directions, view scroll via cursor, left-click to place objects/entities where allowed, right-click/spacebar for interaction/confirm as wired by the input mapper. **No jump.** If there is a pitfall/void, the player must lay a **bridge** (tile-affecting entity) that is durable enough for the avatar as well as other vehicles to cross over it (per [TDD_Tiles](TDD_Tiles) §Tile-Affecting Entities: `bridge` makes air/water walkable).
+
+**Where control lives:** avatar control is testable in **Simulator mode in the game editor** (the Simulator tab) and also applies to **actual game play when the Play button is clicked**. The transport/contract is gRPC-based so both paths share the same commands; the TDD covers the Simulator/editor surface needed to exercise it.
+
 ## 2. Data Model
 
 ### 2.1 Ground Profile
@@ -31,8 +35,16 @@ struct WalkerState {
 ```rust
 #[derive(Clone, Debug, Serialize, Deserialize)]
 struct WalkerInput {
-  left: bool,
-  right: bool,
+  // movement axes (mapped by gamepad/keyboard/mouse)
+  move_x: f64,      // -1..1
+  move_y: f64,      // -1..1
+  move_to_world: Option<(f64,f64)>, // click-to-move / cursor target
+  scroll_vec: Option<(f64,f64)>,   // cursor-scroll / edge-scroll
+  place: bool,      // left click
+  alt_place: bool,  // right click (optional)
+  interact: bool,   // spacebar / gamepad button
+  zoom_in: bool,
+  zoom_out: bool,
   // no jump in first slice
 }
 ```
@@ -41,11 +53,13 @@ struct WalkerInput {
 Constants: `GRAVITY_PPS2 = 980.0`, `TICK_RATE` from config or 60.0.
 
 Per frame/step:
-1. **Horizontal**: apply accel/decel toward target speed from input (base `speed_pps` from avatar def or default 200). No surface multipliers.
-2. **Vertical**: `vel_y += GRAVITY_PPS2 * dt`. Integrate.
-3. **Collision**: check proposed position against non-walkable tiles / profile. If would intersect solid, axis-slide (resolve X then Y or Y then X) as in TDD_Physics.
-4. **Ground snap**: if moving down and would pass through `ground_y_px` for feet, snap to ground and zero vertical velocity; set `grounded = true`.
-5. **Wall block**: horizontal movement blocked by non-walkable tiles/edges.
+1. **Movement**: avatar moves in allowed directions from normalized axes/click targets, constrained by walkable terrain/bridges. Standard TD movement rules.
+2. **Camera**: scroll via mouse cursor/edge or driven by input; zoom via middle button (optional) or Q/Z (or equivalent) as mapped; existing middle-drag/zoom remain intact.
+3. **Vertical**: `vel_y += GRAVITY_PPS2 * dt`. Integrate (gravity applies).
+4. **Collision**: check proposed position against non-walkable tiles / profile. If would intersect solid, axis-slide (resolve X then Y or Y then X) as in TDD_Physics.
+5. **Ground snap**: if moving down and would pass through `ground_y_px` for feet, snap to ground and zero vertical velocity; set `grounded = true`.
+6. **Wall/block**: movement blocked by non-walkable tiles/edges/voids. Pits (void) are not walkable — must lay a bridge (tile-affecting entity) to cross.
+7. **Placement/Interaction**: left click places objects/entities if placement is valid; right click/spacebar interact/confirm as per input mapping. All routed over gRPC commands.
 
 Whole-tile only; sub-tile masks (`sub_tile_mask`) deferred.
 
