@@ -146,6 +146,15 @@ guard exists for.
 The handler is `_input()`, not `_unhandled_input()`: the `SubViewportContainer` has
 `stretch = true` and consumes GUI mouse events, so a middle press never reaches unhandled input.
 
+**Consumed arrows (issue #120).** An arrow that pans is marked handled with
+`get_viewport().set_input_as_handled()`, so it stops at the Simulator. This is not tidiness:
+`ui_left` / `ui_right` are also the focused `TabBar`'s focus-navigation actions, so an unconsumed
+press pans the camera *and* moves the tab selection. It reads as a half-broken control because
+the Simulator is the right-most tab — right-arrow has no tab to move to, and only left-arrow
+visibly jumps away. The consume happens whether or not the camera actually moved: an arrow at
+the editor bound is still an arrow the Simulator handled. A key that matches no arrow is left
+alone, and the zoom inputs are not consumed because nothing else claims them.
+
 **Latch.** A drag is latched on the middle press (inside the rect only) and cleared on the
 release **wherever the pointer is**, and it is also cleared on every frame in which the view is
 not visible. `visibility_changed` cannot do that second job: a `TabContainer` hides the *page*,
