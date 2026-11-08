@@ -44,6 +44,7 @@
 | [Support-Bot Repair](GDD_Repair-Bots) | Repair formula, config keys, constant formula vs optional TypeScript script (Phase 5+) |
 | [Appendix](GDD_Appendix) | Image asset index tables |
 | [AI Content Workflows](GDD_AI-Content-Workflows) | Text instructs LLM agents to generate tilesets then maps via OpenRouter: designer workflows, editorial guardrails, approval gate, provenance |
+| [Simulator HUD — WASD Hint & Health Indicator](GDD_Simulator-HUD) | UI readouts for prototype usability: "Use WASD to move avatar" hint and placeholder "HP 100" health indicator in the Simulator tab |
 | [Ideas & Todo](GDD_Ideas-and-Todo) | Working backlog: pending ideas, design decisions, open questions tracked outside issues |
 
 ### Technical Design

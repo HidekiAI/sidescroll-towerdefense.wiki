@@ -1,7 +1,8 @@
 # TDD: Simulator Ground Layer & Avatar Walk
 
-> Status: Draft  
+> Status: Implemented (prototype)  
 > Ref: [Issue #122](https://github.com/HidekiAI/sidescroll-towerdefense/issues/122)
+> Code: `editor/scripts/world_view.gd` (ground table, `step_walker`, `reset_walker_on_screen`, `_frame_walker_on_entry`), `editor/scripts/avatar_stickman.gd`, `editor/scripts/main.gd` (`set_camera_follow`, `refresh_ground`, `reset_walker_on_screen`), `editor/tests/test_walker_step.gd`, `editor/tests/test_walker_visibility.gd`, `editor/scenes/world_view.tscn` (HUD readouts for WASD hint and health indicator). Commits `09f3db5` and `54f0670` on `local/fix/walker-framing`.
 
 ## 1. Purpose
 
@@ -10,6 +11,15 @@ Add a visible ground layer in the Simulator tab and a walkable avatar driven by 
 **Control abstraction (TDD scope):** movement/placement/interaction are **gRPC-based** and gamepad/mouse/keyboard agnostic. Input mapping (WASD, arrows, gamepad d-pad/sticks, mouse cursor movement/left/right buttons, middle button for zoom, Q/Z or other zoom keys) is a **GDD concern**, not specified here. The TDD only defines the **minimal controllable surface** the Simulator must expose over gRPC: avatar movement in allowed directions, view scroll via cursor, left-click to place objects/entities where allowed, right-click/spacebar for interaction/confirm as wired by the input mapper. **No jump.** If there is a pitfall/void, the player must lay a **bridge** (tile-affecting entity) that is durable enough for the avatar as well as other vehicles to cross over it (per [TDD_Tiles](TDD_Tiles) §Tile-Affecting Entities: `bridge` makes air/water walkable).
 
 **Where control lives:** avatar control is testable in **Simulator mode in the game editor** (the Simulator tab) and also applies to **actual game play when the Play button is clicked**. The transport/contract is gRPC-based so both paths share the same commands; the TDD covers the Simulator/editor surface needed to exercise it.
+
+**Additional UI indicator (HUD):** Two readouts are drawn on the Simulator viewport for prototype usability:
+
+| Readout | Text | Anchor | Styling |
+|---|---|---|---|
+| `WalkHint` | "Use WASD to move avatar" | Bottom-left, grows up | Translucent black `StyleBoxFlat` (45% alpha, radius 4, content margins 6/2), `mouse_filter = IGNORE` |
+| `HealthLabel` | "HP 100" (placeholder) | Top-right, grows left | Same translucent panel, `mouse_filter = IGNORE` |
+
+Both are children of `WorldView` declared **after** `SubViewportContainer` in `world_view.tscn` so they draw over the game canvas. The health value is a placeholder — no health system is wired to the avatar yet. The readout exists so wiring real HP later is a text assignment, not a layout change. See [GDD_Simulator-HUD](GDD_Simulator-HUD) for the game-design rationale.
 
 ## 2. Data Model
 
