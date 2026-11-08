@@ -108,7 +108,9 @@ Response:
 - GDScript: existing suites must pass (exit code). Manual check in Simulator: walk left/right, fall onto ground, stop at wall.
 
 ## 7. Out of Scope
-Slopes, conveyors/forced velocity, surface traction/multipliers, vehicles, sub-tile quadrant collision, jumping, enemies.
+Conveyors/forced velocity, surface traction/multipliers, vehicles, sub-tile quadrant collision, jumping, enemies.
+
+**In scope (added 2026-11-08):** 30° hill slopes (up and down). Walkable hill tiles with `is_walkable = true`; ground profile includes hill top edges. Walker snaps to hill tops same as flat ground.
 
 ## 8. Related
 - [TDD_Physics](TDD_Physics)
