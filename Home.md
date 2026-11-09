@@ -106,7 +106,7 @@
 | [gRPC Editor Control](TDD_GRPC-Editor-Control) | Screenshot + tab-switch RPCs: headless all-tab capture, tonic channel bridge, EditorService proto |
 | [Service Contract & EditorState](TDD_Service-Contract-And-EditorState) | Transport-agnostic headless editor API (#40): EditorService + ConfigService contract, shared EditorState model, CCMV, rollout plan |
 | [Simulator Service Contract](TDD_Simulator-Service-Contract) | PLACEHOLDER: Simulator tab = pure gRPC client (50052); sim state/stepping Rust-only in sstd-headless, shared with batch/AI; Godot transport-face caveat; TBD sections |
-| [Simulator Ground Layer & Avatar Walk](TDD_Simulator-Ground-Walk) | Ground layer rendering in Simulator from placed tiles; minimal kinematic avatar walk (gravity, ground snap, wall block), whole-tile is_walkable, bridge walk_step; ref #122 |
+| [Simulator Ground Layer & Avatar Walk](TDD_Simulator-Ground-Walk) | Ground layer rendering in Simulator from placed tiles; minimal kinematic avatar walk (gravity, ground snap, wall block), whole-tile is_walkable, bridge walk_step; 7x4 slope set (≈29.7°) as an indivisible 7-column run of per-column `slope_up_*` keys drawn as one ramp polygon per contiguous run, guarded by `test_slope_set.gd`; ref #122 |
 | [Tile Art Pipeline](TDD_Tile-Art) | PNG storage, PixelCanvas, 3×3 tiled preview, hybrid external tool workflow, 32×32 migration |
 | [Tile Art Pipeline — T2I Iconization](TDD_Tile-Art-Pipeline) | Draft: text-to-image workflow turning real-world reference photos into 32×32 pixel-art tile icons |
 | [Tile Duplication Detection](TDD_Tile-Deduplication) | Two-tier prune pipeline: fast grayscale projection + A3 neighbour scan, plus an exhaustive deep pass |
