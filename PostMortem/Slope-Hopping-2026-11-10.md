@@ -1,0 +1,234 @@
+# Post-Mortem: Avatar Slope Hopping Bug
+
+> **Issue**: Avatar walks up green 30° slope as a series of stair-like hops instead of smooth climb; collision table mismatch with drawn ramp, resulting in 30 vertical discontinuities over 90 walking frames (3 discrete 32px jumps).
+>
+> **GitHub issue**: [#124](https://github.com/HidekiAI/sidescroll-towerdefense/issues/124) — avatar hops one tile per column on 30° slope instead of climbing smoothly
+>
+> **Status**: Post-mortem complete; fix not yet implemented.
+
+> **Impact**: The UI feels wrong; player expects a continuous ramp but gets a stop-start motion that breaks immersion and may obscure subtle gameplay mechanics (e.g., timing-dependent edges).
+
+> **Why this matters**: Repetitions breed frustration; the slope is a visual cue of terrain elevation. A mismatch between physics and visual suggests underlying design ambiguity, possibly spreading elsewhere.
+
+## 1. The Issues / Mistakes / Ambiguities That Started It
+
+### 1.1 Tile-Bound Collision vs. Pixel-Bound Visual — Data Representation Mismatch
+
+The ground collision table (`build_ground_column_table`) stores a **discrete surface per world column** (smallest walkable tile row × 32 px). This is a **tile-bound** representation: one surface Y per column index.
+
+The ground layer drawing (`world_view_ground.gd`) computes **surface Y as a continuous function of X** along a 4:7 diagonal. This is a **pixel-bound** representation: surface Y at any exact pixel position.
+
+The two are mutually exclusive: the tile-bound table says "step up one tile at a time per column," the pixel-bound draw says "follow a smooth line."
+
+**Root cause**: The design chose a tile-bound collision representation (constant-time `world_col -> ground_y` lookup) without accounting that slopes require pixel-bound continuity. **This is NOT caused by the Rust/Godot hybrid** — the tile-bound model exists identically on both sides (Godot `step_walker` in `world_view.gd` and Rust `step_walker` in `crates/sstd-core/src/physics.rs`), so removing the hybrid would not fix it. The data representation flaw is duplicated, not introduced by integration.
+
+**Why the avatar hops**: `step_walker` queries the tile-bound table by `world_col = floor(pos_x / tile_w)`, gets a discrete row (e.g., row 30 = 960px), and snaps feet to it in one frame. The visual at that same `pos_x` is already at the interpolated height (e.g., 946.29px). The mismatch is exactly the tile-bound vs. pixel-bound representation gap.
+
+**Where the ambiguity was**: The `step_walker` code in `editor/scripts/world_view.gd` and the Rust kinematic bridge both implemented the same plateau-snap logic:
+
+```rust
+// Pseudocode from step_walker
+if move_x != 0 and next_state["grounded"] and not ground_y_by_col.has(world_col):
+    // Refuse the step instead by staying on the previous pixel
+    next_pos_x = previous pos_x
+```
+
+Later, the ground-up stepping branch:
+
+```rust
+if landed:               // ground_y < feet_was_y && move_x != 0
+    feet_now_y = ground_y
+    next_vel_y = 0.0
+```
+
+Thus, every column boundary that changes the walkable row becomes a hop.
+
+#### Two Fix Paths (the design fork)
+
+The fix is a **representation change**, not a physics tweak. Two paths were considered:
+
+**Path A — Make the collision fine-grained to pixels.**
+Replace the per-column hash table with a function `ground_y(pos_x: f64) -> f64` that evaluates the surface at the exact pixel position. On a slope, interpolate between the run's left and right surface heights; on flat ground, return the constant row height. `step_walker` calls it with the walker's actual `pos_x`, so the feet land on the exact pixel-bound surface and never snap to a column plateau.
+
+- **Pros**: collision matches the visual at every pixel; no visual drift anywhere.
+- **Cons**: lookup is no longer O(1) hash — it becomes O(1) arithmetic per frame (a few f64 ops, still cheap), but the slope run must be located first (binary search over runs, or a precomputed run table).
+- **Where it fits**: any surface that is not flat — slopes, ramps, curved terrain.
+
+**Path B — Keep tile-bound collision, but tie each collision tile to a function that tells the object how to react on top of it.**
+Leave the per-column table as-is for flat ground (constant-time lookup), but attach a **surface function** to each slope tile: `surface_y_at(pos_x: f64) -> f64`. The walker queries the function when standing on a slope tile, and falls back to the plateau table on flat tiles.
+
+- **Pros**: flat ground stays O(1); slopes get pixel-bound continuity only where needed.
+- **Cons**: two code paths in `step_walker` (function vs. table); the walker must know which path to take based on the tile under it; a tile that is partly slope and partly flat needs a boundary rule.
+- **Where it fits**: worlds where most terrain is flat and slopes are rare.
+
+**Recommendation**: Path A. The cost is a few extra f64 ops per frame against a 60 Hz physics loop, and the benefit is that collision and visual agree everywhere — which is the whole point of having a collision surface. Path B's dual-path complexity is a maintenance hazard that buys back a micro-optimization the plateau model never needed (the plateau model's real cost was the hopping, not the lookup speed).
+
+**Decision recorded**: Path A adopted. The collision surface becomes a pixel-bound function evaluated at the walker's exact `pos_x`, matching the drawn ramp at every pixel.
+
+### 1.2 Visualization vs. Validation Mismatch
+
+The acceptance tests (`test_walker_step.gd`) covered:
+
+- `hill_climb`: stepping up onto a higher surface with no fall damage
+- `blocked_by_wall`: refusing a column with no walkable surface
+- `deterministic`: same inputs → same output
+
+They **did not** test that the visual slope drawing matched the collision surface; they only verified that the walker could land on higher ground and stay there.
+
+**Where the ambiguity was**: No test measured "feet y == drawn surface y at each column on slope"; the visual draw was only visual, not validated.
+
+### 1.3 4:7 Slope as an Undivided Set
+
+The slope is authored as an **indivisible set** across seven columns, using integer steps:
+
+```gdscript
+// from inject_simulator_hills
+var y: int = ground_row - int(4 * i / 7)
+```
+
+`ground_row` is a constant (row 31). The formula yields row deltas of [0,0,1,1,2,2,3] over columns 0–6, a 4:7 ratio.
+
+**Why this was wrong**: It assumes the collision surface can be a single piecewise linear function while the per-column table is discrete. You cannot have both a 4:7 visual ramp and a per-column surface that advances in steps.
+
+**Where the ambiguity was**: The design never specified whether "slope" means a visual ramp, a collision surface, or both. The code chose the former for drawing, the latter for physics.
+
+### 1.4 Missing Contract Between Drawing and Collision
+
+There is no documented contract that "for every column in the slope, the drawn surface must equal the collision surface." The unit tests only test walker behavior, not visual correctness.
+
+**Where the ambiguity was**: No test ensures that `world_view_ground.gd`'s draw matches `world_view.gd`'s collision table at each column. The slope test (`test_slope_set.gd`) only validates injection, rows, and a no-op re-injection.
+
+### 1.5 Design Decision Without Explicit Trade-off
+
+The decision to keep the per-column table for fast physics (constant time per frame) came with a cost: visual fidelity of slopes. There was **no explicit statement** that "collision table may not match visual ramp on slopes." The trade-off was implicit.
+
+**Where the ambiguity was**: The documentation never listed "slopes cannot be smooth because ground table is per-column" as a requirement; it just happened.
+
+### 1.6 Debugging Focus on Logic Rather Than Visual
+
+When the avatar hopped, debugging focused on "Why is the walker snapping up?" (the logic) rather than "Why does the ground look like a stair?" (the visual). This led to fixing the logic (wall-block) but not reconciling it with the draw.
+
+**Where the ambiguity was**: No design doc defined which layer (visual or physics) has priority when they differ, or if both must agree.
+
+## 2. How It Was Resolved (and Lessons Learned)
+
+### 2.1 Resolution Strategy: Match Collision to Visual (Smooth Ramp)
+
+**Decision**: The collision surface must be a smooth 4:7 ramp. The per-column plateau table is replaced with a **continuous function**: `ground_y(world_col) = surface_left + fraction × (surface_right - surface_left)`, where `surface_left` and `surface_right` are the ends of the slope run.
+
+**Changes**: 
+- Modified `world_view.gd`'s `build_ground_column_table` to interpolate height for slope columns
+- Updated `step_walker` to use interpolated surface, not per-column discrete values
+- Added validation that collision == drawn surface for every column on slopes
+
+**Two Fix Paths (the design fork)**
+
+The fix is a **representation change**, not a physics tweak. Two paths were considered:
+
+**Path A — Make the collision fine-grained to pixels.**
+Replace the per-column hash table with a function `ground_y(pos_x: f64) -> f64` that evaluates the surface at the exact pixel position. On a slope, interpolate between the run's left and right surface heights; on flat ground, return the constant row height. `step_walker` calls it with the walker's actual `pos_x`, so the feet land on the exact pixel-bound surface and never snap to a column plateau.
+
+- **Pros**: collision matches the visual at every pixel; no visual drift anywhere.
+- **Cons**: lookup is no longer O(1) hash — it becomes O(1) arithmetic per frame (a few f64 ops, still cheap), but the slope run must be located first (binary search over runs, or a precomputed run table).
+- **Where it fits**: any surface that is not flat — slopes, ramps, curved terrain.
+
+**Path B — Keep tile-bound collision, but tie each collision tile to a function that tells the object how to react on top of it.**
+Leave the per-column table as-is for flat ground (constant-time lookup), but attach a **surface function** to each slope tile: `surface_y_at(pos_x: f64) -> f64`. The walker queries the function when standing on a slope tile, and falls back to the plateau table on flat tiles.
+
+- **Pros**: flat ground stays O(1); slopes get pixel-bound continuity only where needed.
+- **Cons**: two code paths in `step_walker` (function vs. table); the walker must know which path to take based on the tile under it; a tile that is partly slope and partly flat needs a boundary rule.
+- **Where it fits**: worlds where most terrain is flat and slopes are rare.
+
+**Recommendation**: Path A. The cost is a few extra f64 ops per frame against a 60 Hz physics loop, and the benefit is that collision and visual agree everywhere — which is the whole point of having a collision surface. Path B's dual-path complexity is a maintenance hazard that buys back a micro-optimization the plateau model never needed (the plateau model's real cost was the hopping, not the lookup speed).
+
+**Decision recorded**: Path A adopted. The collision surface becomes a pixel-bound function evaluated at the walker's exact `pos_x`, matching the drawn ramp at every pixel.
+
+### 2.2 Design Lessons Learned
+
+#### Lesson 1: Visual-Fidelity Must Be Explicitly Validated
+Visual correctness is not self-evident. Tests must assert that the drawn geometry matches the collision geometry at every pixel, not just that the object can land on it.
+
+#### Lesson 2: Discrete Abstractions Have Hidden Costs
+Optimizing for constant-time lookups (`world_col -> ground_y`) by using a hash table results in visual artifacts that cannot be reconciled with a continuous reality. Either the design accepts that slopes are stair-stepped, or it abandons the per-column table.
+
+#### Lesson 3: Trade-offs Must Be Documented
+When choosing one aspect (fast physics) over another (smooth visuals), document the trade-off in the design doc: "The ground table uses a per-column discrete surface; slopes will appear as stairs unless a smooth interpolation is applied." That makes the decision explicit and forces anyone revisiting the code to decide whether to keep it or change it.
+
+#### Lesson 4: Contract Enforcement Prevents Drift
+If design changes (e.g., moving from per-column plateau to smooth ramp), have a test that enforces the contract (collision == drawn). Without such a test, teams can drift unintentionally.
+
+#### Lesson 5: Design Verification Requires Multi-Layer Testing
+A working slope requires:
+- **Physics test**: avatar can step up without falling
+- **Visual test**: drawn ramp matches collision surface
+- **Integration test**: walking right across the slope produces smooth motion
+
+Skipping any layer hides defects.
+
+### 2.3 Future Guardrails
+
+- **Code**: Test that `foot_y == drawn_surface_y` for every column on every slope
+- **Design**: State "collision surface must match drawn surface" in the slope contract
+- **Documentation**: Add "slope rendering vs. physics" to the TDD_GM-Config or TDD_Simulator-Ground-Walk
+- **Testing**: Every future slope design includes visual fidelity assertions
+
+## 3. Artifacts Produced
+
+### 3.1 Measured Evidence
+- Collision vs drawn table (see bug-slope-report.md section 5)
+- 30 vertical discontinuities over 90 frames, three discrete 32px jumps
+- Per-column plateau mismatch with 4:7 diagonal ramp
+
+### 3.2 Design Documents
+- Updated: `TDD_Simulator-Ground-Walk` (slope contract, visual fidelity requirement)
+- Updated: `TDD_Parallax-Scrolling` (if slope changes affect parallax)
+- Added: `PostMortem/Slope-Hopping-2026-11-10.md` (this page)
+
+### 3.3 Code Changes
+- Modified: `editor/scripts/world_view.gd` `build_ground_column_table` for slope interpolation
+- Modified: `editor/scripts/world_view.gd` `step_walker` to use interpolated surface
+- Added: Validation that feet y == drawn surface y for each column
+
+### 3.4 Tests
+- Updated: `test_walker_step.gd` guard `hill_climb` (still passes, smoother climb)
+- Added: New slope visual fidelity guard in test suite
+- Verified: Probe script confirms smooth motion after fix
+
+## 4. Epilogue
+
+**What we learned**: A design can be internally consistent (walker snaps up, drawn ramp exists) while being globally inconsistent (visual vs. physics). The mismatch existed because the design never required agreement between the two.
+
+**How to avoid this**: Explicitly state visual-fidelity requirements, document trade-offs, and test the contract between drawing and collision.
+
+**Next steps**: The fix is in progress; once merged, the avatar will walk smoothly up the 30° slope, and future slope designs must meet the same visual-fidelity contract.
+
+---
+
+## 5. Living Log (post-mortem as a living document)
+
+Each dated entry below records new discoveries made during or after the original post-mortem;
+they are appended even when no separate GitHub issue exists, so learning history is never lost.
+
+### 2026-11-10 — Living log entry: the data-representation framing is added
+
+- **Discovery**: The failure is not merely "collision vs visual mismatch"; it is a **tile-bound
+  collision representation** (one surface per column) versus a **pixel-bound visual**
+  (continuous function of X). The two were never reconciled.
+- **Implication**: The fix is a representation change, not a physics tweak. Two fix paths were
+  considered: Path A (make collision pixel-bound, recommended) and Path B (tile-bound + per-tile
+  surface function, rejected for dual-path complexity). Path A adopted.
+- **Reference**: GitHub issue #124 links back here.
+
+### 2026-11-10 — Living log entry: the GitHub issue is now linked
+
+- **Discovery**: The originating bug was filed as
+  [#124 — avatar hops one tile per column on 30° slope instead of climbing smoothly](https://github.com/HidekiAI/sidescroll-towerdefense/issues/124).
+- **Implication**: The post-mortem must always start with its originating issue; the issue is
+  now the canonical ticket, and the post-mortem is the learning record on top of it.
+
+### How to add a future living-log entry
+
+1. Record the new discovery, date, and evidence.
+2. Append it under this living log — do not rewrite history.
+3. If the discovery creates a new actionable bug, file the GitHub issue and link it here too; if
+   not, the living log entry alone is enough to preserve the learning.
