@@ -4,7 +4,7 @@
 >
 > **GitHub issue**: [#124](https://github.com/HidekiAI/sidescroll-towerdefense/issues/124) — avatar hops one tile per column on 30° slope instead of climbing smoothly
 >
-> **Status**: Post-mortem complete; fix not yet implemented.
+> **Status**: Post-mortem complete; first fix merged (`47716b9`) but the slope still hops. Full Path A is not implemented.
 
 > **Impact**: The UI feels wrong; player expects a continuous ramp but gets a stop-start motion that breaks immersion and may obscure subtle gameplay mechanics (e.g., timing-dependent edges).
 
@@ -114,12 +114,14 @@ When the avatar hopped, debugging focused on "Why is the walker snapping up?" (t
 
 ### 2.1 Resolution Strategy: Match Collision to Visual (Smooth Ramp)
 
-**Decision**: The collision surface must be a smooth 4:7 ramp. The per-column plateau table is replaced with a **continuous function**: `ground_y(world_col) = surface_left + fraction × (surface_right - surface_left)`, where `surface_left` and `surface_right` are the ends of the slope run.
+**Decision**: The collision surface must be a smooth 4:7 ramp. The target is to replace the per-column plateau table with a **continuous function**: `ground_y(pos_x) = surface_left + fraction × (surface_right - surface_left)`, where `surface_left` and `surface_right` are the ends of the slope run. The first shipped change only approximates this, as the measured result below shows.
 
-**Changes**: 
-- Modified `world_view.gd`'s `build_ground_column_table` to interpolate height for slope columns
-- Updated `step_walker` to use interpolated surface, not per-column discrete values
-- Added validation that collision == drawn surface for every column on slopes
+**Changes actually shipped in `47716b9`**:
+- `step_walker` in `editor/scripts/world_view.gd` interpolates between the current column's table Y and the next column's table Y over the column width.
+- `build_ground_column_table` is unchanged; it still returns one step Y per column.
+- No validation that collision equals the drawn surface at every column was added. The guard asserts only that the largest single-frame rise stays under 16 px and that the walker reaches the top.
+
+**Result**: The single-frame rise dropped from 32 px to 3.33 px, but the climb still bursts: about 10 frames of rise, then about 9 frames flat, repeating. Feet Y still deviates from the drawn 4:7 ramp by +9.14 to +36.57 px at the slope column centres. The full Path A (a continuous `ground_y(pos_x)` across the whole run) is still not implemented.
 
 **Two Fix Paths (the design fork)**
 
@@ -185,14 +187,14 @@ Skipping any layer hides defects.
 - Added: `PostMortem/Slope-Hopping-2026-11-10.md` (this page)
 
 ### 3.3 Code Changes
-- Modified: `editor/scripts/world_view.gd` `build_ground_column_table` for slope interpolation
-- Modified: `editor/scripts/world_view.gd` `step_walker` to use interpolated surface
-- Added: Validation that feet y == drawn surface y for each column
+- Modified: `editor/scripts/world_view.gd` `step_walker` to interpolate between adjacent column table Y values.
+- Not modified: `build_ground_column_table`; it still returns one step Y per column.
+- Not added: a full feet-y == drawn-surface validation. The guard checks the largest single-frame rise, not per-column equality.
 
 ### 3.4 Tests
-- Updated: `test_walker_step.gd` guard `hill_climb` (still passes, smoother climb)
-- Added: New slope visual fidelity guard in test suite
-- Verified: Probe script confirms smooth motion after fix
+- Updated: `test_walker_step.gd` guard `hill_climb` (still passes).
+- Added: `slope_feet_y_matches_drawn_surface`; it asserts the largest single-frame rise stays under 16 px and the walker reaches the top.
+- Probe result: largest single-frame rise 3.33 px; the climb still bursts and feet Y still deviates from the drawn ramp.
 
 ## 4. Epilogue
 
@@ -200,7 +202,7 @@ Skipping any layer hides defects.
 
 **How to avoid this**: Explicitly state visual-fidelity requirements, document trade-offs, and test the contract between drawing and collision.
 
-**Next steps**: The fix is in progress; once merged, the avatar will walk smoothly up the 30° slope, and future slope designs must meet the same visual-fidelity contract.
+**Next steps**: The first fix is merged but the slope still hops; the full Path A remains. Future slope designs must meet the same visual-fidelity contract.
 
 ---
 
@@ -225,6 +227,22 @@ they are appended even when no separate GitHub issue exists, so learning history
   [#124 — avatar hops one tile per column on 30° slope instead of climbing smoothly](https://github.com/HidekiAI/sidescroll-towerdefense/issues/124).
 - **Implication**: The post-mortem must always start with its originating issue; the issue is
   now the canonical ticket, and the post-mortem is the learning record on top of it.
+
+### 2026-11-11 — Living log entry: the first fix is partial, not a full Path A
+
+- **Fact**: commit `47716b9` is merged to `trunk`. It interpolates between the current column's
+  table Y and the next column's table Y over one column width.
+- **Measured**: the largest single-frame rise dropped from 32 px to 3.33 px. The climb still
+  bursts: about 10 frames of 3.33 px rise, then about 9 frames flat, repeating across the
+  seven-column slope set. Feet Y vs the drawn 4:7 ramp at column centres is +9.14, +27.43,
+  +13.71, +32.00, +18.29, +36.57, +22.86 px for local columns 0-6.
+- **Why**: `build_ground_column_table` still stores one step Y per column. The interpolation
+  only spans a column where the next column's row differs; where the next column has the same
+  row, it is flat. The drawn ramp is one 4:7 line across the whole run, not a sequence of
+  per-column lines.
+- **Implication**: the literal acceptance line "feet Y equals the drawn surface at every slope
+  column" is still unmet. Issue #124 remains open. The full Path A (a continuous
+  `ground_y(pos_x)` across the whole run) is the remaining fix; it needs its own plan.
 
 ### How to add a future living-log entry
 
