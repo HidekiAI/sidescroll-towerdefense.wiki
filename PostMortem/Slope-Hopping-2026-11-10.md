@@ -4,7 +4,7 @@
 >
 > **GitHub issue**: [#124](https://github.com/HidekiAI/sidescroll-towerdefense/issues/124) — avatar hops one tile per column on 30° slope instead of climbing smoothly
 >
-> **Status**: Post-mortem complete; first fix merged (`47716b9`) but the slope still hops. Full Path A is not implemented.
+> **Status**: Post-mortem complete; first fix merged (`47716b9`), issue closed as an accepted improvement, but the slope still hops. Full Path A is not implemented.
 
 > **Impact**: The UI feels wrong; player expects a continuous ramp but gets a stop-start motion that breaks immersion and may obscure subtle gameplay mechanics (e.g., timing-dependent edges).
 
@@ -241,8 +241,9 @@ they are appended even when no separate GitHub issue exists, so learning history
   row, it is flat. The drawn ramp is one 4:7 line across the whole run, not a sequence of
   per-column lines.
 - **Implication**: the literal acceptance line "feet Y equals the drawn surface at every slope
-  column" is still unmet. Issue #124 remains open. The full Path A (a continuous
-  `ground_y(pos_x)` across the whole run) is the remaining fix; it needs its own plan.
+  column" is still unmet. Issue #124 was closed by @me on 2026-11-11 as an accepted improvement,
+  not as a full fix. The full Path A (a continuous `ground_y(pos_x)` across the whole run) is the
+  remaining work; it needs its own plan.
 
 ### How to add a future living-log entry
 
