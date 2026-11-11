@@ -245,6 +245,21 @@ they are appended even when no separate GitHub issue exists, so learning history
   not as a full fix. The full Path A (a continuous `ground_y(pos_x)` across the whole run) is the
   remaining work; it needs its own plan.
 
+### 2026-11-11 — Living log entry: @me flags `physics.rs` as illegible
+
+- **Fact**: @me reviewed `crates/sstd-core/src/physics.rs` on 2026-11-11 and called it
+  illegible. The file was created 2026-10-25 in `9c4d897` (#122 groundwork), before the naming
+  rules were applied.
+- **Naming violations**: `t` (lines 45, 66, 103), closure `e` (line 50), `mx` (line 93), `wx`
+  (line 104), `first` (line 102), `Some(b)` (line 70), test `out` (line 249).
+- **Structural issues**: `ground_profile_px` is a no-op returning `Vec::new()` and is unused;
+  `ground_y_for_column` rescans every tile per call; `step_walker` duplicates the GDScript
+  walker without the slope interpolation. The Rust model is not the live movement path (the
+  bridge `walk_step` response is ignored).
+- **Implication**: any full Path A that syncs the Rust model must first clean this file or
+  replace it with a profile-based implementation. A separate cleanup issue is the recommended
+  scope.
+
 ### How to add a future living-log entry
 
 1. Record the new discovery, date, and evidence.
