@@ -260,6 +260,37 @@ they are appended even when no separate GitHub issue exists, so learning history
   replace it with a profile-based implementation. A separate cleanup issue is the recommended
   scope.
 
+### 2026-11-12 — Living log entry: the legibility pass landed (#125), and the model it exposed
+
+- **Fact**: the cleanup the previous entry recommended was filed as issue #125 and merged to
+  `trunk` on 2026-11-12, then closed. `crates/sstd-core/src/physics.rs` now carries named
+  constants (`DEFAULT_FRAME_SECONDS`, `FALL_DAMAGE_THRESHOLD_PX`, `FALL_DAMAGE_POINTS`), three
+  helpers (`world_bounds_px`, `world_tile_col_at`, `fall_damage_points`) and a private
+  `GroundContact` that carries one frame's ground test, so the body holds no mutable
+  temporaries. The dead `ground_profile_px` is gone. Public type and field names are unchanged
+  because they are the `walk_step` wire contract.
+- **Evidence, not assertion**: `cargo test -p sstd-core` went from 142 to 147 tests (five added:
+  fall damage past the safe drop, no damage within it, a flat-floor walk, a step up onto higher
+  ground, an airborne step up onto a ledge). Seven mutants were run; M1-M5 and M7 each turn
+  exactly one test red, M6 (step up disabled) turns both step-up tests red. Behaviour is
+  unchanged from before the pass.
+- **Two wrong assumptions found by review, both worth keeping**: (1) a `fall_start_y` match arm
+  was removed on the reasoning that only a non-landing frame reads it, but the damage test reads
+  it BEFORE the landing rewrites it, so an airborne walker drifting into a higher column's face
+  was charged for a fall it was still in; (2) an early "six mutants, exactly one test each" claim
+  was false because two mutants killed the same test and one killed none. Both were caught by an
+  independent review of the diff, not by the suite going green.
+- **What the pass exposed for the next ticket**: the module treats `pos_y` as "the feet", but the
+  live editor writes it to the avatar's `Node2D` origin, which sits mid-torso (head top 9 px
+  above, art centre 2 px above, drawn feet 5 px below). Collision must therefore key off explicit
+  bounds, not the pixel art. Separately, fall damage is a flat 1 HP past 32 px, while
+  `TDD_Physics` already specifies `fall_damage_per_tile` (10 HP per tile of free fall) and
+  `fall_damage_min_tiles` (3 tiles), so the code diverges from the documented design. Both are
+  recorded in the code repo's `AGENTS.md` and neither is started.
+- **Implication**: the legibility objection is settled, so the remaining #124 decision (accept
+  the partial slope fix, or plan the continuous `ground_y(pos_x)`) is no longer blocked on
+  anyone being able to read the Rust walker.
+
 ### How to add a future living-log entry
 
 1. Record the new discovery, date, and evidence.
