@@ -290,6 +290,14 @@ they are appended even when no separate GitHub issue exists, so learning history
 - **Implication**: the legibility objection is settled, so the remaining #124 decision (accept
   the partial slope fix, or plan the continuous `ground_y(pos_x)`) is no longer blocked on
   anyone being able to read the Rust walker.
+- **Decision taken the same day**: @me accepted the partial fix **"for now"**. #124 stays closed,
+  and accepting it means the hop is tolerated, not that the slope is correct: the climb still
+  stalls and the collision surface still misses the drawn 4:7 ramp by 9 to 37 px at column
+  centres.
+- **Next step**: make the slope a real slope. That is issue #126, a run-based ground profile
+  (a contiguous slope run is one line instead of seven plateaus) read by both steppers, with
+  #124's unmet criterion 3 as its acceptance line: feet Y equals the drawn surface at every
+  column, to within 1 px. It is a representation change, so it gets a plan before any code.
 
 ### How to add a future living-log entry
 
