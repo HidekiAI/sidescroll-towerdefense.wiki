@@ -21,6 +21,7 @@ Everything in this document — slope decomposition, surface traction, mass load
 | Tile speed modifier | `speed × multiplier` (table lookup) | No — per-body friction, can't change mid-step per tile |
 | Slope decomposition | `speed × cos(30°)` (elementary trig) | No — would need custom joint or motor |
 | Ice sliding | `vel × 0.85` per tick (exponential decay) | No — friction model tuned per-contact, not per-tick |
+| Friction gliding | `v_t = v_t × decay + g·sin(θ)·dt` (mult + trig) | No — the solver's friction acts on contact impulses, not on a tangential speed target |
 | Surface traction | `accel × 0.3` (ice), `× 1.5` (tarpit) (scalar mult) | No — friction = μN, not a direct scalar |
 | Mass loading | `accel / (1 + mass_scale)` (division) | No — mass affects forces, not direct velocity |
 | Conveyor | `pos += forced_vel × dt` (position override) | No — would fight constraint solver |
@@ -136,7 +137,7 @@ Compare to mud downhill: `effective_brake = base_decel × 0.6 × 1.37` = ~82% of
 
 ### Slope Movement
 
-All elevation changes use a **30° gradient** (1 tile rise per ~1.73 tiles horizontal). When an entity moves across a slope, the effective horizontal speed is reduced because一部分 of the movement budget goes to vertical displacement.
+All elevation changes use a **30° gradient** (1 tile rise per ~1.73 tiles horizontal). When an entity moves across a slope, the effective horizontal speed is reduced because part of the movement budget goes to vertical displacement.
 
 #### Slope Speed Decomposition
 
@@ -152,7 +153,7 @@ vertical_speed   = effective_speed × sin(slope_angle_rad)
 // Moving 640 pps on flat → 554 pps horizontal + 320 pps vertical on 30° slope
 ```
 
-This applies per tick while the entity is on a slope tile (tile where `elevation_tiles` differs from the previous tile). The entity's pixel Y position changes each tick to follow the slope profile.
+This applies per tick while the entity is on a slope tile (tile where `elevation_tiles` differs from the previous tile). While in contact, the entity's Y is not integrated ballistically: it is derived from the ground profile, `vy = slope * vx`, so the pixel position follows the drawn line exactly. See [Ground Contact & Friction Gliding](#ground-contact--friction-gliding) for the profile, the contact cases and the unpowered glide.
 
 #### Surface Interaction on Slopes
 
@@ -221,6 +222,157 @@ This interacts with slope physics: a full cart climbing a 30° hill has severely
 | Downhill 30°, tarpit | ~3 tiles | Sticky grip, instant stop |
 | Uphill 30°, normal | ~3 tiles | Gravity assists braking |
 | Uphill 30°, ice | ~7 tiles | Still slides back |
+
+---
+
+## Ground Contact & Friction Gliding
+
+How an entity's collision bounds meet the ground, and how the entity moves ALONG that ground once in contact. This is the model the full game uses. The Simulator's walker implements a subset of it today (whole-tile collision data, per-column snapping), and issue #126 is the work that brings that slice onto this model; [TDD_Simulator-Ground-Walk](TDD_Simulator-Ground-Walk) §7 records the split between what the code does now and what this section requires.
+
+### The contact coordinate is the bounds bottom, never the art
+
+- **`bounds_bottom_y`** is the world-pixel Y of the BOTTOM FACE of the collision bounds. It is the only value that answers "where does this thing touch the ground". It is never derived from a sprite: a humanoid's drawn feet, a cart's wheels and a boulder's lowest point sit at different offsets from their node origin.
+- **`contact_line`** is the horizontal segment of that bottom face, `[pos_x - width_px/2, pos_x + width_px/2]` at `bounds_bottom_y`, for a rect or capsule bounds. A sphere or roller uses the single point directly under its centre.
+- **A body is struck from the sides and the top too.** The bottom face answers ground contact; the left, right and top faces answer walls and ceilings. Ground contact is one face of the collision model, not the whole of it.
+- **The render node is separate.** The art node is placed at `bounds_bottom_y - art_offset_y`, where `art_offset_y` comes from the sprite set (for the stickman: head top 9 px above the node origin, art centre 2 px above, drawn feet 5 px below). Moving, scaling, swapping or replacing the art changes only `art_offset_y`.
+
+### The ground profile: one line per run, not one step per column
+
+The collision surface and the drawn surface are the SAME data, so they cannot disagree:
+
+```
+GroundSegment =
+    Flat { x0, x1, y }            // one constant surface over [x0, x1)
+  | Ramp { x0, x1, y0, y1 }       // linear, slope = (y1 - y0) / (x1 - x0)
+  | Air  { x0, x1 }               // no walkable surface
+  | Riser { x, y_low, y_high }    // a discontinuity: a wall face between two segments
+```
+
+**Build rule, once per screen, from the tile list:**
+
+1. For each column, `surface_row(col)` is the highest walkable tile row in that column (the rule `build_ground_column_table` already uses).
+2. Group contiguous columns whose `surface_row` is defined and changes by a constant step per column into one run. A run whose row never changes is `Flat`; a run whose row changes is `Ramp`, spanning the run's start edge to its end edge.
+3. Columns with no walkable tile become `Air`.
+4. Segments must share endpoints: `segment[n].x1 == segment[n+1].x0`. Where two adjacent segments do not meet in Y, the gap is a `Riser` at that X, not a hidden vertical wall inside a column.
+
+**Lookup** is a binary search by `pos_x` plus one interpolation, so it is O(log n) per sample and allocation-free per tick:
+
+```
+ground_y(pos_x) -> Option<f64>:
+    segment = binary_search(segments, pos_x)
+    match segment:
+        Air                        -> None
+        Flat  { y }                -> Some(y)
+        Ramp  { x0, x1, y0, y1 }   -> Some(y0 + (y1 - y0) * (pos_x - x0) / (x1 - x0))
+        Riser { y_low, y_high }    -> Some(y_high) if approaching from the low side, else Some(y_low)   // see Riser resolution
+```
+
+**Sampling over a contact line.** Because every segment is linear, the highest surface under a segment is reached at an endpoint or at a segment boundary inside it. This is exact, not an approximation, for a bounds wider than one tile:
+
+```
+support_y(x_left, x_right) =
+    max over { ground_y(x_left), ground_y(x_right),
+               ground_y(b) for every segment boundary b with x_left < b < x_right }
+```
+
+### Per-tick contact resolution
+
+Order is fixed; each step is arithmetic, no iteration and no solver:
+
+```
+1. intended velocity from input, acceleration/deceleration, surface multiplier   (existing rules)
+2. gravity applied to vy ONLY while airborne
+3. integrate: pos_x_new = pos_x + vx * dt ; y_free = bounds_bottom_y + vy * dt
+4. side sweep: clamp pos_x at a blocking face, vx = 0 on block
+5. ground sample: surface_y = support_y(contact_line at pos_x_new)
+6. classify and resolve (table below)
+7. fall damage on landing (existing graduated keys)
+8. write state
+```
+
+| Case | Condition | Resolution |
+|---|---|---|
+| Landed from above | `vy >= 0` and `bounds_bottom_y_prev <= surface_y` and `y_free >= surface_y` | bottom snaps to `surface_y`, `vy = 0`, grounded, `fall_start_y` reset to `surface_y` |
+| Step up | `surface_y < bounds_bottom_y_prev` and `bounds_bottom_y_prev - surface_y <= max_step_up_px` | bottom snaps up, `vy = 0`, grounded, and NO fall damage: a step up is not a fall |
+| Riser too tall | `bounds_bottom_y_prev - surface_y > max_step_up_px` | blocked at the riser face, `vx = 0`, grounded state unchanged |
+| In contact | `abs(bounds_bottom_y - surface_y) <= contact_epsilon_px` | grounded, follow the profile |
+| Airborne | `surface_y` is `None`, or `y_free < surface_y` | `grounded = false`, ballistic |
+
+**While grounded, `vy` is derived, never ballistic:**
+
+```
+vy = slope_at_contact * vx          // slope_at_contact = dy/dx of the segment
+```
+
+That single line is what makes ascent and descent pixel-by-pixel: the entity's Y is a function of its X and the ground line, so no per-column snap and no hop can occur. A frame cannot jump a tile, because a 4:7 run rises 128 px over 224 px, which is 18.3 px per 32 px column, and the Y follows that line continuously.
+
+**Descent stickiness.** A grounded entity must not float when the surface falls away. If the entity was grounded last tick and `y_free - surface_y` is at most `ground_snap_px`, it stays glued to the surface; beyond that gap it is genuinely airborne and gravity takes over.
+
+**Riser resolution.** A `Riser` is the only place a whole-tile step survives. Walking into one whose height is at most `max_step_up_px` is the Step up case; taller is a wall. The default of 32 px preserves today's one-tile step-up, and the continuous ramp means slope walking never needs it.
+
+### Friction gliding
+
+Gliding is tangential motion along the ground while in contact, with no ballistic vertical velocity. It covers the case the slope decomposition does not: the entity is faster than its input asks for, or has no input at all.
+
+```
+m  = slope_at_contact
+t  = (1, m) / sqrt(1 + m*m)          // unit tangent, +x direction
+v_t = vx * t_x + vy * t_y            // along-surface speed
+g_t = gravity_pps2 * t_y             // tangential gravity; positive = downhill toward +x
+```
+
+Per tick while grounded, with `v_t_target` the speed the input asks for:
+
+```
+if abs(v_t) < glide_stop_threshold_pps:
+    v_t = if g_t > static_friction_pps2(surface) then g_t * dt else 0     // grips or starts to slide
+else if abs(v_t) > abs(v_t_target):
+    v_t = v_t * glide_decay(surface) + g_t * dt                           // gliding, not braking
+else:
+    v_t = accelerate_toward(v_t_target, effective_accel, dt)              // powered, existing rules
+
+if abs(v_t) < glide_stop_threshold_pps and g_t <= static_friction_pps2(surface):
+    v_t = 0
+
+vx = v_t * t_x
+vy = v_t * t_y                        // derived from the surface, per the rule above
+```
+
+**Why two friction terms.** `glide_decay` is kinetic friction (a per-tick velocity fraction, which cannot overshoot zero); `static_friction_pps2` is the threshold that decides whether a stopped body stays stopped. A single decay cannot express "normal ground grips when stopped but ice slides", because a decay always slides a little.
+
+**Terminal glide speed** is the steady state of the decay form, `v_terminal = g_t * dt / (1 - glide_decay)`, so a long icy slope reaches a bounded speed instead of growing without limit.
+
+| Material | `glide_decay` | `static_friction_pps2` | Behaviour |
+|---|---|---|---|
+| Normal | 0.80 | 1200 | grips when stopped; short glide after a step off a ledge |
+| Ice | 0.85 | 60 | slides when stopped; long terminal glide |
+| Mud | 0.60 | 1800 | stops quickly, very short glide |
+| Tarpit | 0.20 | 6000 | stops immediately, no slide |
+| Rail, dry | 0.95 | 200 | long glide, holds on gentle grades |
+| Rail, wet/icy | 0.98 | 40 | runaway risk; design escape ramps |
+
+The first three rows are `surface_types` rows and carry the two columns in [TDD_Enum-Tables](TDD_Enum-Tables#surface-types). Tarpit is a tile-affecting entity and rail is a transport road tier ([TDD_Tiles § Tile-Affecting Entities](TDD_Tiles#tile-affecting-entities), [TDD_Transport-Infrastructure](TDD_Transport-Infrastructure#road-tiers-affects-haulers-carts-road-harvesters)); each supplies these same two terms for its own surface, so gliding reads one pair of values whichever system set them. Ice's `glide_decay` is the existing `ice_friction_decay` key, not a second value.
+
+On a 30° slope the tangential gravity is `g * sin(30°) = 490 px/s²`, so normal, mud and tarpit grip (their static thresholds exceed 490) while ice and rail do not. That is the same split the surface table in [Surface Interaction on Slopes](#surface-interaction-on-slopes) states qualitatively.
+
+**Do not double count gravity.** `slope_factor` ([Surface & Slope Modifiers on Accel/Brake](#surface--slope-modifiers-on-accelbrake)) already folds gravity into the powered accel/brake path as a gameplay tuning term. `g_t` applies only to the unpowered glide path. A body is in exactly one of the two paths per tick: powered while `abs(v_t) <= abs(v_t_target)`, gliding above it.
+
+**Segment changes.** When the contact crosses into a segment with a different slope, project the velocity onto the NEW tangent and keep the along-surface speed: `v_t` is preserved, `vx` and `vy` are recomputed. On entering a `Flat` segment from a `Ramp`, the vertical component is dropped rather than converted, so a slope does not launch an entity off its bottom edge.
+
+### Determinism
+
+Every step above is one pass of arithmetic over a prebuilt segment list: no solver iteration, no sub-stepping, no random term, no time-step adaptation. Given the same segments, the same state and the same input, the result is bit-identical across runs, which is the property [Core Philosophy](#core-philosophy) requires.
+
+### Config parameters added by this section
+
+| Config Key | Default | Description |
+|---|---|---|
+| `contact_epsilon_px` | 0.5 | Distance under which a bounds bottom counts as touching the surface |
+| `ground_snap_px` | 16 | Largest gap a grounded entity is glued across on a descending surface |
+| `max_step_up_px` | 32 | Tallest riser that is a step rather than a wall |
+| `glide_stop_threshold_pps` | 0.5 | Along-surface speed below which gliding stops |
+
+Per-surface `glide_decay` and `static_friction_pps2` live in the surface enum table ([TDD_Enum-Tables](TDD_Enum-Tables#surface-types)), not in the global block, because they are properties of the surface rather than of the world. Ice's `glide_decay` reuses the existing `ice_friction_decay` key, so this section adds no second ice tuning value.
 
 ---
 
@@ -563,9 +715,11 @@ All entities use a tile-aligned AABB for **movement blocking and vehicle ramming
 ```
 min_px = world_pixel_x - (width_tiles × grid.tile_width_in_pixels) / 2
 max_px = world_pixel_x + (width_tiles × grid.tile_width_in_pixels) / 2
-min_py = world_pixel_y - (height_tiles × grid.tile_width_in_pixels) / 2
-max_py = world_pixel_y + (height_tiles × grid.tile_width_in_pixels) / 2
+min_py = world_pixel_y - (height_tiles × grid.tile_height_in_pixels) / 2
+max_py = world_pixel_y + (height_tiles × grid.tile_height_in_pixels) / 2
 ```
+
+**Physics anchor vs render anchor.** The box above is the one used for overlap and ramming, centred on the entity's pixel position. Ground contact does not use the centre: it uses the bottom face, `bounds_bottom_y = max_py`, and the horizontal span `[min_px, max_px]` as the contact line ([Ground Contact & Friction Gliding](#ground-contact--friction-gliding)). Keeping both definitions in one place is deliberate: the box is shared, the anchor is not. The art node is placed at `bounds_bottom_y - art_offset_y` and never defines either.
 
 ---
 
@@ -584,6 +738,10 @@ max_py = world_pixel_y + (height_tiles × grid.tile_width_in_pixels) / 2
 | `escape_ramp_decel` | 800 | Deceleration applied by escape ramp tiles (pixels/s²) — stops runaway carts |
 | `collision_damage_scale` | 0.01 | Damage multiplier for vehicle ramming (`relative_velocity × scale`) |
 | `ramming_dominance_threshold` | 0.7 | Momentum ratio above which the dominant vehicle destroys the other |
+| `contact_epsilon_px` | 0.5 | Distance under which a bounds bottom counts as touching the ground |
+| `ground_snap_px` | 16 | Largest gap a grounded entity is glued across on a descending surface |
+| `max_step_up_px` | 32 | Tallest riser that is a step rather than a wall |
+| `glide_stop_threshold_pps` | 0.5 | Along-surface speed below which friction gliding stops |
 
 Movement speed modifiers for surface types and tile-affecting entities are defined in their respective enum tables (see [TDD_Enum-Tables](TDD_Enum-Tables#surface-types) and [TDD_Tiles § Tile-Affecting Entities](TDD_Tiles#tile-affecting-entities)).
 

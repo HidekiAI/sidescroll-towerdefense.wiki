@@ -437,16 +437,24 @@ CREATE TABLE surface_types (
     key             TEXT NOT NULL UNIQUE,        -- 'normal', 'ice', 'mud', 'conveyor_left', 'conveyor_right'
     display_name_id TEXT REFERENCES localization(id),
     description     TEXT,
-    speed_modifier  REAL NOT NULL DEFAULT 1.0
+    speed_modifier  REAL NOT NULL DEFAULT 1.0,
+    glide_decay     REAL NOT NULL DEFAULT 0.80,  -- kinetic friction: along-surface speed fraction kept per tick
+    static_friction_pps2 REAL NOT NULL DEFAULT 1200  -- tangential accel a stopped body resists
 );
 
-INSERT INTO surface_types (key, description, speed_modifier) VALUES
-('normal',         'Standard terrain', 1.0),
-('ice',            'Low friction — entities slide', 1.2),
-('mud',            'Heavy movement penalty', 0.5),
-('conveyor_left',  'Forced movement left', 1.5),
-('conveyor_right', 'Forced movement right', 1.5);
+INSERT INTO surface_types (key, description, speed_modifier, glide_decay, static_friction_pps2) VALUES
+('normal',         'Standard terrain', 1.0, 0.80, 1200),
+('ice',            'Low friction — entities slide', 1.2, 0.85, 60),
+('mud',            'Heavy movement penalty', 0.5, 0.60, 1800),
+('conveyor_left',  'Forced movement left', 1.5, 0.80, 1200),
+('conveyor_right', 'Forced movement right', 1.5, 0.80, 1200);
 ```
+
+> **The two friction columns serve [TDD_Physics § Ground Contact & Friction Gliding](TDD_Physics#ground-contact--friction-gliding).**
+> `glide_decay` is the per-tick fraction of along-surface speed kept while gliding unpowered; `static_friction_pps2` is the
+> tangential acceleration a stopped body resists before it starts to slide. Ice's `glide_decay` is the same tuning as the
+> existing `ice_friction_decay` GM key, so the two must not be set independently. Tarpit (a tile-affecting entity) and rail
+> (a transport road tier) supply the same two terms for their own surfaces and are not `surface_types` rows.
 
 > **Terrain surfaces vs transport road tiers are separate concerns** (issue #25):
 > `surface_types` / code `SurfaceType` (`crates/sstd-core/src/terrain.rs`, currently
