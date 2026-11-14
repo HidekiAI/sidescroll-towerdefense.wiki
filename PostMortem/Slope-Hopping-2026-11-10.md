@@ -299,6 +299,50 @@ they are appended even when no separate GitHub issue exists, so learning history
   #124's unmet criterion 3 as its acceptance line: feet Y equals the drawn surface at every
   column, to within 1 px. It is a representation change, so it gets a plan before any code.
 
+### 2026-11-14 - the collision surface becomes the tile alpha, and the slope art is measured for the first time
+
+- **What changed the direction**: @me chose the alpha model over the per-run `Flat`/`Ramp`
+  profile. Alpha `0x00` is air and any other alpha value is collision, so the pixel art SEEDS the
+  collider instead of collision being derived from tile rows. The per-pixel mask is authored data
+  seeded from that alpha, so the Collision Map view planned in
+  [TDD_Collision-Map-Tooling](TDD_Collision-Map-Tooling) (issue #63) can correct a mask without
+  re-cutting the art. What does not survive is the tile-ROW build rule, because a row is 32 px
+  coarse while the art's edge is a 32-step diagonal: that mismatch is what let the drawn line and
+  the collision line disagree.
+- **What survives**: the whole ground-contact model except its build rule. Contact is still the
+  bounds' bottom face, per-tick resolution is still one fixed order of arithmetic, and
+  `vy = slope x vx` while grounded still makes a climb pixel-by-pixel. The `GroundSegment`
+  enumeration (`Flat` / `Ramp` / `Air` / `Riser`) does not survive: at pixel resolution the profile
+  is one value per world pixel column, so `Flat` and `Ramp` need no representation and a `Riser` is
+  just a large step between adjacent values.
+- **First measurement of the slope art, ever**: the tiles had never been rendered, because
+  `world_view_ground.gd` skips every `slope_up_*` tile and draws one polygon per run. Reading their
+  alpha with ImageMagick:
+  - `slope_up_0` is a fully opaque 32x32 block with no alpha channel at all, so it is a solid tile
+    rather than a ramp piece.
+  - `slope_up_1..6` do use `0x00000000` for air, and all seven tiles are FILLED below their first
+    solid pixel, which is the invariant the alpha model needs.
+  - Placed as `inject_simulator_hills` places them (rows 31,31,30,30,29,29,28), the seven column
+    surfaces are 992, 1005, 987, 969, 950, 932, 914: a 13 px DROP at the first seam, then steps of
+    5, 0, 10, 1 and 14 px. The run ends at 896 while the next `dirt` column is 992, the 96 px cliff
+    already recorded for the right edge.
+  - So the art is a ragged staircase, not the 4:7 line. The polygon was hiding it. @me keeps the
+    art as-is (the near-30-degree green set), which means the avatar will now walk those seams.
+- **A documentation claim was false, not just stale**: `TDD_Simulator-Ground-Walk` section 7
+  asserted an "adjacency guarantee" (a set abuts flat ground at both edges) that only holds at the
+  left edge. Corrected in place, with the measurement.
+- **Why this is a revision and not a reversal**: `TDD_Physics` already stated the invariant that
+  collision and drawing are the same data. The polygon build rule was the one part that broke it,
+  because it derived collision from tile ROWS while drawing a line. Reading the alpha is that
+  invariant taken literally.
+- **A tool decision recorded alongside**: the collision mask is stored as a per-pixel bitmap in the
+  tile-set manifest, seeded from the alpha at import and painted by the Collision Map view, which
+  supersedes the 4-bit `sub_tile_mask` quadrant grid as the resolution the paint tooling targets.
+  Four bits gives two steps across a tile's width, which cannot express a 32-row slope edge. The
+  quadrant field stays in the schema; nothing is deleted.
+- **Bookkeeping**: the plan `docs/PLAN-2026-11-12-ground-profile.md` (iteration 4, never committed)
+  is superseded and is rewritten against the alpha model before any code, then re-gated.
+
 ### How to add a future living-log entry
 
 1. Record the new discovery, date, and evidence.

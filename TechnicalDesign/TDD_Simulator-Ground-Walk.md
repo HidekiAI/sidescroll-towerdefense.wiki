@@ -27,9 +27,9 @@ Both are children of `WorldView` declared **after** `SubViewportContainer` in `w
 
 ### 2.1 Ground Profile
 For a given set of placed tiles (by screen+grid) and `GridConfig`:
-- Build per-column world-pixel column `cx = floor(world_px / tile_w)`.
-- For each column, find the **top** of the highest walkable tile at that column: `ground_y_px = (tile_row_top_y_px)` where tile is walkable; `None` = void.
-- Implementation: `sstd-core/src/physics.rs` `ground_profile_px(...) -> Vec<Option<f64>>`.
+- Build one entry per WORLD PIXEL column, not per tile column: `px` ranges over the screen's pixel width.
+- For each pixel column, `surface_y_px` is the first solid pixel row in that column, taken from the tile's alpha mask (`0x00` = air, any other value = collision) and offset by the tile's world row: `tile_row * tile_h_px + first_solid_row_in_tile(mask, px mod tile_w_px)`. A column with no solid pixel is the air sentinel.
+- Implementation: `sstd-core/src/physics.rs` builds the profile from the tile list plus the per-tile masks. The tile-row approximation it replaces today is `ground_y_for_column`.
 
 ### 2.2 Walker State
 ```rust
@@ -106,7 +106,7 @@ Response:
 - Keep parallax unchanged.
 
 ## 6. Testing
-- Rust: `cargo test -p sstd-core` — tests for `ground_profile_px` (columns with void/walkable), `step_walker` (gravity, snap, wall block).
+- Rust: `cargo test -p sstd-core` — tests for the alpha profile (solid columns, void columns, the fill invariant, seam steps), `step_walker` (gravity, snap, embed lift, wall block).
 - GDScript: existing suites must pass (exit code). Manual check in Simulator: walk left/right, fall onto ground, stop at wall.
 
 ## 7. Slope Sets (rise/run sets that must stay whole)
@@ -134,22 +134,24 @@ y = ground_row - int(4 * col / 7)      # col = 0..6
 
 **Injection sites:** `editor/scripts/main.gd` `inject_simulator_hills(store)` places one set on screen `(1,0)` at local columns 0-6 and another on screen `(2,0)` at local columns 14-20. Both writes are skipped when the screen is already occupied, so loading a world never has its tiles clobbered by the boot injection.
 
-**How the ground layer draws it:** `editor/scripts/world_view_ground.gd` collects the walkable `slope_up_*` tiles, sorts them by world column, groups them into contiguous runs, and draws **one polygon per run** whose top edge follows the 4:7 diagonal. Flat walkable tiles are drawn as rectangles. The Simulator ground layer does **not** load a tile PNG: the `{key}_{w}x{h}.png` tile lookup belongs to the map and placement editor grids (`map_editor.gd`, `tile_grid_display.gd`, `placement_grid_display.gd`), which is the terrain-authoring path, not the runtime draw path.
+**How the ground layer draws it:** the ground layer draws the tile art itself, at the same world pixel position the collision samples. The polygon-per-run drawing and its skip of every `slope_up_*` tile are the reason the drawn surface and the collision surface could disagree at all; both go away with #126. The collision mask is the same tile image, precomputed at import into the tile data, so the draw path and both steppers read one datum and neither decodes a PNG per frame. Until #126 lands, the code still draws one polygon per run over the slope columns.
 
-**Walkability and climbing:** the Simulator does not consult a per-terrain walkability table. `world_view.gd` marks a tile walkable unless its terrain is `air`, `wall` or `lava`, so every `slope_up_*` key is walkable by omission. `build_ground_column_table` takes the highest walkable tile per column, so the surface rises one tile row at a time across the set. Collision data therefore stays whole-tile: no sub-tile mask, no separate slope collider.
+**Walkability and climbing:** walkability stops being a per-terrain name check. The collision question is asked per pixel: alpha `0x00` is air, any other alpha value is collision, and `surface_y(px)` is the first solid pixel row in that world pixel column. The surface therefore follows the art exactly instead of rising one tile row at a time, and there is no separate slope collider. `tools/import-tiles` already reads every tile image, so it emits the per-pixel mask, which is the seed the Collision Map view edits. The four-bit `sub_tile_mask` quadrant field is the coarser predecessor of that mask: it stays in the schema and keeps its place in [TDD_Collision-Map-Tooling](TDD_Collision-Map-Tooling) and [TDD_Tile-Sub-Tile-Resolution](TDD_Tile-Sub-Tile-Resolution), and the paint tooling targets the per-pixel mask because 4 bits cannot express a 32-row slope edge.
 
-**Contact Y is continuous along the drawn ramp (supersedes per-column snapping, issue #126):** the whole-tile collision DATA above is unchanged, but the contact HEIGHT is not the column's tile row. `step_walker` snaps the feet onto the current column's row, which puts the avatar up to one tile row above or below the polygon it is standing on, and the resulting per-column hop is exactly the defect [PostMortem/Slope-Hopping-2026-11-10](PostMortem/Slope-Hopping-2026-11-10) measured. The surface the avatar stands on is the same line the ground layer draws, sampled at the avatar's X: one `Flat`/`Ramp` segment per run, `ground_y(pos_x)` interpolated inside a ramp, exactly as [TDD_Physics § Ground Contact & Friction Gliding](TDD_Physics#ground-contact--friction-gliding) specifies. A whole-tile step survives only at a genuine riser between two segments, where the height difference decides between a step up and a wall. Until #126 lands, the per-column snap is what the code does; this paragraph is the target the fix is measured against.
+**Contact Y is the tile's surface pixels (supersedes per-column snapping, issue #126):** the contact HEIGHT is not the column's tile row. `step_walker` snaps the feet onto the current column's row, which puts the avatar up to one tile row above or below the surface it is standing on, and the resulting per-column hop is exactly the defect [PostMortem/Slope-Hopping-2026-11-10](PostMortem/Slope-Hopping-2026-11-10) measured. The surface the avatar stands on is the profile array built from the tile alpha, sampled at the avatar's X with one interpolation between adjacent pixel columns, exactly as [TDD_Physics § Ground Contact & Friction Gliding](TDD_Physics#ground-contact--friction-gliding) specifies. A step survives only where the art itself has one, and its height decides between a step up and a wall. Until #126 lands, the per-column snap is what the code does; this paragraph is the target the fix is measured against.
 
-**Adjacency guarantee:** because the set starts at `ground_row` (col 0) and ends at `ground_row` (col 7), a flat ground tile can abut either edge, or another set can follow immediately: the boundary always matches ground level on both sides.
+**Adjacency is the art's, not the set's (measured 2026-11-14):** the earlier claim that a set starts and ends at `ground_row` so flat ground abuts either edge holds only at the LEFT edge, because `slope_up_0` is a fully opaque 32x32 block. The run's right edge is a 96 px cliff: the last ramp column's surface is the top of row 28, the next `dirt` column's is row 31. The seams *inside* the set are not flush either. Placed at rows 31,31,30,30,29,29,28 the seven column surfaces are 992, 1005, 987, 969, 950, 932, 914, which is a 13 px drop at the first seam and then steps of 5, 0, 10, 1 and 14 px. The polygon hid all of it because the tiles were never drawn. The art is kept as-is, so these seams are what the avatar now walks, and they are the art's honest shape rather than a collision defect.
 
-**Why not 30° exactly:** 30° has no clean integer rise/run on a square grid; it would need a repeating pattern of 7 or more columns. The 7x4 set is the closest rational approximation whose boundaries land exactly on ground level. 45° (1:1) is also valid but steeper; 26.6° (1:2) and 18.4° (1:3) are shallower alternatives with the same adjacency property.
+**Why not 30° exactly:** 30° has no clean integer rise/run on a square grid; it would need a repeating pattern of 7 or more columns. The 7x4 run/rise is the closest rational approximation. 45° (1:1) is also valid but steeper; 26.6° (1:2) and 18.4° (1:3) are shallower alternatives. The earlier claim that the 7x4 set's boundaries "land exactly on ground level" is refuted by the measurement in the paragraph above: only the left edge does. The rise/run ratio is a property of the intended line; where the cut tiles actually put their surface is a property of the art, and the two are measured separately.
 
 **Legacy keys:** `hill_up` and `hill_down` predate the set. They remain listed in `CANONICAL_TERRAIN` (`editor/scripts/world_archive.gd`) because committed worlds may reference them, and `editor/tests/test_walker_visibility.gd` still exercises them, but no tile art exists for either and `inject_simulator_hills` no longer emits them. A down-slope set has not been authored.
 
 **Regression guard:** `editor/tests/test_slope_set.gd` pins the injected keys and rows on both screens, the "second injection is a no-op" behaviour, and the ground table over the set's columns.
 
 ## 8. Out of Scope
-Conveyors/forced velocity, surface traction/multipliers, vehicles, sub-tile quadrant collision, jumping, enemies.
+Conveyors/forced velocity, vehicles, side-wall and ceiling contact (this ticket is ground only), jumping, enemies.
+
+Already modelled and unwired, so do not design a second channel for them: `TerrainTile` carries `surface` (`SurfaceType::Normal` / `Ice` / `Mud` with `speed_modifier()` 1.0 / 1.2 / 0.5) and `hazard` + `hazard_damage_per_tick` (lava), and `TerrainTileOverride` merges per-tile values over the prototype. Nothing in `physics.rs` or any runtime `.gd` reads either field today. The per-pixel alpha mask answers "is this solid", not "what is this"; the attribute comes from the tile the pixel belongs to, which is why the profile build keeps the tile's identity alongside its mask.
 
 ## 9. Related
 - [TDD_Physics](TDD_Physics)

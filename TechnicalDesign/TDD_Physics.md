@@ -236,44 +236,44 @@ How an entity's collision bounds meet the ground, and how the entity moves ALONG
 - **A body is struck from the sides and the top too.** The bottom face answers ground contact; the left, right and top faces answer walls and ceilings. Ground contact is one face of the collision model, not the whole of it.
 - **The render node is separate.** The art node is placed at `bounds_bottom_y - art_offset_y`, where `art_offset_y` comes from the sprite set (for the stickman: head top 9 px above the node origin, art centre 2 px above, drawn feet 5 px below). Moving, scaling, swapping or replacing the art changes only `art_offset_y`.
 
-### The ground profile: one line per run, not one step per column
+### The ground profile: the tile alpha is the collision data
 
-The collision surface and the drawn surface are the SAME data, so they cannot disagree:
+The collision surface and the drawn surface are the SAME data, so they cannot disagree. The authority is the tile image itself:
 
-```
-GroundSegment =
-    Flat { x0, x1, y }            // one constant surface over [x0, x1)
-  | Ramp { x0, x1, y0, y1 }       // linear, slope = (y1 - y0) / (x1 - x0)
-  | Air  { x0, x1 }               // no walkable surface
-  | Riser { x, y_low, y_high }    // a discontinuity: a wall face between two segments
-```
+- **Alpha `0x00` is air. Any other alpha value is collision.** There is no collision polygon and no per-tile collision shape: the pixel art is the collider. Editing the art is editing the collision. The art is the DEFAULT, not the only authority: the per-pixel mask is authored data seeded from the alpha, so [TDD_Collision-Map-Tooling](TDD_Collision-Map-Tooling) can correct a mask without re-cutting the art.
+- **`surface_y(px)` is the first solid pixel row in world pixel column `px`**, scanning down from the top of the column. Every pixel at or below that row is solid.
+- **Fill invariant, a precondition on the art rather than an assumption:** every pixel below the first solid pixel in a column must be solid. Without it a column could hold an air pocket under its surface, and "first solid pixel" would stop meaning "the floor". The shipped tiles satisfy it, measured with ImageMagick: all 32 pixel columns of `slope_up_0..slope_up_6` have no hole below their surface, and the flat ground tiles are solid from row 0.
+- **The mask is precomputed at import, not decoded per frame.** `tools/import-tiles` already reads every tile image to RGBA; it emits a per-pixel solidity mask into the tile data, so the Godot layer and `sstd-core` read the same bytes and neither decodes a PNG at runtime.
+- **The tile art is the renderer too.** A collision line that the renderer does not draw is a line the player cannot see; the ground layer draws the tiles, not a polygon over them.
 
-**Build rule, once per screen, from the tile list:**
+**Build rule, once per screen, from the placed tiles:**
 
-1. For each column, `surface_row(col)` is the highest walkable tile row in that column (the rule `build_ground_column_table` already uses).
-2. Group contiguous columns whose `surface_row` is defined and changes by a constant step per column into one run. A run whose row never changes is `Flat`; a run whose row changes is `Ramp`, spanning the run's start edge to its end edge.
-3. Columns with no walkable tile become `Air`.
-4. Segments must share endpoints: `segment[n].x1 == segment[n+1].x0`. Where two adjacent segments do not meet in Y, the gap is a `Riser` at that X, not a hidden vertical wall inside a column.
+1. For every world pixel column `px`, `surface_y(px)` is `tile_row * tile_h_px + first_solid_row_in_tile(mask, px mod tile_w_px)` for the topmost solid tile in that column, or the air sentinel when the column has no solid pixel.
+2. That array is the whole profile. Nothing is grouped into runs: at pixel resolution the array *is* the surface, and a ramp is simply adjacent values that differ by less than one pixel.
 
-**Lookup** is a binary search by `pos_x` plus one interpolation, so it is O(log n) per sample and allocation-free per tick:
+**Lookup** is one array index plus one interpolation, so it is O(1) per sample and allocation-free per tick:
 
 ```
-ground_y(pos_x) -> Option<f64>:
-    segment = binary_search(segments, pos_x)
-    match segment:
-        Air                        -> None
-        Flat  { y }                -> Some(y)
-        Ramp  { x0, x1, y0, y1 }   -> Some(y0 + (y1 - y0) * (pos_x - x0) / (x1 - x0))
-        Riser { y_low, y_high }    -> Some(y_high) if approaching from the low side, else Some(y_low)   // see Riser resolution
+surface_y_at(pos_x) -> Option<f64>:
+    left  = floor(pos_x) ; right = left + 1
+    match (profile[left], profile[right]):
+        (Air, Air)        -> None
+        (y, Air)          -> Some(y)      // the right pixel column is a hole, the left one is not
+        (Air, y)          -> Some(y)
+        (y_left, y_right) -> Some(y_left + (y_right - y_left) * (pos_x - left))
 ```
 
-**Sampling over a contact line.** Because every segment is linear, the highest surface under a segment is reached at an endpoint or at a segment boundary inside it. This is exact, not an approximation, for a bounds wider than one tile:
+**A riser is just a large step between adjacent values.** It needs no separate representation: a step whose height is at most `max_step_up_px` is walked up, and a taller one is a wall. `Flat` and `Ramp` need no representation either, for the same reason.
+
+**Sampling over a contact line.** The highest surface under a bounds of width `w` is reached at an endpoint or at an integer pixel column between them, so:
 
 ```
 support_y(x_left, x_right) =
-    max over { ground_y(x_left), ground_y(x_right),
-               ground_y(b) for every segment boundary b with x_left < b < x_right }
+    max over { surface_y_at(x_left), surface_y_at(x_right),
+               surface_y_at(px) for every integer px with x_left < px < x_right }
 ```
+
+That is 33 samples for a 32 px wide bounds, which is why the profile is an indexed array rather than a searched segment list. #126 contacts at a single bottom-centre hotspot, so it takes one sample per tick; the contact-line form is what the bounds ticket uses once the bounds have width.
 
 ### Per-tick contact resolution
 
@@ -308,7 +308,7 @@ That single line is what makes ascent and descent pixel-by-pixel: the entity's Y
 
 **Descent stickiness.** A grounded entity must not float when the surface falls away. If the entity was grounded last tick and `y_free - surface_y` is at most `ground_snap_px`, it stays glued to the surface; beyond that gap it is genuinely airborne and gravity takes over.
 
-**Riser resolution.** A `Riser` is the only place a whole-tile step survives. Walking into one whose height is at most `max_step_up_px` is the Step up case; taller is a wall. The default of 32 px preserves today's one-tile step-up, and the continuous ramp means slope walking never needs it.
+**Riser resolution.** A riser is a step between two adjacent pixel columns that is too tall to belong to a slope. Walking into one whose height is at most `max_step_up_px` is the Step up case; taller is a wall. The default of 32 px preserves today's one-tile step-up, and the pixel-accurate surface means slope walking never needs it.
 
 ### Friction gliding
 
@@ -361,13 +361,14 @@ On a 30° slope the tangential gravity is `g * sin(30°) = 490 px/s²`, so norma
 
 ### Determinism
 
-Every step above is one pass of arithmetic over a prebuilt segment list: no solver iteration, no sub-stepping, no random term, no time-step adaptation. Given the same segments, the same state and the same input, the result is bit-identical across runs, which is the property [Core Philosophy](#core-philosophy) requires.
+Every step above is one pass of arithmetic over a prebuilt profile array: no solver iteration, no sub-stepping, no random term, no time-step adaptation. Given the same profile, the same state and the same input, the result is bit-identical across runs, which is the property [Core Philosophy](#core-philosophy) requires.
 
 ### Config parameters added by this section
 
 | Config Key | Default | Description |
 |---|---|---|
 | `contact_epsilon_px` | 0.5 | Distance under which a bounds bottom counts as touching the surface |
+| `embed_lift_px` | 1 | Distance the contact may sit BELOW the surface before it is forced back up to it. The profile is exact, so more than one pixel means a real embed, not float noise |
 | `ground_snap_px` | 16 | Largest gap a grounded entity is glued across on a descending surface |
 | `max_step_up_px` | 32 | Tallest riser that is a step rather than a wall |
 | `glide_stop_threshold_pps` | 0.5 | Along-surface speed below which gliding stops |
