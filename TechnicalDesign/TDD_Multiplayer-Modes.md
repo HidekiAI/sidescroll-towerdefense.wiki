@@ -100,8 +100,13 @@ message Action {
 }
 
 message Observation {
-    // Serialized game state visible to this agent (fog-of-war applied).
+    // Serialized game state visible to this agent (per-agent visibility applied).
     // Only the fields this agent is allowed to see are populated.
+    //
+    // NOTE: the game has NO fog-of-war concept. It is not an RTS played against
+    // another player, and PvP is not in the design and most likely never will be.
+    // Any per-agent visibility below is a plain server-side filter over the
+    // observation, not a fog-of-war system.
     GameStateSnapshot state = 1;
 
     // Result of the last action this agent took (if any).
@@ -122,7 +127,7 @@ message ActionResult {
 }
 
 message GameStateSnapshot {
-    // All fields are optional — populated based on fog-of-war and game mode.
+    // All fields are optional — populated based on per-agent visibility and game mode.
     repeated TowerSnapshot towers = 1;
     repeated TrapSnapshot traps = 2;
     repeated UnitSnapshot mobile_units = 3;
@@ -499,7 +504,7 @@ agents:
   - [MlAgent] at position 1 (self-play / multi-agent training)
 
 observations:
-  - Full game state (no fog-of-war in training mode)
+  - Full game state (per-agent visibility disabled in training mode; there is no fog-of-war to disable)
   - Feature-engineered state vector for ML input
 
 action_space:
