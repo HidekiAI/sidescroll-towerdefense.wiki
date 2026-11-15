@@ -27,5 +27,5 @@ Stacking poison damage amplification mechanic. Each successive poison applicatio
 See [Teleportation & Multi-Screen](GDD_Gameplay.Teleportation) for teleporter-pit integration.
 
 - **Quicksand** — roots enemies, reduces accuracy
-- **Fog** — reduces enemy vision and accuracy; protects allied stealth units
+- **Fog** — reduces enemy vision and accuracy; protects allied stealth units. Render it on its own layer above the tiles, never by lowering a tile's alpha: that alpha is the collider, so a "foggy" tile is a hole in the floor. Lifting the fog is one change to the layer's alpha, not a re-cut of the art ([TDD_Physics](TDD_Physics) ground profile).
 - **Fire patches** — damage over time, can spread to nearby enemies
