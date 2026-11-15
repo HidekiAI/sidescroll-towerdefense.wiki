@@ -7,6 +7,8 @@
 
 The collision datum is the **per-pixel solidity mask**: a tile pixel is solid iff its alpha is not `0x00`, and every pixel below the first solid pixel in a column is solid. `tools/import-tiles` seeds the mask from the tile art at import, so the draw path and both steppers read one datum and neither decodes a PNG at runtime. The mask is authored data rather than the art alone, which is what lets this tooling correct it without re-cutting a PNG.
 
+**Alpha is collision, not a visual channel.** A tile's alpha cannot double as fog, smoke or shadow: the same alpha is the collider, so lowering it to look foggy would also open a hole in the floor and drop the walker through it. Atmosphere belongs on its own render LAYER above the tiles, which leaves the collision mask untouched; lifting the fog is then one change to that layer's alpha (to `0x00`), not a re-cut of every tile under it.
+
 The `world.zip` ships tiles whose masks may predate updated auto-detect logic or art revisions. This TDD specifies editor tooling for:
 
 1. **Bulk re-detection** -- recompute the per-pixel mask for all (or a subset of) terrain keys from their PNG artwork

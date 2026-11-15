@@ -245,6 +245,7 @@ The collision surface and the drawn surface are the SAME data, so they cannot di
 - **Fill invariant, a precondition on the art rather than an assumption:** every pixel below the first solid pixel in a column must be solid. Without it a column could hold an air pocket under its surface, and "first solid pixel" would stop meaning "the floor". The shipped tiles satisfy it, measured with ImageMagick: all 32 pixel columns of `slope_up_0..slope_up_6` have no hole below their surface, and the flat ground tiles are solid from row 0.
 - **The mask is precomputed at import, not decoded per frame.** `tools/import-tiles` already reads every tile image to RGBA; it emits a per-pixel solidity mask into the tile data, so the Godot layer and `sstd-core` read the same bytes and neither decodes a PNG at runtime.
 - **The tile art is the renderer too.** A collision line that the renderer does not draw is a line the player cannot see; the ground layer draws the tiles, not a polygon over them.
+- **Alpha is collision, never a visual effect.** Because alpha IS the collider, a tile's alpha cannot also carry fog, smoke or shadow: lowering a tile's alpha to make it look foggy would also open a hole in the floor and drop the walker through it. Fog and other atmosphere belong on their own render LAYER above the tiles, which leaves every collision mask untouched; lifting the fog is then one change to that layer's alpha (to `0x00`) rather than a re-cut of every tile under it.
 
 **Build rule, once per screen, from the placed tiles:**
 
