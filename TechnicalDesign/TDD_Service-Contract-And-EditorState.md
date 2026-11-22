@@ -177,6 +177,28 @@ File ownership:
   `SstdBridge` methods that mirror into EditorState (cheapest), vs (b) move truth to Rust
   and GDScript observes (most correct, larger refactor). Record the decision in this doc.
 
+### 3.3 GDScript <-> Rust interop wrapper/proxy layer (mandatory)
+
+Any GDScript call that is intended to call Rust (direct GDExtension `SstdBridge` method,
+future gRPC-backed service hop, or any other Rust transport) MUST go through a stable
+GDScript wrapper/proxy function. Call sites never call Rust transport directly and never
+duplicate Rust-facing logic.
+
+* **Wrapper shape:** keep a named GDScript function/method as the abstraction layer
+  (e.g. `build_ground_profile(...)`, `step_walker(...)`, `_bridge_walk_step(...)`).
+  The wrapper owns argument shaping, transport invocation, JSON/DTO parsing, error
+  fallback, and logging.
+* **Rust not implemented yet:** implement the wrapper body in pure GDScript as a
+  stub/proxy with the intended behavior and contract. The wrapper remains callable and
+  testable before Rust exposure.
+* **Rust implemented/exposed:** replace only the wrapper function body to delegate to
+  Rust (direct bridge call, gRPC hop, or other transport). Do not change call sites,
+  tests, or callers' contracts unless the contract itself changes.
+* **Rationale:** this keeps the GDScript/Rust boundary narrow, makes transport swaps
+  local, and avoids scattering bridge/gRPC details across editor scripts. It applies to
+  new #126 profile/stepper helpers, bridge command calls, and future EditorService
+  transport faces.
+
 ## 4. CCMV Constraint (mandatory)
 
 Every operation — from UI, from the bridge, from gRPC — must pass

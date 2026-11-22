@@ -94,6 +94,25 @@ Runtime game interaction — multiplayer coordination, external AI opponents, sp
 - No auth/API keys — localhost-only by default; expose to network only via explicit config
 - `sstd-headless` binary starts all three servers without Godot UI
 
+### 4.1 GDScript interop boundary (GDExtension now, gRPC/remote later)
+
+gRPC contexts are external service boundaries. In-process GDScript <-> Rust calls use the
+GDExtension bridge (`SstdBridge` `#[func]`/mpsc) and are not gRPC; they may still map to
+the same service contract.
+
+* **Mandatory wrapper/proxy layer in GDScript:** any call site that is intended to invoke
+  Rust (direct bridge call today, or a future gRPC/remote hop) MUST be wrapped in a stable
+  GDScript function. Call sites must not embed transport details (`has_method`, `call`,
+  JSON encode/decode, gRPC client setup) directly in gameplay/editor flow.
+* **Rust not implemented yet:** implement the wrapper body in GDScript with the intended
+  contract as a stub/proxy. Keep behavior deterministic and testable.
+* **Rust implemented/exposed:** replace only the wrapper body to delegate to Rust through
+  the selected transport (GDExtension bridge, gRPC hop, or another face). Keep wrapper
+  name/signature/call sites stable unless the contract changes.
+* **Why:** transport can change (in-process bridge vs gRPC service), but editor/gameplay
+  call sites should remain stable and reviewable. This is the required abstraction seam
+  for GDScript/Rust interop.
+
 ---
 
 ## 5. CCMV Constraint

@@ -498,6 +498,18 @@ func _process(_delta: float) -> void:
 execute on the Godot main thread inside `poll_grpc_commands()`. The tonic server
 never touches Godot objects directly.
 
+## GDScript/Rust call wrapper rule
+
+Where GDScript editor code is expected to call Rust (direct GDExtension bridge method,
+or a future gRPC/service hop through a bridge/client), the call MUST be placed behind a
+stable GDScript wrapper/proxy function. Do not spread raw `has_method`/`call`/JSON
+transport code across feature logic.
+
+* If the Rust side is not implemented yet, keep the wrapper and implement the function
+  body in GDScript as a stub/proxy with the intended contract.
+* When the Rust side is implemented, replace only the wrapper body to delegate to Rust.
+  Call sites and tests should remain unchanged.
+
 ---
 
 ## Implementation Steps
