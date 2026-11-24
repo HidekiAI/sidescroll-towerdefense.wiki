@@ -96,6 +96,7 @@
 | [Scenario Builder](TDD_Scenario-Builder) | Scenario/stage/wave definitions, completion requirements, stage progression, replay at higher difficulty tiers |
 | [Schema Versioning](TDD_Schema-Versioning) | Schema version tracking (SemVer), SHA256 checksums of table structure, structural diffing between database files |
 | [Physics System](TDD_Physics) | Kinematic movement, projectile arcs (parabolic), terrain-affected physics, collision, gravity |
+| [Rust Model Migration](TDD_Model-Migration-Rust) | (#149) Move Physics and Terrain characteristics into the Rust CCMV Model; GDScript DAO transform seam, bridge now / gRPC later, ART -> DATA -> Rust path, config validation, phased falsifiable steps |
 | [World Editor](TDD_World-Editor) | Godot 4 + Rust GDExtension: terrain tile editor, entity def editor, map editor, entity placement, simulator |
 | [Saved World Format](TDD_Saved-World) | Self-contained World Archive `.zip` (manifest + screens + world-shared tile bank) + shared Screen JSON schema, world.json pointer, terrain/entity override semantics, Rust validation contract, cross-editor compatibility |
 | [World Archive](TDD_World-Archive) | The `.zip` package format itself (#43): four-level vocabulary, override-delta write rules, Rust validation contract |
