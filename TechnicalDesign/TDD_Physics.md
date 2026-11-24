@@ -227,7 +227,7 @@ This interacts with slope physics: a full cart climbing a 30° hill has severely
 
 ## Ground Contact & Friction Gliding
 
-How an entity's collision bounds meet the ground, and how the entity moves ALONG that ground once in contact. This is the model the full game uses. The Simulator's walker implements a subset of it today (whole-tile collision data, per-column snapping), and issue #126 is the work that brings that slice onto this model; [TDD_Simulator-Ground-Walk](TDD_Simulator-Ground-Walk) §7 records the split between what the code does now and what this section requires.
+How an entity's collision bounds meet the ground, and how the entity moves ALONG that ground once in contact. This is the model the full game uses. #126 brought the Simulator's walker onto the mask-derived per-pixel profile described here (it previously used whole-tile data and per-column snapping); the wider bounds-bottom, contact-line and friction model below remains the game target. [TDD_Simulator-Ground-Walk](TDD_Simulator-Ground-Walk) §7 records the Simulator slice.
 
 ### The contact coordinate is the bounds bottom, never the art
 

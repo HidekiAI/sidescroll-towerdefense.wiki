@@ -1,6 +1,6 @@
 # TDD: Collision Map Tooling
 
-> Status: Planned
+> Status: import-time mask seeding shipped (#126); the paint UI is planned (#63)
 > Ref: [Issue #63](https://github.com/HidekiAI/sidescroll-towerdefense/issues/63)
 
 ## 1. Purpose

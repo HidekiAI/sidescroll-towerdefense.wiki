@@ -343,6 +343,14 @@ they are appended even when no separate GitHub issue exists, so learning history
 - **Bookkeeping**: the plan `docs/PLAN-2026-11-12-ground-profile.md` (iteration 4, never committed)
   is superseded and is rewritten against the alpha model before any code, then re-gated.
 
+### 2026-11-23 — #126 landed: the walk is smooth, the art is still a staircase
+
+- **Resolution:** `solid_mask` is seeded at import from the slope PNGs and stored on the terrain types; the live GDScript walker samples a per-world-pixel-column profile, and the ground layer draws the same PNGs instead of a polygon. The 4:7 polygon is gone.
+- **Measured (Godot 4.7.2):** the PNG sweep matches the profile at all 224 columns with 0.00 px worst error; seams/centres 0.00 px; the 13 px notch at world column 61 is present; feet track the art within 1 px over 62 frames; the largest single-frame rise is 14.7 px. @me tested the controls interactively and accepted the result: the collision tiles are still visibly stepped, but the movement slides smoothly across them.
+- **A decode trap worth keeping:** deriving the oracle from the imported texture kept green RGB under fully transparent pixels and moved the apparent top edge six rows up (hand pins off 6 px, notch 7 px, frame rise 20.7 px). The oracle must read the raw PNG file with `Image.new().load(path)`; the texture path is not equivalent. Filed as issue #148 (fixed).
+- **A stale count in an unrelated suite:** #126 added seven terrain types, so the framework count in `test_override_merge.gd` moved from 7 to 14; the suite is green again with a named constant. Filed as issue #147 (fixed).
+- **Still out of scope:** the art's own seams, including the 96 px right-edge cliff, are preserved rather than smoothed. Collision bounds, graduated fall damage, the Rec.601 cleanup and Marching Squares/RDP remain separate tickets.
+
 ### How to add a future living-log entry
 
 1. Record the new discovery, date, and evidence.
