@@ -176,11 +176,11 @@ tokio thread — no Godot API calls, no main-thread hop — keeping the token-th
 Costs are returned in credits (string-form). Budgets are tracked as **strings**
 (`credits`) to avoid float drift — never parsed to float for accounting.
 
-## 5. Config Population 006 — `openrouter.*` domain
+## 5. Config Population 007 — `openrouter.*` domain
 
-Following the existing `config.rs` POPULATIONS pattern (ids `001`..`005`,
+Following the existing `config.rs` POPULATIONS pattern (ids `001`..`006`,
 `Population { id, description, func }`, applied in order; schema_version is
-derived per population via `format_version`). New `populate_006` seeds:
+derived per population via `format_version`). New `populate_007` seeds:
 
 | Key | Type | Default | Purpose |
 |-----|------|---------|---------|
@@ -206,8 +206,8 @@ catalog lookup yields nothing usable.
 
 New code mirrors [populate_005 (issue #7)](https://github.com/HidekiAI/sidescroll-towerdefense/issues/7):
 `OpenRouterConfig` struct + `ConfigStore::openrouter_config()` accessor + an
-idempotence test (`test_population_applied` gains `006`; schema_version
-`0.0.5` -> `0.0.6`). Adding a population does NOT bump the version rule — new
+idempotence test (`test_population_applied` gains `007`; schema_version
+`0.0.6` -> `0.0.7`). Adding a population does NOT bump the version rule — new
 scripts keep seeding; only an editor save-configs feature changes versioning
 (see AGENTS.md "Config Population Versioning").
 
@@ -297,7 +297,7 @@ per the project's journal rule, sufficient to replay an incident without source.
 - `sstd-core`: unit tests for every [§6](#6-validation-contracts-pure-rust-token-thrift)
   pure function (allowlist reject, resize bounds, palette tolerance, budget
   arithmetic on credit strings, alpha preservation); `test_population_applied`
-  includes `006`; `test_openrouter_config_idempotent`.
+  includes `007`; `test_openrouter_config_idempotent`.
 - `sstd-openrouter`: decode/resize against a tiny fixture PNG; mock HTTP via a
   local `hyper`/tokio test server that yields a canned `data[].b64_json`; cost
   capture; malformed-response rejection.
