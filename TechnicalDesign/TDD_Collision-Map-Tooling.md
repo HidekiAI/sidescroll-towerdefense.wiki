@@ -313,3 +313,67 @@ The existing `CollisionBtn` (CheckButton) toggles `show_collision` for view-only
 | Regression: prune | Run Prune Duplicates after mask update | Prune still works; merged tiles keep updated masks |
 | Regression: stamp | Stamp an image after mask update | Stamped cells get the per-pixel mask detected from their artwork |
 | Regression: CollisionBtn | Toggle existing CollisionBtn while in paint mode | No conflict; overlay stays on until paint mode exits |
+
+## 10. Source-art preprocessing tool (phase I and phase II)
+
+> Status: design only. Tracked by [Issue #178](https://github.com/HidekiAI/sidescroll-towerdefense/issues/178)
+> and the code-repo plan `docs/PLAN-2026-11-25-slope-conversion-tool.md`. No implementation code
+> until that ticket and this section agree.
+
+This section specifies the front half of that pipeline: turning a spritesheet into a cleaned,
+tile-sized PNG, a matching collision mask, and a metadata file. @me confirmed on 2026-11-26 that
+`editor/assets/samples/tileset_2-2.png`, not `editor/assets/auto_sets/*.png`, is the 30-degree
+grass slope source. Its grid is 4 columns by 2 rows: margins (104, 65), cell 126x126,
+separation 1, pitch 127. Reuse the import path in `tools/import-tiles` (`derive_solid_mask`,
+`flag_unresolved`) instead of writing a second mask classifier.
+
+### 10.1 Phase I - clean, scale, mask, human review
+
+1. Strip non-art content from the source PNG: labels, captions, stray marks.
+2. Crop to the outer rectangle enclosing the whole grid. A 4x2 grid yields one image holding
+   all eight cells, not eight separate crops at this stage.
+3. Clear the grid lines. Grid-line pixels become air (alpha `0x00`).
+4. Rescale the cropped, edge-cleaned image to whole multiples of the configured tile size. Tile
+   size comes from `grid.tile_width_in_pixels` and `grid.tile_height_in_pixels` in the config
+   DB. At 32x32 a 4x2 grid becomes 128x64.
+5. Derive the collision mask at the same dimensions as the cleaned image's alpha channel.
+   Classify air by greyscale or fuzzy guess. Accepted encodings are continuous greyscale
+   `0x00..0xFF`, or tri-state `0x00` air / `0x80` water / `0xFF` solid. Where the art cannot
+   resolve a tile, flag it for hand editing and do not invent a value.
+6. Save the cleaned PNG with dimensions divisible by the tile size. A human opens it, repairs
+   what the guess missed, and signs off before phase II runs.
+
+Decode the PNG file itself, not Godot's imported texture. In GDScript that means
+`Image.new().load(path)`; `(load(path) as CompressedTexture2D).get_image()` keeps RGB under
+transparent pixels and shifted a detected edge by six rows on the shipped slope art (shared
+lesson `01M85D7FS36ZSVZB20AMH53PCX`). Alpha stays the collision channel described in section 1,
+so it cannot double as fog or shadow.
+
+### 10.2 Phase II - metadata for Rust
+
+After human sign-off, emit a JSONC sidecar describing each tile: local grid position, pixel
+dimensions, source row and column, and the mask encoding used. Rust reads the cleaned PNG plus
+that sidecar as its ART -> tool-cleaned data + metadata -> Rust input. The sidecar is authored
+data, not a runtime cache. Do not generate it from an unreviewed PNG.
+
+### 10.3 Guards and tests (write RED before implementation)
+
+| Guard | What it pins |
+|---|---|
+| Crop bounds | Result encloses the full outer grid, not one cell |
+| Grid-line alpha | Every grid-line pixel is `0x00` after cleaning |
+| Resize contract | Output dimensions are exact multiples of configured tile size |
+| Mask shape | Mask dimensions equal cleaned-image alpha dimensions |
+| Ambiguity flag | Unresolvable tile is flagged, with no guessed alpha value |
+| JSONC round-trip | Sidecar preserves positions and dimensions when Rust reads it |
+| Determinism | Same source and config produce byte-identical output twice |
+
+Mutation-check each guard: move the crop origin, leave one grid pixel opaque, shift the resize
+by one pixel, drop a mask row, force an ambiguous tile to solid, drop a metadata field, and
+alter an unused byte. Each mutation must turn its named test red.
+
+### 10.4 Scope
+
+In scope: cleanup, crop, rescale, air classification, human review, metadata emission. Out of
+scope: physics, collision bounds, graduated fall damage, Marching Squares, RDP contour
+simplification, and any change to the running simulator's steppers.
