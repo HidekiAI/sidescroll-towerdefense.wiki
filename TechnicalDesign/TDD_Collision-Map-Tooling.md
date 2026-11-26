@@ -341,8 +341,9 @@ separation 1, pitch 127. Reuse the import path in `tools/import-tiles` (`derive_
    each 126x126, and resize EACH CELL to the configured tile width and height. Tile size comes
    from `grid.tile_width_in_pixels` and `grid.tile_height_in_pixels` in the config DB. Assemble
    the eight resized cells into a 4-column by 2-row sheet: `4*W x 2*H`, which is 128x64 at
-   W=H=32. A whole-sheet resize would give 512x256 and is not the contract.
-5. Derive the collision mask at the same dimensions as the cleaned image's alpha channel.
+   W=H=32. Resizing the whole 507x253 crop up to the next multiple of 32 gives 512x256; that
+   operation is not the contract.
+5. Derive each resized cell's collision mask at W x H, not one mask for the whole 4W x 2H sheet.
    Classify air by greyscale or fuzzy guess. Accepted encodings are continuous greyscale
    `0x00..0xFF`, or tri-state `0x00` air / `0x80` water / `0xFF` solid. Where the art cannot
    resolve a tile, flag it for hand editing and do not invent a value.
@@ -350,7 +351,8 @@ separation 1, pitch 127. Reuse the import path in `tools/import-tiles` (`derive_
    what the guess missed, and signs off before phase II runs.
 
 Decode the PNG file itself, not Godot's imported texture. In GDScript that means
-`Image.new().load(path)`; `(load(path) as CompressedTexture2D).get_image()` keeps RGB under
+`Image.new().load(path)`; in the Rust-owned `tools/import-tiles` subcommands the file decode is
+`image::open(path)`. `(load(path) as CompressedTexture2D).get_image()` keeps RGB under
 transparent pixels and shifted a detected edge by six rows on the shipped slope art (shared
 lesson `01M85D7FS36ZSVZB20AMH53PCX`). Alpha stays the collision channel described in section 1,
 so it cannot double as fog or shadow.
@@ -369,7 +371,7 @@ data, not a runtime cache. Do not generate it from an unreviewed PNG.
 | Crop bounds | Result is the measured outer rectangle `(104,65,507,253)`, not one cell |
 | Grid-line alpha | Every separation-strip pixel is `0x00` after cleaning |
 | Cell slice and resize | Eight cells are cut at pitch 127 and each resized to configured W x H; the sheet is `4*W x 2*H` |
-| Mask shape | Mask dimensions equal cleaned-image alpha dimensions |
+| Mask shape | Each resized cell has its own W x H mask; there is no single 4W x 2H sheet mask |
 | Ambiguity flag | Unresolvable tile is flagged, with no guessed alpha value |
 | JSONC round-trip | Sidecar preserves positions and dimensions when Rust reads it |
 | Determinism | Same source and config produce byte-identical output twice |
