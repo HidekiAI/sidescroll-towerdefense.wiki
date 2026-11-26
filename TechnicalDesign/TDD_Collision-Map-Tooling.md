@@ -318,8 +318,8 @@ The existing `CollisionBtn` (CheckButton) toggles `show_collision` for view-only
 
 > Status: design only. Tracked by [Issue #178](https://github.com/HidekiAI/sidescroll-towerdefense/issues/178)
 > and the code-repo plan `docs/PLAN-2026-11-25-slope-conversion-tool.md`. The ticket body gained
-> this two-phase scope and AC8-AC10 on 2026-11-26. No implementation code until that ticket and
-> this section agree.
+> this two-phase scope and AC8-AC10 on 2026-11-26. No implementation code until a separate
+> implementation ticket and branch exist; #178 and this section are design only.
 
 This section specifies the front half of that pipeline: turning a spritesheet into a cleaned,
 tile-sized PNG, a matching collision mask, and a metadata file. @me confirmed on 2026-11-26 that
@@ -378,11 +378,12 @@ data, not a runtime cache. Do not generate it from an unreviewed PNG.
 
 Mutation-check each guard: move the crop origin, leave one grid pixel opaque, slice with cell
 width instead of pitch, shift the resize by one pixel, drop a mask row, force an ambiguous tile
-to solid, write metadata before sign-off, drop a metadata field, and alter an unused byte. Each
-mutation must turn its named test red.
+to solid, write metadata before sign-off, and drop a metadata field. Each mutation must turn its
+named test red.
 
 ### 10.4 Scope
 
 In scope: cleanup, crop, rescale, air classification, human review, metadata emission. Out of
-scope: physics, collision bounds, graduated fall damage, Marching Squares, RDP contour
-simplification, and any change to the running simulator's steppers.
+scope: art seams, including the 96-pixel right-edge cliff, physics, collision bounds, graduated
+fall damage, Marching Squares, RDP contour simplification, and any change to the running
+simulator's steppers.
