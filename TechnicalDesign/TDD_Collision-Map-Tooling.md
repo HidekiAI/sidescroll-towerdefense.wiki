@@ -361,7 +361,7 @@ so it cannot double as fog or shadow.
 
 After human sign-off, emit a JSONC sidecar describing each tile: local grid position, pixel
 dimensions, source row and column, and the mask encoding used. Rust reads the cleaned PNG plus
-that sidecar as its ART -> tool-cleaned data + metadata -> Rust input. The sidecar is authored
+that sidecar as its input (ART -> tool-cleaned data + metadata -> Rust input). The sidecar is authored
 data, not a runtime cache. Do not generate it from an unreviewed PNG.
 
 ### 10.3 Guards and tests (write RED before implementation)
