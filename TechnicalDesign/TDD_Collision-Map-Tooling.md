@@ -374,12 +374,13 @@ data, not a runtime cache. Do not generate it from an unreviewed PNG.
 | Mask shape | Each resized cell has its own W x H mask; there is no single 4W x 2H sheet mask |
 | Ambiguity flag | Unresolvable tile is flagged, with no guessed alpha value |
 | JSONC round-trip | Sidecar preserves positions and dimensions when Rust reads it |
+| Sign-off gate | Sidecar is not written before human sign-off |
 | Determinism | Same source and config produce byte-identical output twice |
 
 Mutation-check each guard: move the crop origin, leave one grid pixel opaque, slice with cell
 width instead of pitch, shift the resize by one pixel, drop a mask row, force an ambiguous tile
-to solid, write metadata before sign-off, and drop a metadata field. Each mutation must turn its
-named test red.
+to solid, write metadata before sign-off, drop a metadata field, and make output depend on wall
+clock time or unordered-map iteration. Each mutation must turn its named test red.
 
 ### 10.4 Scope
 
