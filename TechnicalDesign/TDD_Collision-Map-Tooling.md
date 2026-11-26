@@ -317,8 +317,9 @@ The existing `CollisionBtn` (CheckButton) toggles `show_collision` for view-only
 ## 10. Source-art preprocessing tool (phase I and phase II)
 
 > Status: design only. Tracked by [Issue #178](https://github.com/HidekiAI/sidescroll-towerdefense/issues/178)
-> and the code-repo plan `docs/PLAN-2026-11-25-slope-conversion-tool.md`. No implementation code
-> until that ticket and this section agree.
+> and the code-repo plan `docs/PLAN-2026-11-25-slope-conversion-tool.md`. The ticket body gained
+> this two-phase scope and AC8-AC10 on 2026-11-26. No implementation code until that ticket and
+> this section agree.
 
 This section specifies the front half of that pipeline: turning a spritesheet into a cleaned,
 tile-sized PNG, a matching collision mask, and a metadata file. @me confirmed on 2026-11-26 that
@@ -329,13 +330,18 @@ separation 1, pitch 127. Reuse the import path in `tools/import-tiles` (`derive_
 
 ### 10.1 Phase I - clean, scale, mask, human review
 
-1. Strip non-art content from the source PNG: labels, captions, stray marks.
-2. Crop to the outer rectangle enclosing the whole grid. A 4x2 grid yields one image holding
-   all eight cells, not eight separate crops at this stage.
-3. Clear the grid lines. Grid-line pixels become air (alpha `0x00`).
-4. Rescale the cropped, edge-cleaned image to whole multiples of the configured tile size. Tile
-   size comes from `grid.tile_width_in_pixels` and `grid.tile_height_in_pixels` in the config
-   DB. At 32x32 a 4x2 grid becomes 128x64.
+1. Strip non-art content from the source PNG by cropping to the outer rectangle that encloses
+   the whole grid; labels, captions and stray marks outside that rectangle are discarded.
+2. Measure the outer rectangle from the `.tres` grid geometry: `x=104`, `y=65`,
+   `w=4*126+3*1=507`, `h=2*126+1=253`. This is one image holding all eight cells, not eight
+   separate crops at this stage.
+3. Clear the grid lines. Separation-strip pixels, at `margin + n * pitch + cell_size` for each
+   column and row, become air (alpha `0x00`).
+4. Split the cleaned rectangle into eight cells at `x = 104 + col * 127`, `y = 65 + row * 127`,
+   each 126x126, and resize EACH CELL to the configured tile width and height. Tile size comes
+   from `grid.tile_width_in_pixels` and `grid.tile_height_in_pixels` in the config DB. Assemble
+   the eight resized cells into a 4-column by 2-row sheet: `4*W x 2*H`, which is 128x64 at
+   W=H=32. A whole-sheet resize would give 512x256 and is not the contract.
 5. Derive the collision mask at the same dimensions as the cleaned image's alpha channel.
    Classify air by greyscale or fuzzy guess. Accepted encodings are continuous greyscale
    `0x00..0xFF`, or tri-state `0x00` air / `0x80` water / `0xFF` solid. Where the art cannot
@@ -360,17 +366,18 @@ data, not a runtime cache. Do not generate it from an unreviewed PNG.
 
 | Guard | What it pins |
 |---|---|
-| Crop bounds | Result encloses the full outer grid, not one cell |
-| Grid-line alpha | Every grid-line pixel is `0x00` after cleaning |
-| Resize contract | Output dimensions are exact multiples of configured tile size |
+| Crop bounds | Result is the measured outer rectangle `(104,65,507,253)`, not one cell |
+| Grid-line alpha | Every separation-strip pixel is `0x00` after cleaning |
+| Cell slice and resize | Eight cells are cut at pitch 127 and each resized to configured W x H; the sheet is `4*W x 2*H` |
 | Mask shape | Mask dimensions equal cleaned-image alpha dimensions |
 | Ambiguity flag | Unresolvable tile is flagged, with no guessed alpha value |
 | JSONC round-trip | Sidecar preserves positions and dimensions when Rust reads it |
 | Determinism | Same source and config produce byte-identical output twice |
 
-Mutation-check each guard: move the crop origin, leave one grid pixel opaque, shift the resize
-by one pixel, drop a mask row, force an ambiguous tile to solid, drop a metadata field, and
-alter an unused byte. Each mutation must turn its named test red.
+Mutation-check each guard: move the crop origin, leave one grid pixel opaque, slice with cell
+width instead of pitch, shift the resize by one pixel, drop a mask row, force an ambiguous tile
+to solid, write metadata before sign-off, drop a metadata field, and alter an unused byte. Each
+mutation must turn its named test red.
 
 ### 10.4 Scope
 
