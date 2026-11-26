@@ -316,10 +316,11 @@ The existing `CollisionBtn` (CheckButton) toggles `show_collision` for view-only
 
 ## 10. Source-art preprocessing tool (phase I and phase II)
 
-> Status: design only. Tracked by [Issue #178](https://github.com/HidekiAI/sidescroll-towerdefense/issues/178)
-> and the code-repo plan `docs/PLAN-2026-11-25-slope-conversion-tool.md`. The ticket body gained
-> this two-phase scope and AC8-AC10 on 2026-11-26. No implementation code until a separate
-> implementation ticket and branch exist; #178 and this section are design only.
+> Status: design only. Tracked by [Issue #178](https://github.com/HidekiAI/sidescroll-towerdefense/issues/178),
+> the implementation ticket [#239](https://github.com/HidekiAI/sidescroll-towerdefense/issues/239)
+> and the code-repo plan `docs/PLAN-2026-11-25-slope-conversion-tool.md`. The design ticket gained
+> this two-phase scope and AC8-AC10 on 2026-11-26. No implementation code until an implementation
+> branch exists; #178 and this section remain design only.
 
 This section specifies the front half of that pipeline: turning a spritesheet into a cleaned,
 tile-sized PNG, a matching collision mask, and a metadata file. @me confirmed on 2026-11-26 that
