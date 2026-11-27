@@ -224,12 +224,12 @@ hashes).
 |---|---|---|---|---|
 | 1 | #104 | `sstd-core::parallax`: `place_layer`, `validate`, fallback, manifest migration, tests U1-U11, U13-U17, U19-U21 (U12 when the sim exists) | #91 | **code-complete** 2026-10-13 (the `Depth` wire form switched 2026-10-11) |
 | 2 | #105 | `gen-backdrop` emits `stack.json` with fills from the real edge rows, a 1080 px sky without the disc, and `sun.png`; U18, U22 | #90 | **code-complete** 2026-10-15 (`gen-backdrop` 28 tests, `sstd-core` 134) |
-| 3 | #106 | `SstdBridge.parallax_placements` | - | next |
-| 4 | #107 | `WorldView` + `ParallaxDraw`; the Simulator uses it; `Parallax2D` and `backdrop_preview.tscn` removed; game camera controller and stretch settings; G1, G3, G5, G6, G7, G9, G12, G13, G15, S1 | #88, #99, #101 | pending (first Godot step) |
+| 3 | #106 | `SstdBridge.parallax_placements` | - | **landed** on `trunk` (issue #106 still open) |
+| 4 | #107 | `WorldView` + `ParallaxDraw`; the Simulator uses it; `Parallax2D` and `backdrop_preview.tscn` removed; game camera controller and stretch settings; G1, G3, G5, G6, G7, G9, G12, G13, G15, S1 | #88, #99, #101 | **landed** 2026-10-19 (issue #107 closed) |
 | 5 | #108 | Map Editor on `WorldView`: `ScreenGridDisplay` per screen with culling, free scroll, zoom ladder, live parallax, paint mapping, `Overlay`; G2, G10, G16, G17 (the zoom path itself is step 8's) | #87, #100 | pending |
 | 6 | #109 | World archive `backdrop.json` + legacy `layers.json` reader; G4 | - | pending |
 | 7 | #110 | **Deferred until the archive has corridors** ([TDD_World-Archive](TDD_World-Archive) work, not this design): per-corridor stack and anchor override, teleport preload and swap; G11 | - | deferred by design |
-| 8 | #119 | Simulator camera: pan (middle drag, arrow keys), editor bound (map + one screen), the zoom ladder anchored on the cursor, start/jump on tab activation. Input contract section 4.1, math in Math sections 6.1/6.2; G8, G14, G18, G20 | - | pending |
+| 8 | #119 | Simulator camera: pan (middle drag, arrow keys), editor bound (map + one screen), the zoom ladder anchored on the cursor, start/jump on tab activation. Input contract section 4.1, math in Math sections 6.1/6.2; G8, G14, G18, G20 | - | **landed** on `trunk` (issue #119 closed) |
 
 ## 7. Resolved and open questions
 
