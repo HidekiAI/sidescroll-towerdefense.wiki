@@ -268,7 +268,7 @@ Findings from systematic cross-reference of all wiki docs against the actual cod
 | A23 | Screen/Entity/Terrain/TileSets file formats: wiki schemas match code structs and JSON data files | `done` | **MATCH** | TDD_Saved-World, `storage.rs`, schema .json files |
 | A24 | Editor 5-tab architecture and ScreenStore: wiki matches code | `done` | **MATCH** | TDD_World-Editor, `main.gd`, `screen_store.gd` |
 
-**Summary**: ~27 STALE CODE items (wiki describes planned systems not yet implemented), ~3 STALE WIKI items (naming conventions drifted), ~4 MATCH items. Code implements roughly 15-20% of wiki design specifications. Code is in early editor-tooling phase. Recommended action: add "Implemented" / "Planned" / "Design Target" status badges to each TDD/GDD page header.
+**Summary**: This tracker records shipped, planned and design-target items separately; read each row's status instead of a global percentage. Shipped rows include editor tooling, parallax draw and camera (#107, #119), gRPC screenshot and tab switch (#64), ground walk and slopes (#126), collision paint UI (#63), and slope conversion tooling (#178, #239). Open items remain in the TDD/GDD pages. Recommended action: add "Implemented" / "Planned" / "Design Target" status badges to each TDD/GDD page header.
 
 ---
 
