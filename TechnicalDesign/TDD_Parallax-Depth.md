@@ -135,9 +135,10 @@ Derived rate is `scroll_scale.x = 0`, which
 [TDD_Parallax-Background](TDD_Parallax-Background) §3.1 already specifies as `locked`. So no new
 runtime semantics are introduced: a body at infinity becomes the `infinite` tag and stops moving.
 
-This is the concrete blocker behind #90. That issue carries the measured evidence that the sun
-currently scrolls a third of a screen width and can tile; this page carries the schema that
-makes the fix expressible. **#90 stays open until this field exists.**
+This was the concrete blocker behind #90. That issue carries the measured evidence that the sun
+scrolls a third of a screen width and can tile; this page carried the schema that makes the fix
+expressible. The tagged `parallax_depth` field is now emitted in `stack.json`, so **#90 stays
+open for the sun-art and runtime fix, not for the schema field.**
 
 ---
 
