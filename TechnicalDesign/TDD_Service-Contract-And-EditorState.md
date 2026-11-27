@@ -1,7 +1,7 @@
 # TDD: Service Contract & EditorState — Transport-Agnostic Headless Editor API
 
 > Tracker: [#40 — feat(a29): service-contract + EditorState model — gRPC-ready headless editor API](https://github.com/HidekiAI/sidescroll-towerdefense/issues/40)
-> Status: **planning** (design locked, no code yet)
+> Status: **planning** for the broader contract and EditorState model; the EditorService subset (SwitchTab, CaptureScreenshot) is implemented and verified under #64 in [TDD_GRPC-Editor-Control](TDD_GRPC-Editor-Control)
 
 ## Overview
 
