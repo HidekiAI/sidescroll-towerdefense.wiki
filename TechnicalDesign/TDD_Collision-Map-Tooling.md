@@ -316,11 +316,11 @@ The existing `CollisionBtn` (CheckButton) toggles `show_collision` for view-only
 
 ## 10. Source-art preprocessing tool (phase I and phase II)
 
-> Status: design only. Tracked by [Issue #178 (grass slope conversion tool)](https://github.com/HidekiAI/sidescroll-towerdefense/issues/178),
+> Status: implemented and verified on 2026-11-26; issue close and publication wait on explicit
+> direction. Tracked by [Issue #178 (grass slope conversion tool)](https://github.com/HidekiAI/sidescroll-towerdefense/issues/178),
 > the implementation ticket [#239 (two-phase slope source-art preprocessing)](https://github.com/HidekiAI/sidescroll-towerdefense/issues/239)
 > and the code-repo plan `docs/PLAN-2026-11-25-slope-conversion-tool.md`. The design ticket gained
-> this two-phase scope and AC8-AC10 on 2026-11-26. No implementation code until an implementation
-> branch exists; #178 and this section remain design only.
+> this two-phase scope and AC8-AC10 on 2026-11-26; section 10.5 records the shipped result.
 
 This section specifies the front half of that pipeline: turning a spritesheet into a cleaned,
 tile-sized PNG, a matching collision mask, and a metadata file. @me confirmed on 2026-11-26 that
@@ -389,3 +389,48 @@ In scope: cleanup, crop, rescale, air classification, human review, metadata emi
 scope: art seams, including the 96-pixel right-edge cliff, physics, collision bounds, graduated
 fall damage, Marching Squares, RDP contour simplification, and any change to the running
 simulator's steppers.
+
+### 10.5 Implementation record (2026-11-26)
+
+The tool ships in `tools/import-tiles` (`preprocess` then `convert-slope`) and
+`editor/scripts/slope_conversion_tool.gd`. The destination is the committed
+`editor/default_package/`, with the sixteen `slope_grass_30deg_4x2_*_32x32.png` tiles in
+`editor/assets/tiles/` and both regenerated `.tres` groupings in `editor/assets/tilesets/`.
+The catalog grew from 14 to 30 entries: sixteen generated keys named
+`slope_grass_30deg_4x2_r{index}` and `slope_grass_30deg_4x2_l{index}`, where
+`index = local_y * 4 + local_x`. Mask bytes stay 128 bytes at 32 px, using `0x00` air,
+`0x80` water and `0xFF` solid; a cell the classifier cannot resolve carries an empty
+`solid_mask` and is flagged rather than guessed.
+
+The runtime oracle for the drawn edge is PNG alpha from `Image.new().load(path)`, not a
+greyscale threshold; greyscale-versus-mask is pinned separately by a Rust two-grey fixture.
+The headless walker guard checks contact per column within 1 px **where a drawn edge exists**.
+Authored slope tiles legitimately contain all-air columns (for example the trailing columns of
+the right cells and the leading columns of the mirrored left cells): a walker cannot stand on
+those columns, so the guard requires them to stay collision-free instead of demanding a surface.
+`NO_SOLID_ROW = -1` is the sentinel returned by `_topmost_solid_row_in_column`; the returning
+function declares it and every caller compares against it before using the value as a row index.
+The key checker returns a boolean verdict so the suite can count passing keys without reading
+its own failure counter.
+
+One converter defect was found and fixed in this pass: `remove_floating_specks` previously
+seeded its flood fill from `height_px - 1`, so an air-coloured bottom row erased the whole ground
+mass. It now seeds from the lowest row containing any solid pixel; an all-air raster stays air.
+The RED guard `air_coloured_bottom_row_does_not_erase_the_ground_mass` went green after the fix
+and went red again when the old seeding was restored.
+
+The whole-file illegibility audit of `tools/import-tiles/src/main.rs` is recorded in the code
+repo at `docs/AUDIT-2026-11-26-import-tiles-main-rs.md`. Its findings were applied in one pass:
+intent comments on each flow-chart node, short identifiers renamed from `e` to `error` and from
+`a, b` to `left, right`, magic numbers named, `if`/`else` bindings converted to `match`, and
+oversized emitters split into named helpers. @me chose a direct fix for this pass rather than an
+assisted `TODO(human)` scaffold.
+
+Verification on Godot 4.7.2 and stable Rust: `cargo check -p import-tiles --tests` exit 0,
+`cargo test -p import-tiles` 18 passed / 0 failed, and the five slope E2E suites
+(`test_slope_conversion`, `test_both_slope_sets_appear_in_palette`,
+`test_fresh_profile_loads_default_terrain`, `test_second_full_conversion_run_is_byte_identical`,
+`test_walker_contact_tracks_drawn_edge`) all exit 0. The committed artifacts match the throwaway
+publisher output byte-for-byte; the 14 framework catalog entries are unchanged under sorted
+JSON comparison. A mutation that sets a collision bit on an all-air column turns the new
+assertion red, and restoring the publisher output turns it green again.
