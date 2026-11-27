@@ -61,7 +61,6 @@ This file tracks completed work only — active items live in Issues.
 | TS29 | #55 config-backed defaults shipped: main.gd seeds `defaults.*` keys via bridge, map/placement dialog defaults read config; fake_bridge + `_test_config_defaults_seed` | `done` (commit ref on issue #55) | TDD_World-Editor, issue #55 |
 | TS30 | #52 native `flip_of_variants` int-truncation parity (i32 best_diff, `d as i32`) — [tol,tol+1) window unreachable, defense-in-depth port; bridge 16/16, cargo 103/103 | `done` (commit ref on issue #52) | TDD_Tile-Deduplication v7, issue #52 |
 | TS31 | #53 v8 native scan front-end: `scan_signatures`/`scan_projections` (f64), `_prune_bytes`, `_exact_matches_bridge_stream`, a3/finalize reuse; real catalog full plan 6507→4551 ms, dup_keys=982; cargo 105/105 | `done` (commit ref on issue #53) | TDD_Tile-Deduplication v8, issue #53 |
-| TS32 | #54 M1 user:// relocation implemented + suite green (config DB `user://data/config`, tiles `user://data/tiles`, world pointer `user://data/world.json`); persistence matrix documented; M2 packaging/CI deferred | `in-flight` (pending commit) | TDD_World-Editor, issue #54 |
 | TS33 | E2E harness issue #56 created (Playwright, browserless-by-construction, blocked on #40) | `tracked` | issue #56 |
 | TS34 | CLI data-dir override feature request #57 created (deferred) | `tracked` | issue #57 |
 | TS35 | EditorRemote future consideration (embedded EditorService gRPC in editor process for GUI-feature E2E) documented + deferred issue #58 | `tracked` (wiki commit ref on issue #58) | TDD_gRPC-Architecture, issue #58 |
