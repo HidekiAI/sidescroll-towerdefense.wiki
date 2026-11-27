@@ -233,7 +233,7 @@ Existing hierarchy reference: [TDD_Map-World → Corridor & Screen](TDD_Map-Worl
 | F1 | Gacha rarity references in other tables (use `rarity_id` FK) | `pending` | Training Center uses rarity enum — verify FK |
 | F2 | Skill dependency WHERE clause vs Rust fn — already resolved (SQL pseudocode) | `done` | Resolver is SQL-based, documented in TDD_Skill-Dependency-Graph |
 | F3 | Teleporter variable values — already has defaults | `done` | All keys have defaults in GM Config table |
-| F4 | **Wiki link rot** — pages in `TechnicalDesign/` and `GameDesign/` subdirectories redirect to Home. GitHub wiki may not render subdirectory pages. Fix: move all `.md` to wiki root or restructure wiki repo layout. Affects all cross-references. | `pending` | Investigate: does GitHub wiki flatten page names or support subdirectories? Current links using `(TechnicalDesign/Page)` format. |
+| F4 | **Wiki link rot** — GitHub wiki flattens page names, so links that included `TechnicalDesign/` or `GameDesign/` redirected to Home. No directory restructure was needed. | `done` (#8) | Fixed by the #8 sweep recorded in TS50: 222 cross-references rewritten to flat slugs across 35 pages. |
 
 ---
 
