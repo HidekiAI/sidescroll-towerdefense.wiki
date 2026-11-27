@@ -316,8 +316,8 @@ The existing `CollisionBtn` (CheckButton) toggles `show_collision` for view-only
 
 ## 10. Source-art preprocessing tool (phase I and phase II)
 
-> Status: implemented and verified on 2026-11-26; issue close and publication wait on explicit
-> direction. Tracked by [Issue #178 (grass slope conversion tool)](https://github.com/HidekiAI/sidescroll-towerdefense/issues/178),
+> Status: implemented and verified on 2026-11-26, published to `trunk` and `master`, and closed
+> on 2026-11-27. Tracked by [Issue #178 (grass slope conversion tool)](https://github.com/HidekiAI/sidescroll-towerdefense/issues/178),
 > the implementation ticket [#239 (two-phase slope source-art preprocessing)](https://github.com/HidekiAI/sidescroll-towerdefense/issues/239)
 > and the code-repo plan `docs/PLAN-2026-11-25-slope-conversion-tool.md`. The design ticket gained
 > this two-phase scope and AC8-AC10 on 2026-11-26; section 10.5 records the shipped result.
