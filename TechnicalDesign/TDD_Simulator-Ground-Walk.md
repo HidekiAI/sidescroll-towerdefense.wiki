@@ -2,11 +2,11 @@
 
 > Status: Implemented (prototype)  
 > Ref: [Issue #122](https://github.com/HidekiAI/sidescroll-towerdefense/issues/122)
-> Code: `editor/scripts/world_view.gd` (ground table, `step_walker`, `reset_walker_on_screen`, `_frame_walker_on_entry`), `editor/scripts/world_view_ground.gd` (ramp polygons), `editor/scripts/avatar_stickman.gd`, `editor/scripts/main.gd` (`set_camera_follow`, `refresh_ground`, `reset_walker_on_screen`, `inject_simulator_hills`), `editor/tests/test_walker_step.gd`, `editor/tests/test_walker_visibility.gd`, `editor/tests/test_slope_set.gd`, `editor/scenes/world_view.tscn` (HUD readouts for WASD hint and health indicator).
+> Code: `editor/scripts/world_view.gd` (ground table, `step_walker`, `reset_walker_on_screen`, `_frame_walker_on_entry`), `editor/scripts/world_view_ground.gd` (tile PNG draw), `editor/scripts/avatar_stickman.gd`, `editor/scripts/main.gd` (`set_camera_follow`, `refresh_ground`, `reset_walker_on_screen`, `inject_simulator_hills`), `editor/tests/test_walker_step.gd`, `editor/tests/test_walker_visibility.gd`, `editor/tests/test_slope_set.gd`, `editor/scenes/world_view.tscn` (HUD readouts for WASD hint and health indicator).
 
 ## 1. Purpose
 
-Add a visible ground layer in the Simulator tab and a walkable avatar driven by a minimal deterministic kinematic stepper. This is a subset of [TDD_Physics](TDD_Physics): use whole-tile `is_walkable` from terrain, gravity/ground-snap/axis-block, and whole-tile slopes drawn as one ramp polygon per contiguous run; no conveyors/traction/vehicles/sub-tile masks in this slice.
+Add a visible ground layer in the Simulator tab and a walkable avatar driven by a minimal deterministic kinematic stepper. This is a subset of [TDD_Physics](TDD_Physics): use whole-tile `is_walkable` from terrain, gravity/ground-snap/axis-block, and whole-tile slopes whose per-column tile art supplies the collision profile; no conveyors/traction/vehicles/sub-tile masks in this slice.
 
 **Slopes are in scope (added 2026-11-08):** hill terrain is whole-tile, the walkability and ground-profile code treat slope tiles like any other walkable tile, and the walker snaps onto the ramp's surface exactly as it does onto flat ground. Section 7 specifies the 7x4 set, its per-column keys and how the ground layer draws it.
 
