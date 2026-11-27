@@ -4,7 +4,7 @@
 >
 > **GitHub issue**: [#124](https://github.com/HidekiAI/sidescroll-towerdefense/issues/124) — avatar hops one tile per column on 30° slope instead of climbing smoothly
 >
-> **Status**: Post-mortem complete; first fix merged (`47716b9`), issue closed as an accepted improvement, but the slope still hops. Full Path A is not implemented.
+> **Status**: Post-mortem complete; first fix merged (`47716b9`) and issue #124 closed as an accepted improvement. Path A landed later through #126 (see the 2026-11-23 living log): the walk is smooth, while the slope art's own seams remain as authored.
 
 > **Impact**: The UI feels wrong; player expects a continuous ramp but gets a stop-start motion that breaks immersion and may obscure subtle gameplay mechanics (e.g., timing-dependent edges).
 
@@ -121,7 +121,7 @@ When the avatar hopped, debugging focused on "Why is the walker snapping up?" (t
 - `build_ground_column_table` is unchanged; it still returns one step Y per column.
 - No validation that collision equals the drawn surface at every column was added. The guard asserts only that the largest single-frame rise stays under 16 px and that the walker reaches the top.
 
-**Result**: The single-frame rise dropped from 32 px to 3.33 px, but the climb still bursts: about 10 frames of rise, then about 9 frames flat, repeating. Feet Y still deviates from the drawn 4:7 ramp by +9.14 to +36.57 px at the slope column centres. The full Path A (a continuous `ground_y(pos_x)` across the whole run) is still not implemented.
+**Result**: The single-frame rise dropped from 32 px to 3.33 px, but the climb still bursts: about 10 frames of rise, then about 9 frames flat, repeating. Feet Y still deviates from the drawn 4:7 ramp by +9.14 to +36.57 px at the slope column centres. The full Path A (a continuous `ground_y(pos_x)` across the whole run) landed later as #126; see the 2026-11-23 living log.
 
 **Two Fix Paths (the design fork)**
 
