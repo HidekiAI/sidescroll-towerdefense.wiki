@@ -17,12 +17,12 @@ State audited 2026-10-09 against the code repo `trunk` and the issue tracker.
 | A | `Camera2D` + three layers sliced from a video (#74) | Never rendered: the strip was `visible = false`; sprites centred on `(0,0)`, no `repeat_size` | The probe asserted static node properties and never instantiated the scene, so it was GREEN while nothing was drawn | **Retired.** Lesson kept: test the instantiated, visible tree |
 | B | Tutorial restack: 6 generated layers, `Camera2D` in the root viewport (#68) | The camera rewrote the root `canvas_transform`; the whole editor UI moved into one quadrant and both scrollbars drew 0 px (#89) | A `Camera2D` transforms its entire viewport canvas, and every editor `Control` lives in that canvas | **Retired.** Lesson: the world view must not share a canvas with UI |
 | C | No camera; write `scroll_offset = scrub * rate` per layer (#89, #98) | Bands wrapped at different phases (#88 stagger); ground bands clipped in a windowed tab (#99); scrub direction flipped | Without a camera `screen_offset` stays 0, so the engine's wrap uses a different reference than the art's registration; `-291` was a per-window-size measurement | **Retired.** It used the tutorial's phase property as a driver |
-| D | `SubViewport` + its own `Camera2D` (#101), bars write `camera.position` | Half done: framing (B3), test rewrite (B4) and the sign of the registration term (M-1) are open; `test_parallax_backdrop.gd` is red | Isolation is fixed (lesson B), but registration still depends on the engine's centred-camera term `half_viewport * rate`, which differs per layer and per window size (#88) | **Keep the isolation, drop `Parallax2D`.** The SubViewport idea is right; the registration term is what keeps failing |
+| D | `SubViewport` + its own `Camera2D` (#101), bars write `camera.position` | Framing (B3), test rewrite (B4) and the registration sign (M-1) landed with #107 on 2026-10-19; `test_parallax_backdrop.gd` is green | Isolation is fixed (lesson B), but registration still depends on the engine's centred-camera term `half_viewport * rate`, which differs per layer and per window size (#88) | **Keep the isolation, drop `Parallax2D`.** The SubViewport idea is right; the registration term is what keeps failing |
 
 Two findings that no ticket records yet:
 
-- The #101 plan and the session checkpoint in the code repo say B1 and B2 sit on an unpushed
-  branch. They are on `trunk`; no such branch exists. (Docs not edited: code repo read-only.)
+- The #101 plan and the session checkpoint in the code repo no longer describe B1 and B2 as
+  sitting on an unpushed branch. Both are on `trunk`; no such branch exists.
 - The Map Editor never showed parallax. It draws the retired video-sliced art, stretched to one
   screen (6400 px squeezed to 1920 px), with no scroll (#87).
 
