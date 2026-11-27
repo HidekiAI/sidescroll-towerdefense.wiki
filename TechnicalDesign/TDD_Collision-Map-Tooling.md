@@ -1,6 +1,6 @@
 # TDD: Collision Map Tooling
 
-> Status: import-time mask seeding shipped (#126); the paint UI is planned (#63)
+> Status: import-time mask seeding shipped (#126); the quadrant paint UI shipped in #63. Painting the per-pixel mask directly remains a planned extension.
 > Ref: [Issue #63](https://github.com/HidekiAI/sidescroll-towerdefense/issues/63)
 
 ## 1. Purpose
