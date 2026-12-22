@@ -28,6 +28,7 @@ This directory contains the Technical Design Documents (TDDs) for SSTD.
 | 15 | [`TDD_Waypoint-System`](TDD_Waypoint-System) | Tile constraints, guard radius |
 | 16 | [`TDD_Tile-Deduplication`](TDD_Tile-Deduplication) | Duplicate-tile detection, grayscale scan, A3 + deep prune tiers |
 | 17 | [`TDD_GPUI-View`](TDD_GPUI-View) | (#268) SSTD View architecture v3: Godot-free GPUI renderer, world.zip TileSets, custom camera and input |
+| 18 | [`TDD_SSTD-Framework-Prototypes`](TDD_SSTD-Framework-Prototypes) | (#268) Step-by-step P0-P5 prototypes for the proprietary side-scroller framework, one DrawList for TileSets + parallax |
 
 ## Design Principles
 

@@ -232,5 +232,5 @@ No step starts before the previous gate is green. Every step's assertions are ch
 ## 9. Related pages and issues
 
 - Issues: #268 (replace Godot with GPUI as the sole Rust View layer - this design's feature request), #267 (evaluate RUNE as the renderer/runtime), #264 (audit generalized GDScript logic for Rust extraction), #261 (load world.zip TileSets into the map-editor palette), #85 (Godot ZIPPacker directory-entry failure in headless test).
-- Design: TDD_World-Editor (v2 baseline), TDD_Model-Migration-Rust (DAO seam), TDD_World-Archive, TDD_Saved-World, TDD_Tiles, TDD_Parallax-Scrolling, TDD_Parallax-Depth, TDD_gRPC-Architecture, TDD_Simulator-Ground-Walk.
+- Design: TDD_SSTD-Framework-Prototypes (step-by-step P0-P5 prototype ladder implementing this v3 View), TDD_World-Editor (v2 baseline), TDD_Model-Migration-Rust (DAO seam), TDD_World-Archive, TDD_Saved-World, TDD_Tiles, TDD_Parallax-Scrolling, TDD_Parallax-Depth, TDD_gRPC-Architecture, TDD_Simulator-Ground-Walk.
 - External: https://github.com/zed-industries/gpui , https://gpui.rs .
