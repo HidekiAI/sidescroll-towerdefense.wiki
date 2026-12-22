@@ -98,6 +98,7 @@
 | [Physics System](TDD_Physics) | Kinematic movement, projectile arcs (parabolic), terrain-affected physics, collision, gravity |
 | [Rust Model Migration](TDD_Model-Migration-Rust) | (#149) Move Physics and Terrain characteristics into the Rust CCMV Model; GDScript DAO transform seam, bridge now / gRPC later, ART -> DATA -> Rust path, config validation, phased falsifiable steps |
 | [World Editor](TDD_World-Editor) | Godot 4 + Rust GDExtension: terrain tile editor, entity def editor, map editor, entity placement, simulator |
+| [GPUI View (v3)](TDD_GPUI-View) | (#268) Godot-free Rust View architecture: GPUI `paint_image` tile/parallax rendering from `world.zip` + proprietary `.tileset.json`, custom camera and input over `sstd-core`, phased port and retirement gates |
 | [Saved World Format](TDD_Saved-World) | Self-contained World Archive `.zip` (manifest + screens + world-shared tile bank) + shared Screen JSON schema, world.json pointer, terrain/entity override semantics, Rust validation contract, cross-editor compatibility |
 | [World Archive](TDD_World-Archive) | The `.zip` package format itself (#43): four-level vocabulary, override-delta write rules, Rust validation contract |
 | [Def Overrides](TDD_Def-Overrides) | Entity/terrain definitions in the world archive as prototype-based partial patches (#67): merge semantics, Rust override types, composition order with the terrain hierarchy |

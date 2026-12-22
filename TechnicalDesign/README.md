@@ -27,6 +27,7 @@ This directory contains the Technical Design Documents (TDDs) for SSTD.
 | 14 | [`TDD_Training-Center`](TDD_Training-Center) | Support-bot leveling, guild hall |
 | 15 | [`TDD_Waypoint-System`](TDD_Waypoint-System) | Tile constraints, guard radius |
 | 16 | [`TDD_Tile-Deduplication`](TDD_Tile-Deduplication) | Duplicate-tile detection, grayscale scan, A3 + deep prune tiers |
+| 17 | [`TDD_GPUI-View`](TDD_GPUI-View) | (#268) SSTD View architecture v3: Godot-free GPUI renderer, world.zip TileSets, custom camera and input |
 
 ## Design Principles
 
