@@ -1,14 +1,15 @@
-# Prototype Journal (living log: P0-P5 on pinned GPUI versions)
+# Prototype Journal: v3 SSTD Prototype Progression (P0-P5 on pinned GPUI)
 
-> **Status**: Living log - append dated entries, never rewrite a past outcome.
+> **Status**: Living log for this v3 progression only - append dated entries, never rewrite a past outcome.
 > **Feature request**: [#268](https://github.com/HidekiAI/sidescroll-towerdefense/issues/268) (replace Godot with GPUI as the sole Rust View layer).
 > **Prototype design**: [TDD_SSTD-Framework-Prototypes](TDD_SSTD-Framework-Prototypes).
-> **Architecture**: [TDD_GPUI-View](TDD_GPUI-View).
-> **Purpose**: Record every prototype run, test result, success and failure against the pinned `gpui` version, so that upgrading GPUI later shows exactly which 0.3.0 limitations were real and which now work.
+> **Architecture**: [TDD_GPUI-View](TDD_GPUI-View) (View architecture v3).
+> **Scope**: The six prototypes P0-P5 of this v3 SSTD progression and every test guarding them. Nothing outside this progression is logged here.
+> **Purpose**: Keep a version-pinned record of every success and failure starting at `gpui` 0.3.0, so upgrading GPUI later shows exactly which 0.3.0 limitations were real and which now work.
 
 ## 1. Recording rules
 
-Every run of a prototype or its tests gets one dated entry in section 4. An entry is a fact: what was run, when, by whom, on which pinned version, and what came out. Speculation is marked as speculation and linked to its evidence. Past entries are never edited to erase a failure; a later run on a new version gets its own entry that links back to the old one.
+Every run of a v3 prototype (P0-P5) or its tests gets one dated entry in section 5, and is indexed under its prototype in section 4. An entry is a fact: what was run, when, by whom, on which pinned version, and what came out. Speculation is marked as speculation and linked to its evidence. Past entries are never edited to erase a failure; a later run on a new version gets its own entry that links back to the old one.
 
 Required fields per entry:
 
@@ -52,7 +53,53 @@ Unresolved at 0.3.0 (to be answered by P0, then re-checked on every upgrade): wh
 
 `NOT RUN` means no prototype binary or test exists yet; it is not a claimed failure or pass. When a prototype is implemented, replace this cell with the current version's verdict and link the dated entry that carries the exact output.
 
-## 4. Dated run log
+## 4. Per-prototype test records (v3 progression)
+
+Each subsection is the durable home for one prototype's tests and outcomes. `NOT RUN` means no code or test exists yet; as each prototype is built, replace the test slots with the exact test names, their assertions and the mutation that made each guard red, then link every dated run from section 5. Never delete a failed 0.3.0 result here - link it so a later GPUI version can be compared against it.
+
+### P0 Atlas - `world.zip` + `.tileset.json` -> 60x33 GPUI screen
+
+- **Gate**: real-display 60x33 screen from proprietary TileSets; blank canvas or changed `terrain_key` changes/fails pixels.
+- **Tests**: (none written yet) codec decode, dimension rejection, real-display pixel capture.
+- **0.3.0 status**: NOT RUN. Open question: `RenderImage` from decoded bytes vs `img()` handles.
+- **Dated entries**: [2026-12-22 baseline](#2026-12-22).
+
+### P1 Camera - `ViewState`/`Anchor` projection and input
+
+- **Gate**: pointer-to-tile inverse matches painted bounds at 1:1 and zoomed; cull drops off-screen cells.
+- **Tests**: (none written yet) pointer round-trip, zoom-about-pointer, cull bounds.
+- **0.3.0 status**: NOT RUN.
+- **Dated entries**: [2026-12-22 baseline](#2026-12-22).
+
+### P2 TileSet + parallax - one `DrawList` and one projection
+
+- **Gate**: 0 px anchor drift at three window sizes; TileSet on a `rate < 1` layer moves at that layer's rate; `Depth::Infinite` pins.
+- **Tests**: (none written yet) `place_layer` parity, multi-window captures, ordering by `z_depth`/`draw_order`.
+- **0.3.0 status**: NOT RUN. This is the v3 architectural proof.
+- **Dated entries**: [2026-12-22 baseline](#2026-12-22).
+
+### P3 Walk - `step_walker` over drawn terrain
+
+- **Gate**: ground snap, wall block and 7x4 slope parity with the retired GDScript guards.
+- **Tests**: (none written yet) `step_walker` unit tests with `solid_mask`, walk capture.
+- **0.3.0 status**: NOT RUN.
+- **Dated entries**: [2026-12-22 baseline](#2026-12-22).
+
+### P4 Edit - brush, typed `tile_data`, `world.zip` round-trip
+
+- **Gate**: tiles, flip flags and `.tileset.json` companions survive save/reload; back-to-back saves stay idempotent; corrupt input rejected.
+- **Tests**: (none written yet) codec round-trip, back-to-back save, rejection cases.
+- **0.3.0 status**: NOT RUN.
+- **Dated entries**: [2026-12-22 baseline](#2026-12-22).
+
+### P5 Sim and shell - five tabs plus Simulator, Godot retired
+
+- **Gate**: all tabs and walk loop run with zero `.gd`, `.tscn` or `sstd-editor-bridge`.
+- **Tests**: (none written yet) `cargo test` plus real-display screenshot gates.
+- **0.3.0 status**: NOT RUN.
+- **Dated entries**: [2026-12-22 baseline](#2026-12-22).
+
+## 5. Dated run log
 
 ### 2026-12-22
 
@@ -83,7 +130,7 @@ Unresolved at 0.3.0 (to be answered by P0, then re-checked on every upgrade): wh
 
 Do not delete a `FAIL` entry when a later upgrade fixes it. Append a new dated entry with `PASS` and a link to the old `FAIL` entry, so the upgrade history is readable as a diff of behaviour.
 
-## 5. Upgrade re-run procedure
+## 6. Upgrade re-run procedure (same v3 prototype gates)
 
 When `gpui` is bumped past 0.3.0:
 
@@ -93,7 +140,7 @@ When `gpui` is bumped past 0.3.0:
 4. Update the section 3 ledger with the new version's verdict, keeping the 0.3.0 row or link intact for history.
 5. If a previously passing gate goes red on the new version, file a bug issue in `HidekiAI/sidescroll-towerdefense` and link both entries.
 
-## 6. Related pages and issues
+## 7. Related pages and issues
 
 - Issues: #268 (replace Godot with GPUI as the sole Rust View layer), #267 (evaluate RUNE as the renderer/runtime), #85 (headless ZIPPacker directory-entry defect).
 - Design: TDD_SSTD-Framework-Prototypes (P0-P5 gates), TDD_GPUI-View (v3 View architecture), TDD_World-Editor (v2 baseline).
