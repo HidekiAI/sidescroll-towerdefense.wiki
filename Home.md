@@ -100,6 +100,7 @@
 | [World Editor](TDD_World-Editor) | Godot 4 + Rust GDExtension: terrain tile editor, entity def editor, map editor, entity placement, simulator |
 | [GPUI View (v3)](TDD_GPUI-View) | (#268) Godot-free Rust View architecture: GPUI `paint_image` tile/parallax rendering from `world.zip` + proprietary `.tileset.json`, custom camera and input over `sstd-core`, phased port and retirement gates |
 | [SSTD Framework Prototypes](TDD_SSTD-Framework-Prototypes) | (#268) Step-by-step proprietary side-scroller framework prototypes P0-P5: one DrawList and one projection for TileSets and parallax, with falsifiable gates |
+| [Prototype Journal](Prototype-Journal) | Living version-pinned log of every P0-P5 prototype run, test result, success and failure, for GPUI upgrade comparison |
 | [Saved World Format](TDD_Saved-World) | Self-contained World Archive `.zip` (manifest + screens + world-shared tile bank) + shared Screen JSON schema, world.json pointer, terrain/entity override semantics, Rust validation contract, cross-editor compatibility |
 | [World Archive](TDD_World-Archive) | The `.zip` package format itself (#43): four-level vocabulary, override-delta write rules, Rust validation contract |
 | [Def Overrides](TDD_Def-Overrides) | Entity/terrain definitions in the world archive as prototype-based partial patches (#67): merge semantics, Rust override types, composition order with the terrain hierarchy |

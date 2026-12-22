@@ -3,6 +3,7 @@
 > **Status**: Design target - prototypes not yet written.
 > **Feature request**: [#268](https://github.com/HidekiAI/sidescroll-towerdefense/issues/268) (replace Godot with GPUI as the sole Rust View layer).
 > **Parent architecture**: [TDD_GPUI-View](TDD_GPUI-View) (SSTD View architecture v3, Godot-free).
+> **Run journal**: [Prototype-Journal](Prototype-Journal) - dated, version-pinned record of every prototype run, test result, success and failure.
 > **Supersedes as build sequence**: the Godot port steps in [TDD_World-Editor](TDD_World-Editor).
 
 ## 1. What "framework, not engine" means here
@@ -150,7 +151,7 @@ fn build_draw_list(
 
 ## 4. Prototype ladder
 
-Each prototype is a standalone binary under `prototypes/` in the code repo, with in-source `#[cfg(test)]` assertions and, where pixels matter, one real-display capture on `DISPLAY=:0.0` (not headless). No prototype adds a dependency on an engine or a generic framework crate.
+Each prototype is a standalone binary under `prototypes/` in the code repo, with in-source `#[cfg(test)]` assertions and, where pixels matter, one real-display capture on `DISPLAY=:0.0` (not headless). No prototype adds a dependency on an engine or a generic framework crate. Every run, pass or fail, is appended to Prototype-Journal with the pinned `gpui` version so upgrade behaviour stays comparable.
 
 | Step | Prototype | Implementation scope | Falsifiable gate |
 |---|---|---|---|
