@@ -36,6 +36,9 @@ The retired Godot-specific mechanics are recorded in Godot4-Learnings and TDD_Pa
 
 ## 3. The unification: one DrawList, one projection
 
+<details>
+<summary>PlantUML source</summary>
+
 ```puml
 @startuml
 title SSTD proprietary framework - prototype pipeline
@@ -59,6 +62,10 @@ Builder -> Paint : paint(draw_list, viewport)
 Paint -> Paint : paint_image / paint_quad / paint_path\nwith_content_mask
 @enduml
 ```
+
+</details>
+
+![SSTD framework prototype pipeline](https://raw.githubusercontent.com/wiki/HidekiAI/sidescroll-towerdefense/TechnicalDesign/images/tdd-sstd-framework-prototypes/prototype-pipeline.png)
 
 ### Data structures
 

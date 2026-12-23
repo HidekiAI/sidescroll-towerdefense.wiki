@@ -50,6 +50,9 @@ Non-goals, each needing its own ticket:
 
 ## 4. Target architecture
 
+<details>
+<summary>PlantUML source</summary>
+
 ```puml
 @startuml
 title SSTD v3 - GPUI View architecture
@@ -75,6 +78,10 @@ Agent -> Grpc : EditorService / ActionService RPCs
 Grpc -> Core : same Model API as View
 @enduml
 ```
+
+</details>
+
+![SSTD v3 GPUI View architecture](https://raw.githubusercontent.com/wiki/HidekiAI/sidescroll-towerdefense/TechnicalDesign/images/tdd-gpui-view/gpui-view-arch.png)
 
 ### Layer ownership
 

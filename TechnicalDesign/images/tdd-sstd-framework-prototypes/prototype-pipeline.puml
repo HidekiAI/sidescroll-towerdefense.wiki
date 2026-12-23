@@ -1,0 +1,21 @@
+@startuml
+title SSTD proprietary framework - prototype pipeline
+actor "Editor / Simulator" as User
+participant "Input + tick\n(Rust View)" as Input
+participant "WorldPackage codec\nzip + serde + PNG" as Codec
+participant "DrawList builder\nvisible-cell cull + sort" as Builder
+participant "sstd_core::parallax\nplace_layer (one projection)" as Proj
+participant "GPUI TileCanvas\nElement / Scene" as Paint
+participant "sstd_core\nphysics + terrain + config" as Core
+database "world.zip\nmanifest, screens, PNGs\n*.tileset.json, stack.json" as Archive
+
+User -> Input : pointer, keys, scroll, open/save
+Input -> Codec : load_world(path) -> WorldPackage
+Codec <-> Archive : read/write JSON + PNG
+Input -> Core : ConfigStore::grid_config(), step_walker()
+Input -> Builder : camera, active screen, brush, stack
+Builder -> Proj : place_layer(view, anchor, resolved_layer)
+Builder -> Builder : TileSet cells + backdrop layers\n-> ordered DrawItem
+Builder -> Paint : paint(draw_list, viewport)
+Paint -> Paint : paint_image / paint_quad / paint_path\nwith_content_mask
+@enduml

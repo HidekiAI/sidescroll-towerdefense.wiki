@@ -41,6 +41,9 @@ Facts below come from reading the files, not from inference.
 
 ## 3. Target CCMV ownership
 
+<details>
+<summary>PlantUML source</summary>
+
 ```puml
 @startuml
 title SSTD Model migration - ownership and data flow
@@ -66,6 +69,10 @@ Dao --> View : typed Dictionary / PackedByteArray
 View -> View : draw only (no model math)
 @enduml
 ```
+
+</details>
+
+![SSTD model migration CCMV ownership and data flow](https://raw.githubusercontent.com/wiki/HidekiAI/sidescroll-towerdefense/TechnicalDesign/images/tdd-model-migration-rust/ccmv-ownership.png)
 
 | Layer | Owner after migration | Responsibility |
 |---|---|---|

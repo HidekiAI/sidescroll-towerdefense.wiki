@@ -1,0 +1,23 @@
+@startuml
+title SSTD v3 - GPUI View architecture
+actor "Human in editor" as Human
+actor "AI agent / CI" as Agent
+participant "GPUI View\ncrates/sstd-view" as View
+participant "TileCanvas Element\nScene + texture atlas" as Canvas
+participant "WorldPackage codec\nzip + serde" as Codec
+participant "sstd-core\nModel + physics + parallax" as Core
+participant "sstd-grpc (:50051)\nremote only" as Grpc
+database "world.zip\nmanifest + screens + tiles\n*.tileset.json" as Zip
+database "SQLite config\nDB" as Db
+
+Human -> View : pointer, keys, scroll, open/save
+View -> Codec : load_world(path) / save_world(package)
+Codec <-> Zip : read + write PNGs, JSON, TileSets
+Codec -> View : WorldPackage + decoded tile byte bank
+View -> Canvas : paint(tile draw items, camera, layers)
+Canvas -> Canvas : paint_image / paint_quad / paint_path\nwith_content_mask
+View -> Core : step_walker, terrain validation, parallax resolve
+Core <-> Db : config reads
+Agent -> Grpc : EditorService / ActionService RPCs
+Grpc -> Core : same Model API as View
+@enduml

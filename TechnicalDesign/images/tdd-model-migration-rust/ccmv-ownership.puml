@@ -1,0 +1,23 @@
+@startuml
+title SSTD Model migration - ownership and data flow
+actor "External tool / agent" as Client
+participant "GDScript View\nworld_view.gd, main.gd" as View
+participant "GDScript DAO\nModelGateway" as Dao
+participant "SstdBridge #[func]\nJSON string in/out" as Bridge
+participant "sstd-core Model\nphysics.rs, terrain.rs" as Model
+database "sstd_config.sqlite3\nConfigStore" as Config
+participant "gRPC ModelService\n(later, design only)" as Grpc
+
+Client -> Grpc : ModelService request
+Grpc -> Model : validated command (same Rust types)
+View -> Dao : typed Dictionary request
+Dao -> Dao : coerce integer fields to int\nnull <-> NAN
+Dao -> Bridge : JSON string
+Bridge -> Config : validate grid/physics constants
+Config --> Bridge : accepted / rejected
+Bridge -> Model : deserialized command
+Model --> Bridge : structured result
+Bridge --> Dao : JSON string
+Dao --> View : typed Dictionary / PackedByteArray
+View -> View : draw only (no model math)
+@enduml
