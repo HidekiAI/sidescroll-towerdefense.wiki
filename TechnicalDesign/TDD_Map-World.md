@@ -711,6 +711,18 @@ message ScreenTemplate {
 | **Q14** | **A** — Screen defines **all 4 edges** (N, E, S, W) | Each screen encapsulates its own edge profiles. Avoids redundancy and unsynchronized data between screen and scenario. |
 | **Q15** | **Hybrid** — stitching is **static** (editor-time for authored maps, generation-time for procedural maps). Once a map is generated/procedurally created, no new screens can be added at runtime. | Procedural generation at game start is allowed (counts as generation-time), but runtime dynamic stitching is not. |
 
+### Random screen generation: wave function collapse (considered, intended)
+
+The **wave function collapse (WFC)** algorithm will be considered for random/generation-time screen creation, with the intent of using it. Status: recorded intent, not yet designed, spiked or implemented; no generator is committed until a spike proves it satisfies the constraints below.
+
+Why it fits this world model: screens already carry local adjacency rules (Edgeways, the four edge profiles from Q14, slope runs and terrain inheritance in TDD_Tiles), so WFC can treat those as constraints during collapse instead of rejecting uniform-random tiles after the fact. Seeded collapse also gives the deterministic output the Rust validation model requires.
+
+Constraints for WFC or any other generator:
+- 60 x 33 uniform tile grid from `grid.max_tiles_per_screen_x`/`Y`, with seeded, reproducible output.
+- Passes the Rust checks already defined for [TDD_OpenRouter-Gateway](TDD_OpenRouter-Gateway) Slice B (`schema_conform`, `dimension_check`, `terrain_ref_check`, `stitch_validation`) and [TDD_Saved-World](TDD_Saved-World) archive validation before entering a world `.zip`.
+- Authored screen templates and their stitching stay authoritative; generation is an alternative source of screens, not a runtime replacement for static stitching (Q15).
+- All geometry, constraint solving and validation stay in pure Rust; no LLM computes tile coordinates.
+
 ---
 
 ## Screen Unlock & Teleporter Bypass

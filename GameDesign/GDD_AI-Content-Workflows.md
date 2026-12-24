@@ -65,6 +65,8 @@ contains strict 32x32 palette-conformant tiles.
 6. Designer:  opens the .zip in the map editor, tweaks, saves.
 ```
 
+For seeded random/generation-time screen creation (as opposed to agent-proposed layouts), [TDD_Map-World](TDD_Map-World) records that the wave function collapse algorithm is the intended candidate to consider and spike.
+
 ## 4. Editorial Guardrails
 
 - **Human-in-the-loop (approval gate).** Nothing generated enters the bank or a
